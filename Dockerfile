@@ -11,9 +11,9 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# ── Stage 3: Publish (preparar artefactos) ────────────────────────────────────
+# ── Stage 3: Publish (alias del artefacto final) ──────────────────────────────
 FROM build AS publish
-RUN npm run build --if-present
+# El dist ya fue generado en el stage build, no se vuelve a compilar
 
 # ── Stage 4: Final ────────────────────────────────────────────────────────────
 FROM base AS final
@@ -21,7 +21,5 @@ WORKDIR /usr/share/nginx/html
 
 COPY --from=publish /app/dist .
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-ENV NGINX_ENVSUBST_TEMPLATE_SUFFIX=.conf
 
 ENTRYPOINT ["nginx", "-g", "daemon off;"]
