@@ -23,7 +23,8 @@ jobs:
             cd /apps/galeria-frontend/release
 
             echo "📥 Pull latest code"
-            git pull origin release
+            git fetch origin release
+            git reset --hard origin/release
 
             echo "🐳 Build Docker image"
             docker build -t galeriafrontend:release-${{ github.sha }} .
