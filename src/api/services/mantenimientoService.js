@@ -1,0 +1,156 @@
+import { mantenimientoApi } from '../axios.config';
+import { MANTENIMIENTO_ENDPOINTS } from '../endpoints';
+
+/**
+ * Servicio de Mantenimiento
+ * Maneja todas las operaciones relacionadas con el padrón de tiendas y trabajos de mantenimiento
+ */
+const mantenimientoService = {
+  // ==================== PADRÓN DE TIENDAS ====================
+
+  /**
+   * Obtener todos los registros del padrón
+   * @param {Object} params - Parámetros de filtrado (opcional)
+   * @returns {Promise} Lista de registros del padrón
+   */
+  getPadron: async (params = {}) => {
+    try {
+      const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_PADRON, { params });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Obtener un registro del padrón por ID
+   * @param {number} id - ID del registro
+   * @returns {Promise} Datos del registro
+   */
+  getPadronById: async (id) => {
+    try {
+      const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_PADRON_BY_ID(id));
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Crear un nuevo registro en el padrón
+   * @param {Object} data - Datos del registro
+   * @returns {Promise} Registro creado
+   */
+  createPadron: async (data) => {
+    try {
+      const response = await mantenimientoApi.post(MANTENIMIENTO_ENDPOINTS.CREATE_PADRON, data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Actualizar un registro del padrón
+   * @param {number} id - ID del registro
+   * @param {Object} data - Datos actualizados
+   * @returns {Promise} Registro actualizado
+   */
+  updatePadron: async (id, data) => {
+    try {
+      const response = await mantenimientoApi.put(MANTENIMIENTO_ENDPOINTS.UPDATE_PADRON(id), data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Eliminar un registro del padrón
+   * @param {number} id - ID del registro
+   * @returns {Promise} Confirmación de eliminación
+   */
+  deletePadron: async (id) => {
+    try {
+      const response = await mantenimientoApi.delete(MANTENIMIENTO_ENDPOINTS.DELETE_PADRON(id));
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // ==================== TRABAJOS DE MANTENIMIENTO ====================
+
+  /**
+   * Obtener todos los trabajos de mantenimiento
+   * @param {Object} params - Parámetros de filtrado (opcional)
+   * @returns {Promise} Lista de trabajos
+   */
+  getTrabajos: async (params = {}) => {
+    try {
+      const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_TRABAJOS, { params });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Obtener un trabajo de mantenimiento por ID
+   * @param {number} id - ID del trabajo
+   * @returns {Promise} Datos del trabajo
+   */
+  getTrabajo: async (id) => {
+    try {
+      const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_TRABAJO(id));
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Crear un nuevo trabajo de mantenimiento
+   * @param {Object} data - Datos del trabajo
+   * @returns {Promise} Trabajo creado
+   */
+  createTrabajo: async (data) => {
+    try {
+      const response = await mantenimientoApi.post(MANTENIMIENTO_ENDPOINTS.CREATE_TRABAJO, data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Actualizar un trabajo de mantenimiento
+   * @param {number} id - ID del trabajo
+   * @param {Object} data - Datos actualizados
+   * @returns {Promise} Trabajo actualizado
+   */
+  updateTrabajo: async (id, data) => {
+    try {
+      const response = await mantenimientoApi.put(MANTENIMIENTO_ENDPOINTS.UPDATE_TRABAJO(id), data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Eliminar un trabajo de mantenimiento
+   * @param {number} id - ID del trabajo
+   * @returns {Promise} Confirmación de eliminación
+   */
+  deleteTrabajo: async (id) => {
+    try {
+      const response = await mantenimientoApi.delete(MANTENIMIENTO_ENDPOINTS.DELETE_TRABAJO(id));
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+};
+
+export default mantenimientoService;

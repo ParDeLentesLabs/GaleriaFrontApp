@@ -1,0 +1,43 @@
+name: Deploy DEVELOP
+
+on:
+  push:
+    branches: [ develop ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: DEVELOP
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd /apps/galeria-frontend/develop
+
+            echo "📥 Pull latest code"
+            git pull origin develop
+
+            echo "🐳 Build Docker image"
+            docker build -t galeriafrontend:develop-${{ github.sha }} .
+
+            echo "🛑 Stop old container"
+            docker stop galeriafrontend-dev || true
+            docker rm   galeriafrontend-dev || true
+
+            echo "🚀 Run new container (port 3001)"
+            docker run -d \
+              -p 3001:4200 \
+              --name galeriafrontend-dev \
+              --restart unless-stopped \
+              galeriafrontend:develop-${{ github.sha }}
+
+            echo "🧹 Limpiar imágenes anteriores"
+            docker image prune -f

@@ -1,0 +1,160 @@
+/**
+ * Funciones de formateo
+ */
+
+/**
+ * Formatear número como moneda (S/.)
+ * @param {number} value - Valor a formatear
+ * @returns {string} Valor formateado
+ */
+export const formatCurrency = (value) => {
+  if (value === null || value === undefined) return 'S/. 0.00';
+  
+  return new Intl.NumberFormat('es-PE', {
+    style: 'currency',
+    currency: 'PEN',
+  }).format(value);
+};
+
+/**
+ * Formatear número con separadores de miles
+ * @param {number} value - Valor a formatear
+ * @param {number} decimals - Cantidad de decimales
+ * @returns {string} Valor formateado
+ */
+export const formatNumber = (value, decimals = 2) => {
+  if (value === null || value === undefined) return '0';
+  
+  return new Intl.NumberFormat('es-PE', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value);
+};
+
+/**
+ * Formatear fecha (DD/MM/YYYY)
+ * @param {Date|string} date - Fecha a formatear
+ * @returns {string} Fecha formateada
+ */
+export const formatDate = (date) => {
+  if (!date) return '';
+  
+  const dateObj = typeof date === 'string' ? new Date(date) : date;
+  
+  if (isNaN(dateObj.getTime())) return '';
+  
+  const day = String(dateObj.getDate()).padStart(2, '0');
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const year = dateObj.getFullYear();
+  
+  return `${day}/${month}/${year}`;
+};
+
+/**
+ * Formatear fecha y hora (DD/MM/YYYY HH:mm:ss)
+ * @param {Date|string} date - Fecha a formatear
+ * @returns {string} Fecha y hora formateadas
+ */
+export const formatDateTime = (date) => {
+  if (!date) return '';
+  
+  const dateObj = typeof date === 'string' ? new Date(date) : date;
+  
+  if (isNaN(dateObj.getTime())) return '';
+  
+  const day = String(dateObj.getDate()).padStart(2, '0');
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const year = dateObj.getFullYear();
+  const hours = String(dateObj.getHours()).padStart(2, '0');
+  const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+  const seconds = String(dateObj.getSeconds()).padStart(2, '0');
+  
+  return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
+};
+
+/**
+ * Formatear teléfono (agregando separadores)
+ * @param {string} phone - Teléfono a formatear
+ * @returns {string} Teléfono formateado
+ */
+export const formatPhone = (phone) => {
+  if (!phone) return '';
+  
+  const cleaned = phone.replace(/\D/g, '');
+  
+  if (cleaned.length === 9) {
+    return cleaned.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
+  }
+  
+  return phone;
+};
+
+/**
+ * Formatear RUC (agregando separadores)
+ * @param {string} ruc - RUC a formatear
+ * @returns {string} RUC formateado
+ */
+export const formatRUC = (ruc) => {
+  if (!ruc) return '';
+  
+  const cleaned = ruc.replace(/\D/g, '');
+  
+  if (cleaned.length === 11) {
+    return cleaned.replace(/(\d{2})(\d{3})(\d{3})(\d{3})/, '$1-$2-$3-$4');
+  }
+  
+  return ruc;
+};
+
+/**
+ * Capitalizar primera letra de cada palabra
+ * @param {string} text - Texto a capitalizar
+ * @returns {string} Texto capitalizado
+ */
+export const capitalize = (text) => {
+  if (!text) return '';
+  
+  return text
+    .toLowerCase()
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+};
+
+/**
+ * Truncar texto
+ * @param {string} text - Texto a truncar
+ * @param {number} maxLength - Longitud máxima
+ * @returns {string} Texto truncado
+ */
+export const truncate = (text, maxLength = 50) => {
+  if (!text) return '';
+  
+  if (text.length <= maxLength) return text;
+  
+  return text.substring(0, maxLength) + '...';
+};
+
+/**
+ * Formatear porcentaje
+ * @param {number} value - Valor a formatear (0-100)
+ * @param {number} decimals - Cantidad de decimales
+ * @returns {string} Porcentaje formateado
+ */
+export const formatPercentage = (value, decimals = 2) => {
+  if (value === null || value === undefined) return '0%';
+  
+  return `${formatNumber(value, decimals)}%`;
+};
+
+export default {
+  formatCurrency,
+  formatNumber,
+  formatDate,
+  formatDateTime,
+  formatPhone,
+  formatRUC,
+  capitalize,
+  truncate,
+  formatPercentage,
+};
