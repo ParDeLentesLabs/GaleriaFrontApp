@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../../components/Spinner';
 import './Login.css';
+import Test from './Test';
 
 const DEMO_EMAIL = 'demo@galeria.com';
 const DEMO_PASSWORD = 'Galeria123';
@@ -37,6 +38,7 @@ function Login() {
       <div className="login-card">
         {/* Sección del formulario */}
         <div className="login-form-section">
+        <Test></Test>
           <h1 className="login-title">LOGIN</h1>
           <p className="login-subtitle">Gestión Galería</p>
           <p className="login-demo-info">
@@ -44,6 +46,7 @@ function Login() {
           </p>
           
           <form onSubmit={handleSubmit}>
+          
             <div className="login-input-group">
               <input
                 type="email"
