@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../../components/Spinner';
 import './Login.css';
@@ -38,16 +38,16 @@ function Login() {
       <div className="login-card">
         {/* Sección del formulario */}
         <div className="login-form-section">
-        <Test></Test>
-          <h1 className="login-title">LOGIN</h1>
-          <p className="login-subtitle">Gestión Galería</p>
-          <p className="login-demo-info">
-            Correo: {DEMO_EMAIL} | Contraseña: {DEMO_PASSWORD}
-          </p>
+          <h4 className="login-title">
+            <i className="bi bi-arrow-down-left-square-fill login-title-icon pe-2"></i>
+            LOGIN
+          </h4>
+
           
           <form onSubmit={handleSubmit}>
           
             <div className="login-input-group">
+              <i className="bi bi-envelope-fill input-icon"></i>
               <input
                 type="email"
                 className="login-input"
@@ -59,6 +59,7 @@ function Login() {
             </div>
 
             <div className="login-input-group">
+              <i className="bi bi-lock-fill input-icon"></i>
               <div className="login-password-wrapper">
                 <input
                   type={showPassword ? "text" : "password"}
@@ -89,15 +90,22 @@ function Login() {
             </div>
 
             <button type="submit" className="login-button">
-              Ingresar
+              Login
             </button>
+
+            <p className="login-help-text">¿Olvidaste tu contraseña? <span className="login-help-link">Recupera el acceso aquí</span>.</p>
 
             {errorMessage && <p className="login-error-message">{errorMessage}</p>}
           </form>
         </div>
 
         {/* Sección de imagen */}
-        <div className="login-image-section"></div>
+        <div className="login-image-section">
+          <div className="login-image-overlay">
+            <h1>Bienvenido a Galería Gestión</h1>
+            <p>Accede a métricas en vivo, controla inventario y supervisa tus tiendas con un solo clic. Tu flujo de trabajo será más ágil, seguro y centrado en crecimiento.</p>
+          </div>
+        </div>
       </div>
     </div>
   );

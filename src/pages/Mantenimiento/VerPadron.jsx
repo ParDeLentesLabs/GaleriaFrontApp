@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
 import ModalAgregarTienda from '../../components/ModalAgregarTienda';
+import verPadronData from '../../data/verPadron.json';
 
 function VerPadron() {
   const navigate = useNavigate();
@@ -9,6 +10,17 @@ function VerPadron() {
   const [tiendasInactivas, setTiendasInactivas] = useState(false);
   const [soloMostrarActuales, setSoloMostrarActuales] = useState(false);
   const [showModal, setShowModal] = useState(false);
+
+  const filteredRows = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    return verPadronData.filter((item) => {
+      if (!tiendasInactivas && item.situacion.toUpperCase() === 'INACTIVO') return false;
+      if (soloMostrarActuales && item.situacion.toUpperCase() !== 'ACTUAL') return false;
+      if (!q) return true;
+      return [item.reg, item.tienda, item.inquilino, item.situacion, item.ruc, item.dni]
+        .some((value) => String(value).toLowerCase().includes(q));
+    });
+  }, [busqueda, tiendasInactivas, soloMostrarActuales]);
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -105,20 +117,34 @@ function VerPadron() {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>4639</td>
-                  <td>0001</td>
-                  <td>3er SOTANO</td>
-                  <td>ROGER DOMINGO CASTAÑEDA AYAY</td>
-                  <td>ACTUAL</td>
-                  <td></td>
-                  <td>44386699</td>
-                  <td></td>
-                  <td></td>
-                  <td className="text-danger fw-bold">PENDIENTE</td>
-                  <td className="text-primary fw-bold">CANCELADO</td>
-                  <td>1</td>
-                </tr>
+                {filteredRows.length === 0 ? (
+                  <tr>
+                    <td colSpan="12" className="text-center py-3">
+                      No hay registros para mostrar.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredRows.map((item) => (
+                    <tr key={`${item.reg}-${item.tienda}`}>
+                      <td>{item.reg}</td>
+                      <td>{item.tienda}</td>
+                      <td>{item.piso}</td>
+                      <td>{item.inquilino}</td>
+                      <td>{item.situacion}</td>
+                      <td>{item.ruc}</td>
+                      <td>{item.dni}</td>
+                      <td>{item.representante}</td>
+                      <td>{item.telefono}</td>
+                      <td className={item.alquileres === 'PENDIENTE' ? 'text-danger fw-bold' : 'text-success'}>
+                        {item.alquileres}
+                      </td>
+                      <td className={item.mantenimiento === 'PENDIENTE' ? 'text-danger fw-bold' : 'text-success'}>
+                        {item.mantenimiento}
+                      </td>
+                      <td>{item.upe}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
