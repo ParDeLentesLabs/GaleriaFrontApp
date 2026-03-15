@@ -2,6 +2,7 @@
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../../components/Spinner';
 import './Login.css';
+import Test from './Test';
 
 const DEMO_EMAIL = 'demo@galeria.com';
 const DEMO_PASSWORD = 'Galeria123';
@@ -44,6 +45,7 @@ function Login() {
 
           
           <form onSubmit={handleSubmit}>
+          
             <div className="login-input-group">
               <i className="bi bi-envelope-fill input-icon"></i>
               <input
