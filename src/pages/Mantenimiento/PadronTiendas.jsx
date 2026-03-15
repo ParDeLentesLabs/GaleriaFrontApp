@@ -1,12 +1,58 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
+import padronTiendas from '../../data/padronTiendas.json';
 
 function PadronTiendas() {
   const navigate = useNavigate();
   const [busqueda, setBusqueda] = useState('');
   const [tiendasConRegistro, setTiendasConRegistro] = useState(false);
   const [mostrarCancelados, setMostrarCancelados] = useState(false);
+
+  const rows = useMemo(() => {
+    const search = busqueda.trim().toLowerCase();
+    return padronTiendas
+      .filter((item) => {
+        if (!mostrarCancelados && item.situacion.toUpperCase() === 'CANCELADO') {
+          return false;
+        }
+        if (tiendasConRegistro && !item.reg) {
+          return false;
+        }
+
+        if (!search) {
+          return true;
+        }
+
+        return [item.tienda, item.reg, item.inquilino, item.situacion]
+          .some((field) => String(field).toLowerCase().includes(search));
+      })
+      .sort((a, b) => a.tienda.localeCompare(b.tienda));
+  }, [busqueda, tiendasConRegistro, mostrarCancelados]);
+
+  const totals = useMemo(() => {
+    return rows.reduce(
+      (acc, item) => {
+        acc.aCuenta += item.aCuenta || 0;
+        acc.soles += item.soles || 0;
+        acc.dolares += item.dolares || 0;
+        acc.saldosSoles += item.saldosSoles || 0;
+        acc.saldosDolares += item.saldosDolares || 0;
+        acc.saldosR3Soles += item.saldosR3Soles || 0;
+        acc.saldosR3Dolares += item.saldosR3Dolares || 0;
+        return acc;
+      },
+      {
+        aCuenta: 0,
+        soles: 0,
+        dolares: 0,
+        saldosSoles: 0,
+        saldosDolares: 0,
+        saldosR3Soles: 0,
+        saldosR3Dolares: 0
+      }
+    );
+  }, [rows]);
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -125,37 +171,49 @@ function PadronTiendas() {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>MU-0241</td>
-                  <td>3427</td>
-                  <td>MOISES PADILLA LIZANA</td>
-                  <td className="text-end">34.00</td>
-                  <td>ACTUAL</td>
-                  <td>03/04/2023</td>
-                  <td>03/10/2023</td>
-                  <td className="text-center">6</td>
-                  <td className="text-end">340.00</td>
-                  <td className="text-end">0.00</td>
-                  <td className="text-end">2,040.00</td>
-                  <td className="text-end">0.00</td>
-                  <td className="text-end">1,500.00</td>
-                  <td className="text-end">0.00</td>
-                  <td className="text-end">0.85</td>
-                  <td className="text-end">0.73</td>
-                  <td className="text-end">0.62</td>
-                  <td className="text-end">1,850.00</td>
-                  <td className="text-end">0.00</td>
-                </tr>
+                {rows.length === 0 ? (
+                  <tr>
+                    <td colSpan="19" className="text-center py-3">
+                      No hay registros con los filtros seleccionados.
+                    </td>
+                  </tr>
+                ) : (
+                  rows.map((item) => (
+                    <tr key={`${item.tienda}-${item.reg}`}>
+                      <td>{item.tienda}</td>
+                      <td>{item.reg}</td>
+                      <td>{item.inquilino}</td>
+                      <td className="text-end">{item.metraje.toFixed(2)}</td>
+                      <td>{item.situacion}</td>
+                      <td>{item.feInicio}</td>
+                      <td>{item.feFinal}</td>
+                      <td className="text-center">{item.meses}</td>
+                      <td className="text-end">{item.pagoMes.toFixed(2)}</td>
+                      <td className="text-end">{item.aCuenta.toFixed(2)}</td>
+                      <td className="text-end">{item.soles.toFixed(2)}</td>
+                      <td className="text-end">{item.dolares.toFixed(2)}</td>
+                      <td className="text-end">{item.saldosSoles.toFixed(2)}</td>
+                      <td className="text-end">{item.saldosDolares.toFixed(2)}</td>
+                      <td className="text-end">{item.r1.toFixed(2)}</td>
+                      <td className="text-end">{item.r2.toFixed(2)}</td>
+                      <td className="text-end">{item.r3.toFixed(2)}</td>
+                      <td className="text-end">{item.saldosR3Soles.toFixed(2)}</td>
+                      <td className="text-end">{item.saldosR3Dolares.toFixed(2)}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
               <tfoot className="table-secondary fw-bold" style={{ fontSize: '10px' }}>
                 <tr>
                   <td colSpan="9" className="text-end">TOTALES:</td>
-                  <td className="text-end">4,400.00</td>
-                  <td className="text-end">147,575.00</td>
-                  <td className="text-end">3,400.00</td>
-                  <td className="text-end">90,502.00</td>
-                  <td colSpan="5"></td>
-                  <td className="text-end">7,600.00</td>
+                  <td className="text-end">{totals.aCuenta.toFixed(2)}</td>
+                  <td className="text-end">{totals.soles.toFixed(2)}</td>
+                  <td className="text-end">{totals.dolares.toFixed(2)}</td>
+                  <td className="text-end">{totals.saldosSoles.toFixed(2)}</td>
+                  <td className="text-end">{totals.saldosDolares.toFixed(2)}</td>
+                  <td colSpan="3"></td>
+                  <td className="text-end">{totals.saldosR3Soles.toFixed(2)}</td>
+                  <td className="text-end">{totals.saldosR3Dolares.toFixed(2)}</td>
                 </tr>
               </tfoot>
             </table>
