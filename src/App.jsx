@@ -6,6 +6,7 @@ import Mantenimiento from './pages/Mantenimiento';
 import PadronTiendas from './pages/Mantenimiento/PadronTiendas';
 import VerPadron from './pages/Mantenimiento/VerPadron';
 import Pisos from './pages/Mantenimiento/Pisos';
+import Accesos from './pages/Accesos';
 import Comprobantes from './pages/Comprobantes';
 import Reportes from './pages/Reportes';
 import Impuestos from './pages/Impuestos';
@@ -23,13 +24,14 @@ function App() {
         {/* Seleccionar galería */}
         <Route path="/seleccion-galeria" element={<SelectBuilding />} />
 
-        {/* Layout compartido para todos los módulos */}
+        {/* Layout con sidebar para TODOS los módulos incluyendo Home */}
         <Route element={<DashboardLayout />}>
           <Route path="/inicio" element={<Home />} />
           <Route path="/mantenimiento" element={<Mantenimiento />} />
           <Route path="/mantenimiento/padron-tiendas" element={<PadronTiendas />} />
           <Route path="/mantenimiento/padron-tiendas/ver-padron" element={<VerPadron />} />
           <Route path="/mantenimiento/pisos" element={<Pisos />} />
+          <Route path="/accesos" element={<Accesos />} />
           <Route path="/comprobantes" element={<Comprobantes />} />
           <Route path="/reportes" element={<Reportes />} />
           <Route path="/impuestos" element={<Impuestos />} />

@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "name": "Admin",
+    "description": "Administrador con todos los permisos",
+    "modules": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "fechaCreacion": "2024-01-15"
+  },
+  {
+    "id": 2,
+    "name": "Manager",
+    "description": "Gerente que administra propiedades y reservas",
+    "modules": [1, 2, 5, 7, 9, 10],
+    "fechaCreacion": "2024-01-15"
+  },
+  {
+    "id": 3,
+    "name": "Owner",
+    "description": "Propietario de una o varias propiedades",
+    "modules": [5, 9],
+    "fechaCreacion": "2024-01-15"
+  },
+  {
+    "id": 4,
+    "name": "Tenant",
+    "description": "Inquilino con acceso a sus reservas",
+    "modules": [9],
+    "fechaCreacion": "2024-01-15"
+  },
+  {
+    "id": 5,
+    "name": "Support",
+    "description": "Soporte con acceso a reportes y usuarios",
+    "modules": [5, 7, 10, 12],
+    "fechaCreacion": "2024-01-15"
+  },
+  {
+    "id": 6,
+    "name": "AdministradorGaleria",
+    "description": "Admin general de la galería",
+    "modules": [1, 2, 3, 4, 5, 6, 7, 8],
+    "fechaCreacion": "2024-02-01"
+  },
+  {
+    "id": 7,
+    "name": "AdministradorTiendas",
+    "description": "Admin de gestión de tiendas",
+    "modules": [1, 2, 3, 5, 6, 7],
+    "fechaCreacion": "2024-02-01"
+  },
+  {
+    "id": 8,
+    "name": "EncargadoAlquiler",
+    "description": "Encargado de alquileres y contratos",
+    "modules": [3, 5, 6, 7],
+    "fechaCreacion": "2024-02-01"
+  }
+]
