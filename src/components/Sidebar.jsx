@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import './Sidebar.css';
+import '../styles/components/Sidebar.css';
 
 function Sidebar() {
   const location = useLocation();

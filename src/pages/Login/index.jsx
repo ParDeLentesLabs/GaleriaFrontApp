@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../../components/Spinner';
-import './Login.css';
+import '../../styles/pages/Login.css';
 import Test from './Test';
 
 const DEMO_EMAIL = 'demo@galeria.com';
@@ -54,6 +54,7 @@ function Login() {
                 placeholder="Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autocomplete="email"
                 required
               />
             </div>
@@ -67,6 +68,7 @@ function Login() {
                   placeholder="Contraseña"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  autocomplete="current-password"
                   required
                 />
                 <i 

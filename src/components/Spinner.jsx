@@ -1,4 +1,4 @@
-import './Spinner.css';
+import '../styles/components/Spinner.css';
 
 function Spinner({ message = 'Cargando...' }) {
   return (

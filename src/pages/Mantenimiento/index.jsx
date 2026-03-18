@@ -11,7 +11,7 @@ function Mantenimiento() {
     { id: 5, titulo: 'Eliminacion de Recibos Generados', icono: 'bi-trash3-fill', ruta: null },
     { id: 6, titulo: 'Impresion de Lectura de Luz', icono: 'bi-lightbulb-fill', ruta: null },
     { id: 7, titulo: 'Tipo de Cambio', icono: 'bi-currency-exchange', ruta: null },
-    { id: 8, titulo: 'Pisos', icono: 'bi-building', ruta: null },
+    { id: 8, titulo: 'Pisos', icono: 'bi-building', ruta: '/mantenimiento/pisos' },
     { id: 9, titulo: 'Series', icono: 'bi-collection', ruta: null },
     { id: 10, titulo: 'Backup', icono: 'bi-cloud-arrow-up-fill', ruta: null },
     { id: 11, titulo: 'Restore', icono: 'bi-cloud-arrow-down-fill', ruta: null },
