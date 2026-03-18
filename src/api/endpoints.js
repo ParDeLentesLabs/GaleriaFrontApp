@@ -68,3 +68,31 @@ export const CORE_ENDPOINTS = {
   GET_IMPUESTOS: '/api/impuestos',
   CALCULATE_IMPUESTOS: '/api/impuestos/calculate',
 };
+
+// Endpoints de la API de Accesos (RBAC)
+export const ACCESOS_ENDPOINTS = {
+  // Roles
+  GET_ROLES: '/api/accesos/roles',
+  GET_ROLE: (id) => `/api/accesos/roles/${id}`,
+  CREATE_ROLE: '/api/accesos/roles',
+  UPDATE_ROLE: (id) => `/api/accesos/roles/${id}`,
+  DELETE_ROLE: (id) => `/api/accesos/roles/${id}`,
+  
+  // Usuarios
+  GET_USUARIOS: '/api/accesos/usuarios',
+  GET_USUARIO: (id) => `/api/accesos/usuarios/${id}`,
+  CREATE_USUARIO: '/api/accesos/usuarios',
+  UPDATE_USUARIO: (id) => `/api/accesos/usuarios/${id}`,
+  DELETE_USUARIO: (id) => `/api/accesos/usuarios/${id}`,
+  
+  // Asignaciones
+  ASIGNAR_ROL_USUARIO: '/api/accesos/usuarios/:usuarioId/roles/:roleId',
+  REMOVER_ROL_USUARIO: '/api/accesos/usuarios/:usuarioId/roles/:roleId',
+  ASIGNAR_MODULO_ROL: '/api/accesos/roles/:roleId/modulos/:moduloId',
+  REMOVER_MODULO_ROL: '/api/accesos/roles/:roleId/modulos/:moduloId',
+  
+  // Auditoría
+  GET_AUDITORIA: '/api/accesos/auditoria',
+  GET_AUDITORIA_BY_USUARIO: (usuarioId) => `/api/accesos/auditoria/usuario/${usuarioId}`,
+  GET_AUDITORIA_BY_ROLE: (roleId) => `/api/accesos/auditoria/role/${roleId}`,
+};

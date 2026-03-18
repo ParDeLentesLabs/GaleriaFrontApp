@@ -28,6 +28,16 @@ function Login() {
     setIsLoading(true);
     // Simular autenticación
     setTimeout(() => {
+      // Guardar usuario con rol por defecto (Admin para maqueta)
+      const user = {
+        id: 1,
+        email: email,
+        nombre: 'Admin',
+        apellido: 'Demo',
+        role: 'Admin' // Rol por defecto en maqueta
+      };
+      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('authToken', 'demo-token-' + Date.now());
       navigate('/seleccion-galeria');
     }, 1500);
   };
@@ -54,7 +64,7 @@ function Login() {
                 placeholder="Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                autocomplete="email"
+                autoComplete="email"
                 required
               />
             </div>
@@ -68,7 +78,7 @@ function Login() {
                   placeholder="Contraseña"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  autocomplete="current-password"
+                  autoComplete="current-password"
                   required
                 />
                 <i 
