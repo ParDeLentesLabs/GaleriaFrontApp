@@ -2,6 +2,7 @@
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
+
 /* ── Nav usuario ─────────────────────────────────────── */
 .sb-navbar {
   display: flex;
@@ -56,6 +57,7 @@
   background: #dc3545;
   color: #fff;
 }
+
 /* ── Barra superior ─────────────────────────────────── */
 .sb-topbar {
   display: flex;

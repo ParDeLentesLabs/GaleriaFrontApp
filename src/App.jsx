@@ -5,6 +5,7 @@ import Home from './pages/Home';
 import Mantenimiento from './pages/Mantenimiento';
 import PadronTiendas from './pages/Mantenimiento/PadronTiendas';
 import VerPadron from './pages/Mantenimiento/VerPadron';
+import Pisos from './pages/Mantenimiento/Pisos';
 import Comprobantes from './pages/Comprobantes';
 import Reportes from './pages/Reportes';
 import Impuestos from './pages/Impuestos';
@@ -28,6 +29,7 @@ function App() {
           <Route path="/mantenimiento" element={<Mantenimiento />} />
           <Route path="/mantenimiento/padron-tiendas" element={<PadronTiendas />} />
           <Route path="/mantenimiento/padron-tiendas/ver-padron" element={<VerPadron />} />
+          <Route path="/mantenimiento/pisos" element={<Pisos />} />
           <Route path="/comprobantes" element={<Comprobantes />} />
           <Route path="/reportes" element={<Reportes />} />
           <Route path="/impuestos" element={<Impuestos />} />

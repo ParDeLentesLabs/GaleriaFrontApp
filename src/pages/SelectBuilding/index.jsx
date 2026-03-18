@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../../components/Spinner';
 import userAvatar from '../../assets/images/user.jpg';
-import './SelectBuilding.css';
+import '../../styles/pages/SelectBuilding.css';
 
 // ─── Fuente de datos ───────────────────────────────────────────────────────────
 // Reemplazar esta función por una llamada real al API cuando esté disponible.

@@ -8,6 +8,17 @@ export const AUTH_ENDPOINTS = {
   GET_GALERIAS: '/api/auth/galerias',
 };
 
+// Endpoints de la API de Pisos de Edificio
+export const PISOS_EDIFICIO_ENDPOINTS = {
+  GET_PISOS: '/api/pisos-edificio',
+  GET_PISOS_BY_GALERIA: (galeriaId) => `/api/pisos-edificio/galeria/${galeriaId}`,
+  GET_PISO: (id) => `/api/pisos-edificio/${id}`,
+  CREATE_PISO: '/api/pisos-edificio',
+  UPDATE_PISO: (id) => `/api/pisos-edificio/${id}`,
+  DELETE_PISO: (id) => `/api/pisos-edificio/${id}`,
+  BATCH_CREATE_PISOS: '/api/pisos-edificio/batch',
+};
+
 // Endpoints de la API de Pisos
 export const PISOS_ENDPOINTS = {
   // Tiendas
