@@ -6,25 +6,74 @@ import { AUTH_ENDPOINTS } from '../endpoints';
  * Maneja todas las operaciones relacionadas con autenticación y autorización
  */
 const authService = {
+  setToken: (token) => {
+    if (token) {
+      localStorage.setItem('authToken', token);
+    }
+  },
+
+  clearAuthStorage: () => {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('user');
+    localStorage.removeItem('selectedGaleria');
+    localStorage.removeItem('empresasDisponibles');
+    localStorage.removeItem('preAuthEmail');
+  },
+
   /**
    * Iniciar sesión
-   * @param {string} username - Nombre de usuario
+   * @param {string} emailOrUsername - Email o usuario
    * @param {string} password - Contraseña
-   * @returns {Promise} Datos del usuario y token
+   * @returns {Promise} Datos del pre-auth token
    */
-  login: async (username, password) => {
+  login: async (emailOrUsername, password) => {
     try {
       const response = await authApi.post(AUTH_ENDPOINTS.LOGIN, {
-        username,
+        emailOrUsername,
         password,
       });
-      
-      // Guardar token en localStorage
-      if (response.data.token) {
-        localStorage.setItem('authToken', response.data.token);
-        localStorage.setItem('user', JSON.stringify(response.data.user));
+
+      if (response.data?.success && response.data?.token) {
+        authService.setToken(response.data.token);
+        localStorage.setItem('preAuthEmail', response.data.email || '');
       }
-      
+
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Listar empresas disponibles usando pre-auth token
+   */
+  selectEmpresa: async () => {
+    try {
+      const response = await authApi.post(AUTH_ENDPOINTS.SELECT_EMPRESA);
+
+      if (response.data?.success && Array.isArray(response.data.empresasDisponibles)) {
+        localStorage.setItem('empresasDisponibles', JSON.stringify(response.data.empresasDisponibles));
+      }
+
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Confirmar empresa y obtener access token
+   */
+  confirmarEmpresa: async (empresaId) => {
+    try {
+      const response = await authApi.post(AUTH_ENDPOINTS.CONFIRMAR_EMPRESA, {
+        empresaId,
+      });
+
+      if (response.data?.success && response.data?.token) {
+        authService.setToken(response.data.token);
+      }
+
       return response.data;
     } catch (error) {
       throw error;
@@ -35,18 +84,7 @@ const authService = {
    * Cerrar sesión
    */
   logout: async () => {
-    try {
-      await authApi.post(AUTH_ENDPOINTS.LOGOUT);
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('user');
-      localStorage.removeItem('selectedGaleria');
-    } catch (error) {
-      // Limpiar datos locales aunque falle la petición
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('user');
-      localStorage.removeItem('selectedGaleria');
-      throw error;
-    }
+    authService.clearAuthStorage();
   },
 
   /**
@@ -54,7 +92,10 @@ const authService = {
    */
   getCurrentUser: async () => {
     try {
-      const response = await authApi.get(AUTH_ENDPOINTS.GET_USER);
+      const response = await authApi.get(AUTH_ENDPOINTS.PROFILE);
+      if (response.data?.success && response.data?.data) {
+        localStorage.setItem('user', JSON.stringify(response.data.data));
+      }
       return response.data;
     } catch (error) {
       throw error;
@@ -66,37 +107,10 @@ const authService = {
    */
   validateToken: async () => {
     try {
-      const response = await authApi.get(AUTH_ENDPOINTS.VALIDATE_TOKEN);
-      return response.data;
+      const response = await authApi.get(AUTH_ENDPOINTS.VERIFY);
+      return Boolean(response.data?.authenticated);
     } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Obtener lista de galerías disponibles para el usuario
-   */
-  getGalerias: async () => {
-    try {
-      const response = await authApi.get(AUTH_ENDPOINTS.GET_GALERIAS);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Refrescar token de autenticación
-   */
-  refreshToken: async () => {
-    try {
-      const response = await authApi.post(AUTH_ENDPOINTS.REFRESH_TOKEN);
-      if (response.data.token) {
-        localStorage.setItem('authToken', response.data.token);
-      }
-      return response.data;
-    } catch (error) {
-      throw error;
+      return false;
     }
   },
 

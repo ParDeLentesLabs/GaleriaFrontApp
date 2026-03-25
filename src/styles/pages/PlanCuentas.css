@@ -1,0 +1,23 @@
+.plan-cuentas-table-wrapper {
+  overflow-x: auto;
+}
+
+.plan-cuentas-actions-cell {
+  min-width: 110px;
+}
+
+.plan-cuentas-top-actions .btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 992px) {
+  .plan-cuentas-top-actions {
+    justify-content: flex-start !important;
+    margin-top: 0.5rem;
+  }
+
+  .plan-cuentas-top-actions .btn {
+    padding-left: 0.9rem !important;
+    padding-right: 0.9rem !important;
+  }
+}

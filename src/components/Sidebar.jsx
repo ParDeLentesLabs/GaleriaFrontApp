@@ -4,7 +4,7 @@ import { AuthContext } from '../context/AuthContext';
 import useMenusByRole from '../hooks/useMenusByRole';
 import '../styles/components/Sidebar.css';
 
-function Sidebar() {
+function Sidebar({ onNavigate }) {
   const location = useLocation();
   const navigate = useNavigate();
   const authContext = useContext(AuthContext);
@@ -17,6 +17,7 @@ function Sidebar() {
   const handleLogout = () => {
     localStorage.clear();
     navigate('/');
+    if (onNavigate) onNavigate();
   };
 
   const isActive = (path) => {
@@ -30,7 +31,14 @@ function Sidebar() {
         {galeria && (
           <div className="sidebar-galeria-wrapper">
             <p className="sidebar-galeria-nombre">{galeria.nombre || galeria.name}</p>
-            <button className="sidebar-galeria-cambiar" onClick={() => navigate('/seleccion-galeria')} title="Cambiar galería">
+            <button
+              className="sidebar-galeria-cambiar"
+              onClick={() => {
+                navigate('/seleccion-galeria');
+                if (onNavigate) onNavigate();
+              }}
+              title="Cambiar galería"
+            >
               <i className="bi bi-arrow-left-right"></i>
             </button>
           </div>
@@ -51,6 +59,7 @@ function Sidebar() {
                 to={menu.path} 
                 className={`sidebar-link ${isActive(menu.path)}`}
                 title={menu.description}
+                onClick={() => onNavigate && onNavigate()}
               >
                 <i className={`bi ${menu.icon}`}></i>
                 <span className="menu-label">{menu.label}</span>
