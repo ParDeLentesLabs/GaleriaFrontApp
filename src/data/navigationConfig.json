@@ -107,20 +107,108 @@
       "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
       "submenus": [
         {
-          "id": "comprobantes-listar",
-          "label": "Listar Comprobantes",
-          "path": "/comprobantes",
-          "icon": "bi-list",
+          "id": "deuda-alquiler",
+          "label": "Generación de Deuda de Alquiler",
+          "path": "/comprobantes/deuda-alquiler",
+          "icon": "bi-building",
           "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
-          "description": "Ver todos los comprobantes"
+          "description": "Generar deudas de alquiler"
         },
         {
-          "id": "comprobantes-crear",
-          "label": "Crear Comprobante",
-          "path": "/comprobantes/crear",
-          "icon": "bi-plus-circle",
-          "roles": ["Admin", "Manager", "AdministradorGaleria"],
-          "description": "Crear nuevo comprobante"
+          "id": "deudas-varias",
+          "label": "Generación de Deudas Varias",
+          "path": "/comprobantes/deudas-varias",
+          "icon": "bi-file-earmark-plus",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Generar deudas varias"
+        },
+        {
+          "id": "deuda-energia",
+          "label": "Generación de Deudas Energía Eléctrica",
+          "path": "/comprobantes/deuda-energia-electrica",
+          "icon": "bi-lightning-charge",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Generar deudas por consumo eléctrico"
+        },
+        {
+          "id": "deuda-arbitrios",
+          "label": "Generación de Deudas de Arbitrios",
+          "path": "/comprobantes/deuda-arbitrios",
+          "icon": "bi-receipt",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Generar deudas de arbitrios"
+        },
+        {
+          "id": "gastos-mantenimiento",
+          "label": "Generación de Gastos de Mantenimiento",
+          "path": "/comprobantes/gastos-mantenimiento",
+          "icon": "bi-tools",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Generar gastos de mantenimiento"
+        },
+        {
+          "id": "cobranzas",
+          "label": "Cobranzas",
+          "path": "/comprobantes/cobranzas",
+          "icon": "bi-cash-coin",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Gestión de cobranzas"
+        },
+        {
+          "id": "egreso-caja",
+          "label": "Egreso Caja",
+          "path": "/comprobantes/egreso-caja",
+          "icon": "bi-box-arrow-up-right",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Registrar egresos de caja"
+        },
+        {
+          "id": "gastos",
+          "label": "Gastos",
+          "path": "/comprobantes/gastos",
+          "icon": "bi-wallet2",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Gestión general de gastos"
+        },
+        {
+          "id": "cta-cte",
+          "label": "Cta. Cte.",
+          "path": "/comprobantes/cta-cte",
+          "icon": "bi-journal-text",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Cuenta corriente"
+        },
+        {
+          "id": "anulacion-recibos",
+          "label": "Anulación de Recibos",
+          "path": "/comprobantes/anulacion-recibos",
+          "icon": "bi-file-earmark-x",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Anular recibos emitidos"
+        },
+        {
+          "id": "recibos-mantenimiento",
+          "label": "Recibos de Mantenimiento",
+          "path": "/comprobantes/recibos-mantenimiento",
+          "icon": "bi-file-earmark-medical",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Emitir recibos de mantenimiento"
+        },
+        {
+          "id": "control-usuarios",
+          "label": "Control de Cobranza de Usuarios",
+          "path": "/comprobantes/control-usuarios",
+          "icon": "bi-people",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Control y marcación de cobranzas por usuario"
+        },
+        {
+          "id": "descuentos",
+          "label": "Descuentos",
+          "path": "/comprobantes/descuentos",
+          "icon": "bi-percent",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Gestión de descuentos"
         }
       ]
     },

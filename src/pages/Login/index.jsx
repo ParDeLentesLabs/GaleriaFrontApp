@@ -1,45 +1,45 @@
 ﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../../components/Spinner';
+import { authService } from '../../api/services';
 import '../../styles/pages/Login.css';
-import Test from './Test';
-
-const DEMO_EMAIL = 'demo@galeria.com';
-const DEMO_PASSWORD = 'Galeria123';
 
 function Login() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState(DEMO_EMAIL);
-  const [password, setPassword] = useState(DEMO_PASSWORD);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
 
-    if (email.trim() !== DEMO_EMAIL || password !== DEMO_PASSWORD) {
-      setErrorMessage('Credenciales incorrectas. Usa las credenciales de ejemplo para continuar.');
-      return;
-    }
-
     setIsLoading(true);
-    // Simular autenticación
-    setTimeout(() => {
-      // Guardar usuario con rol por defecto (Admin para maqueta)
-      const user = {
-        id: 1,
-        email: email,
-        nombre: 'Admin',
-        apellido: 'Demo',
-        role: 'Admin' // Rol por defecto en maqueta
-      };
-      localStorage.setItem('user', JSON.stringify(user));
-      localStorage.setItem('authToken', 'demo-token-' + Date.now());
+
+    try {
+      const response = await authService.login(email.trim(), password);
+
+      if (!response?.success) {
+        setErrorMessage('No se pudo iniciar sesión. Verifica tus credenciales.');
+        return;
+      }
+
+      if (rememberMe) {
+        localStorage.setItem('rememberedEmail', email.trim());
+      } else {
+        localStorage.removeItem('rememberedEmail');
+      }
+
       navigate('/seleccion-galeria');
-    }, 1500);
+    } catch (error) {
+      const backendMessage = error?.response?.data?.message;
+      setErrorMessage(backendMessage || 'Error al conectar con el servidor de autenticación.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

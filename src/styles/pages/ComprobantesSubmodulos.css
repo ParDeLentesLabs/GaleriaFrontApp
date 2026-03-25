@@ -1,0 +1,98 @@
+.comprobantes-submodule-container .card {
+  border: 1px solid #e6e9ef;
+}
+
+.comprobantes-submodule-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  align-items: end;
+}
+
+.comprobantes-submodule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.comprobantes-submodule-grid th,
+.comprobantes-submodule-grid td {
+  font-size: 0.86rem;
+  vertical-align: middle;
+}
+
+.comprobantes-side-panel {
+  border-left: 1px solid #e9edf3;
+  padding-left: 1rem;
+}
+
+.comprobantes-legacy-hint {
+  background: #f6f9ff;
+  border: 1px solid #d6e3ff;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  color: #13408a;
+  font-weight: 600;
+}
+
+.comprobantes-form-box {
+  border: 1px solid #e4e8ef;
+  border-radius: 10px;
+  padding: 1rem;
+  background: #fbfcfe;
+}
+
+.comprobantes-ratios-box {
+  border: 1px solid #dce3ef;
+  border-radius: 10px;
+  padding: 1rem;
+  background: #fff;
+}
+
+.comprobantes-ratios-box p {
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+  color: #0d2c66;
+}
+
+.egreso-user-search-modal .modal-dialog {
+  max-width: 760px;
+}
+
+.egreso-user-list {
+  max-height: 280px;
+  overflow: auto;
+  border: 1px solid #dbe2ee;
+  border-radius: 8px;
+}
+
+.egreso-user-list .table {
+  margin-bottom: 0;
+}
+
+.egreso-user-list .table tr {
+  cursor: pointer;
+}
+
+.egreso-user-list .table tr:hover {
+  background: #f2f7ff;
+}
+
+@media (max-width: 991.98px) {
+  .comprobantes-submodule-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .comprobantes-submodule-actions {
+    justify-content: flex-start;
+  }
+
+  .comprobantes-side-panel {
+    border-left: 0;
+    border-top: 1px solid #e9edf3;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    padding-left: 0;
+  }
+}

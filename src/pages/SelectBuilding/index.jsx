@@ -1,45 +1,84 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../../components/Spinner';
+import { authService } from '../../api/services';
+import { AuthContext } from '../../context/AuthContext';
 import userAvatar from '../../assets/images/user.jpg';
 import '../../styles/pages/SelectBuilding.css';
 
-// ─── Fuente de datos ───────────────────────────────────────────────────────────
-// Reemplazar esta función por una llamada real al API cuando esté disponible.
-// Ej: import { galeriasService } from '../../api/services';
-//     const data = await galeriasService.getAll();
-import galeriasData from '../../data/galerias.json';
-
-async function fetchGalerias() {
-  // Simula latencia de red; eliminar cuando se conecte el API real
-  return new Promise((resolve) => setTimeout(() => resolve(galeriasData), 900));
-}
-// ──────────────────────────────────────────────────────────────────────────────
-
 function SelectBuilding() {
   const navigate = useNavigate();
+  const authContext = useContext(AuthContext);
   const [galerias, setGalerias] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isNavigating, setIsNavigating] = useState(false);
+  const [userEmail, setUserEmail] = useState(localStorage.getItem('preAuthEmail') || '');
 
   useEffect(() => {
-    fetchGalerias()
-      .then((data) => setGalerias(data))
-      .catch(() => setError('No se pudo cargar la lista de galerías.'))
-      .finally(() => setIsLoading(false));
+    const loadEmpresas = async () => {
+      try {
+        const response = await authService.selectEmpresa();
+
+        if (!response?.success) {
+          setError('No se pudo cargar la lista de galerías.');
+          return;
+        }
+
+        const empresas = (response.empresasDisponibles || []).map((empresa) => ({
+          id: empresa.empresaId,
+          nombre: empresa.nombreComercial || empresa.razonSocial,
+          ubicacion: empresa.direccion || 'Sin dirección registrada',
+          ruc: empresa.ruc || 'Sin RUC',
+          telefono: empresa.telefono || 'Sin teléfono',
+          imagen: empresa.logo || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+          estado: 'activo',
+          source: empresa,
+        }));
+
+        setGalerias(empresas);
+        if (response.email) {
+          setUserEmail(response.email);
+          localStorage.setItem('preAuthEmail', response.email);
+        }
+      } catch {
+        setError('No se pudo cargar la lista de galerías. Inicia sesión nuevamente.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadEmpresas();
   }, []);
 
-  const handleSelectGaleria = (galeria) => {
-    localStorage.setItem('selectedGaleria', JSON.stringify(galeria));
+  const handleSelectGaleria = async (galeria) => {
     setIsNavigating(true);
-    setTimeout(() => navigate('/inicio'), 900);
+
+    try {
+      const response = await authService.confirmarEmpresa(galeria.id);
+
+      if (!response?.success) {
+        setError('No se pudo confirmar la galería seleccionada.');
+        return;
+      }
+
+      localStorage.setItem('selectedGaleria', JSON.stringify(galeria));
+      if (authContext?.selectGaleria) {
+        authContext.selectGaleria(galeria);
+      }
+      await authService.getCurrentUser();
+      navigate('/inicio');
+    } catch {
+      setError('No se pudo confirmar la galería seleccionada.');
+    } finally {
+      setIsNavigating(false);
+    }
   };
 
   const galeriaPrevia = JSON.parse(localStorage.getItem('selectedGaleria') || 'null');
 
   const handleLogout = () => {
-    localStorage.clear();
+    authService.logout();
     navigate('/');
   };
 
@@ -55,7 +94,7 @@ function SelectBuilding() {
       <nav className="sb-navbar">
         <span className="sb-navbar-title">Gestión Galería</span>
         <div className="sb-navbar-user">
-          <span className="sb-navbar-email">demo@galeria.com</span>
+          <span className="sb-navbar-email">{userEmail || 'Usuario'}</span>
           <img src={userAvatar} alt="Usuario" className="sb-navbar-avatar" />
           <button className="sb-navbar-logout" onClick={handleLogout}>
             <i className="bi bi-box-arrow-right me-1"></i>
@@ -132,11 +171,11 @@ function SelectBuilding() {
                       </p>
                       <p className="text-muted small mb-1">
                         <i className="bi bi-building me-1"></i>
-                        {galeria.pisos} pisos · {galeria.sotanos} sótano{galeria.sotanos !== 1 ? 's' : ''}
+                        RUC: {galeria.ruc}
                       </p>
                       <p className="text-muted small mb-0">
-                        <i className="bi bi-shop me-1"></i>
-                        {galeria.totalTiendas} tiendas
+                        <i className="bi bi-telephone me-1"></i>
+                        {galeria.telefono}
                       </p>
                     </div>
                   </div>

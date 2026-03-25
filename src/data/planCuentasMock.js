@@ -1,0 +1,23 @@
+// Mock de datos para Plan de Cuentas (según imagen)
+export const planCuentasMock = [
+  { codigo: 'E002', cuenta: 'AGUA', tc: 'E', descripcion: 'SEDAPAL', grupo: 'MANTENIMIENTO' },
+  { codigo: 'E001', cuenta: 'ALQUILERES', tc: 'E', descripcion: '', grupo: 'ALQUILER' },
+  { codigo: 'E-003', cuenta: 'ARBITRIOS', tc: 'E', descripcion: 'Arbitrios municipales', grupo: 'MANTENIMIENTO' },
+  { codigo: 'E003', cuenta: 'ARBITRIOS', tc: 'E', descripcion: 'Arbitrios municipales', grupo: 'MANTENIMIENTO' },
+  { codigo: 'AR', cuenta: 'ARBITRIOS', tc: 'E', descripcion: 'ARBITRIOS', grupo: 'ALQUILER' },
+  { codigo: 'E004', cuenta: 'ENERGIA ELECTRICA', tc: 'E', descripcion: '', grupo: 'MANTENIMIENTO' },
+  { codigo: 'V-G001', cuenta: 'GUAYABO', tc: 'S', descripcion: 'GASTOS GUAYABO', grupo: 'ALQUILER' },
+  { codigo: 'J-JA001', cuenta: 'JACINTO', tc: 'S', descripcion: '', grupo: 'ALQUILER' },
+  { codigo: 'YH001', cuenta: 'JASON', tc: 'S', descripcion: '', grupo: 'ALQUILER' },
+  { codigo: 'J001', cuenta: 'JAYER', tc: 'S', descripcion: '', grupo: 'ALQUILER' },
+  { codigo: 'JV001', cuenta: 'JOVANNA', tc: 'S', descripcion: '', grupo: 'ALQUILER' },
+  { codigo: 'J-0021', cuenta: 'JULIA', tc: 'S', descripcion: '', grupo: 'ALQUILER' },
+  { codigo: 'VA002', cuenta: 'MANTENIMIENTO', tc: 'S', descripcion: '', grupo: 'MANTENIMIENTO' },
+  { codigo: 'E006', cuenta: 'MANTENIMIENTO', tc: 'S', descripcion: '', grupo: 'MANTENIMIENTO' },
+  { codigo: 'PAR001', cuenta: 'PARINACOCHAS', tc: 'S', descripcion: '', grupo: 'MANTENIMIENTO' },
+  { codigo: 'E005', cuenta: 'SEGURIDAD', tc: 'S', descripcion: '', grupo: 'ALQUILER' },
+  { codigo: 'V-TACNA', cuenta: 'TACNA', tc: 'S', descripcion: 'LUZ.SERVICIOS TERRENO TACNA HUAYCUYO', grupo: 'MANTENIMIENTO' },
+  { codigo: 'VA-003', cuenta: 'V- Bancos', tc: 'S', descripcion: 'Pagos de prestamo bancario', grupo: 'ALQUILER' },
+  { codigo: 'V-BELGICA', cuenta: 'V-BELGICA', tc: 'S', descripcion: '', grupo: 'ALQUILER' },
+  { codigo: 'VA-002', cuenta: 'V-Cieneguilla', tc: 'S', descripcion: 'Cieneguilla sedapal', grupo: 'ALQUILER' },
+];

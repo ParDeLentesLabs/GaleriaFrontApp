@@ -8,11 +8,15 @@ import VerPadron from './pages/Mantenimiento/VerPadron';
 import Pisos from './pages/Mantenimiento/Pisos';
 import Accesos from './pages/Accesos';
 import Comprobantes from './pages/Comprobantes';
+import SubmoduloComprobante from './pages/Comprobantes/SubmoduloComprobante';
 import Reportes from './pages/Reportes';
 import Impuestos from './pages/Impuestos';
 import Formato from './pages/Formato';
 import NotFound from './pages/NotFound';
 import DashboardLayout from './layouts/DashboardLayout';
+import PlanCuentas from './pages/Mantenimiento/PlanCuentas';
+import EliminarRecibos from './pages/Mantenimiento/EliminarRecibos';
+import LecturaLuz from './pages/Mantenimiento/LecturaLuz';
 
 function App() {
   return (
@@ -33,9 +37,13 @@ function App() {
           <Route path="/mantenimiento/pisos" element={<Pisos />} />
           <Route path="/accesos" element={<Accesos />} />
           <Route path="/comprobantes" element={<Comprobantes />} />
+          <Route path="/comprobantes/:submoduloId" element={<SubmoduloComprobante />} />
           <Route path="/reportes" element={<Reportes />} />
           <Route path="/impuestos" element={<Impuestos />} />
           <Route path="/formato" element={<Formato />} />
+          <Route path="/mantenimiento/plan-cuentas" element={<PlanCuentas />} />
+          <Route path="/mantenimiento/eliminar-recibos" element={<EliminarRecibos />} />
+          <Route path="/mantenimiento/lectura-luz" element={<LecturaLuz />} />
         </Route>
 
         {/* Redirección temporal para enlaces anteriores */}

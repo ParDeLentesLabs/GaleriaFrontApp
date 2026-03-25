@@ -3,13 +3,17 @@ import { useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
 import padronTiendas from '../../data/padronTiendas.json';
 
+const PAGE_SIZE = 10;
+
 function PadronTiendas() {
   const navigate = useNavigate();
   const [busqueda, setBusqueda] = useState('');
+  const [filtro, setFiltro] = useState('');
   const [tiendasConRegistro, setTiendasConRegistro] = useState(false);
   const [mostrarCancelados, setMostrarCancelados] = useState(false);
+  const [page, setPage] = useState(1);
 
-  const rows = useMemo(() => {
+  const rowsFiltradas = useMemo(() => {
     const search = busqueda.trim().toLowerCase();
     return padronTiendas
       .filter((item) => {
@@ -19,19 +23,24 @@ function PadronTiendas() {
         if (tiendasConRegistro && !item.reg) {
           return false;
         }
-
+        if (filtro && String(item.tienda) !== filtro) {
+          return false;
+        }
         if (!search) {
           return true;
         }
-
         return [item.tienda, item.reg, item.inquilino, item.situacion]
           .some((field) => String(field).toLowerCase().includes(search));
       })
       .sort((a, b) => a.tienda.localeCompare(b.tienda));
-  }, [busqueda, tiendasConRegistro, mostrarCancelados]);
+  }, [busqueda, tiendasConRegistro, mostrarCancelados, filtro]);
+
+  // Paginación
+  const totalPages = Math.ceil(rowsFiltradas.length / PAGE_SIZE) || 1;
+  const paginatedRows = useMemo(() => rowsFiltradas.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), [rowsFiltradas, page]);
 
   const totals = useMemo(() => {
-    return rows.reduce(
+    return rowsFiltradas.reduce(
       (acc, item) => {
         acc.aCuenta += item.aCuenta || 0;
         acc.soles += item.soles || 0;
@@ -52,21 +61,35 @@ function PadronTiendas() {
         saldosR3Dolares: 0
       }
     );
-  }, [rows]);
+  }, [rowsFiltradas]);
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
     { label: 'Padron de Tiendas', path: '/mantenimiento/padron-tiendas' }
   ];
 
+  // Opciones del dropdown (mock: tiendas únicas)
+  const tiendaOptions = useMemo(() => {
+    const set = new Set(padronTiendas.map(t => t.tienda));
+    return Array.from(set);
+  }, []);
+
+  // Resetear página al filtrar
+  const handleSearchChange = (e) => {
+    setBusqueda(e.target.value);
+    setPage(1);
+  };
+  const handleFiltroChange = (e) => {
+    setFiltro(e.target.value);
+    setPage(1);
+  };
+
   return (
     <div className="container-fluid">
       <Breadcrumb items={breadcrumbItems} />
-
       {/* Barra de búsqueda y filtros */}
       <div className="card shadow-sm mb-4">
         <div className="card-body">
-          {/* Primera fila: Input, Dropdown y Botones Primarios */}
           <div className="row g-2 mb-3 align-items-center">
             <div className="col-auto">
               <input
@@ -74,15 +97,16 @@ function PadronTiendas() {
                 className="form-control"
                 placeholder="Buscar..."
                 value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
+                onChange={handleSearchChange}
                 style={{ width: '200px' }}
               />
             </div>
             <div className="col-auto">
-              <select className="form-select" style={{ width: '250px' }}>
+              <select className="form-select" style={{ width: '250px' }} value={filtro} onChange={handleFiltroChange}>
                 <option value="">Seleccionar...</option>
-                <option value="1">Opción 1</option>
-                <option value="2">Opción 2</option>
+                {tiendaOptions.map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
               </select>
             </div>
             <div className="col d-flex justify-content-end gap-2">
@@ -94,10 +118,11 @@ function PadronTiendas() {
               >
                 Ver Padron
               </button>
+              <button className="btn btn-outline-secondary px-4">Actualizar</button>
+              <button className="btn btn-outline-secondary px-4">Imprimir</button>
+              <button className="btn btn-outline-secondary px-4">EXCEL</button>
             </div>
           </div>
-
-          {/* Segunda fila: Checkboxes y Botones Secundarios */}
           <div className="row g-2 align-items-center">
             <div className="col-auto">
               <div className="form-check">
@@ -127,15 +152,9 @@ function PadronTiendas() {
                 </label>
               </div>
             </div>
-            <div className="col d-flex justify-content-end gap-2">
-              <button className="btn btn-outline-secondary px-4">Actualizar</button>
-              <button className="btn btn-outline-secondary px-4">Imprimir</button>
-              <button className="btn btn-outline-secondary px-4">EXCEL</button>
-            </div>
           </div>
         </div>
       </div>
-
       {/* Tabla de datos */}
       <div className="card shadow-sm">
         <div className="card-body p-0">
@@ -171,14 +190,14 @@ function PadronTiendas() {
                 </tr>
               </thead>
               <tbody>
-                {rows.length === 0 ? (
+                {paginatedRows.length === 0 ? (
                   <tr>
                     <td colSpan="19" className="text-center py-3">
                       No hay registros con los filtros seleccionados.
                     </td>
                   </tr>
                 ) : (
-                  rows.map((item) => (
+                  paginatedRows.map((item) => (
                     <tr key={`${item.tienda}-${item.reg}`}>
                       <td>{item.tienda}</td>
                       <td>{item.reg}</td>
@@ -218,31 +237,24 @@ function PadronTiendas() {
               </tfoot>
             </table>
           </div>
-
-          {/* Checkboxes inferiores */}
-          <div className="border-top p-3 bg-light">
-            <div className="row g-3">
-              <div className="col-md-4">
-                <div className="form-check">
-                  <input className="form-check-input" type="checkbox" id="muestraTiendasAntiguos" />
-                  <label className="form-check-label" htmlFor="muestraTiendasAntiguos">
-                    Muestra tiendas con registro antiguo
-                  </label>
-                </div>
-              </div>
-              <div className="col-md-4">
-                <div className="form-check">
-                  <input className="form-check-input" type="checkbox" id="mostrarR3Descendente" />
-                  <label className="form-check-label" htmlFor="mostrarR3Descendente">
-                    Mostrar R3 en forma Descendente
-                  </label>
-                </div>
-              </div>
-              <div className="col-md-4 d-flex justify-content-end gap-2">
-                <button className="btn btn-outline-secondary btn-sm">Actualizar</button>
-                <button className="btn btn-outline-secondary btn-sm">EXCEL</button>
-              </div>
-            </div>
+          {/* Paginación */}
+          <div className="d-flex justify-content-end align-items-center p-2 border-top bg-light">
+            <nav>
+              <ul className="pagination pagination-sm mb-0">
+                <li className={`page-item${page === 1 ? ' disabled' : ''}`}>
+                  <button className="page-link" onClick={() => setPage(page - 1)} disabled={page === 1}>&laquo;</button>
+                </li>
+                {Array.from({ length: totalPages }, (_, i) => (
+                  <li key={i + 1} className={`page-item${page === i + 1 ? ' active' : ''}`}>
+                    <button className="page-link" onClick={() => setPage(i + 1)}>{i + 1}</button>
+                  </li>
+                ))}
+                <li className={`page-item${page === totalPages ? ' disabled' : ''}`}>
+                  <button className="page-link" onClick={() => setPage(page + 1)} disabled={page === totalPages}>&raquo;</button>
+                </li>
+              </ul>
+            </nav>
+            <span className="ms-3 small text-muted">Página {page} de {totalPages}</span>
           </div>
         </div>
       </div>

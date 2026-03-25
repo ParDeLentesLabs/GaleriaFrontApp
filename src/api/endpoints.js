@@ -1,11 +1,10 @@
 // Endpoints de la API de Autenticación
 export const AUTH_ENDPOINTS = {
   LOGIN: '/api/auth/login',
-  LOGOUT: '/api/auth/logout',
-  REFRESH_TOKEN: '/api/auth/refresh',
-  GET_USER: '/api/auth/user',
-  VALIDATE_TOKEN: '/api/auth/validate',
-  GET_GALERIAS: '/api/auth/galerias',
+  SELECT_EMPRESA: '/api/auth/select-empresa',
+  CONFIRMAR_EMPRESA: '/api/auth/confirmar-empresa',
+  PROFILE: '/api/auth/profile',
+  VERIFY: '/api/auth/verify',
 };
 
 // Endpoints de la API de Pisos de Edificio
