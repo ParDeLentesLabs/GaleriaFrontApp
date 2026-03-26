@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import navigationConfig from '../data/navigationConfig.json';
+import { hasRoleAccess } from '../utils/roleUtils';
 
 /**
  * Hook para obtener menús dinámicos según el rol del usuario
@@ -11,11 +12,11 @@ export const useMenusByRole = (userRole) => {
     if (!userRole) return [];
 
     return navigationConfig.menus
-      .filter(menu => menu.roles.includes(userRole))
+      .filter(menu => hasRoleAccess(menu.roles, userRole))
       .map(menu => ({
         ...menu,
         submenus: menu.submenus
-          ? menu.submenus.filter(submenu => submenu.roles.includes(userRole))
+          ? menu.submenus.filter(submenu => hasRoleAccess(submenu.roles, userRole))
           : []
       }));
   }, [userRole]);
@@ -49,7 +50,7 @@ export const useNavigationConfig = () => {
 export const useHasMenuAccess = (userRole, menuId) => {
   return useMemo(() => {
     const menu = navigationConfig.menus.find(m => m.id === menuId);
-    return menu ? menu.roles.includes(userRole) : false;
+    return menu ? hasRoleAccess(menu.roles, userRole) : false;
   }, [userRole, menuId]);
 };
 

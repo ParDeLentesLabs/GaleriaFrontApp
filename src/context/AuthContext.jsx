@@ -103,8 +103,9 @@ export const AuthProvider = ({ children }) => {
    * @param {Object} userData - Nuevos datos del usuario
    */
   const updateUser = (userData) => {
-    const updatedUser = { ...user, ...userData };
+    const updatedUser = { ...(user || {}), ...userData };
     setUser(updatedUser);
+    setIsAuthenticated(true);
     localStorage.setItem('user', JSON.stringify(updatedUser));
   };
 

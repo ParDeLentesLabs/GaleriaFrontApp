@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import useMenusByRole from '../hooks/useMenusByRole';
+import { resolveEffectiveRole } from '../utils/roleUtils';
 import '../styles/components/Sidebar.css';
 
 function Sidebar({ onNavigate }) {
@@ -9,7 +10,7 @@ function Sidebar({ onNavigate }) {
   const navigate = useNavigate();
   const authContext = useContext(AuthContext);
   const user = authContext?.user;
-  const userRole = user?.role || 'Admin'; // Default a Admin para la maqueta
+  const userRole = resolveEffectiveRole(user);
 
   const galeria = JSON.parse(localStorage.getItem('selectedGaleria') || 'null');
   const menus = useMenusByRole(userRole);
@@ -48,7 +49,7 @@ function Sidebar({ onNavigate }) {
         <div className="sidebar-user-info">
           <div className="user-role-badge">
             <i className="bi bi-person-badge"></i>
-            <span className="role-text">{userRole}</span>
+            <span className="role-text">{userRole || 'Sin rol'}</span>
           </div>
         </div>
 

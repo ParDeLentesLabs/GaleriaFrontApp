@@ -2,12 +2,13 @@ import { useContext, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import navigationConfig from '../../data/navigationConfig.json';
+import { hasRoleAccess, resolveEffectiveRole } from '../../utils/roleUtils';
 import '../../styles/pages/Home.css';
 
 function Home() {
   const authContext = useContext(AuthContext);
   const user = authContext?.user;
-  const userRole = user?.role || 'Admin';
+  const userRole = resolveEffectiveRole(user);
   const navigate = useNavigate();
 
   // Obtener todos los submenus disponibles para el rol actual
@@ -16,11 +17,11 @@ function Home() {
     
     navigationConfig.menus.forEach(menu => {
       // Verificar si el menú está disponible para el rol
-      if (menu.roles.includes(userRole)) {
+      if (hasRoleAccess(menu.roles, userRole)) {
         // Agregar submenus disponibles
         if (menu.submenus && Array.isArray(menu.submenus)) {
           menu.submenus.forEach(submenu => {
-            if (submenu.roles.includes(userRole)) {
+            if (hasRoleAccess(submenu.roles, userRole)) {
               modules.push({
                 id: submenu.id,
                 label: submenu.label,

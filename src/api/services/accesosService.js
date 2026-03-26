@@ -1,219 +1,113 @@
-/**
- * Servicio de Accesos y Seguridad
- * Maneja gestión de roles, usuarios y permisos
- */
+import { accesosApi } from '../axios.config';
+import { ACCESOS_ENDPOINTS } from '../endpoints';
+
+const getApiData = (response) => response?.data?.data ?? [];
+
+const parseApiError = (error) => {
+  const message = error?.response?.data?.message;
+  const firstDetail = error?.response?.data?.errors?.[0];
+  return firstDetail || message || 'Error inesperado en módulo de accesos';
+};
 
 const accesosService = {
-  /**
-   * Obtener todos los roles
-   * @returns {Promise} Lista de roles
-   */
+  getGaleriasCatalogo: async () => {
+    try {
+      const response = await accesosApi.get('/api/tiendas');
+      return Array.isArray(response?.data) ? response.data : [];
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
   getRoles: async () => {
     try {
-      // Placeholder - cuando el backend esté listo:
-      // const response = await accesosApi.get('/roles');
-      // return response.data;
-      return Promise.resolve({});
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_ROLES);
+      return getApiData(response);
     } catch (error) {
-      throw error;
+      throw new Error(parseApiError(error));
     }
   },
 
-  /**
-   * Obtener un rol por ID
-   * @param {number} roleId - ID del rol
-   * @returns {Promise} Datos del rol
-   */
-  getRoleById: async (roleId) => {
-    try {
-      // const response = await accesosApi.get(`/roles/${roleId}`);
-      // return response.data;
-      return Promise.resolve({});
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Crear un nuevo rol
-   * @param {Object} roleData - Datos del rol (nombre, descripcion, modulos)
-   * @returns {Promise} Rol creado
-   */
-  createRole: async (roleData) => {
-    try {
-      // const response = await accesosApi.post('/roles', roleData);
-      // return response.data;
-      return Promise.resolve({ id: Date.now(), ...roleData });
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Actualizar un rol
-   * @param {number} roleId - ID del rol
-   * @param {Object} roleData - Nuevos datos del rol
-   * @returns {Promise} Rol actualizado
-   */
-  updateRole: async (roleId, roleData) => {
-    try {
-      // const response = await accesosApi.put(`/roles/${roleId}`, roleData);
-      // return response.data;
-      return Promise.resolve({ id: roleId, ...roleData });
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Eliminar un rol
-   * @param {number} roleId - ID del rol
-   * @returns {Promise} Resultado de la eliminación
-   */
-  deleteRole: async (roleId) => {
-    try {
-      // await accesosApi.delete(`/roles/${roleId}`);
-      return Promise.resolve({ success: true });
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Obtener todos los usuarios
-   * @returns {Promise} Lista de usuarios
-   */
   getUsuarios: async () => {
     try {
-      // const response = await accesosApi.get('/usuarios');
-      // return response.data;
-      return Promise.resolve({});
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_USUARIOS);
+      return getApiData(response);
     } catch (error) {
-      throw error;
+      throw new Error(parseApiError(error));
     }
   },
 
-  /**
-   * Obtener un usuario por ID
-   * @param {number} usuarioId - ID del usuario
-   * @returns {Promise} Datos del usuario
-   */
-  getUsuarioById: async (usuarioId) => {
-    try {
-      // const response = await accesosApi.get(`/usuarios/${usuarioId}`);
-      // return response.data;
-      return Promise.resolve({});
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Crear un nuevo usuario
-   * @param {Object} usuarioData - Datos del usuario (email, nombre, apellido, password, roles)
-   * @returns {Promise} Usuario creado
-   */
-  createUsuario: async (usuarioData) => {
-    try {
-      // const response = await accesosApi.post('/usuarios', usuarioData);
-      // return response.data;
-      return Promise.resolve({ id: Date.now(), ...usuarioData, activo: true });
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Actualizar un usuario
-   * @param {number} usuarioId - ID del usuario
-   * @param {Object} usuarioData - Nuevos datos del usuario
-   * @returns {Promise} Usuario actualizado
-   */
-  updateUsuario: async (usuarioId, usuarioData) => {
-    try {
-      // const response = await accesosApi.put(`/usuarios/${usuarioId}`, usuarioData);
-      // return response.data;
-      return Promise.resolve({ id: usuarioId, ...usuarioData });
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Eliminar un usuario
-   * @param {number} usuarioId - ID del usuario
-   * @returns {Promise} Resultado de la eliminación
-   */
-  deleteUsuario: async (usuarioId) => {
-    try {
-      // await accesosApi.delete(`/usuarios/${usuarioId}`);
-      return Promise.resolve({ success: true });
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Asignar rol a usuario
-   * @param {number} usuarioId - ID del usuario
-   * @param {number} roleId - ID del rol
-   * @returns {Promise} Resultado de la asignación
-   */
   asignarRolUsuario: async (usuarioId, roleId) => {
     try {
-      // const response = await accesosApi.post(`/usuarios/${usuarioId}/roles`, { roleId });
-      // return response.data;
-      return Promise.resolve({ success: true, usuarioId, roleId });
+      const response = await accesosApi.post(ACCESOS_ENDPOINTS.ASIGNAR_ROL_USUARIO(usuarioId, roleId));
+      return response.data;
     } catch (error) {
-      throw error;
+      throw new Error(parseApiError(error));
     }
   },
 
-  /**
-   * Remover rol de usuario
-   * @param {number} usuarioId - ID del usuario
-   * @param {number} roleId - ID del rol
-   * @returns {Promise} Resultado de la remoción
-   */
-  removerRolUsuario: async (usuarioId, roleId) => {
+  revocarRolUsuario: async (usuarioId, roleId) => {
     try {
-      // await accesosApi.delete(`/usuarios/${usuarioId}/roles/${roleId}`);
-      return Promise.resolve({ success: true });
+      const response = await accesosApi.delete(ACCESOS_ENDPOINTS.REVOCAR_ROL_USUARIO(usuarioId, roleId));
+      return response.data;
     } catch (error) {
-      throw error;
+      throw new Error(parseApiError(error));
     }
   },
 
-  /**
-   * Asignar módulo a rol
-   * @param {number} roleId - ID del rol
-   * @param {number} moduloId - ID del módulo
-   * @returns {Promise} Resultado de la asignación
-   */
-  asignarModuloRol: async (roleId, moduloId) => {
+  actualizarEstadoUsuario: async (usuarioId, estado) => {
     try {
-      // const response = await accesosApi.post(`/roles/${roleId}/modulos`, { moduloId });
-      // return response.data;
-      return Promise.resolve({ success: true, roleId, moduloId });
+      const response = await accesosApi.put(ACCESOS_ENDPOINTS.ACTUALIZAR_ESTADO_USUARIO(usuarioId), { estado });
+      return response.data;
     } catch (error) {
-      throw error;
+      throw new Error(parseApiError(error));
     }
   },
 
-  /**
-   * Remover módulo de rol
-   * @param {number} roleId - ID del rol
-   * @param {number} moduloId - ID del módulo
-   * @returns {Promise} Resultado de la remoción
-   */
-  removerModuloRol: async (roleId, moduloId) => {
+  getGaleriasUsuario: async (usuarioId) => {
     try {
-      // await accesosApi.delete(`/roles/${roleId}/modulos/${moduloId}`);
-      return Promise.resolve({ success: true });
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_GALERIAS_USUARIO(usuarioId));
+      return getApiData(response);
     } catch (error) {
-      throw error;
+      throw new Error(parseApiError(error));
     }
-  }
+  },
+
+  reemplazarGaleriasUsuario: async (usuarioId, empresaIds) => {
+    try {
+      const response = await accesosApi.put(ACCESOS_ENDPOINTS.REEMPLAZAR_GALERIAS_USUARIO(usuarioId), { empresaIds });
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  asignarGaleriaUsuario: async (usuarioId, empresaId) => {
+    try {
+      const response = await accesosApi.post(ACCESOS_ENDPOINTS.ASIGNAR_GALERIA_USUARIO(usuarioId, empresaId));
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  revocarGaleriaUsuario: async (usuarioId, empresaId) => {
+    try {
+      const response = await accesosApi.delete(ACCESOS_ENDPOINTS.REVOCAR_GALERIA_USUARIO(usuarioId, empresaId));
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  getAuditoria: async (filters = {}) => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_AUDITORIA, { params: filters });
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
 };
 
 export default accesosService;
