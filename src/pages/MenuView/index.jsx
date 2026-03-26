@@ -2,13 +2,14 @@ import { useContext, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import navigationConfig from '../../data/navigationConfig.json';
+import { hasRoleAccess, resolveEffectiveRole } from '../../utils/roleUtils';
 import '../Home/Home.css'; // Reutilizar estilos de tarjetas
 
 function MenuView() {
   const { menuId } = useParams();
   const authContext = useContext(AuthContext);
   const user = authContext?.user;
-  const userRole = user?.role || 'Admin';
+  const userRole = resolveEffectiveRole(user);
   const navigate = useNavigate();
 
   // Obtener el menú y sus submenús
@@ -21,7 +22,7 @@ function MenuView() {
 
     // Filtrar submenús por rol
     const submenus = menu.submenus
-      ? menu.submenus.filter(submenu => submenu.roles.includes(userRole))
+      ? menu.submenus.filter(submenu => hasRoleAccess(submenu.roles, userRole))
       : [];
 
     return {

@@ -300,6 +300,31 @@
     }
   ],
   "roleHierarchy": {
+    "SuperAdmin": {
+      "level": 6,
+      "description": "Administrador principal del sistema con acceso global",
+      "permissions": ["read", "write", "delete", "admin", "assign"]
+    },
+    "AdminGaleria": {
+      "level": 5,
+      "description": "Administrador operativo acotado por galerías asignadas",
+      "permissions": ["read", "write", "delete", "assign"]
+    },
+    "Moderador": {
+      "level": 4,
+      "description": "Gestiona usuarios y roles bajo restricciones",
+      "permissions": ["read", "write", "assign"]
+    },
+    "Analista": {
+      "level": 2,
+      "description": "Opera módulos funcionales sin configuración avanzada",
+      "permissions": ["read", "write"]
+    },
+    "Lector": {
+      "level": 1,
+      "description": "Acceso solo lectura en módulos permitidos",
+      "permissions": ["read"]
+    },
     "Admin": {
       "level": 5,
       "description": "Administrador general con acceso completo",

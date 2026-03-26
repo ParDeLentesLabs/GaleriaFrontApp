@@ -66,7 +66,10 @@ function SelectBuilding() {
       if (authContext?.selectGaleria) {
         authContext.selectGaleria(galeria);
       }
-      await authService.getCurrentUser();
+      const profileResponse = await authService.getCurrentUser();
+      if (profileResponse?.success && profileResponse?.data && authContext?.updateUser) {
+        authContext.updateUser(profileResponse.data);
+      }
       navigate('/inicio');
     } catch {
       setError('No se pudo confirmar la galería seleccionada.');

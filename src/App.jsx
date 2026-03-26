@@ -17,6 +17,7 @@ import DashboardLayout from './layouts/DashboardLayout';
 import PlanCuentas from './pages/Mantenimiento/PlanCuentas';
 import EliminarRecibos from './pages/Mantenimiento/EliminarRecibos';
 import LecturaLuz from './pages/Mantenimiento/LecturaLuz';
+import { RequireSelectedGaleria, RequireToken } from './components/RouteGuards';
 
 function App() {
   return (
@@ -26,24 +27,28 @@ function App() {
         <Route path="/" element={<Login />} />
         
         {/* Seleccionar galería */}
-        <Route path="/seleccion-galeria" element={<SelectBuilding />} />
+        <Route element={<RequireToken />}>
+          <Route path="/seleccion-galeria" element={<SelectBuilding />} />
+        </Route>
 
         {/* Layout con sidebar para TODOS los módulos incluyendo Home */}
-        <Route element={<DashboardLayout />}>
-          <Route path="/inicio" element={<Home />} />
-          <Route path="/mantenimiento" element={<Mantenimiento />} />
-          <Route path="/mantenimiento/padron-tiendas" element={<PadronTiendas />} />
-          <Route path="/mantenimiento/padron-tiendas/ver-padron" element={<VerPadron />} />
-          <Route path="/mantenimiento/pisos" element={<Pisos />} />
-          <Route path="/accesos" element={<Accesos />} />
-          <Route path="/comprobantes" element={<Comprobantes />} />
-          <Route path="/comprobantes/:submoduloId" element={<SubmoduloComprobante />} />
-          <Route path="/reportes" element={<Reportes />} />
-          <Route path="/impuestos" element={<Impuestos />} />
-          <Route path="/formato" element={<Formato />} />
-          <Route path="/mantenimiento/plan-cuentas" element={<PlanCuentas />} />
-          <Route path="/mantenimiento/eliminar-recibos" element={<EliminarRecibos />} />
-          <Route path="/mantenimiento/lectura-luz" element={<LecturaLuz />} />
+        <Route element={<RequireSelectedGaleria />}>
+          <Route element={<DashboardLayout />}>
+            <Route path="/inicio" element={<Home />} />
+            <Route path="/mantenimiento" element={<Mantenimiento />} />
+            <Route path="/mantenimiento/padron-tiendas" element={<PadronTiendas />} />
+            <Route path="/mantenimiento/padron-tiendas/ver-padron" element={<VerPadron />} />
+            <Route path="/mantenimiento/pisos" element={<Pisos />} />
+            <Route path="/accesos" element={<Accesos />} />
+            <Route path="/comprobantes" element={<Comprobantes />} />
+            <Route path="/comprobantes/:submoduloId" element={<SubmoduloComprobante />} />
+            <Route path="/reportes" element={<Reportes />} />
+            <Route path="/impuestos" element={<Impuestos />} />
+            <Route path="/formato" element={<Formato />} />
+            <Route path="/mantenimiento/plan-cuentas" element={<PlanCuentas />} />
+            <Route path="/mantenimiento/eliminar-recibos" element={<EliminarRecibos />} />
+            <Route path="/mantenimiento/lectura-luz" element={<LecturaLuz />} />
+          </Route>
         </Route>
 
         {/* Redirección temporal para enlaces anteriores */}
