@@ -38,6 +38,7 @@ src/
 │   └── ModalAgregarTienda.jsx
 │
 ├── pages/                  # 📄 Páginas de la aplicación
+│   ├── Accesos/
 │   ├── Home/
 │   ├── Login/
 │   ├── SelectBuilding/
@@ -46,13 +47,22 @@ src/
 │   ├── Reportes/
 │   ├── Impuestos/
 │   ├── Formato/
-│   └── NotFound/
+│   ├── NotFound/
+│   └── Test/
 │
 ├── layouts/                # 🏗️ Layouts (estructura de páginas)
 │   └── DashboardLayout.jsx
 │
 └── assets/                 # 🎨 Recursos estáticos
 ```
+
+## 📐 Convención para pages
+
+- Cada página debe vivir en su propia carpeta bajo `src/pages/<NombrePagina>/`.
+- El componente principal de ruta debe ser `index.jsx`.
+- Las importaciones en `App.jsx` deben apuntar a la carpeta, por ejemplo: `import Accesos from './pages/Accesos';`.
+- Evitar nuevos archivos sueltos directamente dentro de `src/pages/`.
+- Si una página crece, colocar sus componentes internos dentro de su misma carpeta.
 
 ## 📦 Librerías Instaladas
 

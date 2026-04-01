@@ -1,43 +1,30 @@
 import { useContext, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
-import navigationConfig from '../../data/navigationConfig.json';
-import { hasRoleAccess, resolveEffectiveRole } from '../../utils/roleUtils';
+import { resolveEffectiveRole } from '../../utils/roleUtils';
+import useMenusByRole from '../../hooks/useMenusByRole';
 import '../../styles/pages/Home.css';
 
 function Home() {
   const authContext = useContext(AuthContext);
   const user = authContext?.user;
   const userRole = resolveEffectiveRole(user);
+  const menus = useMenusByRole(userRole, user?.menu || []);
   const navigate = useNavigate();
 
-  // Obtener todos los submenus disponibles para el rol actual
+  // Obtener todos los submenus disponibles por rol + backend menu
   const availableModules = useMemo(() => {
-    const modules = [];
-    
-    navigationConfig.menus.forEach(menu => {
-      // Verificar si el menú está disponible para el rol
-      if (hasRoleAccess(menu.roles, userRole)) {
-        // Agregar submenus disponibles
-        if (menu.submenus && Array.isArray(menu.submenus)) {
-          menu.submenus.forEach(submenu => {
-            if (hasRoleAccess(submenu.roles, userRole)) {
-              modules.push({
-                id: submenu.id,
-                label: submenu.label,
-                path: submenu.path,
-                icon: submenu.icon,
-                description: submenu.description,
-                menuParent: menu.label
-              });
-            }
-          });
-        }
-      }
-    });
-    
-    return modules;
-  }, [userRole]);
+    return menus.flatMap((menu) =>
+      (menu.submenus || []).map((submenu) => ({
+        id: submenu.id,
+        label: submenu.label,
+        path: submenu.path,
+        icon: submenu.icon,
+        description: submenu.description,
+        menuParent: menu.label,
+      }))
+    );
+  }, [menus]);
 
   const handleModuleClick = (path) => {
     navigate(path);

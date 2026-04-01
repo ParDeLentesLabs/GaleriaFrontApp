@@ -28,10 +28,46 @@ const accesosService = {
     }
   },
 
+  getModulosCatalogo: async () => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_MODULOS_CATALOGO);
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  getModulosPorRol: async (rolId) => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_MODULOS_ROL(rolId));
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  reemplazarModulosRol: async (rolId, moduloIds) => {
+    try {
+      const response = await accesosApi.put(ACCESOS_ENDPOINTS.REEMPLAZAR_MODULOS_ROL(rolId), { moduloIds });
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
   getUsuarios: async () => {
     try {
       const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_USUARIOS);
       return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  crearUsuario: async (payload) => {
+    try {
+      const response = await accesosApi.post(ACCESOS_ENDPOINTS.CREATE_USUARIO, payload);
+      return response.data;
     } catch (error) {
       throw new Error(parseApiError(error));
     }

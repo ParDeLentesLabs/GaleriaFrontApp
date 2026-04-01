@@ -1,25 +1,19 @@
 import { useMemo } from 'react';
 import navigationConfig from '../data/navigationConfig.json';
 import { hasRoleAccess } from '../utils/roleUtils';
+import { filterNavigationByRoleAndBackendMenu } from '../utils/menuVisibility';
 
 /**
  * Hook para obtener menús dinámicos según el rol del usuario
  * @param {string} userRole - Rol actual del usuario
  * @returns {Array} Menús filtrados según el rol
  */
-export const useMenusByRole = (userRole) => {
+export const useMenusByRole = (userRole, backendMenu = []) => {
   return useMemo(() => {
     if (!userRole) return [];
 
-    return navigationConfig.menus
-      .filter(menu => hasRoleAccess(menu.roles, userRole))
-      .map(menu => ({
-        ...menu,
-        submenus: menu.submenus
-          ? menu.submenus.filter(submenu => hasRoleAccess(submenu.roles, userRole))
-          : []
-      }));
-  }, [userRole]);
+    return filterNavigationByRoleAndBackendMenu(navigationConfig.menus, userRole, backendMenu);
+  }, [userRole, backendMenu]);
 };
 
 /**

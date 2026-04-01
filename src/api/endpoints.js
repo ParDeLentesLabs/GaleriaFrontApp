@@ -43,6 +43,10 @@ export const MANTENIMIENTO_ENDPOINTS = {
   CREATE_PADRON: '/api/padron',
   UPDATE_PADRON: (id) => `/api/padron/${id}`,
   DELETE_PADRON: (id) => `/api/padron/${id}`,
+
+  // Situación actual
+  GET_SITUACION_ACTUAL: '/api/situacion-actual',
+  GET_SITUACION_ACTUAL_BY_TIENDA: (tienda) => `/api/situacion-actual/tienda/${tienda}`,
   
   // Trabajos de mantenimiento
   GET_TRABAJOS: '/api/trabajos',
@@ -72,9 +76,13 @@ export const CORE_ENDPOINTS = {
 export const ACCESOS_ENDPOINTS = {
   // Roles
   GET_ROLES: '/api/accesos/roles',
+  GET_MODULOS_CATALOGO: '/api/accesos/modulos/catalogo',
+  GET_MODULOS_ROL: (rolId) => `/api/accesos/roles/${rolId}/modulos`,
+  REEMPLAZAR_MODULOS_ROL: (rolId) => `/api/accesos/roles/${rolId}/modulos`,
   
   // Usuarios
   GET_USUARIOS: '/api/accesos/usuarios',
+  CREATE_USUARIO: '/api/accesos/usuarios',
   ACTUALIZAR_ESTADO_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/estado`,
 
   // Asignaciones

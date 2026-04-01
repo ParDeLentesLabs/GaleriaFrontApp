@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
 import ModalAgregarTienda from '../../components/ModalAgregarTienda';
-import verPadronData from '../../data/verPadron.json';
+import { mantenimientoService } from '../../api/services';
+import '../../styles/pages/VerPadron.css';
 
 function VerPadron() {
   const navigate = useNavigate();
@@ -10,17 +11,63 @@ function VerPadron() {
   const [tiendasInactivas, setTiendasInactivas] = useState(false);
   const [soloMostrarActuales, setSoloMostrarActuales] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [rows, setRows] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchData = async () => {
+      setIsLoading(true);
+      setLoadError('');
+      try {
+        const data = await mantenimientoService.getPadron();
+        const mapped = (data || []).map((item) => ({
+          reg: item.reg,
+          tienda: item.puesto,
+          piso: item.piso || '',
+          inquilino: item.nombre,
+          situacion: item.situacion || '',
+          ruc: item.ruc || '',
+          dni: item.dni || '',
+          representante: item.representanteLegal || '',
+          telefono: item.telefono || '',
+          alquileres: item.cancelaAlquiler || '',
+          mantenimiento: item.cancelaMantenimiento || '',
+          upe: item.upe || '',
+          activo: item.activo,
+        }));
+        if (isMounted) {
+          setRows(mapped);
+        }
+      } catch (error) {
+        if (isMounted) {
+          setLoadError('No se pudo cargar el padron.');
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchData();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const filteredRows = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return verPadronData.filter((item) => {
-      if (!tiendasInactivas && item.situacion.toUpperCase() === 'INACTIVO') return false;
+    return rows.filter((item) => {
+      if (!tiendasInactivas && !item.activo) return false;
       if (soloMostrarActuales && item.situacion.toUpperCase() !== 'ACTUAL') return false;
       if (!q) return true;
       return [item.reg, item.tienda, item.inquilino, item.situacion, item.ruc, item.dni]
         .some((value) => String(value).toLowerCase().includes(q));
     });
-  }, [busqueda, tiendasInactivas, soloMostrarActuales]);
+  }, [busqueda, tiendasInactivas, soloMostrarActuales, rows]);
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -29,7 +76,7 @@ function VerPadron() {
   ];
 
   return (
-    <div className="container-fluid">
+    <div className="container-fluid ver-padron-page">
       <Breadcrumb items={breadcrumbItems} />
 
       {/* Barra de controles */}
@@ -84,7 +131,7 @@ function VerPadron() {
           </div>
 
           {/* Botones de acción */}
-          <div className="d-flex gap-2 flex-wrap">
+          <div className="d-flex gap-2 flex-wrap ver-padron-actions">
             <button className="btn btn-primary">Eliminar</button>
             <button className="btn btn-primary">Modificar</button>
             <button className="btn btn-primary" onClick={() => setShowModal(true)}>Agregar</button>
@@ -99,7 +146,7 @@ function VerPadron() {
       <div className="card shadow-sm">
         <div className="card-body p-0">
           <div className="table-responsive">
-            <table className="table table-bordered table-sm mb-0" style={{ fontSize: '10px' }}>
+            <table className="table table-bordered table-sm mb-0 ver-padron-table" style={{ fontSize: '10px' }}>
               <thead className="table-light" style={{ fontSize: '10px' }}>
                 <tr>
                   <th>Reg.</th>
@@ -117,7 +164,19 @@ function VerPadron() {
                 </tr>
               </thead>
               <tbody>
-                {filteredRows.length === 0 ? (
+                {isLoading ? (
+                  <tr>
+                    <td colSpan="12" className="text-center py-3">
+                      Cargando registros...
+                    </td>
+                  </tr>
+                ) : loadError ? (
+                  <tr>
+                    <td colSpan="12" className="text-center py-3 text-danger">
+                      {loadError}
+                    </td>
+                  </tr>
+                ) : filteredRows.length === 0 ? (
                   <tr>
                     <td colSpan="12" className="text-center py-3">
                       No hay registros para mostrar.

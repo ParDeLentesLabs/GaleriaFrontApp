@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Default backend for local frontend development when no .env variables are provided.
-const DEFAULT_API_BASE_URL = 'http://38.250.161.89:5091';
+const DEFAULT_API_BASE_URL = 'http://localhost:5094';
 
 // Configuración base de Axios
 const createApiInstance = (baseURL) => {
