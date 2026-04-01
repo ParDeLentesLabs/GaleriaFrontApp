@@ -2,8 +2,6 @@ import { useState, useEffect, useContext } from 'react';
 import Breadcrumb from '../../components/Breadcrumb';
 import { AuthContext } from '../../context/AuthContext';
 import { pisosEdificioService } from '../../api/services';
-import useApi from '../../hooks/useApi';
-import pisosData from '../../data/pisos.json';
 import '../../styles/pages/Pisos.css';
 
 function Pisos() {
@@ -33,6 +31,7 @@ function Pisos() {
   const [rangoConfig, setRangoConfig] = useState({
     pisoMinimo: 0,
     pisoMaximo: 5,
+    incluirPlantaBaja: false,
   });
 
   // Estado para editar piso
@@ -51,6 +50,19 @@ function Pisos() {
     nombre: '',
     descripcion: '',
   });
+
+  // Estado para modal de detalle
+  const [showViewModal, setShowViewModal] = useState(false);
+  const [pisoToView, setPisoToView] = useState(null);
+
+  const getApiErrorMessage = (err, fallback) => {
+    const apiMessage = err?.response?.data?.message;
+    if (apiMessage) {
+      return apiMessage;
+    }
+
+    return fallback + (err?.message ? `: ${err.message}` : '');
+  };
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -73,27 +85,11 @@ function Pisos() {
     setLoading(true);
     setError(null);
     try {
-      // Primero intentar cargar desde localStorage (cambios guardados)
-      const pisosGuardados = localStorage.getItem(`pisos_${selectedGaleria.id}`);
-      if (pisosGuardados) {
-        setPisos(JSON.parse(pisosGuardados));
-        console.log(`Pisos cargados desde localStorage para galería ${selectedGaleria.id}:`, JSON.parse(pisosGuardados));
-      } else {
-        // Si no hay datos guardados, cargar desde el JSON (datos iniciales)
-        // Cuando el backend esté listo, descomentar:
-        // const data = await pisosEdificioService.getPisosByGaleria(selectedGaleria.id);
-        // setPisos(data);
-        
-        // Por ahora, cargar desde JSON local
-        const pisosIniciales = pisosData.filter(p => p.galeriaId === selectedGaleria.id || selectedGaleria.id === 1);
-        setPisos(pisosIniciales);
-        // Guardar en localStorage para futuras cargas
-        localStorage.setItem(`pisos_${selectedGaleria.id}`, JSON.stringify(pisosIniciales));
-        console.log(`Pisos cargados desde JSON para galería ${selectedGaleria.id}:`, pisosIniciales);
-      }
+      const data = await pisosEdificioService.getPisosByGaleria(selectedGaleria.id);
+      setPisos(data);
     } catch (err) {
       console.error('Error en cargarPisos:', err);
-      setError('Error al cargar los pisos: ' + (err.message || 'Error desconocido'));
+      setError(getApiErrorMessage(err, 'Error al cargar los pisos'));
     } finally {
       setLoading(false);
     }
@@ -102,12 +98,16 @@ function Pisos() {
   /**
    * Generar pisos basado en el rango (mínimo a máximo)
    */
-  const generarPisos = (minimo, maximo) => {
+  const generarPisos = (minimo, maximo, incluirPlantaBaja) => {
     const nuevosPisos = [];
     // Obtener el ID máximo actual para asignar IDs secuenciales
     const maxId = pisos.length > 0 ? Math.max(...pisos.map(p => typeof p.id === 'number' ? p.id : parseInt(p.id) || 0)) : 0;
     
     for (let i = minimo; i <= maximo; i++) {
+      if (!incluirPlantaBaja && i === 0) {
+        continue;
+      }
+
       nuevosPisos.push({
         id: maxId + i - minimo + 1,
         numero: i,
@@ -144,6 +144,14 @@ function Pisos() {
     }));
   };
 
+  const handleRangoCheckboxChange = (e) => {
+    const { name, checked } = e.target;
+    setRangoConfig(prev => ({
+      ...prev,
+      [name]: checked
+    }));
+  };
+
   /**
    * Crear pisos en lote
    */
@@ -157,7 +165,7 @@ function Pisos() {
     setError(null);
     
     try {
-      const nuevosPisos = generarPisos(rangoConfig.pisoMinimo, rangoConfig.pisoMaximo);
+      const nuevosPisos = generarPisos(rangoConfig.pisoMinimo, rangoConfig.pisoMaximo, rangoConfig.incluirPlantaBaja);
       
       // Validar que no haya conflictos con pisos existentes
       const pisosExistentes = pisos.map(p => p.numero);
@@ -171,24 +179,20 @@ function Pisos() {
         return;
       }
 
-      // Cuando el backend esté listo:
-      // await pisosEdificioService.batchCreatePisos({
-      //   pisoMinimo: rangoConfig.pisoMinimo,
-      //   pisoMaximo: rangoConfig.pisoMaximo,
-      //   galeriaId: selectedGaleria.id
-      // });
+      await pisosEdificioService.batchCreatePisos({
+        pisoMinimo: rangoConfig.pisoMinimo,
+        pisoMaximo: rangoConfig.pisoMaximo,
+        galeriaId: selectedGaleria.id,
+        incluirPlantaBaja: rangoConfig.incluirPlantaBaja
+      });
 
-      // OPCIÓN A: Combinar con los existentes (no reemplazar)
-      const pisosCombinados = [...pisos, ...nuevosPisos];
-      
-      setPisos(pisosCombinados);
-      localStorage.setItem(`pisos_${selectedGaleria.id}`, JSON.stringify(pisosCombinados));
+      await cargarPisos();
       setShowCrearRango(false);
-      setRangoConfig({ pisoMinimo: 0, pisoMaximo: 5 }); // Reset del formulario
-      setSuccessMessage(`${nuevosPisos.length} pisos han sido agregados exitosamente. Total: ${pisosCombinados.length} pisos`);
+      setRangoConfig({ pisoMinimo: 0, pisoMaximo: 5, incluirPlantaBaja: false }); // Reset del formulario
+      setSuccessMessage(`Se creo el rango de pisos (${rangoConfig.pisoMinimo} a ${rangoConfig.pisoMaximo}).`);
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {
-      setError('Error al crear pisos: ' + (err.message || 'Error desconocido'));
+      setError(getApiErrorMessage(err, 'Error al crear pisos'));
     } finally {
       setLoading(false);
     }
@@ -219,24 +223,28 @@ function Pisos() {
       return;
     }
 
+    if (pisoNumeroEnUso(editingData.numero, editingId)) {
+      setError(`Ya existe un piso con el número ${editingData.numero}.`);
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
     try {
-      // Cuando el backend esté listo:
-      // await pisosEdificioService.updatePiso(editingId, editingData);
+      await pisosEdificioService.updatePiso(editingId, {
+        numero: editingData.numero,
+        nombre: editingData.nombre,
+        descripcion: editingData.descripcion,
+        activo: editingData.activo,
+      });
 
-      const pisoActualizado = pisos.map(p => 
-        p.id === editingId ? editingData : p
-      );
-      
-      setPisos(pisoActualizado);
-      localStorage.setItem(`pisos_${selectedGaleria.id}`, JSON.stringify(pisoActualizado));
+      await cargarPisos();
       setSuccessMessage('Piso actualizado exitosamente');
       setTimeout(() => setSuccessMessage(''), 3000);
       cancelarEdicion();
     } catch (err) {
-      setError('Error al actualizar el piso: ' + (err.message || 'Error desconocido'));
+      setError(getApiErrorMessage(err, 'Error al actualizar el piso'));
     } finally {
       setLoading(false);
     }
@@ -249,6 +257,16 @@ function Pisos() {
     setPisoToDelete(pisos.find(p => p.id === id));
     setDeleteConfirmText('');
     setShowDeleteModal(true);
+  };
+
+  const handleVerDetalle = (piso) => {
+    setPisoToView(piso);
+    setShowViewModal(true);
+  };
+
+  const cerrarDetalle = () => {
+    setShowViewModal(false);
+    setPisoToView(null);
   };
 
   /**
@@ -264,19 +282,16 @@ function Pisos() {
     setError(null);
 
     try {
-      // Cuando el backend esté listo:
-      // await pisosEdificioService.deletePiso(pisoToDelete.id);
+      await pisosEdificioService.deletePiso(pisoToDelete.id);
 
-      const pisosFiltrados = pisos.filter(p => p.id !== pisoToDelete.id);
-      setPisos(pisosFiltrados);
-      localStorage.setItem(`pisos_${selectedGaleria.id}`, JSON.stringify(pisosFiltrados));
+      await cargarPisos();
       setSuccessMessage('Piso eliminado exitosamente');
       setTimeout(() => setSuccessMessage(''), 3000);
       setShowDeleteModal(false);
       setDeleteConfirmText('');
       setPisoToDelete(null);
     } catch (err) {
-      setError('Error al eliminar el piso: ' + (err.message || 'Error desconocido'));
+      setError(getApiErrorMessage(err, 'Error al eliminar el piso'));
     } finally {
       setLoading(false);
     }
@@ -330,6 +345,10 @@ function Pisos() {
     return pisos.some(p => p.numero === parseInt(numero));
   };
 
+  const pisoNumeroEnUso = (numero, excludeId) => {
+    return pisos.some(p => p.numero === parseInt(numero) && p.id !== excludeId);
+  };
+
   /**
    * Confirmar adición de nuevo piso
    */
@@ -367,11 +386,14 @@ function Pisos() {
         descripcion: newPisoForm.descripcion || '',
       };
 
-      // Cuando el backend esté listo:
-      // await pisosEdificioService.createPiso(nuevoPiso);
+      await pisosEdificioService.createPiso({
+        numero: nuevoPiso.numero,
+        nombre: nuevoPiso.nombre,
+        descripcion: nuevoPiso.descripcion,
+        activo: nuevoPiso.activo,
+      });
 
-      setPisos([...pisos, nuevoPiso]);
-      localStorage.setItem(`pisos_${selectedGaleria.id}`, JSON.stringify([...pisos, nuevoPiso]));
+      await cargarPisos();
       setSuccessMessage('Piso agregado exitosamente');
       setTimeout(() => setSuccessMessage(''), 3000);
       setShowAddPisoModal(false);
@@ -382,7 +404,7 @@ function Pisos() {
       });
       setError(null);
     } catch (err) {
-      setError('Error al agregar el piso: ' + (err.message || 'Error desconocido'));
+      setError(getApiErrorMessage(err, 'Error al agregar el piso'));
     } finally {
       setLoading(false);
     }
@@ -411,12 +433,20 @@ function Pisos() {
   /**
    * Toggle de estado activo/inactivo
    */
-  const handleToggleActivo = (id) => {
-    const pisoActualizado = pisos.map(p => 
-      p.id === id ? { ...p, activo: !p.activo } : p
-    );
-    setPisos(pisoActualizado);
-    localStorage.setItem(`pisos_${selectedGaleria.id}`, JSON.stringify(pisoActualizado));
+  const handleToggleActivo = async (id) => {
+    const pisoActualizado = pisos.find(p => p.id === id);
+    if (!pisoActualizado) {
+      return;
+    }
+
+    await pisosEdificioService.updatePiso(id, {
+      numero: pisoActualizado.numero,
+      nombre: pisoActualizado.nombre,
+      descripcion: pisoActualizado.descripcion,
+      activo: !pisoActualizado.activo,
+    });
+
+    await cargarPisos();
   };
 
   if (!selectedGaleria) {
@@ -453,7 +483,7 @@ function Pisos() {
   }
 
   return (
-    <div className="container-fluid">
+    <div className="container-fluid pisos-container">
       <Breadcrumb items={breadcrumbItems} />
 
       {/* Mostrar mensajes de error */}
@@ -484,7 +514,7 @@ function Pisos() {
       {/* Botones de control */}
       <div className="card shadow-sm mb-4">
         <div className="card-body">
-          <div className="row g-2 align-items-center">
+          <div className="row g-2 align-items-center pisos-actions-row">
             <div className="col-auto">
               <button
                 className="btn btn-primary"
@@ -556,18 +586,33 @@ function Pisos() {
                   Números positivos = Pisos (1, 2, 3...)
                 </small>
               </div>
+              <div className="col-md-3">
+                <label className="form-label fw-bold">Crear Planta Baja (0)</label>
+                <div className="form-check mt-2">
+                  <input
+                    className="form-check-input"
+                    type="checkbox"
+                    id="incluirPlantaBaja"
+                    name="incluirPlantaBaja"
+                    checked={rangoConfig.incluirPlantaBaja}
+                    onChange={handleRangoCheckboxChange}
+                    disabled={loading}
+                  />
+                  <label className="form-check-label" htmlFor="incluirPlantaBaja">
+                    Incluir piso 0
+                  </label>
+                </div>
+              </div>
               <div className="col-md-6">
                 <div className="alert alert-info mb-0">
-                  <strong>Resumen:</strong> Se crearán {rangoConfig.pisoMaximo - rangoConfig.pisoMinimo + 1} pisos:
+                  <strong>Resumen:</strong> Se crearán {generarPisos(rangoConfig.pisoMinimo, rangoConfig.pisoMaximo, rangoConfig.incluirPlantaBaja).length} pisos:
                   <br />
-                  {Array.from(
-                    { length: rangoConfig.pisoMaximo - rangoConfig.pisoMinimo + 1 },
-                    (_, i) => rangoConfig.pisoMinimo + i
-                  ).map((num, idx) => (
-                    <span key={idx}>
-                      {formatearNombrePiso(num)}{idx < rangoConfig.pisoMaximo - rangoConfig.pisoMinimo ? ', ' : ''}
-                    </span>
-                  ))}
+                  {generarPisos(rangoConfig.pisoMinimo, rangoConfig.pisoMaximo, rangoConfig.incluirPlantaBaja)
+                    .map((piso, idx, arr) => (
+                      <span key={piso.numero}>
+                        {formatearNombrePiso(piso.numero)}{idx < arr.length - 1 ? ', ' : ''}
+                      </span>
+                    ))}
                 </div>
               </div>
             </div>
@@ -627,7 +672,7 @@ function Pisos() {
           )}
 
           {!loading && pisos.length > 0 && (
-            <div className="table-responsive">
+            <div className="table-responsive pisos-table-responsive">
               <table className="table table-hover mb-0">
                 <thead className="table-light">
                   <tr>
@@ -648,12 +693,9 @@ function Pisos() {
                               type="number"
                               className="form-control form-control-sm"
                               value={editingData.numero}
-                              onChange={(e) => setEditingData({
-                                ...editingData,
-                                numero: parseInt(e.target.value) || 0
-                              })}
-                              disabled={loading}
+                              disabled={true}
                             />
+                            <small className="text-muted d-block mt-1">El número no se edita.</small>
                           </td>
                           <td>
                             <input
@@ -743,12 +785,12 @@ function Pisos() {
                               <i className="bi bi-pencil"></i>
                             </button>
                             <button
-                              className="btn btn-sm btn-warning me-2"
-                              onClick={() => handleToggleActivo(piso.id)}
+                              className="btn btn-sm btn-outline-info me-2"
+                              onClick={() => handleVerDetalle(piso)}
                               disabled={loading}
-                              title={piso.activo ? 'Desactivar' : 'Activar'}
+                              title="Ver detalles"
                             >
-                              <i className={`bi bi-${piso.activo ? 'eye-slash' : 'eye'}`}></i>
+                              <i className="bi bi-eye"></i>
                             </button>
                             <button
                               className="btn btn-sm btn-danger"
@@ -964,6 +1006,47 @@ function Pisos() {
                       Agregar Piso
                     </>
                   )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showViewModal && pisoToView && (
+        <div className="modal fade show d-block" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }} role="dialog">
+          <div className="modal-dialog modal-dialog-centered" role="document">
+            <div className="modal-content">
+              <div className="modal-header bg-info bg-opacity-10">
+                <h5 className="modal-title">
+                  <i className="bi bi-eye me-2"></i>
+                  Detalle del piso
+                </h5>
+                <button type="button" className="btn-close" onClick={cerrarDetalle}></button>
+              </div>
+              <div className="modal-body">
+                <div className="row g-3">
+                  <div className="col-6">
+                    <small className="text-muted">Numero</small>
+                    <div className="fw-semibold">{pisoToView.numero}</div>
+                  </div>
+                  <div className="col-6">
+                    <small className="text-muted">Estado</small>
+                    <div className="fw-semibold">{pisoToView.activo ? 'Activo' : 'Inactivo'}</div>
+                  </div>
+                  <div className="col-12">
+                    <small className="text-muted">Nombre</small>
+                    <div className="fw-semibold">{pisoToView.nombre}</div>
+                  </div>
+                  <div className="col-12">
+                    <small className="text-muted">Descripcion</small>
+                    <div>{pisoToView.descripcion || '—'}</div>
+                  </div>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-outline-secondary" onClick={cerrarDetalle}>
+                  Cerrar
                 </button>
               </div>
             </div>

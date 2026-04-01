@@ -13,7 +13,7 @@ function Sidebar({ onNavigate }) {
   const userRole = resolveEffectiveRole(user);
 
   const galeria = JSON.parse(localStorage.getItem('selectedGaleria') || 'null');
-  const menus = useMenusByRole(userRole);
+  const menus = useMenusByRole(userRole, user?.menu || []);
 
   const handleLogout = () => {
     localStorage.clear();

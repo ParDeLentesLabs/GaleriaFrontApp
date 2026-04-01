@@ -1,7 +1,10 @@
 import React, { useMemo } from 'react';
+import { useContext } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
-import navigationConfig from '../../data/navigationConfig.json';
+import { AuthContext } from '../../context/AuthContext';
+import { resolveEffectiveRole } from '../../utils/roleUtils';
+import useMenusByRole from '../../hooks/useMenusByRole';
 import '../../styles/pages/ComprobantesSubmodulos.css';
 import {
   AnulacionRecibosView,
@@ -39,11 +42,15 @@ const SUBMODULE_COMPONENTS = {
 function SubmoduloComprobante() {
   const { submoduloId } = useParams();
   const navigate = useNavigate();
+  const authContext = useContext(AuthContext);
+  const user = authContext?.user;
+  const userRole = resolveEffectiveRole(user);
+  const menus = useMenusByRole(userRole, user?.menu || []);
 
   const submenu = useMemo(() => {
-    const menuComprobantes = navigationConfig.menus.find((menu) => menu.id === 'comprobantes');
+    const menuComprobantes = menus.find((menu) => menu.id === 'comprobantes');
     return menuComprobantes?.submenus.find((item) => item.path.endsWith(`/${submoduloId}`)) || null;
-  }, [submoduloId]);
+  }, [submoduloId, menus]);
 
   if (!submenu) {
     return (

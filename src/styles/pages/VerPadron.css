@@ -1,0 +1,27 @@
+.ver-padron-page .table-responsive {
+  overflow-x: auto;
+}
+
+.ver-padron-table {
+  min-width: 980px;
+}
+
+.ver-padron-actions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 992px) {
+  .ver-padron-actions {
+    justify-content: flex-start !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .ver-padron-actions .btn {
+    width: 100%;
+  }
+
+  .ver-padron-table {
+    min-width: 760px;
+  }
+}
