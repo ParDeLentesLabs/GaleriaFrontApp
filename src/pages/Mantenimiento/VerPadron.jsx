@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
 import ModalAgregarTienda from '../../components/ModalAgregarTienda';
+import ModalModificarTienda from '../../components/ModalModificarTienda';
+import GeneracionDeudasModal from '../../components/GeneracionDeudasModal';
+import ConfirmRenovationModal from '../../components/ConfirmRenovationModal';
 import verPadronData from '../../data/verPadron.json';
 
 function VerPadron() {
@@ -9,11 +12,16 @@ function VerPadron() {
   const [busqueda, setBusqueda] = useState('');
   const [tiendasInactivas, setTiendasInactivas] = useState(false);
   const [soloMostrarActuales, setSoloMostrarActuales] = useState(false);
+  const [rows, setRows] = useState(verPadronData);
+  const [selectedRow, setSelectedRow] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  const [showModificarModal, setShowModificarModal] = useState(false);
+  const [showGeneracionDeudas, setShowGeneracionDeudas] = useState(false);
+  const [showConfirmRenovation, setShowConfirmRenovation] = useState(false);
 
   const filteredRows = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return verPadronData.filter((item) => {
+    return rows.filter((item) => {
       if (!tiendasInactivas && item.situacion.toUpperCase() === 'INACTIVO') return false;
       if (soloMostrarActuales && item.situacion.toUpperCase() !== 'ACTUAL') return false;
       if (!q) return true;
@@ -27,6 +35,37 @@ function VerPadron() {
     { label: 'Padron de Tiendas', path: '/mantenimiento/padron-tiendas' },
     { label: 'Ver Padron', path: '/mantenimiento/padron-tiendas/ver-padron' }
   ];
+
+  // Manejar click en Renovar
+  const handleRenovar = () => {
+    setShowConfirmRenovation(true);
+  };
+
+  // Confirmar renovación
+  const handleConfirmRenovation = () => {
+    setShowConfirmRenovation(false);
+    setShowGeneracionDeudas(true);
+  };
+
+  // Abrir modal de modificación desde fila
+  const handleModificarFila = (item) => {
+    setSelectedRow(item);
+    setShowModificarModal(true);
+  };
+
+  const handleGuardarModificacion = (updatedItem) => {
+    setRows((prev) => prev.map((row) => (row.reg === updatedItem.reg ? { ...row, ...updatedItem } : row)));
+    setShowModificarModal(false);
+    setSelectedRow(null);
+  };
+
+  const handleEliminarFila = (item) => {
+    setRows((prev) => prev.filter((row) => row.reg !== item.reg));
+    if (selectedRow?.reg === item.reg) {
+      setSelectedRow(null);
+      setShowModificarModal(false);
+    }
+  };
 
   return (
     <div className="container-fluid">
@@ -85,12 +124,18 @@ function VerPadron() {
 
           {/* Botones de acción */}
           <div className="d-flex gap-2 flex-wrap">
-            <button className="btn btn-primary">Eliminar</button>
-            <button className="btn btn-primary">Modificar</button>
-            <button className="btn btn-primary" onClick={() => setShowModal(true)}>Agregar</button>
-            <button className="btn btn-outline-secondary">Renovar</button>
-            <button className="btn btn-outline-secondary">Imprimir</button>
-            <button className="btn btn-outline-secondary">Ver Base</button>
+            <button className="btn btn-primary" onClick={() => setShowModal(true)}>
+              <i className="bi bi-plus-lg me-1"></i>Agregar
+            </button>
+            <button className="btn btn-outline-secondary" onClick={handleRenovar}>
+              <i className="bi bi-arrow-repeat me-1"></i>Renovar
+            </button>
+            <button className="btn btn-outline-secondary">
+              <i className="bi bi-printer me-1"></i>Imprimir
+            </button>
+            <button className="btn btn-outline-secondary">
+              <i className="bi bi-database me-1"></i>Ver Base
+            </button>
           </div>
         </div>
       </div>
@@ -114,6 +159,7 @@ function VerPadron() {
                   <th>Alquileres</th>
                   <th>Mantenimiento</th>
                   <th>U.P.E</th>
+                  <th className="text-center">Acción</th>
                 </tr>
               </thead>
               <tbody>
@@ -125,7 +171,7 @@ function VerPadron() {
                   </tr>
                 ) : (
                   filteredRows.map((item) => (
-                    <tr key={`${item.reg}-${item.tienda}`}>
+                    <tr key={`${item.reg}-${item.tienda}`} className={selectedRow?.reg === item.reg ? 'table-active' : ''}>
                       <td>{item.reg}</td>
                       <td>{item.tienda}</td>
                       <td>{item.piso}</td>
@@ -142,6 +188,24 @@ function VerPadron() {
                         {item.mantenimiento}
                       </td>
                       <td>{item.upe}</td>
+                      <td className="text-center">
+                        <button
+                          className="btn btn-sm btn-outline-primary me-1"
+                          style={{ width: '32px', height: '32px', padding: '0.3rem' }}
+                          title="Modificar"
+                          onClick={() => handleModificarFila(item)}
+                        >
+                          <i className="bi bi-pencil-fill" style={{ fontSize: '0.85rem' }}></i>
+                        </button>
+                        <button
+                          className="btn btn-sm btn-outline-danger"
+                          style={{ width: '32px', height: '32px', padding: '0.3rem' }}
+                          title="Eliminar"
+                          onClick={() => handleEliminarFila(item)}
+                        >
+                          <i className="bi bi-trash-fill" style={{ fontSize: '0.85rem' }}></i>
+                        </button>
+                      </td>
                     </tr>
                   ))
                 )}
@@ -151,8 +215,33 @@ function VerPadron() {
         </div>
       </div>
 
+      {/* Modal Confirmación de Renovación */}
+      <ConfirmRenovationModal 
+        show={showConfirmRenovation}
+        onConfirm={handleConfirmRenovation}
+        onCancel={() => setShowConfirmRenovation(false)}
+      />
+
       {/* Modal Agregar Tienda */}
       <ModalAgregarTienda show={showModal} onClose={() => setShowModal(false)} />
+
+      {/* Modal Modificar Tienda */}
+      <ModalModificarTienda
+        show={showModificarModal}
+        tiendaData={selectedRow}
+        onClose={() => {
+          setShowModificarModal(false);
+          setSelectedRow(null);
+        }}
+        onSave={handleGuardarModificacion}
+      />
+
+      {/* Modal Generación de Deudas */}
+      <GeneracionDeudasModal 
+        show={showGeneracionDeudas} 
+        onClose={() => setShowGeneracionDeudas(false)}
+        tiendasData={rows}
+      />
     </div>
   );
 }

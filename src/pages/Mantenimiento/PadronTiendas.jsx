@@ -90,40 +90,51 @@ function PadronTiendas() {
       {/* Barra de búsqueda y filtros */}
       <div className="card shadow-sm mb-4">
         <div className="card-body">
+          {/* Botones arriba */}
           <div className="row g-2 mb-3 align-items-center">
+            <div className="col d-flex flex-wrap gap-2">
+              <button className="btn btn-primary btn-sm" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>MEMO</button>
+              <button className="btn btn-primary btn-sm" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>Ver Todos</button>
+              <button
+                className="btn btn-primary btn-sm"
+                style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}
+                onClick={() => navigate('/mantenimiento/padron-tiendas/ver-padron')}
+              >
+                Ver Padrón
+              </button>
+              <button className="btn btn-outline-secondary btn-sm" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>Actualizar</button>
+              <button className="btn btn-outline-secondary btn-sm" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>Imprimir</button>
+              <button className="btn btn-outline-secondary btn-sm" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>EXCEL</button>
+            </div>
+          </div>
+
+          {/* Filtros abajo */}
+          <div className="row g-2 align-items-center">
             <div className="col-auto">
               <input
                 type="text"
-                className="form-control"
+                className="form-control form-control-sm"
                 placeholder="Buscar..."
                 value={busqueda}
                 onChange={handleSearchChange}
-                style={{ width: '200px' }}
+                style={{ width: '200px',height: '35px', fontSize: '0.85rem' }}
               />
             </div>
+            
             <div className="col-auto">
-              <select className="form-select" style={{ width: '250px' }} value={filtro} onChange={handleFiltroChange}>
+              <select
+                className="form-select form-select-sm"
+                style={{ width: '220px', height: '35px', fontSize: '0.85rem' }}
+                value={filtro}
+                onChange={handleFiltroChange}
+              >
                 <option value="">Seleccionar...</option>
                 {tiendaOptions.map(opt => (
                   <option key={opt} value={opt}>{opt}</option>
                 ))}
               </select>
             </div>
-            <div className="col d-flex justify-content-end gap-2">
-              <button className="btn btn-primary px-4">MEMO</button>
-              <button className="btn btn-primary px-4">Ver Todos</button>
-              <button 
-                className="btn btn-primary px-4"
-                onClick={() => navigate('/mantenimiento/padron-tiendas/ver-padron')}
-              >
-                Ver Padron
-              </button>
-              <button className="btn btn-outline-secondary px-4">Actualizar</button>
-              <button className="btn btn-outline-secondary px-4">Imprimir</button>
-              <button className="btn btn-outline-secondary px-4">EXCEL</button>
-            </div>
-          </div>
-          <div className="row g-2 align-items-center">
+
             <div className="col-auto">
               <div className="form-check">
                 <input
@@ -133,11 +144,12 @@ function PadronTiendas() {
                   checked={tiendasConRegistro}
                   onChange={(e) => setTiendasConRegistro(e.target.checked)}
                 />
-                <label className="form-check-label" htmlFor="tiendasRegistro">
+                <label className="form-check-label" htmlFor="tiendasRegistro" style={{ fontSize: '0.85rem' }}>
                   Tiendas con registro
                 </label>
               </div>
             </div>
+
             <div className="col-auto">
               <div className="form-check">
                 <input
@@ -147,7 +159,7 @@ function PadronTiendas() {
                   checked={mostrarCancelados}
                   onChange={(e) => setMostrarCancelados(e.target.checked)}
                 />
-                <label className="form-check-label" htmlFor="mostrarCancelados">
+                <label className="form-check-label" htmlFor="mostrarCancelados" style={{ fontSize: '0.85rem' }}>
                   Mostrar Cancelados
                 </label>
               </div>
