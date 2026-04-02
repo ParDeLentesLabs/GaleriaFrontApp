@@ -29,6 +29,10 @@
   vertical-align: middle;
 }
 
+.lectura-luz-table {
+  min-width: 560px;
+}
+
 .lectura-luz-actions {
   display: flex;
   justify-content: flex-end;
@@ -43,6 +47,10 @@
 
   .lectura-luz-meta {
     text-align: left;
+  }
+
+  .lectura-luz-actions .btn {
+    width: 100%;
   }
 }
 

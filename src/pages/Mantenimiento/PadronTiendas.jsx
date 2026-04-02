@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
-import padronTiendas from '../../data/padronTiendas.json';
+import { mantenimientoService } from '../../api/services';
+import '../../styles/pages/PadronTiendas.css';
 
 const PAGE_SIZE = 10;
 
@@ -10,14 +11,74 @@ function PadronTiendas() {
   const [busqueda, setBusqueda] = useState('');
   const [filtro, setFiltro] = useState('');
   const [tiendasConRegistro, setTiendasConRegistro] = useState(false);
-  const [mostrarCancelados, setMostrarCancelados] = useState(false);
+  const [mostrarCancelados, setMostrarCancelados] = useState(true);
   const [page, setPage] = useState(1);
+  const [rows, setRows] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
+
+  const formatDate = (value) => {
+    if (!value) return '';
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return '';
+    return parsed.toLocaleDateString('es-PE');
+  };
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchData = async () => {
+      setIsLoading(true);
+      setLoadError('');
+      try {
+        const data = await mantenimientoService.getSituacionActual();
+        const mapped = (data || []).map((item) => ({
+          tienda: item.tienda,
+          reg: item.reg,
+          inquilino: item.nombre,
+          metraje: Number(item.area) || 0,
+          situacion: item.situacion || '',
+          feInicio: formatDate(item.fechaInicio),
+          feFinal: formatDate(item.fechaFin),
+          meses: item.meses || 0,
+          pagoMes: Number(item.mensual) || 0,
+          aCuenta: Number(item.aCuenta) || 0,
+          soles: Number(item.totalSoles) || 0,
+          dolares: Number(item.totalDolares) || 0,
+          saldosSoles: Number(item.saldoSoles) || 0,
+          saldosDolares: Number(item.saldoDolares) || 0,
+          r1: Number(item.r1) || 0,
+          r2: Number(item.r2) || 0,
+          r3: Number(item.r3) || 0,
+          saldosR3Soles: Number(item.r3Soles) || 0,
+          saldosR3Dolares: Number(item.r3Dolares) || 0,
+          estado: item.estado || '',
+        }));
+        if (isMounted) {
+          setRows(mapped);
+        }
+      } catch (error) {
+        if (isMounted) {
+          setLoadError('No se pudo cargar la situacion actual.');
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchData();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const rowsFiltradas = useMemo(() => {
     const search = busqueda.trim().toLowerCase();
-    return padronTiendas
+    return rows
       .filter((item) => {
-        if (!mostrarCancelados && item.situacion.toUpperCase() === 'CANCELADO') {
+        if (!mostrarCancelados && item.estado.toUpperCase() === 'CANCELADO') {
           return false;
         }
         if (tiendasConRegistro && !item.reg) {
@@ -33,7 +94,7 @@ function PadronTiendas() {
           .some((field) => String(field).toLowerCase().includes(search));
       })
       .sort((a, b) => a.tienda.localeCompare(b.tienda));
-  }, [busqueda, tiendasConRegistro, mostrarCancelados, filtro]);
+  }, [busqueda, tiendasConRegistro, mostrarCancelados, filtro, rows]);
 
   // Paginación
   const totalPages = Math.ceil(rowsFiltradas.length / PAGE_SIZE) || 1;
@@ -68,11 +129,23 @@ function PadronTiendas() {
     { label: 'Padron de Tiendas', path: '/mantenimiento/padron-tiendas' }
   ];
 
+  const handleVerTodos = () => {
+    setBusqueda('');
+    setFiltro('');
+    setTiendasConRegistro(false);
+    setMostrarCancelados(true);
+    setPage(1);
+  };
+
   // Opciones del dropdown (mock: tiendas únicas)
   const tiendaOptions = useMemo(() => {
-    const set = new Set(padronTiendas.map(t => t.tienda));
+    const set = new Set(rows.map(t => t.tienda));
     return Array.from(set);
-  }, []);
+  }, [rows]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [rows.length]);
 
   // Resetear página al filtrar
   const handleSearchChange = (e) => {
@@ -85,8 +158,13 @@ function PadronTiendas() {
   };
 
   return (
-    <div className="container-fluid">
-      <Breadcrumb items={breadcrumbItems} />
+    <div className="container-fluid padron-tiendas-page">
+      <div className="d-flex align-items-center gap-2 flex-wrap">
+        <Breadcrumb items={breadcrumbItems} />
+        <span className="badge rounded-pill text-bg-light border text-muted">
+          Situacion Actual
+        </span>
+      </div>
       {/* Barra de búsqueda y filtros */}
       <div className="card shadow-sm mb-4">
         <div className="card-body">
@@ -117,10 +195,10 @@ function PadronTiendas() {
                 placeholder="Buscar..."
                 value={busqueda}
                 onChange={handleSearchChange}
-                style={{ width: '200px',height: '35px', fontSize: '0.85rem' }}
+                style={{ width: '200px', height: '35px', fontSize: '0.85rem' }}
               />
             </div>
-            
+
             <div className="col-auto">
               <select
                 className="form-select form-select-sm"
@@ -134,7 +212,21 @@ function PadronTiendas() {
                 ))}
               </select>
             </div>
-
+            <div className="col d-flex justify-content-end gap-2">
+              <button className="btn btn-primary px-4">MEMO</button>
+              <button className="btn btn-primary px-4">Ver Todos</button>
+              <button
+                className="btn btn-primary px-4"
+                onClick={() => navigate('/mantenimiento/padron-tiendas/ver-padron')}
+              >
+                Ver Padron
+              </button>
+              <button className="btn btn-outline-secondary px-4">Actualizar</button>
+              <button className="btn btn-outline-secondary px-4">Imprimir</button>
+              <button className="btn btn-outline-secondary px-4">EXCEL</button>
+            </div>
+          </div>
+          <div className="row g-2 align-items-center">
             <div className="col-auto">
               <div className="form-check">
                 <input
@@ -171,7 +263,7 @@ function PadronTiendas() {
       <div className="card shadow-sm">
         <div className="card-body p-0">
           <div className="table-responsive">
-            <table className="table table-bordered table-sm mb-0" style={{ fontSize: '10px' }}>
+            <table className="table table-bordered table-sm mb-0 padron-table" style={{ fontSize: '10px' }}>
               <thead className="table-light" style={{ fontSize: '10px' }}>
                 <tr>
                   <th rowSpan="2" className="align-middle">Tienda</th>
@@ -202,7 +294,19 @@ function PadronTiendas() {
                 </tr>
               </thead>
               <tbody>
-                {paginatedRows.length === 0 ? (
+                {isLoading ? (
+                  <tr>
+                    <td colSpan="19" className="text-center py-3">
+                      Cargando registros...
+                    </td>
+                  </tr>
+                ) : loadError ? (
+                  <tr>
+                    <td colSpan="19" className="text-center py-3 text-danger">
+                      {loadError}
+                    </td>
+                  </tr>
+                ) : paginatedRows.length === 0 ? (
                   <tr>
                     <td colSpan="19" className="text-center py-3">
                       No hay registros con los filtros seleccionados.
@@ -214,22 +318,22 @@ function PadronTiendas() {
                       <td>{item.tienda}</td>
                       <td>{item.reg}</td>
                       <td>{item.inquilino}</td>
-                      <td className="text-end">{item.metraje.toFixed(2)}</td>
+                      <td className="text-end">{Number(item.metraje).toFixed(2)}</td>
                       <td>{item.situacion}</td>
                       <td>{item.feInicio}</td>
                       <td>{item.feFinal}</td>
                       <td className="text-center">{item.meses}</td>
-                      <td className="text-end">{item.pagoMes.toFixed(2)}</td>
-                      <td className="text-end">{item.aCuenta.toFixed(2)}</td>
-                      <td className="text-end">{item.soles.toFixed(2)}</td>
-                      <td className="text-end">{item.dolares.toFixed(2)}</td>
-                      <td className="text-end">{item.saldosSoles.toFixed(2)}</td>
-                      <td className="text-end">{item.saldosDolares.toFixed(2)}</td>
-                      <td className="text-end">{item.r1.toFixed(2)}</td>
-                      <td className="text-end">{item.r2.toFixed(2)}</td>
-                      <td className="text-end">{item.r3.toFixed(2)}</td>
-                      <td className="text-end">{item.saldosR3Soles.toFixed(2)}</td>
-                      <td className="text-end">{item.saldosR3Dolares.toFixed(2)}</td>
+                      <td className="text-end">{Number(item.pagoMes).toFixed(2)}</td>
+                      <td className="text-end">{Number(item.aCuenta).toFixed(2)}</td>
+                      <td className="text-end">{Number(item.soles).toFixed(2)}</td>
+                      <td className="text-end">{Number(item.dolares).toFixed(2)}</td>
+                      <td className="text-end">{Number(item.saldosSoles).toFixed(2)}</td>
+                      <td className="text-end">{Number(item.saldosDolares).toFixed(2)}</td>
+                      <td className="text-end">{Number(item.r1).toFixed(2)}</td>
+                      <td className="text-end">{Number(item.r2).toFixed(2)}</td>
+                      <td className="text-end">{Number(item.r3).toFixed(2)}</td>
+                      <td className="text-end">{Number(item.saldosR3Soles).toFixed(2)}</td>
+                      <td className="text-end">{Number(item.saldosR3Dolares).toFixed(2)}</td>
                     </tr>
                   ))
                 )}

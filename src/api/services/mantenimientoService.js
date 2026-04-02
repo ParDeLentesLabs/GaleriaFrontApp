@@ -79,6 +79,40 @@ const mantenimientoService = {
     }
   },
 
+  // ==================== SITUACION ACTUAL ====================
+
+  /**
+   * Obtener la situacion actual de todas las tiendas
+   * @param {Object} params - Parametros de filtrado (opcional)
+   * @returns {Promise} Lista de registros
+   */
+  getSituacionActual: async (params = {}) => {
+    try {
+      const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_SITUACION_ACTUAL, { params });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Obtener la situacion actual por tienda
+   * @param {string} tienda - Codigo de tienda
+   * @param {Object} params - Parametros de filtrado (opcional)
+   * @returns {Promise} Lista de registros
+   */
+  getSituacionActualByTienda: async (tienda, params = {}) => {
+    try {
+      const response = await mantenimientoApi.get(
+        MANTENIMIENTO_ENDPOINTS.GET_SITUACION_ACTUAL_BY_TIENDA(tienda),
+        { params }
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
   // ==================== TRABAJOS DE MANTENIMIENTO ====================
 
   /**
