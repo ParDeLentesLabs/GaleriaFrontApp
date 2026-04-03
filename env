@@ -1,6 +1,4 @@
 # URLs de las APIs
-# Por defecto en desarrollo local consumir backend publicado (DEVELOP)
-# Si necesitas backend local, sobrescribe estos valores en tu .env local.
 VITE_API_AUTH_URL=http://38.250.161.89:5091
 VITE_API_PISOS_URL=http://38.250.161.89:5091
 VITE_API_MANTENIMIENTO_URL=http://38.250.161.89:5091
