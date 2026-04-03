@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
+import ModalImprimirPadron from '../../components/ModalImprimirPadron';
 import { mantenimientoService } from '../../api/services';
 import '../../styles/pages/PadronTiendas.css';
 
@@ -16,6 +17,7 @@ function PadronTiendas() {
   const [rows, setRows] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
+  const [showImprimirModal, setShowImprimirModal] = useState(false);
 
   const formatDate = (value) => {
     if (!value) return '';
@@ -161,48 +163,55 @@ function PadronTiendas() {
     <div className="container-fluid padron-tiendas-page">
       <div className="d-flex align-items-center gap-2 flex-wrap">
         <Breadcrumb items={breadcrumbItems} />
-        <span className="badge rounded-pill text-bg-light border text-muted">
-          Situacion Actual
-        </span>
       </div>
       {/* Barra de búsqueda y filtros */}
       <div className="card shadow-sm mb-4">
         <div className="card-body">
           {/* Botones arriba */}
           <div className="row g-2 mb-3 align-items-center">
-            <div className="col d-flex flex-wrap gap-2">
-              <button className="btn btn-primary btn-sm" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>MEMO</button>
-              <button className="btn btn-primary btn-sm" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>Ver Todos</button>
+            <div className="col-12 col-md-2">
+              <button className="btn btn-primary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}><i className="bi bi-file-earmark-text me-1"></i>MEMO</button>
+            </div>
+            <div className="col-12 col-md-2">
+              <button className="btn btn-primary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} onClick={handleVerTodos}><i className="bi bi-list-check me-1"></i>Ver Todos</button>
+            </div>
+            <div className="col-12 col-md-2">
               <button
-                className="btn btn-primary btn-sm"
+                className="btn btn-primary btn-sm w-100"
                 style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}
                 onClick={() => navigate('/mantenimiento/padron-tiendas/ver-padron')}
               >
-                Ver Padrón
+                <i className="bi bi-eye me-1"></i>Ver Padrón
               </button>
-              <button className="btn btn-outline-secondary btn-sm" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>Actualizar</button>
-              <button className="btn btn-outline-secondary btn-sm" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>Imprimir</button>
-              <button className="btn btn-outline-secondary btn-sm" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>EXCEL</button>
+            </div>
+            <div className="col-12 col-md-2">
+              <button className="btn btn-outline-secondary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}><i className="bi bi-arrow-clockwise me-1"></i>Actualizar</button>
+            </div>
+            <div className="col-12 col-md-2">
+              <button className="btn btn-outline-secondary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} onClick={() => setShowImprimirModal(true)}><i className="bi bi-printer me-1"></i>Imprimir</button>
+            </div>
+            <div className="col-12 col-md-2">
+              <button className="btn btn-outline-secondary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}><i className="bi bi-file-earmark-excel me-1"></i>EXCEL</button>
             </div>
           </div>
 
           {/* Filtros abajo */}
           <div className="row g-2 align-items-center">
-            <div className="col-auto">
+            <div className="col-12 col-md-3">
               <input
                 type="text"
-                className="form-control form-control-sm"
+                className="form-control form-control-sm w-100"
                 placeholder="Buscar..."
                 value={busqueda}
                 onChange={handleSearchChange}
-                style={{ width: '200px', height: '35px', fontSize: '0.85rem' }}
+                style={{ height: '35px', fontSize: '0.85rem' }}
               />
             </div>
 
-            <div className="col-auto">
+            <div className="col-12 col-md-3">
               <select
-                className="form-select form-select-sm"
-                style={{ width: '220px', height: '35px', fontSize: '0.85rem' }}
+                className="form-select form-select-sm w-100"
+                style={{ height: '35px', fontSize: '0.85rem' }}
                 value={filtro}
                 onChange={handleFiltroChange}
               >
@@ -212,23 +221,9 @@ function PadronTiendas() {
                 ))}
               </select>
             </div>
-            <div className="col d-flex justify-content-end gap-2">
-              <button className="btn btn-primary px-4">MEMO</button>
-              <button className="btn btn-primary px-4">Ver Todos</button>
-              <button
-                className="btn btn-primary px-4"
-                onClick={() => navigate('/mantenimiento/padron-tiendas/ver-padron')}
-              >
-                Ver Padron
-              </button>
-              <button className="btn btn-outline-secondary px-4">Actualizar</button>
-              <button className="btn btn-outline-secondary px-4">Imprimir</button>
-              <button className="btn btn-outline-secondary px-4">EXCEL</button>
-            </div>
-          </div>
-          <div className="row g-2 align-items-center">
-            <div className="col-auto">
-              <div className="form-check">
+
+            <div className="col-12 col-md-6 d-flex justify-content-end align-items-center gap-3">
+              <div className="form-check mb-0">
                 <input
                   className="form-check-input"
                   type="checkbox"
@@ -240,10 +235,8 @@ function PadronTiendas() {
                   Tiendas con registro
                 </label>
               </div>
-            </div>
 
-            <div className="col-auto">
-              <div className="form-check">
+              <div className="form-check mb-0">
                 <input
                   className="form-check-input"
                   type="checkbox"
@@ -260,8 +253,8 @@ function PadronTiendas() {
         </div>
       </div>
       {/* Tabla de datos */}
-      <div className="card shadow-sm">
-        <div className="card-body p-0">
+      <div className="bg-transparent border-0">
+        <div className="p-0">
           <div className="table-responsive">
             <table className="table table-bordered table-sm mb-0 padron-table" style={{ fontSize: '10px' }}>
               <thead className="table-light" style={{ fontSize: '10px' }}>
@@ -354,7 +347,7 @@ function PadronTiendas() {
             </table>
           </div>
           {/* Paginación */}
-          <div className="d-flex justify-content-end align-items-center p-2 border-top bg-light">
+          <div className="d-flex justify-content-center align-items-center p-2 border-top">
             <nav>
               <ul className="pagination pagination-sm mb-0">
                 <li className={`page-item${page === 1 ? ' disabled' : ''}`}>
@@ -374,6 +367,8 @@ function PadronTiendas() {
           </div>
         </div>
       </div>
+
+      <ModalImprimirPadron show={showImprimirModal} onClose={() => setShowImprimirModal(false)} />
     </div>
   );
 }

@@ -4,11 +4,11 @@ function Breadcrumb({ items }) {
   const safeItems = Array.isArray(items) ? items : [];
 
   return (
-    <nav aria-label="breadcrumb" className="mb-4">
+    <nav aria-label="breadcrumb" className="">
       <ol className="breadcrumb bg-white p-3 rounded shadow-sm">
         {safeItems.map((item, index) => (
-          <li 
-            key={index} 
+          <li
+            key={index}
             className={`breadcrumb-item ${index === safeItems.length - 1 ? 'active' : ''}`}
             aria-current={index === safeItems.length - 1 ? 'page' : undefined}
           >

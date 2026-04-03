@@ -5,6 +5,8 @@ import ModalAgregarTienda from '../../components/ModalAgregarTienda';
 import ModalModificarTienda from '../../components/ModalModificarTienda';
 import GeneracionDeudasModal from '../../components/GeneracionDeudasModal';
 import ConfirmRenovationModal from '../../components/ConfirmRenovationModal';
+import ModalImprimirPadron from '../../components/ModalImprimirPadron';
+import ModalCobranza from '../../components/ModalCobranza';
 import { mantenimientoService } from '../../api/services';
 import '../../styles/pages/VerPadron.css';
 
@@ -13,16 +15,18 @@ function VerPadron() {
   const [busqueda, setBusqueda] = useState('');
   const [tiendasInactivas, setTiendasInactivas] = useState(false);
   const [soloMostrarActuales, setSoloMostrarActuales] = useState(false);
-  
+
   const [rows, setRows] = useState([]);
   const [selectedRow, setSelectedRow] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [showModificarModal, setShowModificarModal] = useState(false);
   const [showGeneracionDeudas, setShowGeneracionDeudas] = useState(false);
   const [showConfirmRenovation, setShowConfirmRenovation] = useState(false);
-  
+
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
+  const [showImprimirModal, setShowImprimirModal] = useState(false);
+  const [showCobranzaModal, setShowCobranzaModal] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -122,26 +126,62 @@ function VerPadron() {
       {/* Barra de controles */}
       <div className="card shadow-sm mb-4">
         <div className="card-body">
-          <div className="row g-3 align-items-center mb-3">
-            <div className="col-md-3">
+          {/* Botones arriba */}
+          <div className="row g-2 mb-3 align-items-center ver-padron-actions">
+            <div className="col-12 col-md-2">
+              <button className="btn btn-primary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} onClick={() => setShowModal(true)}>
+                <i className="bi bi-plus-lg me-1"></i>Agregar
+              </button>
+            </div>
+            <div className="col-12 col-md-2">
+              <button className="btn btn-outline-secondary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} onClick={handleRenovar}>
+                <i className="bi bi-arrow-repeat me-1"></i>Renovar
+              </button>
+            </div>
+            <div className="col-12 col-md-2">
+              <button className="btn btn-outline-secondary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} onClick={() => setShowImprimirModal(true)}>
+                <i className="bi bi-printer me-1"></i>Imprimir
+              </button>
+            </div>
+            <div className="col-12 col-md-2">
+              <button className="btn btn-outline-secondary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>
+                <i className="bi bi-database me-1"></i>Ver Base
+              </button>
+            </div>
+            <div className="col-12 col-md-2">
+              <button className="btn btn-outline-primary btn-sm w-100 fw-bold" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} onClick={() => setShowCobranzaModal(true)}>
+                <i className="bi bi-cash-coin me-1"></i>Cobranza
+              </button>
+            </div>
+            <div className="col-12 col-md-2">
+              <button className="btn btn-outline-primary btn-sm w-100 fw-bold" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>
+                <i className="bi bi-receipt me-1"></i>CTA. CTE.
+              </button>
+            </div>
+          </div>
+
+          {/* Filtros abajo */}
+          <div className="row g-2 align-items-center">
+            <div className="col-12 col-md-3">
               <input
                 type="text"
-                className="form-control"
+                className="form-control form-control-sm w-100"
                 placeholder="Buscar..."
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
+                style={{ height: '35px', fontSize: '0.85rem' }}
               />
             </div>
-            <div className="col-md-3">
-              <select className="form-select">
+            <div className="col-12 col-md-3">
+              <select className="form-select form-select-sm w-100" style={{ height: '35px', fontSize: '0.85rem' }}>
                 <option value="">Ver Todos los Niveles</option>
                 <option value="1">Nivel 1</option>
                 <option value="2">Nivel 2</option>
                 <option value="3">Nivel 3</option>
               </select>
             </div>
-            <div className="col-md-3">
-              <div className="form-check">
+            <div className="col-12 col-md-6 d-flex justify-content-end align-items-center gap-3">
+              <div className="form-check mb-0">
                 <input
                   className="form-check-input"
                   type="checkbox"
@@ -149,13 +189,11 @@ function VerPadron() {
                   checked={tiendasInactivas}
                   onChange={(e) => setTiendasInactivas(e.target.checked)}
                 />
-                <label className="form-check-label" htmlFor="tiendasInactivas">
+                <label className="form-check-label" htmlFor="tiendasInactivas" style={{ fontSize: '0.85rem' }}>
                   Tiendas Inactivas
                 </label>
               </div>
-            </div>
-            <div className="col-md-3">
-              <div className="form-check">
+              <div className="form-check mb-0">
                 <input
                   className="form-check-input"
                   type="checkbox"
@@ -163,27 +201,11 @@ function VerPadron() {
                   checked={soloMostrarActuales}
                   onChange={(e) => setSoloMostrarActuales(e.target.checked)}
                 />
-                <label className="form-check-label" htmlFor="soloMostrarActuales">
+                <label className="form-check-label" htmlFor="soloMostrarActuales" style={{ fontSize: '0.85rem' }}>
                   Solo Mostrar Actuales
                 </label>
               </div>
             </div>
-          </div>
-
-          {/* Botones de acción */}
-          <div className="d-flex gap-2 flex-wrap ver-padron-actions">
-            <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-              <i className="bi bi-plus-lg me-1"></i>Agregar
-            </button>
-            <button className="btn btn-outline-secondary" onClick={handleRenovar}>
-              <i className="bi bi-arrow-repeat me-1"></i>Renovar
-            </button>
-            <button className="btn btn-outline-secondary">
-              <i className="bi bi-printer me-1"></i>Imprimir
-            </button>
-            <button className="btn btn-outline-secondary">
-              <i className="bi bi-database me-1"></i>Ver Base
-            </button>
           </div>
         </div>
       </div>
@@ -231,7 +253,12 @@ function VerPadron() {
                   </tr>
                 ) : (
                   filteredRows.map((item) => (
-                    <tr key={`${item.reg}-${item.tienda}`} className={selectedRow?.reg === item.reg ? 'table-active' : ''}>
+                    <tr 
+                      key={`${item.reg}-${item.tienda}`} 
+                      className={selectedRow?.reg === item.reg ? 'table-primary' : ''}
+                      onClick={() => setSelectedRow(item)}
+                      style={{ cursor: 'pointer' }}
+                    >
                       <td>{item.reg}</td>
                       <td>{item.tienda}</td>
                       <td>{item.piso}</td>
@@ -253,7 +280,7 @@ function VerPadron() {
                           className="btn btn-sm btn-outline-primary me-1"
                           style={{ width: '32px', height: '32px', padding: '0.3rem' }}
                           title="Modificar"
-                          onClick={() => handleModificarFila(item)}
+                          onClick={(e) => { e.stopPropagation(); handleModificarFila(item); }}
                         >
                           <i className="bi bi-pencil-fill" style={{ fontSize: '0.85rem' }}></i>
                         </button>
@@ -302,6 +329,12 @@ function VerPadron() {
         onClose={() => setShowGeneracionDeudas(false)}
         tiendasData={rows}
       />
+
+      {/* Modal Imprimir */}
+      <ModalImprimirPadron show={showImprimirModal} onClose={() => setShowImprimirModal(false)} />
+
+      {/* Modal Cobranza */}
+      <ModalCobranza show={showCobranzaModal} onClose={() => setShowCobranzaModal(false)} tiendaData={selectedRow} />
     </div>
   );
 }
