@@ -29,7 +29,7 @@ function LecturaLuz() {
           <div className="lectura-luz-header mb-3">
             <div>
               <div className="mb-2">
-                <strong>{selectedGaleria?.nombre || selectedGaleria?.name || 'Galerundefineda'}</strong>
+                <strong>{selectedGaleria?.nombre || selectedGaleria?.name || 'Galeria'}</strong>
               </div>
               <div className="text-muted">Usuario: {user?.username || user?.name || 'Operador'}</div>
             </div>

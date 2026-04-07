@@ -8,7 +8,7 @@ function Pisos() {
   const authContext = useContext(AuthContext);
   let selectedGaleria = authContext?.selectedGaleria;
   const user = authContext?.user;
-  
+
   // Fallback: intentar obtener de localStorage si no está en contexto
   if (!selectedGaleria) {
     const galeriaFromStorage = localStorage.getItem('selectedGaleria');
@@ -20,12 +20,12 @@ function Pisos() {
       }
     }
   }
-  
+
   const [pisos, setPisos] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [successMessage, setSuccessMessage] = useState('');
-  
+
   // Estado para crear nuevo rango de pisos
   const [showCrearRango, setShowCrearRango] = useState(false);
   const [rangoConfig, setRangoConfig] = useState({
@@ -70,7 +70,7 @@ function Pisos() {
   ];
 
   /**
-   * Cargar pisos de la galerundefineda
+   * Cargar pisos de la Galeria
    */
   useEffect(() => {
     if (selectedGaleria?.id) {
@@ -102,7 +102,7 @@ function Pisos() {
     const nuevosPisos = [];
     // Obtener el ID máximo actual para asignar IDs secuenciales
     const maxId = pisos.length > 0 ? Math.max(...pisos.map(p => typeof p.id === 'number' ? p.id : parseInt(p.id) || 0)) : 0;
-    
+
     for (let i = minimo; i <= maximo; i++) {
       if (!incluirPlantaBaja && i === 0) {
         continue;
@@ -163,15 +163,15 @@ function Pisos() {
 
     setLoading(true);
     setError(null);
-    
+
     try {
       const nuevosPisos = generarPisos(rangoConfig.pisoMinimo, rangoConfig.pisoMaximo, rangoConfig.incluirPlantaBaja);
-      
+
       // Validar que no haya conflictos con pisos existentes
       const pisosExistentes = pisos.map(p => p.numero);
       const numerosNuevos = nuevosPisos.map(p => p.numero);
       const conflictos = numerosNuevos.filter(num => pisosExistentes.includes(num));
-      
+
       if (conflictos.length > 0) {
         setError(`Ya existen pisos con los números: ${conflictos.join(', ')}. 
         Elige otro rango o elimina los pisos conflictivos primero.`);
@@ -376,7 +376,7 @@ function Pisos() {
     try {
       // Generar ID secuencial basado en el máximo ID actual
       const maxId = pisos.length > 0 ? Math.max(...pisos.map(p => typeof p.id === 'number' ? p.id : parseInt(p.id) || 0)) : 0;
-      
+
       const nuevoPiso = {
         id: maxId + 1,
         numero: numero,
@@ -455,9 +455,9 @@ function Pisos() {
         <Breadcrumb items={breadcrumbItems} />
         <div className="alert alert-warning mt-4" role="alert">
           <i className="bi bi-exclamation-triangle me-2"></i>
-          <strong>Galerundefineda no seleccionada</strong>
+          <strong>Galeria no seleccionada</strong>
           <p className="mt-2 mb-0">
-            Por favor, selecciona una galerundefineda/empresa antes de acceder a este módulo.
+            Por favor, selecciona una Galeria/empresa antes de acceder a este módulo.
           </p>
           <small className="text-muted mt-2 d-block">
             Verifica que el localStorage contenga 'selectedGaleria'.
@@ -475,7 +475,7 @@ function Pisos() {
           <i className="bi bi-exclamation-triangle me-2"></i>
           <strong>Error de configuración</strong>
           <p className="mt-2 mb-0">
-            La galerundefineda seleccionada no tiene un ID válido. Intenta seleccionar nuevamente.
+            La Galeria seleccionada no tiene un ID válido. Intenta seleccionar nuevamente.
           </p>
         </div>
       </div>
@@ -502,11 +502,11 @@ function Pisos() {
         </div>
       )}
 
-      {/* Información de galerundefineda */}
+      {/* Información de Galeria */}
       <div className="card shadow-sm mb-4">
         <div className="card-body">
           <h5 className="card-title mb-0">
-            <i className="bi bi-building me-2"></i>Galerundefineda: <strong>{selectedGaleria.nombre || selectedGaleria.name}</strong>
+            <i className="bi bi-building me-2"></i>Galeria: <strong>{selectedGaleria.nombre || selectedGaleria.name}</strong>
           </h5>
         </div>
       </div>
@@ -822,9 +822,9 @@ function Pisos() {
                   <i className="bi bi-exclamation-triangle-fill text-danger me-2"></i>
                   Confirmar Eliminación
                 </h5>
-                <button 
-                  type="button" 
-                  className="btn-close" 
+                <button
+                  type="button"
+                  className="btn-close"
                   onClick={cancelarEliminacion}
                   disabled={loading}
                 ></button>
@@ -895,9 +895,9 @@ function Pisos() {
                   <i className="bi bi-plus-circle text-success me-2"></i>
                   Agregar Piso Individual
                 </h5>
-                <button 
-                  type="button" 
-                  className="btn-close" 
+                <button
+                  type="button"
+                  className="btn-close"
                   onClick={cancelarAgregarPiso}
                   disabled={loading}
                 ></button>
@@ -909,7 +909,7 @@ function Pisos() {
                     {error}
                   </div>
                 )}
-                
+
                 <div className="mb-3">
                   <label htmlFor="numeroPiso" className="form-label fw-bold">
                     <i className="bi bi-building me-2"></i>
