@@ -93,13 +93,13 @@ function VerPadron() {
     setShowConfirmRenovation(true);
   };
 
-  // Confirmar renovaciÃ³n
+  // Confirmar renovación
   const handleConfirmRenovation = () => {
     setShowConfirmRenovation(false);
     setShowGeneracionDeudas(true);
   };
 
-  // Abrir modal de modificaciÃ³n desde fila
+  // Abrir modal de modificación desde fila
   const handleModificarFila = (item) => {
     setSelectedRow(item);
     setShowModificarModal(true);
@@ -229,7 +229,7 @@ function VerPadron() {
                   <th>Alquileres</th>
                   <th>Mantenimiento</th>
                   <th>U.P.E</th>
-                  <th className="text-center">AcciÃ³n</th>
+                  <th className="text-center">Acción</th>
                 </tr>
               </thead>
               <tbody>
@@ -302,7 +302,7 @@ function VerPadron() {
         </div>
       </div>
 
-      {/* Modal ConfirmaciÃ³n de RenovaciÃ³n */}
+      {/* Modal Confirmación de Renovación */}
       <ConfirmRenovationModal
         show={showConfirmRenovation}
         onConfirm={handleConfirmRenovation}
@@ -323,7 +323,7 @@ function VerPadron() {
         onSave={handleGuardarModificacion}
       />
 
-      {/* Modal GeneraciÃ³n de Deudas */}
+      {/* Modal Generación de Deudas */}
       <GeneracionDeudasModal
         show={showGeneracionDeudas}
         onClose={() => setShowGeneracionDeudas(false)}

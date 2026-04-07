@@ -101,7 +101,7 @@ function PadronTiendas() {
       .sort((a, b) => a.tienda.localeCompare(b.tienda));
   }, [busqueda, tiendasConRegistro, mostrarCancelados, filtro, rows]);
 
-  // PaginaciÃ³n
+  // Paginación
   const totalPages = Math.ceil(rowsFiltradas.length / PAGE_SIZE) || 1;
   const paginatedRows = useMemo(() => rowsFiltradas.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), [rowsFiltradas, page]);
 
@@ -142,7 +142,7 @@ function PadronTiendas() {
     setPage(1);
   };
 
-  // Opciones del dropdown (mock: tiendas Ãºnicas)
+  // Opciones del dropdown (mock: tiendas únicas)
   const tiendaOptions = useMemo(() => {
     const set = new Set(rows.map(t => t.tienda));
     return Array.from(set);
@@ -152,7 +152,7 @@ function PadronTiendas() {
     setPage(1);
   }, [rows.length]);
 
-  // Resetear pÃ¡gina al filtrar
+  // Resetear página al filtrar
   const handleSearchChange = (e) => {
     setBusqueda(e.target.value);
     setPage(1);
@@ -168,7 +168,7 @@ function PadronTiendas() {
         <Breadcrumb items={breadcrumbItems} />
       </div>
       
-      {/* Barra de bÃºsqueda y filtros */}
+      {/* Barra de búsqueda y filtros */}
       <div className="card shadow-sm mb-4">
         <div className="card-body">
           <PadronTiendasToolbar 

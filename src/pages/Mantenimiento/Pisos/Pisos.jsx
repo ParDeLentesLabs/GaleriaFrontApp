@@ -9,7 +9,7 @@ function Pisos() {
   let selectedGaleria = authContext?.selectedGaleria;
   const user = authContext?.user;
   
-  // Fallback: intentar obtener de localStorage si no estÃ¡ en contexto
+  // Fallback: intentar obtener de localStorage si no está en contexto
   if (!selectedGaleria) {
     const galeriaFromStorage = localStorage.getItem('selectedGaleria');
     if (galeriaFromStorage) {
@@ -38,7 +38,7 @@ function Pisos() {
   const [editingId, setEditingId] = useState(null);
   const [editingData, setEditingData] = useState(null);
 
-  // Estado para modal de eliminaciÃ³n
+  // Estado para modal de eliminación
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [pisoToDelete, setPisoToDelete] = useState(null);
@@ -70,7 +70,7 @@ function Pisos() {
   ];
 
   /**
-   * Cargar pisos de la galerÃ­a
+   * Cargar pisos de la galerundefineda
    */
   useEffect(() => {
     if (selectedGaleria?.id) {
@@ -96,11 +96,11 @@ function Pisos() {
   };
 
   /**
-   * Generar pisos basado en el rango (mÃ­nimo a mÃ¡ximo)
+   * Generar pisos basado en el rango (mundefinednimo a máximo)
    */
   const generarPisos = (minimo, maximo, incluirPlantaBaja) => {
     const nuevosPisos = [];
-    // Obtener el ID mÃ¡ximo actual para asignar IDs secuenciales
+    // Obtener el ID máximo actual para asignar IDs secuenciales
     const maxId = pisos.length > 0 ? Math.max(...pisos.map(p => typeof p.id === 'number' ? p.id : parseInt(p.id) || 0)) : 0;
     
     for (let i = minimo; i <= maximo; i++) {
@@ -121,11 +121,11 @@ function Pisos() {
   };
 
   /**
-   * Formatear nombre del piso: -2 -> "SÃ³tano 2", -1 -> "SÃ³tano 1", 0 -> "Planta Baja", 1+ -> "Piso 1", etc.
+   * Formatear nombre del piso: -2 -> "Sótano 2", -1 -> "Sótano 1", 0 -> "Planta Baja", 1+ -> "Piso 1", etc.
    */
   const formatearNombrePiso = (numero) => {
     if (numero < 0) {
-      return `SÃ³tano ${Math.abs(numero)}`;
+      return `Sótano ${Math.abs(numero)}`;
     }
     if (numero === 0) {
       return 'Planta Baja';
@@ -134,7 +134,7 @@ function Pisos() {
   };
 
   /**
-   * Manejar cambios en el rango de configuraciÃ³n
+   * Manejar cambios en el rango de configuración
    */
   const handleRangoChange = (e) => {
     const { name, value } = e.target;
@@ -157,7 +157,7 @@ function Pisos() {
    */
   const handleCrearRango = async () => {
     if (rangoConfig.pisoMinimo > rangoConfig.pisoMaximo) {
-      setError('El piso mÃ­nimo no puede ser mayor que el mÃ¡ximo');
+      setError('El piso mundefinednimo no puede ser mayor que el máximo');
       return;
     }
 
@@ -173,7 +173,7 @@ function Pisos() {
       const conflictos = numerosNuevos.filter(num => pisosExistentes.includes(num));
       
       if (conflictos.length > 0) {
-        setError(`Ya existen pisos con los nÃºmeros: ${conflictos.join(', ')}. 
+        setError(`Ya existen pisos con los números: ${conflictos.join(', ')}. 
         Elige otro rango o elimina los pisos conflictivos primero.`);
         setLoading(false);
         return;
@@ -199,7 +199,7 @@ function Pisos() {
   };
 
   /**
-   * Iniciar ediciÃ³n de un piso
+   * Iniciar edición de un piso
    */
   const iniciarEdicion = (piso) => {
     setEditingId(piso.id);
@@ -207,7 +207,7 @@ function Pisos() {
   };
 
   /**
-   * Cancelar ediciÃ³n
+   * Cancelar edición
    */
   const cancelarEdicion = () => {
     setEditingId(null);
@@ -215,16 +215,16 @@ function Pisos() {
   };
 
   /**
-   * Guardar cambios de ediciÃ³n
+   * Guardar cambios de edición
    */
   const guardarEdicion = async () => {
     if (!editingData.nombre || editingData.nombre.trim() === '') {
-      setError('El nombre del piso no puede estar vacÃ­o');
+      setError('El nombre del piso no puede estar vacundefinedo');
       return;
     }
 
     if (pisoNumeroEnUso(editingData.numero, editingId)) {
-      setError(`Ya existe un piso con el nÃºmero ${editingData.numero}.`);
+      setError(`Ya existe un piso con el número ${editingData.numero}.`);
       return;
     }
 
@@ -251,7 +251,7 @@ function Pisos() {
   };
 
   /**
-   * Abrir modal de eliminaciÃ³n
+   * Abrir modal de eliminación
    */
   const handleEliminarPiso = (id) => {
     setPisoToDelete(pisos.find(p => p.id === id));
@@ -270,7 +270,7 @@ function Pisos() {
   };
 
   /**
-   * Confirmar eliminaciÃ³n del piso
+   * Confirmar eliminación del piso
    */
   const confirmarEliminacion = async () => {
     if (deleteConfirmText !== 'Eliminar') {
@@ -298,7 +298,7 @@ function Pisos() {
   };
 
   /**
-   * Cancelar eliminaciÃ³n
+   * Cancelar eliminación
    */
   const cancelarEliminacion = () => {
     setShowDeleteModal(false);
@@ -330,7 +330,7 @@ function Pisos() {
     const { name, value } = e.target;
     let updatedForm = { ...newPisoForm, [name]: value };
 
-    // Auto-generar nombre si cambia el nÃºmero
+    // Auto-generar nombre si cambia el número
     if (name === 'numero' && value !== '') {
       updatedForm.nombre = formatearNombrePiso(parseInt(value) || 0);
     }
@@ -339,7 +339,7 @@ function Pisos() {
   };
 
   /**
-   * Validar que no exista un piso con el mismo nÃºmero
+   * Validar que no exista un piso con el mismo número
    */
   const pisoYaExiste = (numero) => {
     return pisos.some(p => p.numero === parseInt(numero));
@@ -350,31 +350,31 @@ function Pisos() {
   };
 
   /**
-   * Confirmar adiciÃ³n de nuevo piso
+   * Confirmar adición de nuevo piso
    */
   const confirmarAgregarPiso = async () => {
     // Validaciones
     if (newPisoForm.numero === '' || newPisoForm.numero === null) {
-      setError('El nÃºmero del piso es requerido');
+      setError('El número del piso es requerido');
       return;
     }
 
     const numero = parseInt(newPisoForm.numero);
 
     if (pisoYaExiste(numero)) {
-      setError(`Ya existe un piso con el nÃºmero ${numero}. Elige otro nÃºmero o edita el existente.`);
+      setError(`Ya existe un piso con el número ${numero}. Elige otro número o edita el existente.`);
       return;
     }
 
     if (!newPisoForm.nombre || newPisoForm.nombre.trim() === '') {
-      setError('El nombre del piso no puede estar vacÃ­o');
+      setError('El nombre del piso no puede estar vacundefinedo');
       return;
     }
 
     setLoading(true);
 
     try {
-      // Generar ID secuencial basado en el mÃ¡ximo ID actual
+      // Generar ID secuencial basado en el máximo ID actual
       const maxId = pisos.length > 0 ? Math.max(...pisos.map(p => typeof p.id === 'number' ? p.id : parseInt(p.id) || 0)) : 0;
       
       const nuevoPiso = {
@@ -411,7 +411,7 @@ function Pisos() {
   };
 
   /**
-   * Cancelar adiciÃ³n de piso
+   * Cancelar adición de piso
    */
   const cancelarAgregarPiso = () => {
     setShowAddPisoModal(false);
@@ -455,9 +455,9 @@ function Pisos() {
         <Breadcrumb items={breadcrumbItems} />
         <div className="alert alert-warning mt-4" role="alert">
           <i className="bi bi-exclamation-triangle me-2"></i>
-          <strong>GalerÃ­a no seleccionada</strong>
+          <strong>Galerundefineda no seleccionada</strong>
           <p className="mt-2 mb-0">
-            Por favor, selecciona una galerÃ­a/empresa antes de acceder a este mÃ³dulo.
+            Por favor, selecciona una galerundefineda/empresa antes de acceder a este módulo.
           </p>
           <small className="text-muted mt-2 d-block">
             Verifica que el localStorage contenga 'selectedGaleria'.
@@ -473,9 +473,9 @@ function Pisos() {
         <Breadcrumb items={breadcrumbItems} />
         <div className="alert alert-danger mt-4" role="alert">
           <i className="bi bi-exclamation-triangle me-2"></i>
-          <strong>Error de configuraciÃ³n</strong>
+          <strong>Error de configuración</strong>
           <p className="mt-2 mb-0">
-            La galerÃ­a seleccionada no tiene un ID vÃ¡lido. Intenta seleccionar nuevamente.
+            La galerundefineda seleccionada no tiene un ID válido. Intenta seleccionar nuevamente.
           </p>
         </div>
       </div>
@@ -494,7 +494,7 @@ function Pisos() {
         </div>
       )}
 
-      {/* Mostrar mensajes de Ã©xito */}
+      {/* Mostrar mensajes de éxito */}
       {successMessage && (
         <div className="alert alert-success alert-dismissible fade show" role="alert">
           {successMessage}
@@ -502,11 +502,11 @@ function Pisos() {
         </div>
       )}
 
-      {/* InformaciÃ³n de galerÃ­a */}
+      {/* Información de galerundefineda */}
       <div className="card shadow-sm mb-4">
         <div className="card-body">
           <h5 className="card-title mb-0">
-            <i className="bi bi-building me-2"></i>GalerÃ­a: <strong>{selectedGaleria.nombre || selectedGaleria.name}</strong>
+            <i className="bi bi-building me-2"></i>Galerundefineda: <strong>{selectedGaleria.nombre || selectedGaleria.name}</strong>
           </h5>
         </div>
       </div>
@@ -557,7 +557,7 @@ function Pisos() {
           <div className="card-body">
             <div className="row g-3 align-items-end">
               <div className="col-md-3">
-                <label className="form-label fw-bold">Piso MÃ­nimo (SÃ³tanos)</label>
+                <label className="form-label fw-bold">Piso Mundefinednimo (Sótanos)</label>
                 <input
                   type="number"
                   className="form-control"
@@ -568,11 +568,11 @@ function Pisos() {
                   disabled={loading}
                 />
                 <small className="text-muted d-block mt-1">
-                  NÃºmeros negativos = SÃ³tanos (-1, -2, etc.)
+                  Números negativos = Sótanos (-1, -2, etc.)
                 </small>
               </div>
               <div className="col-md-3">
-                <label className="form-label fw-bold">Piso MÃ¡ximo</label>
+                <label className="form-label fw-bold">Piso Máximo</label>
                 <input
                   type="number"
                   className="form-control"
@@ -583,7 +583,7 @@ function Pisos() {
                   disabled={loading}
                 />
                 <small className="text-muted d-block mt-1">
-                  NÃºmeros positivos = Pisos (1, 2, 3...)
+                  Números positivos = Pisos (1, 2, 3...)
                 </small>
               </div>
               <div className="col-md-3">
@@ -605,7 +605,7 @@ function Pisos() {
               </div>
               <div className="col-md-6">
                 <div className="alert alert-info mb-0">
-                  <strong>Resumen:</strong> Se crearÃ¡n {generarPisos(rangoConfig.pisoMinimo, rangoConfig.pisoMaximo, rangoConfig.incluirPlantaBaja).length} pisos:
+                  <strong>Resumen:</strong> Se crearán {generarPisos(rangoConfig.pisoMinimo, rangoConfig.pisoMaximo, rangoConfig.incluirPlantaBaja).length} pisos:
                   <br />
                   {generarPisos(rangoConfig.pisoMinimo, rangoConfig.pisoMaximo, rangoConfig.incluirPlantaBaja)
                     .map((piso, idx, arr) => (
@@ -676,9 +676,9 @@ function Pisos() {
               <table className="table table-hover mb-0">
                 <thead className="table-light">
                   <tr>
-                    <th>NÃºmero</th>
+                    <th>Número</th>
                     <th>Nombre</th>
-                    <th>DescripciÃ³n</th>
+                    <th>Descripción</th>
                     <th className="text-center">Estado</th>
                     <th className="text-center">Acciones</th>
                   </tr>
@@ -695,7 +695,7 @@ function Pisos() {
                               value={editingData.numero}
                               disabled={true}
                             />
-                            <small className="text-muted d-block mt-1">El nÃºmero no se edita.</small>
+                            <small className="text-muted d-block mt-1">El número no se edita.</small>
                           </td>
                           <td>
                             <input
@@ -812,7 +812,7 @@ function Pisos() {
         </div>
       </div>
 
-      {/* Modal de confirmaciÃ³n de eliminaciÃ³n */}
+      {/* Modal de confirmación de eliminación */}
       {showDeleteModal && (
         <div className="modal fade show d-block" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }} role="dialog">
           <div className="modal-dialog modal-dialog-centered" role="document">
@@ -820,7 +820,7 @@ function Pisos() {
               <div className="modal-header bg-danger bg-opacity-10">
                 <h5 className="modal-title">
                   <i className="bi bi-exclamation-triangle-fill text-danger me-2"></i>
-                  Confirmar EliminaciÃ³n
+                  Confirmar Eliminación
                 </h5>
                 <button 
                   type="button" 
@@ -831,13 +831,13 @@ function Pisos() {
               </div>
               <div className="modal-body">
                 <p className="mb-3">
-                  <strong>Â¿EstÃ¡ seguro de que desea eliminar este piso?</strong>
+                  <strong>¿Está seguro de que desea eliminar este piso?</strong>
                 </p>
                 <div className="alert alert-warning mb-3" role="alert">
                   <i className="bi bi-exclamation-triangle me-2"></i>
-                  <strong>{pisoToDelete?.nombre}</strong> (NÃºmero: {pisoToDelete?.numero})
+                  <strong>{pisoToDelete?.nombre}</strong> (Número: {pisoToDelete?.numero})
                   <br />
-                  <small className="text-muted">Esta acciÃ³n no se puede deshacer.</small>
+                  <small className="text-muted">Esta acción no se puede deshacer.</small>
                 </div>
                 <p className="mb-2">
                   Para confirmar, escribe la palabra <strong>"Eliminar"</strong> en el campo de abajo:
@@ -913,7 +913,7 @@ function Pisos() {
                 <div className="mb-3">
                   <label htmlFor="numeroPiso" className="form-label fw-bold">
                     <i className="bi bi-building me-2"></i>
-                    NÃºmero del Piso <span className="text-danger">*</span>
+                    Número del Piso <span className="text-danger">*</span>
                   </label>
                   <div className="input-group">
                     <input
@@ -932,7 +932,7 @@ function Pisos() {
                     </span>
                   </div>
                   <small className="text-muted d-block mt-2">
-                    Negativo = SÃ³tano (-1, -2) | Cero = Planta Baja | Positivo = Piso (1, 2...)
+                    Negativo = Sótano (-1, -2) | Cero = Planta Baja | Positivo = Piso (1, 2...)
                   </small>
 
                   {/* Mostrar pisos disponibles */}
@@ -952,21 +952,21 @@ function Pisos() {
                     type="text"
                     id="nombrePiso"
                     className="form-control"
-                    placeholder="Ej: SÃ³tano 1, Planta Baja, Piso 1..."
+                    placeholder="Ej: Sótano 1, Planta Baja, Piso 1..."
                     name="nombre"
                     value={newPisoForm.nombre}
                     onChange={handleNewPisoFormChange}
                     disabled={loading}
                   />
                   <small className="text-muted d-block mt-1">
-                    Se auto-genera segÃºn el nÃºmero, pero puedes personalizarlo
+                    Se auto-genera según el número, pero puedes personalizarlo
                   </small>
                 </div>
 
                 <div className="mb-3">
                   <label htmlFor="descripcionPiso" className="form-label fw-bold">
                     <i className="bi bi-chat-left-text me-2"></i>
-                    DescripciÃ³n <span className="text-muted">(Opcional)</span>
+                    Descripción <span className="text-muted">(Opcional)</span>
                   </label>
                   <textarea
                     id="descripcionPiso"

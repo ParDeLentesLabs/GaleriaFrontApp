@@ -17,7 +17,7 @@ function LecturaLuz() {
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
-    { label: 'ImpresiÃ³n de Lectura de Luz', path: '/mantenimiento/lectura-luz' }
+    { label: 'Impresión de Lectura de Luz', path: '/mantenimiento/lectura-luz' }
   ];
 
   return (
@@ -29,14 +29,14 @@ function LecturaLuz() {
           <div className="lectura-luz-header mb-3">
             <div>
               <div className="mb-2">
-                <strong>{selectedGaleria?.nombre || selectedGaleria?.name || 'GalerÃ­a'}</strong>
+                <strong>{selectedGaleria?.nombre || selectedGaleria?.name || 'Galerundefineda'}</strong>
               </div>
               <div className="text-muted">Usuario: {user?.username || user?.name || 'Operador'}</div>
             </div>
             <div className="lectura-luz-meta">
               <div>Fecha: {fecha}</div>
               <div>Hora: {hora}</div>
-              <div>PÃ¡g: 1</div>
+              <div>Pág: 1</div>
             </div>
           </div>
 
