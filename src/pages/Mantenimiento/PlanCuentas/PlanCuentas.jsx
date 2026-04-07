@@ -1,17 +1,17 @@
 import React, { useState, useMemo } from 'react';
-import Breadcrumb from '../../components/Breadcrumb';
-import { planCuentasMock } from '../../data/planCuentasMock';
-import PlanCuentasModal from './PlanCuentasModal';
-import PlanCuentasDeleteModal from './PlanCuentasDeleteModal';
-import '../../styles/pages/PlanCuentas.css';
+import Breadcrumb from '../../../components/Breadcrumb';
+import { planCuentasMock } from '../../../data/planCuentasMock';
+import PlanCuentasModal from './components/PlanCuentasModal';
+import PlanCuentasDeleteModal from './components/PlanCuentasDeleteModal';
+import '../../../styles/pages/PlanCuentas.css';
 
 const PAGE_SIZE = 10;
 
 const columns = [
-  { key: 'codigo', label: 'Código' },
+  { key: 'codigo', label: 'CÃ³digo' },
   { key: 'cuenta', label: 'Cuenta' },
   { key: 'tc', label: 'TC' },
-  { key: 'descripcion', label: 'Descripción' },
+  { key: 'descripcion', label: 'DescripciÃ³n' },
   { key: 'grupo', label: 'Grupo' },
 ];
 
@@ -104,7 +104,7 @@ function PlanCuentas() {
                 type="text"
                 value={search}
                 onChange={handleSearchChange}
-                placeholder="Buscar por código, cuenta o grupo..."
+                placeholder="Buscar por cÃ³digo, cuenta o grupo..."
               />
             </div>
             <div className="col d-flex justify-content-end gap-2 plan-cuentas-top-actions">
@@ -197,7 +197,7 @@ function PlanCuentas() {
                 </li>
               </ul>
             </nav>
-            <span className="ms-3 small text-muted">Página {page} de {totalPages}</span>
+            <span className="ms-3 small text-muted">PÃ¡gina {page} de {totalPages}</span>
           </div>
         </div>
       </div>
@@ -220,3 +220,4 @@ function PlanCuentas() {
 }
 
 export default PlanCuentas;
+

@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Breadcrumb from '../../components/Breadcrumb';
-import ModalAgregarTienda from '../../components/ModalAgregarTienda';
-import ModalModificarTienda from '../../components/ModalModificarTienda';
-import GeneracionDeudasModal from '../../components/GeneracionDeudasModal';
-import ConfirmRenovationModal from '../../components/ConfirmRenovationModal';
-import ModalImprimirPadron from '../../components/ModalImprimirPadron';
-import ModalCobranza from '../../components/ModalCobranza';
-import { mantenimientoService } from '../../api/services';
-import '../../styles/pages/VerPadron.css';
+import Breadcrumb from '../../../components/Breadcrumb';
+import ModalAgregarTienda from '../../../components/ModalAgregarTienda';
+import ModalModificarTienda from '../../../components/ModalModificarTienda';
+import GeneracionDeudasModal from '../../../components/GeneracionDeudasModal';
+import ConfirmRenovationModal from '../../../components/ConfirmRenovationModal';
+import ModalImprimirPadron from '../../../components/ModalImprimirPadron';
+import ModalCobranza from '../../../components/ModalCobranza';
+import { mantenimientoService } from '../../../api/services';
+import '../../../styles/pages/VerPadron.css';
 
 function VerPadron() {
   const navigate = useNavigate();
@@ -93,13 +93,13 @@ function VerPadron() {
     setShowConfirmRenovation(true);
   };
 
-  // Confirmar renovación
+  // Confirmar renovaciÃ³n
   const handleConfirmRenovation = () => {
     setShowConfirmRenovation(false);
     setShowGeneracionDeudas(true);
   };
 
-  // Abrir modal de modificación desde fila
+  // Abrir modal de modificaciÃ³n desde fila
   const handleModificarFila = (item) => {
     setSelectedRow(item);
     setShowModificarModal(true);
@@ -229,7 +229,7 @@ function VerPadron() {
                   <th>Alquileres</th>
                   <th>Mantenimiento</th>
                   <th>U.P.E</th>
-                  <th className="text-center">Acción</th>
+                  <th className="text-center">AcciÃ³n</th>
                 </tr>
               </thead>
               <tbody>
@@ -302,7 +302,7 @@ function VerPadron() {
         </div>
       </div>
 
-      {/* Modal Confirmación de Renovación */}
+      {/* Modal ConfirmaciÃ³n de RenovaciÃ³n */}
       <ConfirmRenovationModal
         show={showConfirmRenovation}
         onConfirm={handleConfirmRenovation}
@@ -323,7 +323,7 @@ function VerPadron() {
         onSave={handleGuardarModificacion}
       />
 
-      {/* Modal Generación de Deudas */}
+      {/* Modal GeneraciÃ³n de Deudas */}
       <GeneracionDeudasModal
         show={showGeneracionDeudas}
         onClose={() => setShowGeneracionDeudas(false)}
@@ -340,3 +340,4 @@ function VerPadron() {
 }
 
 export default VerPadron;
+

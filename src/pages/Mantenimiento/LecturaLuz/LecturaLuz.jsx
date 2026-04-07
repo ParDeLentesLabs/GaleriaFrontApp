@@ -1,9 +1,9 @@
 import { useContext, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Breadcrumb from '../../components/Breadcrumb';
-import { AuthContext } from '../../context/AuthContext';
-import { lecturaLuzPreviewMock } from '../../data/lecturaLuzMock';
-import '../../styles/pages/LecturaLuz.css';
+import Breadcrumb from '../../../components/Breadcrumb';
+import { AuthContext } from '../../../context/AuthContext';
+import { lecturaLuzPreviewMock } from '../../../data/lecturaLuzMock';
+import '../../../styles/pages/LecturaLuz.css';
 
 function LecturaLuz() {
   const navigate = useNavigate();
@@ -17,7 +17,7 @@ function LecturaLuz() {
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
-    { label: 'Impresión de Lectura de Luz', path: '/mantenimiento/lectura-luz' }
+    { label: 'ImpresiÃ³n de Lectura de Luz', path: '/mantenimiento/lectura-luz' }
   ];
 
   return (
@@ -29,14 +29,14 @@ function LecturaLuz() {
           <div className="lectura-luz-header mb-3">
             <div>
               <div className="mb-2">
-                <strong>{selectedGaleria?.nombre || selectedGaleria?.name || 'Galería'}</strong>
+                <strong>{selectedGaleria?.nombre || selectedGaleria?.name || 'GalerÃ­a'}</strong>
               </div>
               <div className="text-muted">Usuario: {user?.username || user?.name || 'Operador'}</div>
             </div>
             <div className="lectura-luz-meta">
               <div>Fecha: {fecha}</div>
               <div>Hora: {hora}</div>
-              <div>Pág: 1</div>
+              <div>PÃ¡g: 1</div>
             </div>
           </div>
 
@@ -82,3 +82,4 @@ function LecturaLuz() {
 }
 
 export default LecturaLuz;
+

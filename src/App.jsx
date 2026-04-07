@@ -3,9 +3,9 @@ import Login from './pages/Login';
 import SelectBuilding from './pages/SelectBuilding';
 import Home from './pages/Home';
 import Mantenimiento from './pages/Mantenimiento';
-import PadronTiendas from './pages/Mantenimiento/PadronTiendas';
-import VerPadron from './pages/Mantenimiento/VerPadron';
-import Pisos from './pages/Mantenimiento/Pisos';
+import PadronTiendas from './pages/Mantenimiento/PadronTiendas/PadronTiendas';
+import VerPadron from './pages/Mantenimiento/VerPadron/VerPadron';
+import Pisos from './pages/Mantenimiento/Pisos/Pisos';
 import Accesos from './pages/Accesos';
 import Comprobantes from './pages/Comprobantes';
 import SubmoduloComprobante from './pages/Comprobantes/SubmoduloComprobante';
@@ -14,9 +14,9 @@ import Impuestos from './pages/Impuestos';
 import Formato from './pages/Formato';
 import NotFound from './pages/NotFound';
 import DashboardLayout from './layouts/DashboardLayout';
-import PlanCuentas from './pages/Mantenimiento/PlanCuentas';
-import EliminarRecibos from './pages/Mantenimiento/EliminarRecibos';
-import LecturaLuz from './pages/Mantenimiento/LecturaLuz';
+import PlanCuentas from './pages/Mantenimiento/PlanCuentas/PlanCuentas';
+import EliminarRecibos from './pages/Mantenimiento/EliminarRecibos/EliminarRecibos';
+import LecturaLuz from './pages/Mantenimiento/LecturaLuz/LecturaLuz';
 import { RequireSelectedGaleria, RequireToken } from './components/RouteGuards';
 
 function App() {
