@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Breadcrumb from '../../components/Breadcrumb';
-import ModalAgregarTienda from '../../components/ModalAgregarTienda';
-import ModalModificarTienda from '../../components/ModalModificarTienda';
-import GeneracionDeudasModal from '../../components/GeneracionDeudasModal';
-import ConfirmRenovationModal from '../../components/ConfirmRenovationModal';
-import ModalImprimirPadron from '../../components/ModalImprimirPadron';
-import ModalCobranza from '../../components/ModalCobranza';
-import { mantenimientoService } from '../../api/services';
-import '../../styles/pages/VerPadron.css';
+import Breadcrumb from '../../../components/Breadcrumb';
+import ModalAgregarTienda from '../../../components/ModalAgregarTienda';
+import ModalModificarTienda from '../../../components/ModalModificarTienda';
+import GeneracionDeudasModal from '../../../components/GeneracionDeudasModal';
+import ConfirmRenovationModal from '../../../components/ConfirmRenovationModal';
+import ModalImprimirPadron from '../../../components/ModalImprimirPadron';
+import ModalCobranza from '../../../components/ModalCobranza';
+import { mantenimientoService } from '../../../api/services';
+import '../../../styles/pages/VerPadron.css';
 
 function VerPadron() {
   const navigate = useNavigate();
@@ -340,3 +340,4 @@ function VerPadron() {
 }
 
 export default VerPadron;
+

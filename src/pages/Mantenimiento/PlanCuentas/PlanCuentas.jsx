@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import Breadcrumb from '../../components/Breadcrumb';
-import { planCuentasMock } from '../../data/planCuentasMock';
-import PlanCuentasModal from './PlanCuentasModal';
-import PlanCuentasDeleteModal from './PlanCuentasDeleteModal';
-import '../../styles/pages/PlanCuentas.css';
+import Breadcrumb from '../../../components/Breadcrumb';
+import { planCuentasMock } from '../../../data/planCuentasMock';
+import PlanCuentasModal from './components/PlanCuentasModal';
+import PlanCuentasDeleteModal from './components/PlanCuentasDeleteModal';
+import '../../../styles/pages/PlanCuentas.css';
 
 const PAGE_SIZE = 10;
 
@@ -220,3 +220,4 @@ function PlanCuentas() {
 }
 
 export default PlanCuentas;
+

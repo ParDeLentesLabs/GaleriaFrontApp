@@ -1,9 +1,9 @@
 import { useContext, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Breadcrumb from '../../components/Breadcrumb';
-import { AuthContext } from '../../context/AuthContext';
-import { lecturaLuzPreviewMock } from '../../data/lecturaLuzMock';
-import '../../styles/pages/LecturaLuz.css';
+import Breadcrumb from '../../../components/Breadcrumb';
+import { AuthContext } from '../../../context/AuthContext';
+import { lecturaLuzPreviewMock } from '../../../data/lecturaLuzMock';
+import '../../../styles/pages/LecturaLuz.css';
 
 function LecturaLuz() {
   const navigate = useNavigate();
@@ -29,7 +29,7 @@ function LecturaLuz() {
           <div className="lectura-luz-header mb-3">
             <div>
               <div className="mb-2">
-                <strong>{selectedGaleria?.nombre || selectedGaleria?.name || 'Galería'}</strong>
+                <strong>{selectedGaleria?.nombre || selectedGaleria?.name || 'Galeria'}</strong>
               </div>
               <div className="text-muted">Usuario: {user?.username || user?.name || 'Operador'}</div>
             </div>
@@ -82,3 +82,4 @@ function LecturaLuz() {
 }
 
 export default LecturaLuz;
+
