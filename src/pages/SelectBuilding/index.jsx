@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../../components/Spinner';
 import { authService } from '../../api/services';
@@ -14,6 +14,20 @@ function SelectBuilding() {
   const [error, setError] = useState(null);
   const [isNavigating, setIsNavigating] = useState(false);
   const [userEmail, setUserEmail] = useState(localStorage.getItem('preAuthEmail') || '');
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   useEffect(() => {
     const loadEmpresas = async () => {
@@ -96,17 +110,28 @@ function SelectBuilding() {
       {/* Nav usuario */}
       <nav className="sb-navbar">
         <span className="sb-navbar-title">Gestión Galería</span>
-        <div className="sb-navbar-user">
-          <span className="sb-navbar-email">{userEmail || 'Usuario'}</span>
-          <img src={userAvatar} alt="Usuario" className="sb-navbar-avatar" />
-          <button className="sb-navbar-logout" onClick={handleLogout}>
-            <i className="bi bi-box-arrow-right me-1"></i>
-            Cerrar sesión
-          </button>
+        <div className="sb-navbar-user" ref={dropdownRef}>
+          <div
+            className="sb-navbar-user-trigger"
+            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          >
+            <span className="sb-navbar-email">{userEmail || 'Usuario'}</span>
+            <img src={userAvatar} alt="Usuario" className="sb-navbar-avatar" />
+            <i className={`bi bi-chevron-down sb-dropdown-icon ${isDropdownOpen ? 'open' : ''}`}></i>
+          </div>
+
+          {isDropdownOpen && (
+            <div className="sb-dropdown-menu">
+              <button className="sb-dropdown-item" onClick={handleLogout}>
+                <i className="bi bi-box-arrow-right me-1"></i>
+                Cerrar sesión
+              </button>
+            </div>
+          )}
         </div>
       </nav>
 
-      <div className="container py-4">
+      <div className="container py-4 px-3 px-md-4">
         {/* Barra superior */}
         <div className="sb-topbar mb-5">
           <div className="sb-topbar-left">
@@ -156,9 +181,8 @@ function SelectBuilding() {
                       />
                     </div>
                     <span
-                      className={`badge position-absolute top-0 end-0 m-2 ${
-                        galeria.estado === 'activo' ? 'bg-success' : 'bg-secondary'
-                      }`}
+                      className={`badge position-absolute top-0 end-0 m-2 ${galeria.estado === 'activo' ? 'bg-success' : 'bg-secondary'
+                        }`}
                     >
                       {galeria.estado === 'activo' ? 'Activa' : 'Inactiva'}
                     </span>

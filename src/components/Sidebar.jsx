@@ -32,16 +32,6 @@ function Sidebar({ onNavigate }) {
         {galeria && (
           <div className="sidebar-galeria-wrapper">
             <p className="sidebar-galeria-nombre">{galeria.nombre || galeria.name}</p>
-            <button
-              className="sidebar-galeria-cambiar"
-              onClick={() => {
-                navigate('/seleccion-galeria');
-                if (onNavigate) onNavigate();
-              }}
-              title="Cambiar galería"
-            >
-              <i className="bi bi-arrow-left-right"></i>
-            </button>
           </div>
         )}
         
