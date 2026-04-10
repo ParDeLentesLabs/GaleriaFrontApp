@@ -1,5 +1,5 @@
-import { useContext, useState, useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { useContext, useState, useEffect, useRef } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Spinner from '../components/Spinner';
 import { AuthContext } from '../context/AuthContext';
@@ -14,6 +14,27 @@ function DashboardLayout() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 992);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.clear();
+    navigate('/');
+  };
 
   const userEmail = user?.email || user?.nombreUsuario || 'Usuario';
   const galeriaNombre = selectedGaleria?.nombre || 'Sin galeria seleccionada';
@@ -75,16 +96,36 @@ function DashboardLayout() {
               </button>
             )}
 
-            <div className="ms-auto d-flex align-items-center gap-3">
-              <div className="d-flex flex-column align-items-end lh-sm">
-                <span>{userEmail}</span>
-                <small className="text-muted">{galeriaNombre}</small>
+            <div className="ms-auto" ref={dropdownRef} style={{ position: 'relative' }}>
+              <div 
+                className="db-navbar-user-trigger"
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              >
+                <div className="d-flex flex-column align-items-end lh-sm d-none d-md-flex">
+                  <span className="fw-medium text-dark">{userEmail}</span>
+                  <small className="text-muted">{galeriaNombre}</small>
+                </div>
+                <img
+                  src={userAvatar}
+                  alt="Usuario"
+                  style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', backgroundColor: '#d0d0d0' }}
+                />
+                <i className={`bi bi-chevron-down db-dropdown-icon ${isDropdownOpen ? 'open' : ''}`}></i>
               </div>
-              <img
-                src={userAvatar}
-                alt="Usuario"
-                style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', backgroundColor: '#d0d0d0' }}
-              />
+
+              {isDropdownOpen && (
+                <div className="db-dropdown-menu">
+                  <button className="db-dropdown-item" onClick={() => navigate('/seleccion-galeria')}>
+                    <i className="bi bi-buildings me-2 text-primary"></i>
+                    Cambiar galería
+                  </button>
+                  <hr className="dropdown-divider my-1" />
+                  <button className="db-dropdown-item logout-item" onClick={handleLogout}>
+                    <i className="bi bi-box-arrow-right me-2"></i>
+                    Cerrar sesión
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </nav>
