@@ -1,0 +1,72 @@
+[
+  {
+    "reg": "4639",
+    "tienda": "0001",
+    "piso": "3er SOTANO",
+    "inquilino": "ROGER DOMINGO CASTAÑEDA AYAY",
+    "situacion": "ACTUAL",
+    "ruc": "20456780123",
+    "dni": "44386699",
+    "representante": "CARLOS MUNOZ",
+    "telefono": "987654321",
+    "alquileres": "PENDIENTE",
+    "mantenimiento": "CANCELADO",
+    "upe": 1
+  },
+  {
+    "reg": "4701",
+    "tienda": "0002",
+    "piso": "2do PISO",
+    "inquilino": "ANA MARIA QUISPE",
+    "situacion": "ACTUAL",
+    "ruc": "20567891234",
+    "dni": "41234567",
+    "representante": "LUIS PEREZ",
+    "telefono": "956123478",
+    "alquileres": "CANCELADO",
+    "mantenimiento": "PENDIENTE",
+    "upe": 1
+  },
+  {
+    "reg": "4802",
+    "tienda": "0003",
+    "piso": "1er PISO",
+    "inquilino": "MARTA ZAMBRANO",
+    "situacion": "INACTIVO",
+    "ruc": "20678902345",
+    "dni": "42345678",
+    "representante": "ROSA ALVAREZ",
+    "telefono": "976543210",
+    "alquileres": "CANCELADO",
+    "mantenimiento": "CANCELADO",
+    "upe": 0
+  },
+  {
+    "reg": "4903",
+    "tienda": "0004",
+    "piso": "PLANTA BAJA",
+    "inquilino": "JORGE DIAZ",
+    "situacion": "ACTUAL",
+    "ruc": "20789013456",
+    "dni": "43456789",
+    "representante": "MARIA GARCIA",
+    "telefono": "987123456",
+    "alquileres": "PENDIENTE",
+    "mantenimiento": "PENDIENTE",
+    "upe": 1
+  },
+  {
+    "reg": "5004",
+    "tienda": "0005",
+    "piso": "4to PISO",
+    "inquilino": "PABLO HUAMAN",
+    "situacion": "ACTUAL",
+    "ruc": "20890124567",
+    "dni": "44567890",
+    "representante": "JUANITA LOPEZ",
+    "telefono": "956789012",
+    "alquileres": "CANCELADO",
+    "mantenimiento": "PENDIENTE",
+    "upe": 1
+  }
+]

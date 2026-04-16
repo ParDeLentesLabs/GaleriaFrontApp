@@ -1,0 +1,149 @@
+import { accesosApi } from '../axios.config';
+import { ACCESOS_ENDPOINTS } from '../endpoints';
+
+const getApiData = (response) => response?.data?.data ?? [];
+
+const parseApiError = (error) => {
+  const message = error?.response?.data?.message;
+  const firstDetail = error?.response?.data?.errors?.[0];
+  return firstDetail || message || 'Error inesperado en módulo de accesos';
+};
+
+const accesosService = {
+  getGaleriasCatalogo: async () => {
+    try {
+      const response = await accesosApi.get('/api/tiendas');
+      return Array.isArray(response?.data) ? response.data : [];
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  getRoles: async () => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_ROLES);
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  getModulosCatalogo: async () => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_MODULOS_CATALOGO);
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  getModulosPorRol: async (rolId) => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_MODULOS_ROL(rolId));
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  reemplazarModulosRol: async (rolId, moduloIds) => {
+    try {
+      const response = await accesosApi.put(ACCESOS_ENDPOINTS.REEMPLAZAR_MODULOS_ROL(rolId), { moduloIds });
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  getUsuarios: async () => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_USUARIOS);
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  crearUsuario: async (payload) => {
+    try {
+      const response = await accesosApi.post(ACCESOS_ENDPOINTS.CREATE_USUARIO, payload);
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  asignarRolUsuario: async (usuarioId, roleId) => {
+    try {
+      const response = await accesosApi.post(ACCESOS_ENDPOINTS.ASIGNAR_ROL_USUARIO(usuarioId, roleId));
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  revocarRolUsuario: async (usuarioId, roleId) => {
+    try {
+      const response = await accesosApi.delete(ACCESOS_ENDPOINTS.REVOCAR_ROL_USUARIO(usuarioId, roleId));
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  actualizarEstadoUsuario: async (usuarioId, estado) => {
+    try {
+      const response = await accesosApi.put(ACCESOS_ENDPOINTS.ACTUALIZAR_ESTADO_USUARIO(usuarioId), { estado });
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  getGaleriasUsuario: async (usuarioId) => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_GALERIAS_USUARIO(usuarioId));
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  reemplazarGaleriasUsuario: async (usuarioId, empresaIds) => {
+    try {
+      const response = await accesosApi.put(ACCESOS_ENDPOINTS.REEMPLAZAR_GALERIAS_USUARIO(usuarioId), { empresaIds });
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  asignarGaleriaUsuario: async (usuarioId, empresaId) => {
+    try {
+      const response = await accesosApi.post(ACCESOS_ENDPOINTS.ASIGNAR_GALERIA_USUARIO(usuarioId, empresaId));
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  revocarGaleriaUsuario: async (usuarioId, empresaId) => {
+    try {
+      const response = await accesosApi.delete(ACCESOS_ENDPOINTS.REVOCAR_GALERIA_USUARIO(usuarioId, empresaId));
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  getAuditoria: async (filters = {}) => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_AUDITORIA, { params: filters });
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+};
+
+export default accesosService;

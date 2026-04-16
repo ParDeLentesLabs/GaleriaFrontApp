@@ -1,0 +1,141 @@
+.dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+}
+
+.dashboard-main {
+  margin-left: 300px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Custom Dropdown for Navbar */
+.db-navbar-user-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.db-navbar-user-trigger:hover {
+  background-color: #f3f4f6;
+}
+
+.db-dropdown-icon {
+  font-size: 0.8rem;
+  color: #6b7280;
+  transition: transform 0.3s ease;
+}
+
+.db-dropdown-icon.open {
+  transform: rotate(180deg);
+}
+
+.db-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0,0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  padding: 0.5rem;
+  min-width: 160px;
+  z-index: 50;
+  animation: dropdownFade 0.2s ease;
+}
+
+.db-dropdown-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9rem;
+  background: none;
+  border: none;
+  color: #212529;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.db-dropdown-item:hover {
+  background: #f8f9fa;
+}
+
+.db-dropdown-item.logout-item {
+  color: #dc3545;
+}
+
+.db-dropdown-item.logout-item:hover {
+  background: #f8d7da;
+}
+
+
+.dashboard-navbar {
+  padding: 1rem 2rem;
+}
+
+.dashboard-content {
+  flex: 1;
+  padding: 2rem;
+  background-color: #f8f9fa;
+}
+
+.dashboard-mobile-menu-btn {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.dashboard-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 1040;
+}
+
+.dashboard-sidebar-shell .sidebar {
+  transition: transform 0.25s ease;
+}
+
+@media (max-width: 991.98px) {
+  .dashboard-main {
+    margin-left: 0;
+  }
+
+  .dashboard-navbar {
+    padding: 0.75rem 1rem;
+  }
+
+  .dashboard-content {
+    padding: 1rem;
+  }
+
+  .dashboard-sidebar-shell.mobile .sidebar {
+    width: 280px;
+    transform: translateX(-100%);
+    z-index: 1050;
+  }
+
+  .dashboard-sidebar-shell.mobile.open .sidebar {
+    transform: translateX(0);
+  }
+}
+
+@media (min-width: 992px) {
+  .dashboard-sidebar-shell .sidebar {
+    transform: translateX(0) !important;
+  }
+}

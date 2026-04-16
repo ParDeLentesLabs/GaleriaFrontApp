@@ -1,11 +1,21 @@
 // Endpoints de la API de Autenticación
 export const AUTH_ENDPOINTS = {
   LOGIN: '/api/auth/login',
-  LOGOUT: '/api/auth/logout',
-  REFRESH_TOKEN: '/api/auth/refresh',
-  GET_USER: '/api/auth/user',
-  VALIDATE_TOKEN: '/api/auth/validate',
-  GET_GALERIAS: '/api/auth/galerias',
+  SELECT_EMPRESA: '/api/auth/select-empresa',
+  CONFIRMAR_EMPRESA: '/api/auth/confirmar-empresa',
+  PROFILE: '/api/auth/profile',
+  VERIFY: '/api/auth/verify',
+};
+
+// Endpoints de la API de Pisos de Edificio
+export const PISOS_EDIFICIO_ENDPOINTS = {
+  GET_PISOS: '/api/pisos-edificio',
+  GET_PISOS_BY_GALERIA: (galeriaId) => `/api/pisos-edificio/galeria/${galeriaId}`,
+  GET_PISO: (id) => `/api/pisos-edificio/${id}`,
+  CREATE_PISO: '/api/pisos-edificio',
+  UPDATE_PISO: (id) => `/api/pisos-edificio/${id}`,
+  DELETE_PISO: (id) => `/api/pisos-edificio/${id}`,
+  BATCH_CREATE_PISOS: '/api/pisos-edificio/batch',
 };
 
 // Endpoints de la API de Pisos
@@ -33,6 +43,10 @@ export const MANTENIMIENTO_ENDPOINTS = {
   CREATE_PADRON: '/api/padron',
   UPDATE_PADRON: (id) => `/api/padron/${id}`,
   DELETE_PADRON: (id) => `/api/padron/${id}`,
+
+  // Situación actual
+  GET_SITUACION_ACTUAL: '/api/situacion-actual',
+  GET_SITUACION_ACTUAL_BY_TIENDA: (tienda) => `/api/situacion-actual/tienda/${tienda}`,
   
   // Trabajos de mantenimiento
   GET_TRABAJOS: '/api/trabajos',
@@ -56,4 +70,29 @@ export const CORE_ENDPOINTS = {
   // Impuestos
   GET_IMPUESTOS: '/api/impuestos',
   CALCULATE_IMPUESTOS: '/api/impuestos/calculate',
+};
+
+// Endpoints de la API de Accesos (RBAC)
+export const ACCESOS_ENDPOINTS = {
+  // Roles
+  GET_ROLES: '/api/accesos/roles',
+  GET_MODULOS_CATALOGO: '/api/accesos/modulos/catalogo',
+  GET_MODULOS_ROL: (rolId) => `/api/accesos/roles/${rolId}/modulos`,
+  REEMPLAZAR_MODULOS_ROL: (rolId) => `/api/accesos/roles/${rolId}/modulos`,
+  
+  // Usuarios
+  GET_USUARIOS: '/api/accesos/usuarios',
+  CREATE_USUARIO: '/api/accesos/usuarios',
+  ACTUALIZAR_ESTADO_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/estado`,
+
+  // Asignaciones
+  ASIGNAR_ROL_USUARIO: (usuarioId, roleId) => `/api/accesos/usuarios/${usuarioId}/roles/${roleId}`,
+  REVOCAR_ROL_USUARIO: (usuarioId, roleId) => `/api/accesos/usuarios/${usuarioId}/roles/${roleId}`,
+  GET_GALERIAS_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/galerias`,
+  REEMPLAZAR_GALERIAS_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/galerias`,
+  ASIGNAR_GALERIA_USUARIO: (usuarioId, empresaId) => `/api/accesos/usuarios/${usuarioId}/galerias/${empresaId}`,
+  REVOCAR_GALERIA_USUARIO: (usuarioId, empresaId) => `/api/accesos/usuarios/${usuarioId}/galerias/${empresaId}`,
+
+  // Auditoría
+  GET_AUDITORIA: '/api/accesos/auditoria',
 };

@@ -3,14 +3,21 @@ import Login from './pages/Login';
 import SelectBuilding from './pages/SelectBuilding';
 import Home from './pages/Home';
 import Mantenimiento from './pages/Mantenimiento';
-import PadronTiendas from './pages/Mantenimiento/PadronTiendas';
-import VerPadron from './pages/Mantenimiento/VerPadron';
+import PadronTiendas from './pages/Mantenimiento/PadronTiendas/PadronTiendas';
+import VerPadron from './pages/Mantenimiento/VerPadron/VerPadron';
+import Pisos from './pages/Mantenimiento/Pisos/Pisos';
+import Accesos from './pages/Accesos';
 import Comprobantes from './pages/Comprobantes';
+import SubmoduloComprobante from './pages/Comprobantes/SubmoduloComprobante';
 import Reportes from './pages/Reportes';
 import Impuestos from './pages/Impuestos';
 import Formato from './pages/Formato';
 import NotFound from './pages/NotFound';
 import DashboardLayout from './layouts/DashboardLayout';
+import PlanCuentas from './pages/Mantenimiento/PlanCuentas/PlanCuentas';
+import EliminarRecibos from './pages/Mantenimiento/EliminarRecibos/EliminarRecibos';
+import LecturaLuz from './pages/Mantenimiento/LecturaLuz/LecturaLuz';
+import { RequireSelectedGaleria, RequireToken } from './components/RouteGuards';
 
 function App() {
   return (
@@ -20,18 +27,28 @@ function App() {
         <Route path="/" element={<Login />} />
         
         {/* Seleccionar galería */}
-        <Route path="/seleccion-galeria" element={<SelectBuilding />} />
+        <Route element={<RequireToken />}>
+          <Route path="/seleccion-galeria" element={<SelectBuilding />} />
+        </Route>
 
-        {/* Layout compartido para todos los módulos */}
-        <Route element={<DashboardLayout />}>
-          <Route path="/inicio" element={<Home />} />
-          <Route path="/mantenimiento" element={<Mantenimiento />} />
-          <Route path="/mantenimiento/padron-tiendas" element={<PadronTiendas />} />
-          <Route path="/mantenimiento/padron-tiendas/ver-padron" element={<VerPadron />} />
-          <Route path="/comprobantes" element={<Comprobantes />} />
-          <Route path="/reportes" element={<Reportes />} />
-          <Route path="/impuestos" element={<Impuestos />} />
-          <Route path="/formato" element={<Formato />} />
+        {/* Layout con sidebar para TODOS los módulos incluyendo Home */}
+        <Route element={<RequireSelectedGaleria />}>
+          <Route element={<DashboardLayout />}>
+            <Route path="/inicio" element={<Home />} />
+            <Route path="/mantenimiento" element={<Mantenimiento />} />
+            <Route path="/mantenimiento/padron-tiendas" element={<PadronTiendas />} />
+            <Route path="/mantenimiento/padron-tiendas/ver-padron" element={<VerPadron />} />
+            <Route path="/mantenimiento/pisos" element={<Pisos />} />
+            <Route path="/accesos" element={<Accesos />} />
+            <Route path="/comprobantes" element={<Comprobantes />} />
+            <Route path="/comprobantes/:submoduloId" element={<SubmoduloComprobante />} />
+            <Route path="/reportes" element={<Reportes />} />
+            <Route path="/impuestos" element={<Impuestos />} />
+            <Route path="/formato" element={<Formato />} />
+            <Route path="/mantenimiento/plan-cuentas" element={<PlanCuentas />} />
+            <Route path="/mantenimiento/eliminar-recibos" element={<EliminarRecibos />} />
+            <Route path="/mantenimiento/lectura-luz" element={<LecturaLuz />} />
+          </Route>
         </Route>
 
         {/* Redirección temporal para enlaces anteriores */}

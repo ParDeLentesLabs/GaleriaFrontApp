@@ -2,6 +2,7 @@
 export * from './constants';
 export * from './validators';
 export * from './formatters';
+export * from './roleUtils';
 
 export { default as constants } from './constants';
 export { default as validators } from './validators';

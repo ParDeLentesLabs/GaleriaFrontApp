@@ -1,19 +1,28 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import './Sidebar.css';
+import { useContext } from 'react';
+import { AuthContext } from '../context/AuthContext';
+import useMenusByRole from '../hooks/useMenusByRole';
+import { resolveEffectiveRole } from '../utils/roleUtils';
+import '../styles/components/Sidebar.css';
 
-function Sidebar() {
+function Sidebar({ onNavigate }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const authContext = useContext(AuthContext);
+  const user = authContext?.user;
+  const userRole = resolveEffectiveRole(user);
 
   const galeria = JSON.parse(localStorage.getItem('selectedGaleria') || 'null');
+  const menus = useMenusByRole(userRole, user?.menu || []);
 
   const handleLogout = () => {
     localStorage.clear();
     navigate('/');
+    if (onNavigate) onNavigate();
   };
 
   const isActive = (path) => {
-    return location.pathname === path ? 'active' : '';
+    return location.pathname === path || location.pathname.startsWith(path + '/') ? 'active' : '';
   };
 
   return (
@@ -23,33 +32,33 @@ function Sidebar() {
         {galeria && (
           <div className="sidebar-galeria-wrapper">
             <p className="sidebar-galeria-nombre">{galeria.nombre || galeria.name}</p>
-            <button className="sidebar-galeria-cambiar" onClick={() => navigate('/seleccion-galeria')} title="Cambiar galería">
-              <i className="bi bi-arrow-left-right"></i>
-            </button>
           </div>
         )}
+        
+        {/* User Role Info */}
+        <div className="sidebar-user-info">
+          <div className="user-role-badge">
+            <i className="bi bi-person-badge"></i>
+            <span className="role-text">{userRole || 'Sin rol'}</span>
+          </div>
+        </div>
+
         <nav className="sidebar-nav">
-          <Link to="/mantenimiento" className={`sidebar-link ${isActive('/mantenimiento')}`}>
-            <i className="bi bi-tools"></i>
-            Mantenimiento
-          </Link>
-          <Link to="/comprobantes" className={`sidebar-link ${isActive('/comprobantes')}`}>
-            <i className="bi bi-file-text"></i>
-            Comprobantes
-          </Link>
-          <Link to="/reportes" className={`sidebar-link ${isActive('/reportes')}`}>
-            <i className="bi bi-graph-up"></i>
-            Reportes
-          </Link>
-          <Link to="/impuestos" className={`sidebar-link ${isActive('/impuestos')}`}>
-            <i className="bi bi-calculator"></i>
-            Impuestos
-          </Link>
-          <Link to="/formato" className={`sidebar-link ${isActive('/formato')}`}>
-            <i className="bi bi-gear"></i>
-            Formato
-          </Link>
+          {menus.map(menu => (
+            <div key={menu.id} className="menu-item-wrapper">
+              <Link 
+                to={menu.path} 
+                className={`sidebar-link ${isActive(menu.path)}`}
+                title={menu.description}
+                onClick={() => onNavigate && onNavigate()}
+              >
+                <i className={`bi ${menu.icon}`}></i>
+                <span className="menu-label">{menu.label}</span>
+              </Link>
+            </div>
+          ))}
         </nav>
+
         <button className="sidebar-logout" onClick={handleLogout}>
           <i className="bi bi-box-arrow-right"></i>
           Salir

@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "nombre": "Pisos",
+    "descripcion": "Gestión de pisos y sótanos",
+    "ruta": "/mantenimiento/pisos"
+  },
+  {
+    "id": 2,
+    "nombre": "Mantenimiento",
+    "descripcion": "Mantenimiento general",
+    "ruta": "/mantenimiento"
+  },
+  {
+    "id": 3,
+    "nombre": "Claves de Acceso",
+    "descripcion": "Configuración de accesos",
+    "ruta": "/accesos"
+  },
+  {
+    "id": 4,
+    "nombre": "Constantes",
+    "descripcion": "Configuración de constantes",
+    "ruta": "/mantenimiento"
+  },
+  {
+    "id": 5,
+    "nombre": "Comprobantes",
+    "descripcion": "Gestión de comprobantes",
+    "ruta": "/comprobantes"
+  },
+  {
+    "id": 6,
+    "nombre": "Padrón de Tiendas",
+    "descripcion": "Registro de tiendas",
+    "ruta": "/mantenimiento/padron-tiendas"
+  },
+  {
+    "id": 7,
+    "nombre": "Plan de Cuentas",
+    "descripcion": "Plan contable",
+    "ruta": "/mantenimiento"
+  },
+  {
+    "id": 8,
+    "nombre": "Impuestos",
+    "descripcion": "Gestión de impuestos",
+    "ruta": "/impuestos"
+  },
+  {
+    "id": 9,
+    "nombre": "Reportes",
+    "descripcion": "Reportes del sistema",
+    "ruta": "/reportes"
+  },
+  {
+    "id": 10,
+    "nombre": "Backup",
+    "descripcion": "Gestión de backups",
+    "ruta": "/mantenimiento"
+  },
+  {
+    "id": 11,
+    "nombre": "Restore",
+    "descripcion": "Restauración de datos",
+    "ruta": "/mantenimiento"
+  },
+  {
+    "id": 12,
+    "nombre": "Formato",
+    "descripcion": "Configuración de formato",
+    "ruta": "/formato"
+  }
+]

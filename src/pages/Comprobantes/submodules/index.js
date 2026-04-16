@@ -1,0 +1,11 @@
+export { default as DeudaAlquilerView } from './DeudaAlquilerView';
+export { default as DeudasVariasView } from './DeudasVariasView';
+export { DeudaEnergiaView, DeudaArbitriosView, GastosMantenimientoView } from './GeneratorsViews';
+export { default as CobranzasView } from './CobranzasView';
+export { default as EgresoCajaView } from './EgresoCajaView';
+export { default as CuentaCorrienteView } from './CuentaCorrienteView';
+export { default as GastosView } from './GastosView';
+export { default as AnulacionRecibosView } from './AnulacionRecibosView';
+export { default as RecibosMantenimientoView } from './RecibosMantenimientoView';
+export { default as ControlCobranzaUsuariosView } from './ControlCobranzaUsuariosView';
+export { default as DescuentosView } from './DescuentosView';

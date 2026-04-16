@@ -58,8 +58,16 @@ export const AuthProvider = ({ children }) => {
   const login = async (username, password) => {
     try {
       const response = await authService.login(username, password);
-      setUser(response.user);
-      setIsAuthenticated(true);
+
+      // El login inicial entrega pre-auth token; el usuario final se carga al confirmar empresa.
+      if (response?.success) {
+        const storedUser = authService.getStoredUser();
+        if (storedUser) {
+          setUser(storedUser);
+          setIsAuthenticated(true);
+        }
+      }
+
       return response;
     } catch (error) {
       throw error;
@@ -71,7 +79,7 @@ export const AuthProvider = ({ children }) => {
    */
   const logout = async () => {
     try {
-      await authService.logout();
+      authService.logout();
     } catch (error) {
       console.error('Error al cerrar sesión:', error);
     } finally {
@@ -95,8 +103,9 @@ export const AuthProvider = ({ children }) => {
    * @param {Object} userData - Nuevos datos del usuario
    */
   const updateUser = (userData) => {
-    const updatedUser = { ...user, ...userData };
+    const updatedUser = { ...(user || {}), ...userData };
     setUser(updatedUser);
+    setIsAuthenticated(true);
     localStorage.setItem('user', JSON.stringify(updatedUser));
   };
 

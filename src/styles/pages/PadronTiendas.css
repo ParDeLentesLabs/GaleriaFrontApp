@@ -1,0 +1,27 @@
+.padron-tiendas-page .table-responsive {
+  overflow-x: auto;
+}
+
+.padron-table {
+  min-width: 1200px;
+}
+
+.padron-actions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 992px) {
+  .padron-actions {
+    justify-content: flex-start !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .padron-actions .btn {
+    width: 100%;
+  }
+
+  .padron-table {
+    min-width: 980px;
+  }
+}

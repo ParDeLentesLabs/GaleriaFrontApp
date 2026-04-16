@@ -1,5 +1,8 @@
 import axios from 'axios';
 
+// Default backend for local frontend development when no .env variables are provided.
+const DEFAULT_API_BASE_URL = 'http://localhost:5094';
+
 // Configuración base de Axios
 const createApiInstance = (baseURL) => {
   const instance = axios.create({
@@ -67,9 +70,10 @@ const createApiInstance = (baseURL) => {
 };
 
 // Instancias de axios para cada API
-export const authApi = createApiInstance(import.meta.env.VITE_API_AUTH_URL);
-export const pisosApi = createApiInstance(import.meta.env.VITE_API_PISOS_URL);
-export const mantenimientoApi = createApiInstance(import.meta.env.VITE_API_MANTENIMIENTO_URL);
-export const coreApi = createApiInstance(import.meta.env.VITE_API_CORE_URL);
+export const authApi = createApiInstance(import.meta.env.VITE_API_AUTH_URL || DEFAULT_API_BASE_URL);
+export const pisosApi = createApiInstance(import.meta.env.VITE_API_PISOS_URL || DEFAULT_API_BASE_URL);
+export const mantenimientoApi = createApiInstance(import.meta.env.VITE_API_MANTENIMIENTO_URL || DEFAULT_API_BASE_URL);
+export const coreApi = createApiInstance(import.meta.env.VITE_API_CORE_URL || DEFAULT_API_BASE_URL);
+export const accesosApi = createApiInstance(import.meta.env.VITE_API_ACCESOS_URL || import.meta.env.VITE_API_AUTH_URL || DEFAULT_API_BASE_URL);
 
 export default createApiInstance;
