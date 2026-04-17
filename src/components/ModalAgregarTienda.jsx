@@ -2,12 +2,30 @@ function ModalAgregarTienda({ show, onClose }) {
   if (!show) return null;
 
   return (
-    <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-      <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '800px' }}>
-        <div className="modal-content" style={{ width: '800px', height: '860px', display: 'flex', flexDirection: 'column' }}>
-          {/* Header */}
-          <div className="modal-header text-white" style={{ backgroundColor: '#0d6efd', flexShrink: 0 }}>
-            <h5 className="modal-title fw-bold">AGREGAR TIENDA</h5>
+    <>
+      <style>{`
+        .modal-agregar-custom-font {
+          font-size: 0.82rem;
+        }
+        .modal-agregar-custom-font .form-control,
+        .modal-agregar-custom-font .form-select,
+        .modal-agregar-custom-font textarea {
+          height: 36.06px;
+          font-size: 0.82rem;
+        }
+        .modal-agregar-custom-font textarea.form-control {
+          height: auto; /* textarea usually needs to expand based on rows */
+        }
+        .modal-agregar-custom-font .form-label {
+          margin-bottom: 0.2rem;
+        }
+      `}</style>
+      <div className="modal show d-block modal-agregar-custom-font" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+        <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '800px' }}>
+          <div className="modal-content" style={{ width: '800px', height: '860px', display: 'flex', flexDirection: 'column' }}>
+            {/* Header */}
+            <div className="modal-header text-white" style={{ backgroundColor: '#0d6efd', flexShrink: 0 }}>
+              <h5 className="modal-title fw-bold" style={{ fontSize: '0.95rem' }}>AGREGAR TIENDA</h5>
             <button type="button" className="btn-close btn-close-white" onClick={onClose}></button>
           </div>
 
@@ -160,16 +178,17 @@ function ModalAgregarTienda({ show, onClose }) {
 
           {/* Footer */}
           <div className="modal-footer bg-light" style={{ flexShrink: 0 }}>
-            <button type="button" className="btn btn-outline-secondary px-5" onClick={onClose}>
+            <button type="button" className="btn btn-outline-secondary px-5 fw-bold" style={{ fontSize: '0.82rem' }} onClick={onClose}>
               SALIR
             </button>
-            <button type="button" className="btn btn-primary px-5" style={{ backgroundColor: '#0d6efd' }}>
+            <button type="button" className="btn btn-primary px-5 fw-bold" style={{ backgroundColor: '#0d6efd', fontSize: '0.82rem' }}>
               GRABAR
             </button>
           </div>
         </div>
       </div>
     </div>
+    </>
   );
 }
 

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../../components/Breadcrumb';
 import ModalAgregarTienda from '../../../components/ModalAgregarTienda';
@@ -7,6 +7,8 @@ import GeneracionDeudasModal from '../../../components/GeneracionDeudasModal';
 import ConfirmRenovationModal from '../../../components/ConfirmRenovationModal';
 import ModalImprimirPadron from '../../../components/ModalImprimirPadron';
 import ModalCobranza from '../../../components/ModalCobranza';
+import ModalCtaCte from '../../../components/ModalCtaCte';
+import ModalAlerta from '../../../components/ModalAlerta';
 import { mantenimientoService } from '../../../api/services';
 import '../../../styles/pages/VerPadron.css';
 
@@ -27,6 +29,8 @@ function VerPadron() {
   const [loadError, setLoadError] = useState('');
   const [showImprimirModal, setShowImprimirModal] = useState(false);
   const [showCobranzaModal, setShowCobranzaModal] = useState(false);
+  const [showCtaCteModal, setShowCtaCteModal] = useState(false);
+  const [alertaConfig, setAlertaConfig] = useState({ show: false, mensaje: '' });
 
   useEffect(() => {
     let isMounted = true;
@@ -154,7 +158,17 @@ function VerPadron() {
               </button>
             </div>
             <div className="col-12 col-md-2">
-              <button className="btn btn-outline-primary btn-sm w-100 fw-bold" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>
+              <button 
+                className="btn btn-outline-primary btn-sm w-100 fw-bold" 
+                style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}
+                onClick={() => {
+                  if (selectedRow) {
+                    setShowCtaCteModal(true);
+                  } else {
+                    setAlertaConfig({ show: true, mensaje: 'Por favor, selecciona una fila primero.' });
+                  }
+                }}
+              >
                 <i className="bi bi-receipt me-1"></i>CTA. CTE.
               </button>
             </div>
@@ -335,6 +349,16 @@ function VerPadron() {
 
       {/* Modal Cobranza */}
       <ModalCobranza show={showCobranzaModal} onClose={() => setShowCobranzaModal(false)} tiendaData={selectedRow} />
+
+      {/* Modal Cuenta Corriente */}
+      <ModalCtaCte show={showCtaCteModal} onClose={() => setShowCtaCteModal(false)} tiendaData={selectedRow} />
+
+      {/* Alerta */}
+      <ModalAlerta 
+        show={alertaConfig.show} 
+        mensaje={alertaConfig.mensaje} 
+        onClose={() => setAlertaConfig({ ...alertaConfig, show: false })} 
+      />
     </div>
   );
 }

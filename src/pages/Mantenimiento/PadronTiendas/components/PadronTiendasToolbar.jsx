@@ -1,13 +1,13 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
-function PadronTiendasToolbar({ onVerTodos, onImprimir }) {
+function PadronTiendasToolbar({ onVerTodos, onImprimir, onMemoClick }) {
   const navigate = useNavigate();
 
   return (
     <div className="row g-2 mb-3 align-items-center">
       <div className="col-12 col-md-2">
-        <button className="btn btn-primary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>
+        <button className="btn btn-primary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} onClick={onMemoClick}>
           <i className="bi bi-file-earmark-text me-1"></i>MEMO
         </button>
       </div>

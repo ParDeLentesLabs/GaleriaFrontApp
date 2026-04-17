@@ -1,6 +1,7 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
 import ModalImprimirPadron from '../../../components/ModalImprimirPadron';
+import ModalMemo from '../../../components/ModalMemo';
 import { mantenimientoService } from '../../../api/services';
 import '../../../styles/pages/PadronTiendas.css';
 
@@ -21,6 +22,7 @@ function PadronTiendas() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [showImprimirModal, setShowImprimirModal] = useState(false);
+  const [showMemoModal, setShowMemoModal] = useState(false);
 
   const formatDate = (value) => {
     if (!value) return '';
@@ -174,6 +176,7 @@ function PadronTiendas() {
           <PadronTiendasToolbar 
             onVerTodos={handleVerTodos} 
             onImprimir={() => setShowImprimirModal(true)} 
+            onMemoClick={() => setShowMemoModal(true)}
           />
           <PadronTiendasFiltros 
             busqueda={busqueda}
@@ -208,6 +211,7 @@ function PadronTiendas() {
       </div>
 
       <ModalImprimirPadron show={showImprimirModal} onClose={() => setShowImprimirModal(false)} />
+      <ModalMemo show={showMemoModal} onClose={() => setShowMemoModal(false)} />
     </div>
   );
 }
