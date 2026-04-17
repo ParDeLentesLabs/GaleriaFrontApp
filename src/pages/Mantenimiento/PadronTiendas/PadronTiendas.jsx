@@ -3,6 +3,7 @@ import Breadcrumb from '../../../components/Breadcrumb';
 import ModalImprimirPadron from '../../../components/ModalImprimirPadron';
 import ModalMemo from '../../../components/ModalMemo';
 import { mantenimientoService } from '../../../api/services';
+import * as XLSX from 'xlsx';
 import '../../../styles/pages/PadronTiendas.css';
 
 import PadronTiendasToolbar from './components/PadronTiendasToolbar';
@@ -144,6 +145,36 @@ function PadronTiendas() {
     setPage(1);
   };
 
+  const handleExportExcel = () => {
+    const datosExportar = rowsFiltradas.map((item) => ({
+      Tienda: item.tienda,
+      'Reg.': item.reg,
+      Inquilino: item.inquilino,
+      Metraje: item.metraje,
+      Situacion: item.situacion,
+      'F. Inicio': item.feInicio,
+      'F. Final': item.feFinal,
+      Meses: item.meses,
+      'Pago Mes': item.pagoMes,
+      'A Cuenta': item.aCuenta,
+      Soles: item.soles,
+      Dolares: item.dolares,
+      'Saldos Soles': item.saldosSoles,
+      'Saldos Dolares': item.saldosDolares,
+      R1: item.r1,
+      R2: item.r2,
+      R3: item.r3,
+      'Saldos R3 Soles': item.saldosR3Soles,
+      'Saldos R3 Dolares': item.saldosR3Dolares,
+      Estado: item.estado,
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(datosExportar);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Padron_Tiendas');
+    XLSX.writeFile(workbook, 'Padron_Tiendas.xlsx');
+  };
+
   // Opciones del dropdown (mock: tiendas únicas)
   const tiendaOptions = useMemo(() => {
     const set = new Set(rows.map(t => t.tienda));
@@ -177,6 +208,7 @@ function PadronTiendas() {
             onVerTodos={handleVerTodos} 
             onImprimir={() => setShowImprimirModal(true)} 
             onMemoClick={() => setShowMemoModal(true)}
+            onExportExcel={handleExportExcel}
           />
           <PadronTiendasFiltros 
             busqueda={busqueda}
