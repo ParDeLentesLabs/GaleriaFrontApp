@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
-function PadronTiendasToolbar({ onVerTodos, onImprimir, onMemoClick, onExportExcel }) {
+function PadronTiendasToolbar({ onVerTodos, onImprimir, onMemoClick, onExportExcel, onActualizar }) {
   const navigate = useNavigate();
 
   return (
@@ -26,7 +26,7 @@ function PadronTiendasToolbar({ onVerTodos, onImprimir, onMemoClick, onExportExc
         </button>
       </div>
       <div className="col-12 col-md-2">
-        <button className="btn btn-outline-secondary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>
+        <button className="btn btn-outline-secondary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} onClick={onActualizar}>
           <i className="bi bi-arrow-clockwise me-1"></i>Actualizar
         </button>
       </div>

@@ -147,7 +147,7 @@ function VerPadron() {
       />
 
       {/* Modal Imprimir */}
-      <ModalImprimirPadron show={showImprimirModal} onClose={() => setShowImprimirModal(false)} />
+      <ModalImprimirPadron show={showImprimirModal} onClose={() => setShowImprimirModal(false)} data={filteredRows} />
 
       {/* Modal Cobranza */}
       <ModalCobranza show={showCobranzaModal} onClose={() => setShowCobranzaModal(false)} tiendaData={selectedRow} />

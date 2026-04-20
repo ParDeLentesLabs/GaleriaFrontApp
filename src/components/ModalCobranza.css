@@ -1,0 +1,40 @@
+.cobranza-modal-custom input:not([type="checkbox"]):not([type="radio"]),
+.cobranza-modal-custom select {
+  height: 36.06px !important;
+  min-height: 36.06px !important;
+  font-size: 0.82rem !important;
+}
+.cobranza-modal-custom .form-label, 
+.cobranza-modal-custom .small,
+.cobranza-modal-custom label,
+.cobranza-modal-custom td,
+.cobranza-modal-custom th,
+.cobranza-modal-custom span:not(.badge) {
+  font-size: 0.82rem !important;
+}
+.cobranza-modal-custom .btn {
+  font-size: 0.82rem !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cobranza-modal-custom .btn:not(.py-0):not(.btn-close):not(.btn-link) {
+  height: 36.06px !important;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.cobranza-modal-custom h6 {
+   font-size: 0.95rem !important;
+   letter-spacing: 0.5px;
+   text-transform: uppercase;
+}
+.cobranza-modal-custom .badge {
+   font-size: 0.82rem !important;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   height: 36.06px !important;
+}
+.cobranza-modal-custom .react-datepicker-wrapper {
+   width: 100%;
+}

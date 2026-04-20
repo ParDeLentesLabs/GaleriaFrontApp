@@ -34,6 +34,7 @@ export const usePadron = () => {
           mantenimiento: item.cancelaMantenimiento || '',
           upe: item.upe || '',
           activo: item.activo,
+          metraje: item.area ? Number(item.area).toFixed(2) : '',
         }));
         if (isMounted) {
           setRows(mapped);

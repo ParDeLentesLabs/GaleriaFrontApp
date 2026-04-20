@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
+import './ModalCobranza.css';
 
 function ModalCobranza({ show, onClose, tiendaData }) {
   const [fechaInicio, setFechaInicio] = useState(null);
@@ -17,51 +18,9 @@ function ModalCobranza({ show, onClose, tiendaData }) {
 
   return (
     <div className="modal show d-block cobranza-modal-custom" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1050 }}>
-      <style>{`
-        .cobranza-modal-custom input:not([type="checkbox"]):not([type="radio"]),
-        .cobranza-modal-custom select {
-          height: 36.06px !important;
-          min-height: 36.06px !important;
-          font-size: 0.82rem !important;
-        }
-        .cobranza-modal-custom .form-label, 
-        .cobranza-modal-custom .small,
-        .cobranza-modal-custom label,
-        .cobranza-modal-custom td,
-        .cobranza-modal-custom th,
-        .cobranza-modal-custom span:not(.badge) {
-          font-size: 0.82rem !important;
-        }
-        .cobranza-modal-custom .btn {
-          font-size: 0.82rem !important;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .cobranza-modal-custom .btn:not(.py-0):not(.btn-close):not(.btn-link) {
-          height: 36.06px !important;
-          padding-top: 0;
-          padding-bottom: 0;
-        }
-        .cobranza-modal-custom h6 {
-           font-size: 0.95rem !important;
-           letter-spacing: 0.5px;
-           text-transform: uppercase;
-        }
-        .cobranza-modal-custom .badge {
-           font-size: 0.82rem !important;
-           display: inline-flex;
-           align-items: center;
-           justify-content: center;
-           height: 36.06px !important;
-        }
-        .cobranza-modal-custom .react-datepicker-wrapper {
-           width: 100%;
-        }
-      `}</style>
       <div className="modal-dialog modal-dialog-centered modal-xl" style={{ maxWidth: '1100px' }}>
         <div className="modal-content" style={{ display: 'flex', flexDirection: 'column', maxHeight: '90vh' }}>
-          
+
           {/* Header */}
           <div className="modal-header text-white" style={{ backgroundColor: '#0d6efd', flexShrink: 0 }}>
             <h5 className="modal-title fw-bold">COBRANZA</h5>
@@ -70,7 +29,7 @@ function ModalCobranza({ show, onClose, tiendaData }) {
 
           {/* Body */}
           <div className="modal-body" style={{ backgroundColor: '#f5f5f5', overflowY: 'auto', flex: 1 }}>
-            
+
             {/* Cabecera / Advertencia */}
             {!tiendaData && (
               <div className="alert alert-primary py-2 text-center shadow-sm fw-bold mb-3">
@@ -83,7 +42,7 @@ function ModalCobranza({ show, onClose, tiendaData }) {
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">DATOS DEL RECIBO</h6>
               <div className="row g-3 align-items-end">
                 <div className="col-md-2">
-                  <label className="form-label fw-semibold small">... Recibo:</label>
+                  <label className="form-label fw-semibold small">Recibo:</label>
                   <input type="text" className="form-control form-control-sm" />
                 </div>
                 <div className="col-md-2">
@@ -162,10 +121,10 @@ function ModalCobranza({ show, onClose, tiendaData }) {
                       <th style={{ width: '9%' }}>A Cta. ($)</th>
                       <th style={{ width: '9%' }}>Saldo ($)</th>
                       <th style={{ width: '9%' }}>Detalle</th>
-                      <th style={{ width: '8%' }} className="text-danger">Pagos<br/>2</th>
+                      <th style={{ width: '8%' }} className="text-danger">Pagos<br />2</th>
                       <th style={{ width: '12%' }}>Moneda</th>
-                      <th style={{ width: '8%' }} className="text-danger">T.Cambio<br/>1</th>
-                      <th style={{ width: '8%' }} className="text-danger">Soles<br/>2</th>
+                      <th style={{ width: '8%' }} className="text-danger">T.Cambio<br />1</th>
+                      <th style={{ width: '8%' }} className="text-danger">Soles<br />2</th>
                       <th colSpan="2">Acciones</th>
                     </tr>
                   </thead>
@@ -231,7 +190,7 @@ function ModalCobranza({ show, onClose, tiendaData }) {
               <div className="col-md-6">
                 <div className="bg-white p-3 rounded h-100 shadow-sm border border-light">
                   <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom border-light">RATIOS DE DEUDA</h6>
-                  
+
                   <div className="d-flex justify-content-between align-items-center mb-3">
                     <div className="d-flex align-items-center">
                       <span className="badge bg-light text-secondary border me-2" style={{ padding: '0.4em 0.6em', fontSize: '0.75rem' }}>R1</span>
@@ -274,7 +233,7 @@ function ModalCobranza({ show, onClose, tiendaData }) {
               <div className="col-md-6">
                 <div className="bg-white p-3 rounded h-100 shadow-sm border border-light">
                   <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">REIMPRESIÓN Y REPORTES</h6>
-                  
+
                   <div className="row g-2 mb-3 align-items-end">
                     <div className="col-8">
                       <label className="form-label fw-semibold small text-primary">Reimprimir Recibo:</label>
@@ -364,7 +323,7 @@ function ModalCobranza({ show, onClose, tiendaData }) {
                         <div className="form-check mb-0 d-flex gap-1 align-items-center p-0 m-0">
                           <input className="form-check-input m-0 flex-shrink-0" type="checkbox" id="chkCanceladosGeneral" style={{ width: '16px', height: '16px' }} />
                           <label className="form-check-label fw-bold text-secondary lh-1" style={{ fontSize: '0.70rem' }} htmlFor="chkCanceladosGeneral">
-                            Incluir<br/>Cancelados
+                            Incluir<br />Cancelados
                           </label>
                         </div>
                       </div>
@@ -378,7 +337,7 @@ function ModalCobranza({ show, onClose, tiendaData }) {
 
           {/* Footer */}
           <div className="modal-footer bg-light" style={{ flexShrink: 0 }}>
-            <button type="button" className="btn btn-outline-secondary px-4 me-auto fw-semibold" onClick={() => {}}>
+            <button type="button" className="btn btn-outline-secondary px-4 me-auto fw-semibold" onClick={() => { }}>
               <i className="bi bi-file-earmark me-2"></i>NUEVO
             </button>
 

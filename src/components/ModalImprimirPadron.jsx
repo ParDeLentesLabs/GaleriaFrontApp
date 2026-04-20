@@ -2,37 +2,12 @@ import { useEffect, useState } from 'react';
 import { mantenimientoService } from '../api/services';
 import '../styles/pages/ImprimirPadron.css';
 
-function ModalImprimirPadron({ show, onClose }) {
-  const [rows, setRows] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+function ModalImprimirPadron({ show, onClose, data = [] }) {
   const [currentDate, setCurrentDate] = useState('');
   const [currentTime, setCurrentTime] = useState('');
 
   useEffect(() => {
     if (!show) return;
-
-    const fetchData = async () => {
-      setIsLoading(true);
-      try {
-        const data = await mantenimientoService.getPadron();
-        
-        const mapped = (data || []).map((item) => ({
-          tienda: item.puesto || item.tienda || '',
-          ruc: item.ruc || '',
-          dni: item.dni || '',
-          nombre: item.nombre || item.inquilino || '',
-          metraje: item.area ? Number(item.area).toFixed(2) : '',
-          telefono: item.telefono || ''
-        }));
-        setRows(mapped);
-      } catch (error) {
-        console.error('Error cargando padrón para imprimir', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
 
     const now = new Date();
     const day = String(now.getDate()).padStart(2, '0');
@@ -88,21 +63,17 @@ function ModalImprimirPadron({ show, onClose }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {isLoading ? (
-                      <tr>
-                        <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>Cargando datos del padrón...</td>
-                      </tr>
-                    ) : rows.length === 0 ? (
+                    {!data || data.length === 0 ? (
                       <tr>
                         <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>No hay registros disponibles.</td>
                       </tr>
                     ) : (
-                      rows.map((row, index) => (
+                      data.map((row, index) => (
                         <tr key={index}>
                           <td>{row.tienda}</td>
                           <td>{row.ruc}</td>
                           <td>{row.dni}</td>
-                          <td>{row.nombre}</td>
+                          <td>{row.inquilino}</td>
                           <td>{row.metraje}</td>
                           <td>{row.telefono}</td>
                         </tr>
