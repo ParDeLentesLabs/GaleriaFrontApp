@@ -8,8 +8,8 @@ function PadronTiendasFiltros({
   tiendaOptions,
   tiendasConRegistro,
   setTiendasConRegistro,
-  mostrarCancelados,
-  setMostrarCancelados
+  soloCancelados,
+  setSoloCancelados
 }) {
   return (
     <div className="row g-2 align-items-center">
@@ -56,12 +56,12 @@ function PadronTiendasFiltros({
           <input
             className="form-check-input"
             type="checkbox"
-            id="mostrarCancelados"
-            checked={mostrarCancelados}
-            onChange={(e) => setMostrarCancelados(e.target.checked)}
+            id="soloCancelados"
+            checked={soloCancelados}
+            onChange={(e) => setSoloCancelados(e.target.checked)}
           />
-          <label className="form-check-label" htmlFor="mostrarCancelados" style={{ fontSize: '0.85rem' }}>
-            Mostrar Cancelados
+          <label className="form-check-label" htmlFor="soloCancelados" style={{ fontSize: '0.85rem' }}>
+            Solo Cancelados
           </label>
         </div>
       </div>
