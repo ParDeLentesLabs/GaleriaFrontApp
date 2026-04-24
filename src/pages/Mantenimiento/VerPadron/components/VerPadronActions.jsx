@@ -11,55 +11,55 @@ const VerPadronActions = ({
     <div className="row g-2 mb-3 align-items-center ver-padron-actions">
       <div className="col-12 col-md-2">
         <button 
-          className="btn btn-primary btn-sm w-100" 
-          style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} 
+          className="btn btn-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-medium" 
+          style={{ fontSize: '0.82rem', height: '40px' }} 
           onClick={() => setShowModal(true)}
         >
-          <i className="bi bi-plus-lg me-1"></i>Agregar
+          <i className="bi bi-plus-lg me-2 fs-6"></i>Agregar
         </button>
       </div>
       <div className="col-12 col-md-2">
         <button 
-          className="btn btn-outline-secondary btn-sm w-100" 
-          style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} 
+          className="btn btn-outline-dark btn-sm w-100 d-flex align-items-center justify-content-center fw-medium" 
+          style={{ fontSize: '0.82rem', height: '40px' }} 
           onClick={handleRenovar}
         >
-          <i className="bi bi-arrow-repeat me-1"></i>Renovar
+          <i className="bi bi-arrow-repeat me-2 fs-6"></i>Renovar
         </button>
       </div>
       <div className="col-12 col-md-2">
         <button 
-          className="btn btn-outline-secondary btn-sm w-100" 
-          style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} 
+          className="btn btn-outline-dark btn-sm w-100 d-flex align-items-center justify-content-center fw-medium" 
+          style={{ fontSize: '0.82rem', height: '40px' }} 
           onClick={() => setShowImprimirModal(true)}
         >
-          <i className="bi bi-printer me-1"></i>Imprimir
+          <i className="bi bi-printer me-2 fs-6"></i>Imprimir
         </button>
       </div>
       <div className="col-12 col-md-2">
         <button 
-          className="btn btn-outline-secondary btn-sm w-100" 
-          style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}
+          className="btn btn-outline-dark btn-sm w-100 d-flex align-items-center justify-content-center fw-medium" 
+          style={{ fontSize: '0.82rem', height: '40px' }}
         >
-          <i className="bi bi-database me-1"></i>Ver Base
+          <i className="bi bi-database me-2 fs-6"></i>Ver Base
         </button>
       </div>
       <div className="col-12 col-md-2">
         <button 
-          className="btn btn-outline-primary btn-sm w-100 fw-bold" 
-          style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} 
+          className="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-bold" 
+          style={{ fontSize: '0.82rem', height: '40px' }} 
           onClick={() => setShowCobranzaModal(true)}
         >
-          <i className="bi bi-cash-coin me-1"></i>Cobranza
+          <i className="bi bi-cash-coin me-2 fs-6"></i>Cobranza
         </button>
       </div>
       <div className="col-12 col-md-2">
         <button 
-          className="btn btn-outline-primary btn-sm w-100 fw-bold" 
-          style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}
+          className="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-bold" 
+          style={{ fontSize: '0.82rem', height: '40px' }}
           onClick={handleCtaCteClick}
         >
-          <i className="bi bi-receipt me-1"></i>CTA. CTE.
+          <i className="bi bi-receipt me-2 fs-6"></i>CTA. CTE.
         </button>
       </div>
     </div>

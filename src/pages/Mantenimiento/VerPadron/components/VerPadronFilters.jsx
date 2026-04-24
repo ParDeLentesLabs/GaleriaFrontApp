@@ -17,13 +17,13 @@ const VerPadronFilters = ({ filtros }) => {
           placeholder="Buscar..."
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          style={{ height: '35px', fontSize: '0.85rem' }}
+          style={{ height: '40px', fontSize: '0.85rem' }}
         />
       </div>
       <div className="col-12 col-md-3">
         <select 
           className="form-select form-select-sm w-100" 
-          style={{ height: '35px', fontSize: '0.85rem' }}
+          style={{ height: '40px', fontSize: '0.85rem' }}
           value={nivelFiltrado}
           onChange={(e) => setNivelFiltrado(e.target.value)}
         >

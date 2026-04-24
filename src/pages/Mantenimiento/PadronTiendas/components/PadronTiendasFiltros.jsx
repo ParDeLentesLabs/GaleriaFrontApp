@@ -20,14 +20,14 @@ function PadronTiendasFiltros({
           placeholder="Buscar..."
           value={busqueda}
           onChange={onSearchChange}
-          style={{ height: '35px', fontSize: '0.85rem' }}
+          style={{ height: '40px', fontSize: '0.85rem' }}
         />
       </div>
 
       <div className="col-12 col-md-3">
         <select
           className="form-select form-select-sm w-100"
-          style={{ height: '35px', fontSize: '0.85rem' }}
+          style={{ height: '40px', fontSize: '0.85rem' }}
           value={filtro}
           onChange={onFiltroChange}
         >
