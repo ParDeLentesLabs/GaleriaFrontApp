@@ -80,7 +80,7 @@ function SubmoduloComprobante() {
             </div>
             <div className="comprobantes-submodule-actions">
               <button className="btn btn-outline-secondary" onClick={() => navigate('/comprobantes')}>
-                <i className="bi bi-arrow-left me-1" /> Volver a Comprobantes
+                <i className="bi bi-arrow-left me-1" /> Volver
               </button>
             </div>
           </div>

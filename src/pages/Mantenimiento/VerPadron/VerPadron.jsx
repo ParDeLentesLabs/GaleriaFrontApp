@@ -5,7 +5,7 @@ import ModalAgregarTienda from '../../../components/ModalAgregarTienda';
 import ModalModificarTienda from '../../../components/ModalModificarTienda';
 import GeneracionDeudasModal from '../../../components/GeneracionDeudasModal';
 import ConfirmRenovationModal from '../../../components/ConfirmRenovationModal';
-import ModalImprimirPadron from '../../../components/ModalImprimirPadron';
+import ModalImpresionGenerico from '../../../components/shared/ModalImpresionGenerico';
 import ModalCobranza from '../../../components/ModalCobranza';
 import ModalCtaCte from '../../../components/ModalCtaCte';
 import ModalAlerta from '../../../components/ModalAlerta';
@@ -147,7 +147,53 @@ function VerPadron() {
       />
 
       {/* Modal Imprimir */}
-      <ModalImprimirPadron show={showImprimirModal} onClose={() => setShowImprimirModal(false)} data={filteredRows} />
+      <ModalImpresionGenerico 
+        show={showImprimirModal} 
+        onClose={() => setShowImprimirModal(false)}
+        modalTitle="Vista Previa - Ver Padrón"
+        docTitle="PADRON DE TIENDAS"
+      >
+        <thead className="text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1, backgroundColor: '#f8f9fa' }}>
+          <tr>
+            <th>Reg.</th>
+            <th>Tienda</th>
+            <th>Piso</th>
+            <th>Inquilino</th>
+            <th>Situacion</th>
+            <th>Ruc</th>
+            <th>Dni</th>
+            <th>Representante Legal</th>
+            <th>Telefono</th>
+            <th>Alquileres</th>
+            <th>Mantenimiento</th>
+            <th>U.P.E</th>
+          </tr>
+        </thead>
+        <tbody>
+          {!filteredRows || filteredRows.length === 0 ? (
+            <tr>
+              <td colSpan="12" className="text-center text-secondary py-3">No hay registros disponibles.</td>
+            </tr>
+          ) : (
+            filteredRows.map((row, index) => (
+              <tr key={index}>
+                <td className="text-center">{row.reg}</td>
+                <td className="text-center">{row.tienda}</td>
+                <td className="text-center">{row.piso}</td>
+                <td>{row.inquilino}</td>
+                <td className="text-center">{row.situacion}</td>
+                <td className="text-center">{row.ruc}</td>
+                <td className="text-center">{row.dni}</td>
+                <td>{row.representante}</td>
+                <td className="text-center">{row.telefono}</td>
+                <td className="text-center">{row.alquileres}</td>
+                <td className="text-center">{row.mantenimiento}</td>
+                <td className="text-center">{row.upe}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </ModalImpresionGenerico>
 
       {/* Modal Cobranza */}
       <ModalCobranza show={showCobranzaModal} onClose={() => setShowCobranzaModal(false)} tiendaData={selectedRow} />
