@@ -51,9 +51,9 @@ const VerPadronTable = ({
                   </td>
                 </tr>
               ) : (
-                filteredRows.map((item) => (
+                filteredRows.map((item, index) => (
                   <tr 
-                    key={`${item.reg}-${item.tienda}`} 
+                    key={item.id ?? `${item.reg ?? 'reg'}-${item.tienda ?? 'tienda'}-${index}`} 
                     className={selectedRow?.reg === item.reg ? 'table-primary' : ''}
                     onClick={() => setSelectedRow(item)}
                     style={{ cursor: 'pointer' }}

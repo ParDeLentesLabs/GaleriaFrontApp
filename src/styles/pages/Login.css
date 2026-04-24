@@ -210,6 +210,45 @@
   text-align: center;
 }
 
+.login-divider {
+  position: relative;
+  margin: 1.5rem 0 1.2rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 45%;
+  height: 1px;
+  background: #e5e7eb;
+}
+
+.login-divider::before {
+  left: 0;
+}
+
+.login-divider::after {
+  right: 0;
+}
+
+.login-divider span {
+  display: inline-block;
+  padding: 0 0.5rem;
+  background: #ffffff;
+  position: relative;
+  z-index: 1;
+}
+
+.google-login {
+  display: flex;
+  justify-content: center;
+}
+
 .login-button:hover {
   background-color: #0056b3;
 }

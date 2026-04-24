@@ -5,7 +5,8 @@ const VerPadronActions = ({
   handleRenovar, 
   setShowImprimirModal, 
   setShowCobranzaModal, 
-  handleCtaCteClick 
+  handleCtaCteClick,
+  onVerBase
 }) => {
   return (
     <div className="row g-2 mb-3 align-items-center ver-padron-actions">
@@ -40,6 +41,7 @@ const VerPadronActions = ({
         <button 
           className="btn btn-outline-dark btn-sm w-100 d-flex align-items-center justify-content-center fw-medium" 
           style={{ fontSize: '0.82rem', height: '40px' }}
+          onClick={onVerBase}
         >
           <i className="bi bi-database me-2 fs-6"></i>Ver Base
         </button>

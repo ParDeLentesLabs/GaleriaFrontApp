@@ -6,6 +6,18 @@
   min-width: 980px;
 }
 
+.ver-padron-table td.pendiente {
+  background-color: #a40404;
+  color: #fff;
+  font-weight: 600;
+}
+
+.ver-padron-table td.cancelado {
+  background-color: #fff;
+  color: #0f3b04;
+  font-weight: 600;
+}
+
 .ver-padron-actions {
   flex-wrap: wrap;
 }
