@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../../components/Spinner';
 import { authService } from '../../api/services';
@@ -12,6 +12,73 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const googleButtonRef = useRef(null);
+
+  const handleGoogleCredential = async (response) => {
+    const credential = response?.credential;
+    if (!credential) {
+      setErrorMessage('No se pudo completar el inicio de sesión con Google.');
+      return;
+    }
+
+    setIsLoading(true);
+    setErrorMessage('');
+
+    try {
+      const apiResponse = await authService.googleLogin(credential);
+
+      if (!apiResponse?.success) {
+        setErrorMessage('No se pudo iniciar sesión con Google.');
+        return;
+      }
+
+      navigate('/seleccion-galeria');
+    } catch (error) {
+      const backendMessage = error?.response?.data?.message;
+      setErrorMessage(backendMessage || 'Error al conectar con el servidor de autenticación.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+    if (!clientId || !googleButtonRef.current) {
+      return;
+    }
+
+    const initializeGoogle = () => {
+      if (!window.google?.accounts?.id || !googleButtonRef.current) {
+        return;
+      }
+
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleGoogleCredential,
+        ux_mode: 'popup',
+      });
+
+      window.google.accounts.id.renderButton(googleButtonRef.current, {
+        theme: 'outline',
+        size: 'large',
+        width: '100%',
+      });
+    };
+
+    const existingScript = document.getElementById('google-identity');
+    if (existingScript) {
+      initializeGoogle();
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.id = 'google-identity';
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = initializeGoogle;
+    document.body.appendChild(script);
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -104,6 +171,14 @@ function Login() {
             <button type="submit" className="login-button">
               Login
             </button>
+
+            <div className="login-divider">
+              <span>o</span>
+            </div>
+
+            <div className="google-login">
+              <div ref={googleButtonRef}></div>
+            </div>
 
             <p className="login-help-text">¿Olvidaste tu contraseña? <span className="login-help-link">Recupera el acceso aquí</span>.</p>
 

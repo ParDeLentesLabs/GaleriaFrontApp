@@ -1,0 +1,8 @@
+.memo-modal {
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+}
+
+.memo-modal .modal-title {
+  font-weight: 600;
+}

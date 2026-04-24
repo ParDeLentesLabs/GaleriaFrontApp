@@ -37,7 +37,7 @@ function PadronTiendas() {
     setIsLoading(true);
     setLoadError('');
     try {
-      const data = await mantenimientoService.getSituacionActual();
+      const data = await mantenimientoService.getSituacionActualPadron();
       const mapped = (data || []).map((item) => ({
         tienda: item.tienda,
         reg: item.reg,

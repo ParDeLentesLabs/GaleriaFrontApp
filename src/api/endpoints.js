@@ -1,6 +1,7 @@
 // Endpoints de la API de Autenticación
 export const AUTH_ENDPOINTS = {
   LOGIN: '/api/auth/login',
+  GOOGLE: '/api/auth/google',
   SELECT_EMPRESA: '/api/auth/select-empresa',
   CONFIRMAR_EMPRESA: '/api/auth/confirmar-empresa',
   PROFILE: '/api/auth/profile',
@@ -43,10 +44,14 @@ export const MANTENIMIENTO_ENDPOINTS = {
   CREATE_PADRON: '/api/padron',
   UPDATE_PADRON: (id) => `/api/padron/${id}`,
   DELETE_PADRON: (id) => `/api/padron/${id}`,
+  RENOVAR_PADRON: (id) => `/api/padron/${id}/renovar`,
 
   // Situación actual
   GET_SITUACION_ACTUAL: '/api/situacion-actual',
   GET_SITUACION_ACTUAL_BY_TIENDA: (tienda) => `/api/situacion-actual/tienda/${tienda}`,
+  GET_SITUACION_ACTUAL_PADRON: '/api/situacion-actual/padron',
+  GET_MEMORANDUM_NEXT_NUMBER: '/api/memorandum/next-number',
+  POST_MEMORANDUM_PREVIEW: '/api/memorandum/preview',
   
   // Trabajos de mantenimiento
   GET_TRABAJOS: '/api/trabajos',

@@ -45,6 +45,28 @@ const authService = {
   },
 
   /**
+   * Iniciar sesión con Google
+   * @param {string} credential - JWT de Google Identity Services
+   * @returns {Promise} Datos del pre-auth token
+   */
+  googleLogin: async (credential) => {
+    try {
+      const response = await authApi.post(AUTH_ENDPOINTS.GOOGLE, {
+        credential,
+      });
+
+      if (response.data?.success && response.data?.token) {
+        authService.setToken(response.data.token);
+        localStorage.setItem('preAuthEmail', response.data.email || '');
+      }
+
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
    * Listar empresas disponibles usando pre-auth token
    */
   selectEmpresa: async () => {

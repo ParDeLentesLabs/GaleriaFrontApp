@@ -1,10 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+import { AuthContext } from '../context/AuthContext';
+import { pisosEdificioService } from '../api/services';
 
 function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
+  const authContext = useContext(AuthContext);
+  let selectedGaleria = authContext?.selectedGaleria;
+  if (!selectedGaleria) {
+    const galeriaFromStorage = localStorage.getItem('selectedGaleria');
+    if (galeriaFromStorage) {
+      try {
+        selectedGaleria = JSON.parse(galeriaFromStorage);
+      } catch (error) {
+        selectedGaleria = null;
+      }
+    }
+  }
+
   const [form, setForm] = useState({
     reg: '',
     tienda: '',
-    piso: '',
+    pisoId: '',
+    pisoTexto: '',
     inquilino: '',
     situacion: '',
     ruc: '',
@@ -13,15 +29,82 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
     telefono: '',
     alquileres: '',
     mantenimiento: '',
-    upe: ''
+    upe: '',
+    activo: '',
+    tiendaLibre: '',
+    nOrden: '',
+    fechaInicio: '',
+    fechaFinal: '',
+    meses: '',
+    metraje: '',
+    moneda: '',
+    celular: '',
+    fax: '',
+    direccion: '',
+    partidaElectronica: '',
+    carnetExtra: '',
+    referencia: ''
   });
+  const [pisosOptions, setPisosOptions] = useState([]);
+
+  const toDateInputValue = (value) => {
+    if (!value) {
+      return '';
+    }
+
+    const text = String(value).trim();
+    const match = text.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (match) {
+      return match[1];
+    }
+
+    const parsed = new Date(text);
+    if (Number.isNaN(parsed.getTime())) {
+      return '';
+    }
+
+    return parsed.toISOString().slice(0, 10);
+  };
+
+  const sanitizeValueByField = (name, value) => {
+    const raw = String(value ?? '');
+
+    if (name === 'dni') {
+      return raw.replace(/\D/g, '').slice(0, 8);
+    }
+
+    if (name === 'ruc') {
+      return raw.replace(/\D/g, '').slice(0, 11);
+    }
+
+    if (name === 'telefono' || name === 'celular' || name === 'fax') {
+      return raw.replace(/\D/g, '').slice(0, 15);
+    }
+
+    if (name === 'nOrden') {
+      return raw.replace(/\D/g, '').slice(0, 4);
+    }
+
+    if (name === 'meses') {
+      return raw.replace(/\D/g, '').slice(0, 3);
+    }
+
+    if (name === 'metraje') {
+      const normalized = raw.replace(/,/g, '.').replace(/[^\d.]/g, '');
+      const [intPart, ...rest] = normalized.split('.');
+      return rest.length > 0 ? `${intPart}.${rest.join('')}` : intPart;
+    }
+
+    return raw;
+  };
 
   useEffect(() => {
     if (show && tiendaData) {
       setForm({
         reg: tiendaData.reg || '',
         tienda: tiendaData.tienda || '',
-        piso: tiendaData.piso || '',
+        pisoId: tiendaData.pisoId ? String(tiendaData.pisoId) : '',
+        pisoTexto: tiendaData.piso || '',
         inquilino: tiendaData.inquilino || '',
         situacion: tiendaData.situacion || '',
         ruc: tiendaData.ruc || '',
@@ -30,19 +113,106 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
         telefono: tiendaData.telefono || '',
         alquileres: tiendaData.alquileres || '',
         mantenimiento: tiendaData.mantenimiento || '',
-        upe: tiendaData.upe || ''
+        upe: tiendaData.upe || '',
+        activo: tiendaData.activo ? 'S' : '',
+        tiendaLibre: tiendaData.tiendaLibre || '',
+        nOrden: tiendaData.nOrden || tiendaData.orden || '',
+        fechaInicio: toDateInputValue(tiendaData.fechaInicio),
+        fechaFinal: toDateInputValue(tiendaData.fechaFinal || tiendaData.fechaFin),
+        meses: tiendaData.meses || '',
+        metraje: tiendaData.metraje || '',
+        moneda: tiendaData.moneda || '',
+        celular: tiendaData.celular || '',
+        fax: tiendaData.fax || '',
+        direccion: tiendaData.direccion || '',
+        partidaElectronica: tiendaData.partidaElectronica || '',
+        carnetExtra: tiendaData.carnetExtra || '',
+        referencia: tiendaData.referencia || ''
       });
     }
   }, [show, tiendaData]);
+
+  useEffect(() => {
+    const fetchPisos = async () => {
+      if (!show || !selectedGaleria?.id) {
+        setPisosOptions([]);
+        return;
+      }
+
+      try {
+        const data = await pisosEdificioService.getPisosByGaleria(selectedGaleria.id);
+        const mapped = (data || [])
+          .filter((piso) => piso?.activo !== false)
+          .sort((a, b) => Number(a?.numero ?? 0) - Number(b?.numero ?? 0))
+          .map((piso) => ({
+            value: String(piso.id),
+            label: piso.nombre || String(piso.numero)
+          }));
+        setPisosOptions(mapped);
+      } catch (error) {
+        setPisosOptions([]);
+      }
+    };
+
+    fetchPisos();
+  }, [show, selectedGaleria?.id]);
+
+  useEffect(() => {
+    if (!form.pisoId && form.pisoTexto && pisosOptions.length > 0) {
+      const match = pisosOptions.find((piso) => piso.label === form.pisoTexto);
+      if (match) {
+        setForm((prev) => ({ ...prev, pisoId: match.value }));
+      }
+    }
+  }, [form.pisoId, form.pisoTexto, pisosOptions]);
+
+  const handlePisoChange = (e) => {
+    const { value } = e.target;
+    const selected = pisosOptions.find((piso) => piso.value === value);
+    setForm((prev) => ({
+      ...prev,
+      pisoId: value,
+      pisoTexto: selected?.label || prev.pisoTexto
+    }));
+  };
 
   if (!show) return null;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const sanitized = sanitizeValueByField(name, value);
+    setForm((prev) => ({ ...prev, [name]: sanitized }));
   };
 
   const handleSave = () => {
+    const dni = String(form.dni || '').trim();
+    const ruc = String(form.ruc || '').trim();
+
+    if (!String(form.tienda || '').trim()) {
+      alert('Debe ingresar la tienda.');
+      return;
+    }
+    if (!String(form.inquilino || '').trim()) {
+      alert('Debe ingresar el inquilino.');
+      return;
+    }
+    if (!dni) {
+      alert('Debe ingresar el DNI.');
+      return;
+    }
+    if (!/^\d{8}$/.test(dni)) {
+      alert('El DNI debe tener 8 digitos numericos.');
+      return;
+    }
+    if (ruc && !/^\d{11}$/.test(ruc)) {
+      alert('El RUC debe tener 11 digitos numericos.');
+      return;
+    }
+    if (form.fechaInicio && form.fechaFinal && new Date(form.fechaInicio) > new Date(form.fechaFinal)) {
+      alert('La fecha inicio no puede ser mayor que la fecha final.');
+      return;
+    }
+
     onSave({ ...form });
   };
 
@@ -70,6 +240,9 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     name="ruc"
                     value={form.ruc}
                     onChange={handleChange}
+                    inputMode="numeric"
+                    maxLength={11}
+                    placeholder="11 digitos"
                   />
                 </div>
                 <div className="col-md-8">
@@ -100,15 +273,25 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     name="dni"
                     value={form.dni}
                     onChange={handleChange}
+                    inputMode="numeric"
+                    maxLength={8}
+                    placeholder="8 digitos"
                   />
                 </div>
                 <div className="col-md-4">
                   <label className="form-label fw-semibold small">N°ORDEN:</label>
-                  <select className="form-select form-select-sm" name="nOrden" value={form.nOrden || ''} onChange={handleChange}>
-                    <option value="">Seleccionar...</option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                  </select>
+                  <input
+                    type="number"
+                    className="form-control form-control-sm"
+                    name="nOrden"
+                    value={form.nOrden || ''}
+                    onChange={handleChange}
+                    min="0"
+                    step="1"
+                  />
+                  <small className="d-block mt-1" style={{ color: '#dc2626', fontWeight: 600 }}>
+                    3er.Sot=01,2do.Sot=02,1er.Sot=03,1er.Piso=04,2do.Piso=05...
+                  </small>
                 </div>
               </div>
             </div>
@@ -120,7 +303,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                 <div className="col-md-4">
                   <label className="form-label fw-semibold small">FECHA INICIO:</label>
                   <input
-                    type="text"
+                    type="date"
                     className="form-control form-control-sm"
                     name="fechaInicio"
                     value={form.fechaInicio || ''}
@@ -130,7 +313,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                 <div className="col-md-4">
                   <label className="form-label fw-semibold small">FECHA FINAL:</label>
                   <input
-                    type="text"
+                    type="date"
                     className="form-control form-control-sm"
                     name="fechaFinal"
                     value={form.fechaFinal || ''}
@@ -140,30 +323,37 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                 <div className="col-md-4">
                   <label className="form-label fw-semibold small">N° DE MESES:</label>
                   <input
-                    type="text"
+                    type="number"
                     className="form-control form-control-sm"
                     name="meses"
                     value={form.meses || ''}
                     onChange={handleChange}
+                    min="0"
+                    step="1"
                   />
                 </div>
                 <div className="col-md-4">
                   <label className="form-label fw-semibold small">METRAJE:</label>
                   <input
-                    type="text"
+                    type="number"
                     className="form-control form-control-sm"
                     name="metraje"
                     value={form.metraje || ''}
                     onChange={handleChange}
+                    min="0"
+                    step="0.01"
                   />
                 </div>
                 <div className="col-md-4">
                   <label className="form-label fw-semibold small">PISO:</label>
-                  <select className="form-select form-select-sm" name="piso" value={form.piso} onChange={handleChange}>
+                  <select className="form-select form-select-sm" name="pisoId" value={form.pisoId} onChange={handlePisoChange}>
                     <option value="">Seleccionar...</option>
-                    <option value="1er PISO">1er PISO</option>
-                    <option value="2do PISO">2do PISO</option>
-                    <option value="3er SOTANO">3er SOTANO</option>
+                    {pisosOptions.map((piso) => (
+                      <option key={piso.value} value={piso.value}>{piso.label}</option>
+                    ))}
+                    {form.pisoId && !pisosOptions.some((piso) => piso.value === form.pisoId) && (
+                      <option value={form.pisoId}>{form.pisoTexto || form.pisoId}</option>
+                    )}
                   </select>
                 </div>
                 <div className="col-md-4">
@@ -189,6 +379,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     name="telefono"
                     value={form.telefono}
                     onChange={handleChange}
+                    inputMode="numeric"
+                    maxLength={15}
                   />
                 </div>
                 <div className="col-md-4">
@@ -199,6 +391,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     name="celular"
                     value={form.celular || ''}
                     onChange={handleChange}
+                    inputMode="numeric"
+                    maxLength={15}
                   />
                 </div>
                 <div className="col-md-4">
@@ -209,6 +403,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     name="fax"
                     value={form.fax || ''}
                     onChange={handleChange}
+                    inputMode="numeric"
+                    maxLength={15}
                   />
                 </div>
                 <div className="col-12">
@@ -250,11 +446,13 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                 </div>
                 <div className="col-md-6">
                   <label className="form-label fw-semibold small">U.P.E:</label>
-                  <select className="form-select form-select-sm" name="upe" value={form.upe} onChange={handleChange}>
-                    <option value="">Seleccionar...</option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                  </select>
+                  <input
+                    type="text"
+                    className="form-control form-control-sm"
+                    name="upe"
+                    value={form.upe}
+                    onChange={handleChange}
+                  />
                 </div>
                 <div className="col-md-6">
                   <label className="form-label fw-semibold small">REPRESENTANTE LEGAL:</label>
@@ -290,25 +488,33 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     <option value="S">S</option>
                     <option value="N">N</option>
                   </select>
-                  <small className="text-muted">Seleccione "S" cuando la tienda esté libre</small>
+                  <small className="d-block mt-1" style={{ color: '#dc2626', fontWeight: 600 }}>
+                    Seleccione "S" cuando la tienda esta libre.
+                  </small>
                 </div>
                 <div className="col-md-4">
                   <label className="form-label fw-semibold small">ACTIVO:</label>
                   <select className="form-select form-select-sm" name="activo" value={form.activo || ''} onChange={handleChange}>
                     <option value="">Seleccionar...</option>
-                    <option value="S">Activo</option>
                     <option value="N">Inactivo</option>
                   </select>
-                  <small className="text-muted">Seleccione "Activo" o "Inactivo"</small>
+                  <small className="d-block mt-1" style={{ color: '#dc2626', fontWeight: 600 }}>
+                    Seleccionar "N" cuando la tienda este inactiva / dejar el cuadro vacio cuando este activo.
+                  </small>
                 </div>
                 <div className="col-md-4">
                   <label className="form-label fw-semibold small">SITUACION DE CONTRATO:</label>
-                  <select className="form-select form-select-sm" name="situacionContrato" value={form.situacionContrato || ''} onChange={handleChange}>
+                  <select className="form-select form-select-sm" name="situacion" value={form.situacion || ''} onChange={handleChange}>
                     <option value="">Seleccionar...</option>
                     <option value="ACTUAL">ACTUAL</option>
                     <option value="VENCIDO">VENCIDO</option>
                   </select>
-                  <small className="text-muted">Seleccione "ACTUAL" cuando el contrato está vigente</small>
+                  <small className="d-block mt-1" style={{ color: '#dc2626', fontWeight: 600 }}>
+                    Seleccione ACTUAL cuando el contrato esta vigente.
+                  </small>
+                  <small className="d-block" style={{ color: '#dc2626', fontWeight: 600 }}>
+                    Seleccione VENCIDO cuando el contrato no esta vigente.
+                  </small>
                 </div>
               </div>
             </div>
