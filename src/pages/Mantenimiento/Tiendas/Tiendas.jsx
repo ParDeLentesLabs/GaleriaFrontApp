@@ -56,7 +56,7 @@ function Tiendas() {
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
-    { label: 'Locales Comerciales', path: '/mantenimiento/tiendas' },
+    { label: 'Agregar Tiendas', path: '/mantenimiento/tiendas' },
   ];
 
   useEffect(() => {
@@ -111,7 +111,27 @@ function Tiendas() {
 
   const handleOpenCreate = () => {
     setEditingId(null);
-    setForm({ ...EMPTY_FORM, pisoId: selectedPisoId || '' });
+    setForm({
+      codigo: 'T-TEST-01',
+      reg: '1',
+      pisoId: selectedPisoId || (pisos[0]?.pisoId ?? pisos[0]?.id ?? ''),
+      pisoTexto: 'Piso 1',
+      nombre: 'Tienda de Prueba',
+      ruc: '20123456789',
+      dni: '12345678',
+      representanteLegal: 'Juan Pérez López',
+      telefono: '014445566',
+      celular: '987654321',
+      direccion: 'Av. Principal 123, Lima',
+      metraje: '25.5',
+      fechaInicio: '2026-01-01',
+      fechaFin: '2026-12-31',
+      pagoMensual: '1500',
+      moneda: 'SOLES',
+      situacion: 'ACTUAL',
+      activo: 'S',
+      orden: '1',
+    });
     setFormError('');
     setShowModal(true);
   };
@@ -246,7 +266,7 @@ function Tiendas() {
       <div className="d-flex align-items-center justify-content-between mb-3">
         <h4 className="mb-0">
           <i className="bi bi-shop me-2"></i>
-          Locales Comerciales — {selectedGaleria.nombre || selectedGaleria.nombreComercial || `Galería ${selectedGaleria.id}`}
+          Agregar Tiendas — {selectedGaleria.nombre || selectedGaleria.nombreComercial || `Galería ${selectedGaleria.id}`}
         </h4>
         <button className="btn btn-primary btn-sm" onClick={handleOpenCreate}>
           <i className="bi bi-plus-lg me-1"></i> Nuevo Local

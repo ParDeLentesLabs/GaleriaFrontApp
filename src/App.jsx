@@ -18,7 +18,8 @@ import PlanCuentas from './pages/Mantenimiento/PlanCuentas/PlanCuentas';
 import EliminarRecibos from './pages/Mantenimiento/EliminarRecibos/EliminarRecibos';
 import LecturaLuz from './pages/Mantenimiento/LecturaLuz/LecturaLuz';
 import Tiendas from './pages/Mantenimiento/Tiendas/Tiendas';
-import Clientes from './pages/Mantenimiento/Clientes/Clientes';
+import ClientesPage from './pages/Mantenimiento/Clientes/Clientes';
+import ClientesIndex from './pages/Clientes';
 import { RequireSelectedGaleria, RequireToken } from './components/RouteGuards';
 
 function App() {
@@ -51,7 +52,9 @@ function App() {
             <Route path="/mantenimiento/eliminar-recibos" element={<EliminarRecibos />} />
             <Route path="/mantenimiento/lectura-luz" element={<LecturaLuz />} />
             <Route path="/mantenimiento/tiendas" element={<Tiendas />} />
-            <Route path="/mantenimiento/clientes" element={<Clientes />} />
+            <Route path="/mantenimiento/clientes" element={<ClientesPage />} />
+            <Route path="/clientes" element={<ClientesIndex />} />
+            <Route path="/clientes/clientes" element={<ClientesPage />} />
           </Route>
         </Route>
 

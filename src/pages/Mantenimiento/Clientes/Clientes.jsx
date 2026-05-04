@@ -67,8 +67,8 @@ function Clientes() {
   const pageSize = 50;
 
   const breadcrumbItems = [
-    { label: 'Mantenimiento', path: '/mantenimiento' },
-    { label: 'Clientes / Inquilinos', path: '/mantenimiento/clientes' },
+    { label: 'Clientes', path: '/clientes' },
+    { label: 'Clientes', path: '/clientes/clientes' },
   ];
 
   const loadClientes = useCallback(async () => {
@@ -115,7 +115,32 @@ function Clientes() {
 
   const handleOpenCreate = () => {
     setEditingId(null);
-    setForm(EMPTY_FORM);
+    setForm({
+      puesto: 'C-TEST-01',
+      reg: '1',
+      pisoId: pisos[0]?.pisoId ?? pisos[0]?.id ?? '',
+      pisoTexto: 'Piso 1',
+      nombre: 'Cliente de Prueba S.A.C.',
+      situacion: 'ACTUAL',
+      ruc: '20987654321',
+      dni: '87654321',
+      representanteLegal: 'María García Torres',
+      telefono: '014556677',
+      celular: '999888777',
+      fax: '',
+      direccion: 'Jr. Los Olivos 456, Lima',
+      metraje: '30',
+      fechaInicio: '2026-01-01',
+      fechaFin: '2026-12-31',
+      numeroMeses: '12',
+      moneda: 'SOLES',
+      activo: 'S',
+      libre: 'N',
+      cancelaAlquiler: 'S',
+      cancelaMantenimiento: 'S',
+      upe: '',
+      observaciones: 'Cliente de prueba para testing',
+    });
     setFormError('');
     setShowModal(true);
   };
