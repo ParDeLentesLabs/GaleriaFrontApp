@@ -1,7 +1,7 @@
 import { useState, useEffect, useContext, useCallback } from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { AuthContext } from '../../../context/AuthContext';
-import { mantenimientoService } from '../../../api/services';
+import { inquilinosService } from '../../../api/services';
 
 const SITUACIONES = ['ACTUAL', 'VENCIDO'];
 
@@ -58,7 +58,7 @@ function Inquilinos() {
     setLoading(true);
     setError('');
     try {
-      const data = await mantenimientoService.getPadron();
+      const data = await inquilinosService.getInquilinos();
       setInquilinos(data || []);
     } catch {
       setError('No se pudieron cargar los inquilinos.');
@@ -156,10 +156,10 @@ function Inquilinos() {
     try {
       const payload = buildPayload();
       if (editingId) {
-        await mantenimientoService.updatePadron(editingId, payload);
+        await inquilinosService.updateInquilino(editingId, payload);
         setSuccessMessage('Inquilino actualizado correctamente.');
       } else {
-        await mantenimientoService.createPadron(payload);
+        await inquilinosService.createInquilino(payload);
         setSuccessMessage('Inquilino creado correctamente.');
       }
       setShowModal(false);
@@ -181,7 +181,7 @@ function Inquilinos() {
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return;
     try {
-      await mantenimientoService.deletePadron(deleteTarget.id);
+      await inquilinosService.deleteInquilino(deleteTarget.id);
       setShowDeleteModal(false);
       setDeleteTarget(null);
       setSuccessMessage('Inquilino eliminado.');

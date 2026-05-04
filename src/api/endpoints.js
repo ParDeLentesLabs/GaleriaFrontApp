@@ -61,6 +61,15 @@ export const MANTENIMIENTO_ENDPOINTS = {
   DELETE_TRABAJO: (id) => `/api/trabajos/${id}`,
 };
 
+// Endpoints de Inquilinos
+export const INQUILINOS_ENDPOINTS = {
+  GET_INQUILINOS: '/api/inquilinos',
+  GET_INQUILINO: (id) => `/api/inquilinos/${id}`,
+  CREATE_INQUILINO: '/api/inquilinos',
+  UPDATE_INQUILINO: (id) => `/api/inquilinos/${id}`,
+  DELETE_INQUILINO: (id) => `/api/inquilinos/${id}`,
+};
+
 // Endpoints de la API de Locales Comerciales (dbo.Tienda)
 export const LOCALES_COMERCIALES_ENDPOINTS = {
   GET_LOCALES: '/api/locales-comerciales',
