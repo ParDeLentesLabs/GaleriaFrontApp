@@ -12,6 +12,7 @@ export const usePadron = () => {
   const [soloMostrarActuales, setSoloMostrarActuales] = useState(false);
   const [orderMode, setOrderMode] = useState('TIENDA');
   const [selectedPiso, setSelectedPiso] = useState('');
+  const [pageSize, setPageSize] = useState(25);
 
   const loadPadron = useCallback(async () => {
     setIsLoading(true);
@@ -73,7 +74,7 @@ export const usePadron = () => {
         if (selectedPiso && String(item.piso || '').trim() !== selectedPiso) return false;
 
         if (!q) return true;
-        return [item.tienda, item.reg, item.inquilino, item.situacion]
+        return [item.tienda, item.reg, item.inquilino, item.situacion, item.ruc, item.dni]
           .some((field) => String(field || '').toLowerCase().includes(q));
       })
       .sort((a, b) => {
@@ -99,7 +100,8 @@ export const usePadron = () => {
       tiendasInactivas, setTiendasInactivas,
       soloMostrarActuales, setSoloMostrarActuales,
       orderMode, setOrderMode,
-      selectedPiso, setSelectedPiso
+      selectedPiso, setSelectedPiso,
+      pageSize, setPageSize,
     },
     reload: loadPadron
   };

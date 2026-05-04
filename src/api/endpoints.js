@@ -61,6 +61,21 @@ export const MANTENIMIENTO_ENDPOINTS = {
   DELETE_TRABAJO: (id) => `/api/trabajos/${id}`,
 };
 
+// Endpoints de la API de Locales Comerciales (dbo.Tienda)
+export const LOCALES_COMERCIALES_ENDPOINTS = {
+  GET_LOCALES: '/api/locales-comerciales',
+  GET_LOCALES_BY_PISO: (pisoId) => `/api/locales-comerciales/piso/${pisoId}`,
+  GET_LOCAL: (id) => `/api/locales-comerciales/${id}`,
+  CREATE_LOCAL: '/api/locales-comerciales',
+  UPDATE_LOCAL: (id) => `/api/locales-comerciales/${id}`,
+  DELETE_LOCAL: (id) => `/api/locales-comerciales/${id}`,
+};
+
+// Endpoints de la API de Deudas
+export const DEUDAS_ENDPOINTS = {
+  GENERAR_ALQUILER: '/api/deudas/alquiler',
+};
+
 // Endpoints de la API Core
 export const CORE_ENDPOINTS = {
   // Comprobantes

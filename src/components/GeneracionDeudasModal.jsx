@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import './ModalCobranza.css'; // Reuse existing styles for consistency
+import { deudasService } from '../api/services';
 
 function GeneracionDeudasModal({ show, onClose, tiendaData }) {
   const [lineas, setLineas] = useState([]);
+  const [saving, setSaving] = useState(false);
+  const [saveResult, setSaveResult] = useState(null);
   
   const [meses, setMeses] = useState('3');
   const [desde, setDesde] = useState('');
@@ -44,9 +47,40 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
     }
   };
 
+  const handleGuardar = async () => {
+    if (lineas.length === 0) {
+      setSaveResult({ success: false, message: 'No hay líneas para guardar.' });
+      return;
+    }
+    setSaving(true);
+    setSaveResult(null);
+    try {
+      const payload = lineas.map(l => ({
+        tienda: l.tienda,
+        reg: tiendaData?.reg || null,
+        piso: tiendaData?.piso || null,
+        fechaVencimiento: l.fechaVencimiento,
+        desde: l.desde,
+        hasta: l.hasta,
+        importe: parseFloat(l.importe) || 0,
+        mes: l.mes,
+        anno: parseInt(l.año, 10),
+        moneda: tiendaData?.moneda || 'SOLES',
+      }));
+      const result = await deudasService.generarAlquiler(payload);
+      setSaveResult({ success: true, message: result?.message || `${lineas.length} deuda(s) guardadas correctamente.` });
+      setLineas([]);
+    } catch (err) {
+      const msg = err?.response?.data?.message || 'Error al guardar las deudas.';
+      setSaveResult({ success: false, message: msg });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const generarDeuda = () => {
     if (!desde || !meses || isNaN(meses) || parseInt(meses, 10) <= 0) {
-      alert('Debe ingresar la fecha DESDE y una cantidad de MESES válida.');
+      setSaveResult({ success: false, message: 'Debe ingresar la fecha DESDE y una cantidad de MESES válida.' });
       return;
     }
     
@@ -290,6 +324,14 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
                       <i className="bi bi-file-earmark-x text-danger"></i>
                       <span>Eliminar Linea</span>
                     </button>
+                    <button
+                      className="btn btn-side-action"
+                      onClick={handleGuardar}
+                      disabled={saving || lineas.length === 0 || !tiendaData}
+                    >
+                      <i className={`bi ${saving ? 'bi-hourglass-split text-secondary' : 'bi-floppy-fill text-primary'}`}></i>
+                      <span>{saving ? 'Guardando...' : 'Guardar Deudas'}</span>
+                    </button>
                     <button className="btn btn-side-action mt-4" onClick={onClose}>
                       <i className="bi bi-box-arrow-right text-success"></i>
                       <span>Salir</span>
@@ -299,6 +341,12 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
               </div>
 
             </div>
+
+            {saveResult && (
+              <div className={`alert ${saveResult.success ? 'alert-success' : 'alert-danger'} py-2 mx-3 mb-3`} role="alert">
+                {saveResult.message}
+              </div>
+            )}
           </div>
         </div>
       </div>

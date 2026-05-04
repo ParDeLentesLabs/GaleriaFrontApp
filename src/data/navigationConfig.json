@@ -73,6 +73,22 @@
           "description": "Gestionar pisos del edificio"
         },
         {
+          "id": "tiendas",
+          "label": "Locales Comerciales",
+          "path": "/mantenimiento/tiendas",
+          "icon": "bi-shop-window",
+          "roles": ["Admin", "Manager", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Gestionar locales comerciales por piso"
+        },
+        {
+          "id": "clientes",
+          "label": "Clientes / Inquilinos",
+          "path": "/mantenimiento/clientes",
+          "icon": "bi-people",
+          "roles": ["Admin", "Manager", "AdministradorGaleria", "AdministradorTiendas", "EncargadoAlquiler"],
+          "description": "Registrar y gestionar clientes inquilinos"
+        },
+        {
           "id": "series",
           "label": "Series",
           "path": "/mantenimiento/series",
