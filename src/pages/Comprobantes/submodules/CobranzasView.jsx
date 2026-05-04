@@ -57,6 +57,7 @@ function CobranzasView({ onBack }) {
 
   // --- modales de detalle ---
   const [detalleModal, setDetalleModal] = useState(null); // null | 'alquileres' | 'mantenimiento' | 'grafico'
+  const [deudasModal,  setDeudasModal]  = useState(null); // null | 'alquileres' | 'mantenimiento' | 'sobre'
 
   // refs para calculos de teclado (Alquileres)
   const pagosAlqRef  = useRef(null);
@@ -206,6 +207,34 @@ function CobranzasView({ onBack }) {
     setR1(''); setR2(''); setR3('');
   };
 
+  // --- Recibo (Text21) Enter: busca datos del recibo en MOVIM donde op="I" ---
+  // Si el recibo empieza con "M" → MANTENIMIENTO, sino → ALQUILERES
+  // Endpoint pendiente: GET /api/movimientos/recibo/{nroRecibo}
+  // Cuando disponible: popula reg(text6), tienda(text9), inquilino(text7), piso(text13),
+  //   moneda, obs, f_inicio, f_final; luego busca DNI/RUC en PADRON por puesto+reg
+  const handleReciboKeyDown = useCallback(async (e) => {
+    if (e.key !== 'Enter') return;
+    const nroRecibo = recibo.trim();
+    if (!nroRecibo) return;
+    const grupoDetectado = nroRecibo.toUpperCase().startsWith('M') ? 'MANTENIMIENTO' : 'ALQUILERES';
+    setBuscando(true);
+    try {
+      // TODO: llamar a GET /api/movimientos/recibo/{nroRecibo}
+      // La respuesta debe incluir: reg, codigo (tienda), afiliado (inquilino), piso,
+      //   fecha, moneda, monto_S, obs, f_inicio, f_final, [fecha_mod, neg] para mantenimiento
+      // Luego buscar PADRON por puesto+reg para obtener DNI, RUC, legal
+      alert(
+        `Búsqueda por Nro. de Recibo aún no disponible.\n` +
+        `Recibo: ${nroRecibo}  →  Grupo detectado: ${grupoDetectado}\n\n` +
+        `Endpoint pendiente:\n  GET /api/movimientos/recibo/${nroRecibo}`
+      );
+    } catch {
+      alert('Error al buscar el recibo.');
+    } finally {
+      setBuscando(false);
+    }
+  }, [recibo]);
+
   return (
     <>
     <div className="card shadow-sm">
@@ -220,7 +249,15 @@ function CobranzasView({ onBack }) {
         <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
           <button className="btn btn-outline-secondary btn-sm px-1 py-0" style={{ lineHeight: 1.2 }}>...</button>
           <label className="mb-0 small fw-semibold">Recibo:</label>
-          <input className="form-control form-control-sm" style={{ width: 85 }} value={recibo} onChange={e => setRecibo(e.target.value)} />
+          <input
+            className="form-control form-control-sm"
+            style={{ width: 85 }}
+            value={recibo}
+            onChange={e => setRecibo(e.target.value)}
+            onKeyDown={handleReciboKeyDown}
+            disabled={buscando}
+            title="Enter: busca por número de recibo en MOVIM (op=I)"
+          />
           <label className="mb-0 small fw-semibold">Fecha:</label>
           <input className="form-control form-control-sm" style={{ width: 90 }} value={fecha} readOnly />
           <label className="mb-0 small fw-semibold">Tienda:</label>
@@ -396,9 +433,9 @@ function CobranzasView({ onBack }) {
           </div>
           <div className="col-md-4">
             <div className="d-grid gap-2">
-              <button className="btn btn-sm btn-danger">Ver deudas del cliente (Alquileres)</button>
-              <button className="btn btn-sm btn-danger">Ver deudas del cliente (Mantenimiento)</button>
-              <button className="btn btn-sm btn-danger fw-bold">IMPRESION DE SOBRE</button>
+              <button className="btn btn-sm btn-danger" onClick={() => setDeudasModal('alquileres')}>Ver deudas del cliente (Alquileres)</button>
+              <button className="btn btn-sm btn-danger" onClick={() => setDeudasModal('mantenimiento')}>Ver deudas del cliente (Mantenimiento)</button>
+              <button className="btn btn-sm btn-danger fw-bold" onClick={() => setDeudasModal('sobre')}>IMPRESION DE SOBRE</button>
             </div>
           </div>
         </div>
@@ -538,6 +575,161 @@ function CobranzasView({ onBack }) {
         </div>
       </div>
     )}
+
+    {/* Modal Ver deudas / Impresión de Sobre */}
+    {deudasModal && (() => {
+      const esAlq  = deudasModal === 'alquileres';
+      const esMant = deudasModal === 'mantenimiento';
+      const esSob  = deudasModal === 'sobre';
+      // Lógica de filtro CHECK1 (chkTodasDeudas):
+      //   Alquileres: CHECK1=1 (true)  → todas por DNI; false → solo puesto actual
+      //   Mantenimiento: CHECK1=0 (false) → todas por DNI; true → solo puesto actual  ← INVERTIDO
+      const filtroTodasAlq  = chkTodasDeudas;
+      const filtroTodasMant = !chkTodasDeudas;
+      const filtroTodas     = esAlq ? filtroTodasAlq : filtroTodasMant;
+      const grupoParam      = esAlq || esSob ? 'ALQUILER' : 'MANTENIMIENTO';
+
+      let endpointInfo;
+      if (esSob) {
+        endpointInfo = `GET /api/movimientos/sobre?puesto=${tienda}&reg=${reg}&incluirAnulados=${chkAnulados}`;
+      } else {
+        const base = esAlq ? '/api/deudas/alquileres' : '/api/deudas/mantenimiento';
+        endpointInfo = `${base}?dni=${dni}&puesto=${tienda}&reg=${reg}&todasDeudas=${filtroTodas}&incluirAnulados=${chkAnulados}`;
+      }
+
+      return (
+        <div className="modal d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,0.45)' }}>
+          <div className="modal-dialog modal-xl modal-dialog-scrollable">
+            <div className="modal-content">
+              <div className="modal-header py-2">
+                <h6 className="modal-title fw-bold">
+                  {esAlq  && 'Deudas del cliente — Alquileres'}
+                  {esMant && 'Deudas del cliente — Mantenimiento'}
+                  {esSob  && 'Impresión de Sobre — Alquileres'}
+                </h6>
+                <button type="button" className="btn-close" onClick={() => setDeudasModal(null)} />
+              </div>
+              <div className="modal-body small">
+
+                {/* Resumen del cliente */}
+                <div className="d-flex gap-3 mb-2 flex-wrap border-bottom pb-2">
+                  <span><strong>Tienda:</strong> {tienda || '—'}</span>
+                  <span><strong>Inquilino:</strong> {inquilino || '—'}</span>
+                  <span><strong>DNI:</strong> {dni || '—'}</span>
+                  <span><strong>Reg:</strong> {reg || '—'}</span>
+                  <span><strong>Piso:</strong> {piso || '—'}</span>
+                  {esSob && <span><strong>Monto (Text17):</strong> {rows[0].pagos}</span>}
+                  {esSob && <span><strong>Fecha:</strong> {fecha}</span>}
+                </div>
+
+                {/* Parámetros de filtro activos */}
+                {!esSob && (
+                  <div className="d-flex gap-3 mb-2 flex-wrap text-muted">
+                    <span>
+                      <strong>Filtro tienda:</strong>{' '}
+                      {filtroTodas
+                        ? <span className="text-warning fw-semibold">Todas las tiendas del cliente (DNI: {dni || '—'})</span>
+                        : <span className="text-info fw-semibold">Solo tienda <em>{tienda || '—'}</em> (reg: {reg || '—'})</span>}
+                    </span>
+                    <span><strong>Anulados:</strong> {chkAnulados ? <span className="text-danger">Incluidos</span> : 'Excluidos'}</span>
+                  </div>
+                )}
+                {esSob && (
+                  <div className="text-muted mb-2">
+                    <strong>Anulados:</strong> {chkAnulados ? <span className="text-danger">Incluidos</span> : 'Excluidos'}
+                  </div>
+                )}
+
+                {/* Endpoint pendiente */}
+                <div className="alert alert-warning py-2 mb-3">
+                  <strong>Endpoint pendiente:</strong>
+                  <code className="d-block mt-1">{endpointInfo}</code>
+                  {!esSob && (
+                    <div className="text-muted mt-1">
+                      Fuente: <strong>CTA_CTE</strong> (cargos, op=E, grupo={grupoParam})
+                      {' + '}<strong>MOVIM</strong> (pagos, op=S, grupo={grupoParam})
+                      {esAlq && <span>; concepto incluye rango <em>(f_inicio–f_final)</em></span>}
+                    </div>
+                  )}
+                  {esSob && (
+                    <div className="text-muted mt-1">
+                      Fuente: <strong>MOVIM</strong> donde codigo={tienda}, reg={reg}, grupo=ALQUILER, op=S
+                    </div>
+                  )}
+                </div>
+
+                {/* Tabla de cargos/pagos (estructura CTAS) */}
+                <table className="table table-bordered table-sm mb-2 align-middle">
+                  <thead className="table-secondary">
+                    <tr>
+                      <th>Tienda</th>
+                      <th>Recibo</th>
+                      <th>Fecha</th>
+                      <th>Concepto</th>
+                      <th>Mes</th>
+                      <th>Año</th>
+                      <th className="text-end">Monto</th>
+                      <th className="text-center">Op</th>
+                      <th>Piso</th>
+                      <th>Moneda</th>
+                      <th>Reg</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colSpan={11} className="text-center text-muted py-3">
+                        <em>Los registros aparecerán aquí cuando se implemente el endpoint.</em>
+                        <br />
+                        <span className="text-secondary">
+                          Filas <span className="badge bg-warning text-dark">E</span> = cargos (CTA_CTE) &nbsp;
+                          Filas <span className="badge bg-success">S</span> = pagos (MOVIM)
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                  <tfoot className="table-light fw-semibold">
+                    {!esSob ? (
+                      <>
+                        <tr>
+                          <td colSpan={6} className="text-end">Total Cargos (E) Soles:</td>
+                          <td className="text-end">—</td>
+                          <td colSpan={4}></td>
+                        </tr>
+                        <tr>
+                          <td colSpan={6} className="text-end">Total Cargos (E) Dólares:</td>
+                          <td className="text-end">—</td>
+                          <td colSpan={4}></td>
+                        </tr>
+                        <tr>
+                          <td colSpan={6} className="text-end">Total Pagos (S) Soles:</td>
+                          <td className="text-end">—</td>
+                          <td colSpan={4}></td>
+                        </tr>
+                        <tr>
+                          <td colSpan={6} className="text-end">Total Pagos (S) Dólares:</td>
+                          <td className="text-end">—</td>
+                          <td colSpan={4}></td>
+                        </tr>
+                      </>
+                    ) : (
+                      <tr>
+                        <td colSpan={6} className="text-end">Total Pagos:</td>
+                        <td className="text-end">—</td>
+                        <td colSpan={4}></td>
+                      </tr>
+                    )}
+                  </tfoot>
+                </table>
+
+              </div>
+              <div className="modal-footer py-2">
+                <button className="btn btn-secondary btn-sm" onClick={() => setDeudasModal(null)}>Cerrar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    })()}
   </>
   );
 }
