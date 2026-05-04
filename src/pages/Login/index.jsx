@@ -61,7 +61,7 @@ function Login() {
       window.google.accounts.id.renderButton(googleButtonRef.current, {
         theme: 'outline',
         size: 'large',
-        width: '100%',
+        width: googleButtonRef.current.offsetWidth || 360,
       });
     };
 
