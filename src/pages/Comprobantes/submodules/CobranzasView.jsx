@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { mantenimientoService } from '../../../api/services';
 
 const TODAY = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -54,6 +54,86 @@ function CobranzasView({ onBack }) {
   const [chkSaldosCancelados,  setChkSaldosCancelados]  = useState(false);
   const [chkResumenCancelados, setChkResumenCancelados] = useState(false);
   const [buscando, setBuscando] = useState(false);
+
+  // --- modales de detalle ---
+  const [detalleModal, setDetalleModal] = useState(null); // null | 'alquileres' | 'mantenimiento' | 'grafico'
+
+  // refs para calculos de teclado (Alquileres)
+  const pagosAlqRef  = useRef(null);
+
+  // --- Calculos Enter en campos Alquileres (Text17/Text31/Text32) ---
+  const handlePagosAlqKeyDown = (e) => {
+    if (e.key !== 'Enter') return;
+    const pagos = parseFloat(rows[0].pagos) || 0;
+    const tc    = parseFloat(rows[0].tipoCambio) || 0;
+    if (pagos > 0 && tc > 0) {
+      updateRow(0, 'soles', String(Math.round(pagos * tc * 100) / 100));
+    }
+  };
+
+  const handleTCambioKeyDown = (e) => {
+    if (e.key !== 'Enter') return;
+    const pagos = parseFloat(rows[0].pagos)      || 0;
+    const tc    = parseFloat(rows[0].tipoCambio) || 0;
+    const soles = parseFloat(rows[0].soles)      || 0;
+    if (tc === 0) return;
+    if (soles > 0) {
+      updateRow(0, 'pagos', String(Math.round((soles / tc) * 100) / 100));
+    } else {
+      updateRow(0, 'soles', String(Math.round(pagos * tc * 100) / 100));
+    }
+  };
+
+  const handleSolesKeyDown = (e) => {
+    if (e.key !== 'Enter') return;
+    const pagos = parseFloat(rows[0].pagos)      || 0;
+    const tc    = parseFloat(rows[0].tipoCambio) || 0;
+    const soles = parseFloat(rows[0].soles)      || 0;
+    if (tc === 0) return;
+    if (soles > 0) {
+      updateRow(0, 'pagos', String(Math.round((soles / tc) * 100) / 100));
+    } else {
+      updateRow(0, 'soles', String(Math.round(pagos * tc * 100) / 100));
+    }
+  };
+
+  // --- Grabar Alquileres ---
+  const handleGrabarAlquileres = () => {
+    const pagos  = parseFloat(rows[0].pagos)  || 0;
+    const saldo  = parseFloat(rows[0].saldo)  || 0;
+    const moneda = rows[0].moneda;
+    if (!chkAceptar && pagos > saldo) {
+      alert('El monto ingresado es mayor al SALDO, no se efectuó la operación.');
+      return;
+    }
+    if (pagos === 0 || !moneda) {
+      alert('Debe ingresar un valor en la Columna de Pagos... o Debe seleccionar MONEDA.....');
+      return;
+    }
+    // Aquí se haría el POST al backend cuando exista el endpoint de movimientos
+    alert(`Pago de ALQUILERES registrado: ${moneda} ${pagos.toFixed(2)}`);
+    // Reset campos de pago
+    setRows(prev => prev.map((r, i) => i === 0
+      ? { ...r, pagos: '0.00', tipoCambio: '0.00', soles: '0.00' }
+      : { ...r, pagos: '0.00' }
+    ));
+  };
+
+  // --- Grabar Mantenimiento ---
+  const handleGrabarMantenimiento = () => {
+    const pagos = parseFloat(rows[1].pagos) || 0;
+    const saldo = parseFloat(rows[1].saldo) || 0;
+    if (!chkAceptar && pagos > saldo) {
+      alert('El monto ingresado es mayor al SALDO, no se efectuó la operación.');
+      return;
+    }
+    if (pagos === 0) {
+      alert('Debe ingresar un valor en la Columna de Pagos.....');
+      return;
+    }
+    alert(`Pago de MANTENIMIENTO registrado: S/ ${pagos.toFixed(2)}`);
+    setRows(prev => prev.map((r, i) => i === 1 ? { ...r, pagos: '0.00' } : r));
+  };
 
   const updateRow = (idx, field, value) =>
     setRows((prev) => prev.map((r, i) => i === idx ? { ...r, [field]: value } : r));
@@ -127,6 +207,7 @@ function CobranzasView({ onBack }) {
   };
 
   return (
+    <>
     <div className="card shadow-sm">
       <div className="card-body p-3">
 
@@ -212,18 +293,43 @@ function CobranzasView({ onBack }) {
                 <td style={{ width: 60 }}><input className="form-control form-control-sm text-end" value={rows[0].total} onChange={e => updateRow(0, 'total', e.target.value)} /></td>
                 <td style={{ width: 60 }}><input className="form-control form-control-sm text-end" value={rows[0].aCta} onChange={e => updateRow(0, 'aCta', e.target.value)} /></td>
                 <td style={{ width: 60 }}><input className="form-control form-control-sm text-end" value={rows[0].saldo} onChange={e => updateRow(0, 'saldo', e.target.value)} /></td>
-                <td><button className="btn btn-sm btn-outline-secondary">Ver Detalle</button></td>
-                <td style={{ width: 75 }}><input className="form-control form-control-sm text-end" value={rows[0].pagos} onChange={e => updateRow(0, 'pagos', e.target.value)} /></td>
+                <td><button className="btn btn-sm btn-outline-secondary" onClick={() => setDetalleModal('alquileres')}>Ver Detalle</button></td>
+                <td style={{ width: 75 }}>
+                  <input
+                    ref={pagosAlqRef}
+                    className="form-control form-control-sm text-end"
+                    value={rows[0].pagos}
+                    onChange={e => updateRow(0, 'pagos', e.target.value)}
+                    onKeyDown={handlePagosAlqKeyDown}
+                    title="Enter: calcula Soles = Pagos × T.Cambio"
+                  />
+                </td>
                 <td>
                   <select className="form-select form-select-sm" style={{ width: 95 }} value={rows[0].moneda} onChange={e => updateRow(0, 'moneda', e.target.value)}>
                     <option value="DOLARES">DOLARES</option>
                     <option value="SOLES">SOLES</option>
                   </select>
                 </td>
-                <td style={{ width: 75 }}><input className="form-control form-control-sm text-end" value={rows[0].tipoCambio} onChange={e => updateRow(0, 'tipoCambio', e.target.value)} /></td>
-                <td style={{ width: 75 }}><input className="form-control form-control-sm text-end" value={rows[0].soles} onChange={e => updateRow(0, 'soles', e.target.value)} /></td>
-                <td><button className="btn btn-sm btn-primary fw-semibold">Grabar</button></td>
-                <td><button className="btn btn-sm btn-outline-secondary">Ver Detalle con Grafico</button></td>
+                <td style={{ width: 75 }}>
+                  <input
+                    className="form-control form-control-sm text-end"
+                    value={rows[0].tipoCambio}
+                    onChange={e => updateRow(0, 'tipoCambio', e.target.value)}
+                    onKeyDown={handleTCambioKeyDown}
+                    title="Enter: si Soles>0 calcula Pagos=Soles/TC, sino Soles=Pagos×TC"
+                  />
+                </td>
+                <td style={{ width: 75 }}>
+                  <input
+                    className="form-control form-control-sm text-end"
+                    value={rows[0].soles}
+                    onChange={e => updateRow(0, 'soles', e.target.value)}
+                    onKeyDown={handleSolesKeyDown}
+                    title="Enter: si Soles>0 calcula Pagos=Soles/TC, sino Soles=Pagos×TC"
+                  />
+                </td>
+                <td><button className="btn btn-sm btn-primary fw-semibold" onClick={handleGrabarAlquileres}>Grabar</button></td>
+                <td><button className="btn btn-sm btn-outline-secondary" onClick={() => setDetalleModal('grafico')}>Ver Detalle con Grafico</button></td>
               </tr>
               {/* Fila Mantenimiento */}
               <tr>
@@ -231,7 +337,7 @@ function CobranzasView({ onBack }) {
                 <td><input className="form-control form-control-sm text-end" value={rows[1].total} onChange={e => updateRow(1, 'total', e.target.value)} /></td>
                 <td><input className="form-control form-control-sm text-end" value={rows[1].aCta} onChange={e => updateRow(1, 'aCta', e.target.value)} /></td>
                 <td><input className="form-control form-control-sm text-end" value={rows[1].saldo} onChange={e => updateRow(1, 'saldo', e.target.value)} /></td>
-                <td><button className="btn btn-sm btn-outline-secondary">Ver Detalle</button></td>
+                <td><button className="btn btn-sm btn-outline-secondary" onClick={() => setDetalleModal('mantenimiento')}>Ver Detalle</button></td>
                 <td><input className="form-control form-control-sm text-end" value={rows[1].pagos} onChange={e => updateRow(1, 'pagos', e.target.value)} /></td>
                 <td></td>
                 <td>
@@ -241,7 +347,7 @@ function CobranzasView({ onBack }) {
                   </div>
                 </td>
                 <td></td>
-                <td><button className="btn btn-sm btn-primary fw-semibold">Grabar</button></td>
+                <td><button className="btn btn-sm btn-primary fw-semibold" onClick={handleGrabarMantenimiento}>Grabar</button></td>
                 <td></td>
               </tr>
             </tbody>
@@ -364,6 +470,75 @@ function CobranzasView({ onBack }) {
 
       </div>
     </div>
+
+    {/* Modal Ver Detalle */}
+    {detalleModal && (
+      <div className="modal d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,0.45)' }}>
+        <div className="modal-dialog modal-lg modal-dialog-scrollable">
+          <div className="modal-content">
+            <div className="modal-header py-2">
+              <h6 className="modal-title fw-bold">
+                {detalleModal === 'alquileres' && 'Ver Detalle — Alquileres'}
+                {detalleModal === 'mantenimiento' && 'Ver Detalle — Mantenimiento'}
+                {detalleModal === 'grafico' && 'Ver Detalle con Gráfico — Alquileres'}
+              </h6>
+              <button type="button" className="btn-close" onClick={() => setDetalleModal(null)} />
+            </div>
+            <div className="modal-body">
+              <div className="mb-2 small text-muted">
+                <strong>Tienda:</strong> {tienda || '—'} &nbsp;
+                <strong>Inquilino:</strong> {inquilino || '—'} &nbsp;
+                <strong>Reg:</strong> {reg || '—'}
+              </div>
+              {detalleModal === 'grafico' && (
+                <div className="alert alert-info small mb-3">
+                  <strong>Gráfico de pagos:</strong> se mostrará cuando se integre el endpoint de movimientos (<code>GET /api/movimientos</code>).
+                  Los datos del gráfico se construyen con el cursor <em>BARRA</em> basado en CTA_CTE y MOVIM.
+                </div>
+              )}
+              <table className="table table-bordered table-sm small mb-3">
+                <thead className="table-light">
+                  <tr>
+                    <th>Grupo</th>
+                    <th className="text-end">Total</th>
+                    <th className="text-end">A Cta.</th>
+                    <th className="text-end">Saldo</th>
+                    <th>Moneda</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {detalleModal === 'mantenimiento' ? (
+                    <tr>
+                      <td>Mantenimiento</td>
+                      <td className="text-end">{rows[1].total || '0.00'}</td>
+                      <td className="text-end">{rows[1].aCta  || '0.00'}</td>
+                      <td className="text-end">{rows[1].saldo || '0.00'}</td>
+                      <td>SOLES</td>
+                    </tr>
+                  ) : (
+                    <tr>
+                      <td>Alquileres</td>
+                      <td className="text-end">{rows[0].total || '0.00'}</td>
+                      <td className="text-end">{rows[0].aCta  || '0.00'}</td>
+                      <td className="text-end">{rows[0].saldo || '0.00'}</td>
+                      <td>{rows[0].moneda || '—'}</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+              <div className="alert alert-warning small mb-0">
+                El detalle completo de cargos y pagos (CTA_CTE + MOVIM) se mostrará aquí cuando se implemente
+                el endpoint <code>GET /api/movimientos?tienda={tienda}&amp;grupo={detalleModal === 'mantenimiento' ? 'MANTENIMIENTO' : 'ALQUILER'}</code>.
+              </div>
+            </div>
+            <div className="modal-footer py-2">
+              <button className="btn btn-secondary btn-sm" onClick={() => setDetalleModal(null)}>Cerrar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+  </>
   );
 }
 
