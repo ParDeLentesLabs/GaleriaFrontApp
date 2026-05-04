@@ -9,11 +9,13 @@ import ModalCobranza from '../../../components/ModalCobranza';
 import ModalCtaCte from '../../../components/ModalCtaCte';
 import ModalAlerta from '../../../components/ModalAlerta';
 import { mantenimientoService } from '../../../api/services';
+import Spinner from '../../../components/Spinner';
 
 import { usePadron } from './hooks/usePadron';
 import VerPadronActions from './components/VerPadronActions';
 import VerPadronFilters from './components/VerPadronFilters';
 import VerPadronTable from './components/VerPadronTable';
+import VerPadronPaginacion from './components/VerPadronPaginacion';
 
 import '../../../styles/pages/VerPadron.css';
 
@@ -31,7 +33,7 @@ function VerPadron() {
   const [alertaConfig, setAlertaConfig] = useState({ show: false, mensaje: '' });
 
   const [page, setPage] = useState(1);
-  const pageSize = 100;
+  const pageSize = 10;
 
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -206,15 +208,7 @@ function VerPadron() {
     }
   };
 
-  const handleMostrarTodo = () => {
-    filtros.setSelectedPiso('');
-    filtros.setBusqueda('');
-    filtros.setSoloMostrarActuales(false);
-    filtros.setTiendasInactivas(true);
-    filtros.setSearchMode('TIENDA');
-    filtros.setOrderMode('TIENDA');
-    filtros.setNivelFiltrado('');
-  };
+
 
   const printHeaderLines = useMemo(() => {
     const lines = [];
@@ -241,103 +235,31 @@ function VerPadron() {
             handleCtaCteClick={handleCtaCteClick}
             onVerBase={handleVerBase}
           />
-          <VerPadronFilters filtros={filtros} />
+          <VerPadronFilters filtros={filtros} pisoTabs={pisoTabs} />
         </div>
       </div>
 
-      <div className="row g-2 align-items-center mb-2">
-        <div className="col-12 col-md-7 d-flex flex-wrap gap-2">
-          <button
-            className="btn btn-outline-secondary btn-sm"
-            onClick={() => filtros.setOrderMode('TIENDA')}
-          >
-            Orden por tiendas
-          </button>
-          <button
-            className="btn btn-outline-secondary btn-sm"
-            onClick={() => filtros.setOrderMode('INQUILINO')}
-          >
-            Orden por inquilino
-          </button>
-          <button
-            className="btn btn-outline-secondary btn-sm"
-            onClick={() => filtros.setOrderMode('PISO_TIENDA')}
-          >
-            Orden por piso/tienda
-          </button>
-        </div>
-        <div className="col-12 col-md-5 d-flex justify-content-end">
-          <button className="btn btn-outline-primary btn-sm" onClick={handleMostrarTodo}>
-            Mostrar todo
-          </button>
-        </div>
-      </div>
 
-      {pisoTabs.length > 0 && (
-        <div className="d-flex flex-wrap gap-2 mb-3">
-          {pisoTabs.map((piso) => (
-            <button
-              key={piso}
-              className={`btn btn-sm ${filtros.selectedPiso === piso ? 'btn-primary' : 'btn-outline-secondary'}`}
-              onClick={() => filtros.setSelectedPiso(piso)}
-            >
-              {piso}
-            </button>
-          ))}
-          <button
-            className={`btn btn-sm ${filtros.selectedPiso === '' ? 'btn-primary' : 'btn-outline-secondary'}`}
-            onClick={() => filtros.setSelectedPiso('')}
-          >
-            Mostrar Todo
-          </button>
-        </div>
-      )}
 
-      <VerPadronTable
-        filteredRows={pagedRows}
-        isLoading={isLoading}
-        loadError={loadError}
-        selectedRow={selectedRow}
-        setSelectedRow={setSelectedRow}
-        handleModificarFila={handleModificarFila}
-        handleEliminarFila={handleEliminarFila}
-      />
-
-      <div className="d-flex flex-wrap justify-content-between align-items-center px-2 py-2 gap-2" style={{ fontSize: '0.85rem' }}>
-        <div>
-          {filteredRows.length} registros | Pagina {currentPage} de {totalPages}
-        </div>
-        <div className="d-flex align-items-center gap-2">
-          <input
-            type="number"
-            min="1"
-            max={totalPages}
-            value={currentPage}
-            onChange={(e) => {
-              const next = Number(e.target.value);
-              if (!Number.isNaN(next)) {
-                setPage(Math.min(Math.max(1, next), totalPages));
-              }
-            }}
-            className="form-control form-control-sm"
-            style={{ width: '90px' }}
-            aria-label="Ir a pagina"
+      <div className="bg-transparent border-0 position-relative" style={{ minHeight: '200px' }}>
+        <div className="p-0">
+          <VerPadronTable
+            filteredRows={pagedRows}
+            isLoading={isLoading}
+            loadError={loadError}
+            selectedRow={selectedRow}
+            setSelectedRow={setSelectedRow}
+            handleModificarFila={handleModificarFila}
+            handleEliminarFila={handleEliminarFila}
           />
-          <button
-            className="btn btn-outline-secondary btn-sm"
-            disabled={currentPage <= 1}
-            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-          >
-            Anterior
-          </button>
-          <button
-            className="btn btn-outline-secondary btn-sm"
-            disabled={currentPage >= totalPages}
-            onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-          >
-            Siguiente
-          </button>
+
+          <VerPadronPaginacion 
+            page={currentPage}
+            setPage={setPage}
+            totalPages={totalPages}
+          />
         </div>
+        {isLoading && <Spinner local={true} />}
       </div>
 
       <ConfirmRenovationModal
@@ -361,7 +283,7 @@ function VerPadron() {
       <GeneracionDeudasModal
         show={showGeneracionDeudas}
         onClose={() => setShowGeneracionDeudas(false)}
-        tiendasData={rows}
+        tiendaData={selectedRow}
       />
 
       <ModalImpresionGenerico

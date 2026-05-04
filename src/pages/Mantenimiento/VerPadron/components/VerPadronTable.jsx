@@ -10,10 +10,8 @@ const VerPadronTable = ({
   handleEliminarFila 
 }) => {
   return (
-    <div className="card shadow-sm">
-      <div className="card-body p-0">
-        <div className="table-responsive">
-          <table className="table table-bordered table-sm mb-0 ver-padron-table" style={{ fontSize: '10px' }}>
+    <div className="table-responsive">
+      <table className="table table-bordered table-sm mb-0 ver-padron-table" style={{ fontSize: '10px' }}>
             <thead className="table-light" style={{ fontSize: '10px' }}>
               <tr>
                 <th>Reg.</th>
@@ -98,8 +96,6 @@ const VerPadronTable = ({
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
   );
 };
 
