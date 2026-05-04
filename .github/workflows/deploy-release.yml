@@ -13,47 +13,55 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy to VPS
-        uses: appleboy/ssh-action@v1
+      - name: Crear .env.production
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+        run: |
+          printf 'VITE_API_AUTH_URL=http://149.34.48.63:5092\n' > .env.production
+          printf 'VITE_API_PISOS_URL=http://149.34.48.63:5092\n' >> .env.production
+          printf 'VITE_API_MANTENIMIENTO_URL=http://149.34.48.63:5092\n' >> .env.production
+          printf 'VITE_API_CORE_URL=http://149.34.48.63:5092\n' >> .env.production
+          printf 'VITE_API_ACCESOS_URL=http://149.34.48.63:5092\n' >> .env.production
+          printf 'VITE_GOOGLE_CLIENT_ID=%s\n' "$VITE_GOOGLE_CLIENT_ID" >> .env.production
+          printf 'VITE_APP_NAME=Sistema de Gestion de Galeria\n' >> .env.production
+
+      - name: Build Docker image
+        run: docker build -t galeriafrontend:release-${{ github.sha }} .
+
+      - name: Exportar imagen Docker
+        run: docker save galeriafrontend:release-${{ github.sha }} | gzip > /tmp/frontend-release.tar.gz
+
+      - name: Copiar imagen al VPS
+        uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: VITE_GOOGLE_CLIENT_ID
+          source: /tmp/frontend-release.tar.gz
+          target: /tmp/
+          strip_components: 2
+
+      - name: Cargar imagen y redesplegar contenedor
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd /apps/galeria-frontend/release
+            echo "📦 Cargar imagen Docker"
+            docker load < /tmp/frontend-release.tar.gz
 
-            REPO_URL=https://github.com/ParDeLentesLabs/GaleriaFrontApp.git
-            git remote set-url origin "$REPO_URL"
-
-            echo "📥 Pull latest code"
-            git fetch origin release
-            git reset --hard origin/release
-
-            echo "⚙️ Configurar variables de entorno (RELEASE)"
-            printf 'VITE_API_AUTH_URL=http://149.34.48.63:5092\n' > .env.production
-            printf 'VITE_API_PISOS_URL=http://149.34.48.63:5092\n' >> .env.production
-            printf 'VITE_API_MANTENIMIENTO_URL=http://149.34.48.63:5092\n' >> .env.production
-            printf 'VITE_API_CORE_URL=http://149.34.48.63:5092\n' >> .env.production
-            printf 'VITE_API_ACCESOS_URL=http://149.34.48.63:5092\n' >> .env.production
-            printf 'VITE_GOOGLE_CLIENT_ID=%s\n' "$VITE_GOOGLE_CLIENT_ID" >> .env.production
-            printf 'VITE_APP_NAME=Sistema de Gestion de Galeria\n' >> .env.production
-
-            echo "🐳 Build Docker image"
-            docker build -t galeriafrontend:release-${{ github.sha }} .
-
-            echo "🛑 Stop old container"
+            echo "🛑 Detener contenedor anterior"
             docker stop galeriafrontend-release || true
             docker rm   galeriafrontend-release || true
 
-            echo "🚀 Run new container (port 3001)"
+            echo "🚀 Iniciar nuevo contenedor (port 3001)"
             docker run -d \
               -p 3001:4200 \
               --name galeriafrontend-release \
               --restart unless-stopped \
               galeriafrontend:release-${{ github.sha }}
 
-            echo "🧹 Limpiar imágenes anteriores"
+            echo "🧹 Limpiar imágenes y archivos temporales"
             docker image prune -f
+            rm -f /tmp/frontend-release.tar.gz
