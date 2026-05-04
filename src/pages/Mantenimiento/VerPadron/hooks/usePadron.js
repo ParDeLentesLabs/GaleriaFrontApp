@@ -10,8 +10,6 @@ export const usePadron = () => {
   const [busqueda, setBusqueda] = useState('');
   const [tiendasInactivas, setTiendasInactivas] = useState(true);
   const [soloMostrarActuales, setSoloMostrarActuales] = useState(false);
-  const [nivelFiltrado, setNivelFiltrado] = useState(''); // Extra! en el componente existía pero no estaba enlazado a ningún estado en JSX
-  const [searchMode, setSearchMode] = useState('TIENDA');
   const [orderMode, setOrderMode] = useState('TIENDA');
   const [selectedPiso, setSelectedPiso] = useState('');
 
@@ -72,12 +70,11 @@ export const usePadron = () => {
         if (inquilinoUpper === 'LIBRE') return false;
         if (!tiendasInactivas && !activo) return false;
         if (soloMostrarActuales && String(item.situacion || '').toUpperCase() !== 'ACTUAL') return false;
-        if (nivelFiltrado && String(item.piso) !== nivelFiltrado) return false;
         if (selectedPiso && String(item.piso || '').trim() !== selectedPiso) return false;
 
         if (!q) return true;
-        const target = searchMode === 'INQUILINO' ? item.inquilino : item.tienda;
-        return String(target || '').toLowerCase().includes(q);
+        return [item.tienda, item.reg, item.inquilino, item.situacion]
+          .some((field) => String(field || '').toLowerCase().includes(q));
       })
       .sort((a, b) => {
         if (orderMode === 'INQUILINO') {
@@ -90,7 +87,7 @@ export const usePadron = () => {
         }
         return String(a.tienda || '').localeCompare(String(b.tienda || ''));
       });
-  }, [busqueda, tiendasInactivas, soloMostrarActuales, nivelFiltrado, selectedPiso, searchMode, orderMode, rows]);
+  }, [busqueda, tiendasInactivas, soloMostrarActuales, selectedPiso, orderMode, rows]);
 
   return {
     rows,
@@ -101,8 +98,6 @@ export const usePadron = () => {
       busqueda, setBusqueda,
       tiendasInactivas, setTiendasInactivas,
       soloMostrarActuales, setSoloMostrarActuales,
-      nivelFiltrado, setNivelFiltrado,
-      searchMode, setSearchMode,
       orderMode, setOrderMode,
       selectedPiso, setSelectedPiso
     },
