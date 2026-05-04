@@ -1,5 +1,14 @@
 import React from 'react';
 
+const hoy = () => new Date();
+
+function diasParaVencer(fechaFin) {
+  if (!fechaFin) return null;
+  const fin = new Date(fechaFin);
+  if (isNaN(fin)) return null;
+  return Math.ceil((fin - hoy()) / (1000 * 60 * 60 * 24));
+}
+
 const VerPadronTable = ({ 
   filteredRows, 
   isLoading, 
@@ -49,49 +58,64 @@ const VerPadronTable = ({
                   </td>
                 </tr>
               ) : (
-                filteredRows.map((item, index) => (
-                  <tr 
-                    key={item.id ?? `${item.reg ?? 'reg'}-${item.tienda ?? 'tienda'}-${index}`} 
-                    className={selectedRow?.reg === item.reg ? 'table-primary' : ''}
-                    onClick={() => setSelectedRow(item)}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <td>{item.reg}</td>
-                    <td>{item.tienda}</td>
-                    <td>{item.piso}</td>
-                    <td>{item.inquilino}</td>
-                    <td>{item.situacion}</td>
-                    <td>{item.ruc}</td>
-                    <td>{item.dni}</td>
-                    <td>{item.representante}</td>
-                    <td>{item.telefono}</td>
-                    <td className={item.alquileres === 'PENDIENTE' ? 'text-danger fw-bold' : 'text-success'}>
-                      {item.alquileres}
-                    </td>
-                    <td className={item.mantenimiento === 'PENDIENTE' ? 'text-danger fw-bold' : 'text-success'}>
-                      {item.mantenimiento}
-                    </td>
-                    <td>{item.upe}</td>
-                    <td className="text-center">
-                      <button
-                        className="btn btn-sm btn-outline-primary me-1"
-                        style={{ width: '32px', height: '32px', padding: '0.3rem' }}
-                        title="Modificar"
-                        onClick={(e) => { e.stopPropagation(); handleModificarFila(item); }}
-                      >
-                        <i className="bi bi-pencil-fill" style={{ fontSize: '0.85rem' }}></i>
-                      </button>
-                      <button
-                        className="btn btn-sm btn-outline-danger"
-                        style={{ width: '32px', height: '32px', padding: '0.3rem' }}
-                        title="Eliminar"
-                        onClick={(e) => { e.stopPropagation(); handleEliminarFila(item); }}
-                      >
-                        <i className="bi bi-trash-fill" style={{ fontSize: '0.85rem' }}></i>
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                filteredRows.map((item) => {
+                  const dias = item.situacion?.toUpperCase() === 'ACTUAL' ? diasParaVencer(item.fechaFinal) : null;
+                  const porVencer = dias !== null && dias >= 0 && dias <= 60;
+                  return (
+                    <tr 
+                      key={item.id ?? item.reg}
+                      className={selectedRow?.id === item.id ? 'table-primary' : porVencer ? (dias <= 30 ? 'table-danger' : 'table-warning') : ''}
+                      onClick={() => setSelectedRow(item)}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <td>{item.reg}</td>
+                      <td>
+                        {item.tienda}
+                        {porVencer && (
+                          <span
+                            className={`ms-1 badge ${dias <= 30 ? 'bg-danger' : 'bg-warning text-dark'}`}
+                            title={`Vence en ${dias} día(s)`}
+                            style={{ fontSize: '0.65rem' }}
+                          >
+                            {dias}d
+                          </span>
+                        )}
+                      </td>
+                      <td>{item.piso}</td>
+                      <td>{item.inquilino}</td>
+                      <td>{item.situacion}</td>
+                      <td>{item.ruc}</td>
+                      <td>{item.dni}</td>
+                      <td>{item.representante}</td>
+                      <td>{item.telefono}</td>
+                      <td className={item.alquileres === 'PENDIENTE' ? 'text-danger fw-bold' : 'text-success'}>
+                        {item.alquileres}
+                      </td>
+                      <td className={item.mantenimiento === 'PENDIENTE' ? 'text-danger fw-bold' : 'text-success'}>
+                        {item.mantenimiento}
+                      </td>
+                      <td>{item.upe}</td>
+                      <td className="text-center">
+                        <button
+                          className="btn btn-sm btn-outline-primary me-1"
+                          style={{ width: '32px', height: '32px', padding: '0.3rem' }}
+                          title="Modificar"
+                          onClick={(e) => { e.stopPropagation(); handleModificarFila(item); }}
+                        >
+                          <i className="bi bi-pencil-fill" style={{ fontSize: '0.85rem' }}></i>
+                        </button>
+                        <button
+                          className="btn btn-sm btn-outline-danger"
+                          style={{ width: '32px', height: '32px', padding: '0.3rem' }}
+                          title="Eliminar"
+                          onClick={(e) => { e.stopPropagation(); handleEliminarFila(item); }}
+                        >
+                          <i className="bi bi-trash-fill" style={{ fontSize: '0.85rem' }}></i>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

@@ -8,6 +8,7 @@ import ModalImpresionGenerico from '../../../components/shared/ModalImpresionGen
 import ModalCobranza from '../../../components/ModalCobranza';
 import ModalCtaCte from '../../../components/ModalCtaCte';
 import ModalAlerta from '../../../components/ModalAlerta';
+import ModalConfirmar from '../../../components/ModalConfirmar';
 import { mantenimientoService } from '../../../api/services';
 import Spinner from '../../../components/Spinner';
 
@@ -31,9 +32,11 @@ function VerPadron() {
   const [showCobranzaModal, setShowCobranzaModal] = useState(false);
   const [showCtaCteModal, setShowCtaCteModal] = useState(false);
   const [alertaConfig, setAlertaConfig] = useState({ show: false, mensaje: '' });
+  const [confirmarEliminar, setConfirmarEliminar] = useState({ show: false, item: null });
+  const [verBaseData, setVerBaseData] = useState(null);
 
   const [page, setPage] = useState(1);
-  const pageSize = 10;
+  const pageSize = filtros.pageSize ?? 25;
 
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -129,7 +132,7 @@ function VerPadron() {
 
   const handleGuardarModificacion = async (updatedItem) => {
     if (!selectedRow?.id) {
-      alert('Seleccione una tienda antes de modificar.');
+      setAlertaConfig({ show: true, mensaje: 'Seleccione una tienda antes de modificar.' });
       return;
     }
 
@@ -138,23 +141,22 @@ function VerPadron() {
       await reload();
       setShowModificarModal(false);
       setSelectedRow(null);
-      alert('Tienda modificada correctamente.');
+      setAlertaConfig({ show: true, mensaje: 'Tienda modificada correctamente.' });
     } catch (error) {
       const apiMessage = error?.response?.data?.message;
-      alert(apiMessage || 'No se pudo modificar la tienda.');
+      setAlertaConfig({ show: true, mensaje: apiMessage || 'No se pudo modificar la tienda.' });
     }
   };
 
-  const handleEliminarFila = async (item) => {
-    if (!item?.id) {
-      return;
-    }
+  const handleEliminarFila = (item) => {
+    if (!item?.id) return;
+    setConfirmarEliminar({ show: true, item });
+  };
 
-    const confirmed = window.confirm('Esta seguro de eliminar el registro?');
-    if (!confirmed) {
-      return;
-    }
-
+  const handleEliminarConfirmado = async () => {
+    const item = confirmarEliminar.item;
+    setConfirmarEliminar({ show: false, item: null });
+    if (!item?.id) return;
     try {
       await mantenimientoService.deletePadron(item.id);
       await reload();
@@ -162,8 +164,8 @@ function VerPadron() {
         setSelectedRow(null);
         setShowModificarModal(false);
       }
-    } catch (error) {
-      alert('No se pudo eliminar el registro.');
+    } catch {
+      setAlertaConfig({ show: true, mensaje: 'No se pudo eliminar el registro.' });
     }
   };
 
@@ -173,31 +175,22 @@ function VerPadron() {
       await reload();
       setShowModal(false);
       const createdId = created?.id;
-      if (createdId) {
-        alert(`Tienda guardada correctamente. ID: ${createdId}. Si no la ve, revise filtros de piso o busqueda.`);
-      } else {
-        alert('Tienda guardada correctamente. Si no la ve, revise filtros de piso o busqueda.');
-      }
+      const msg = createdId
+        ? `Tienda guardada correctamente (ID: ${createdId}). Si no la ve, revise los filtros.`
+        : 'Tienda guardada correctamente. Si no la ve, revise los filtros.';
+      setAlertaConfig({ show: true, mensaje: msg });
     } catch (error) {
       const apiMessage = error?.response?.data?.message;
-      alert(apiMessage || 'No se pudo agregar la tienda.');
+      setAlertaConfig({ show: true, mensaje: apiMessage || 'No se pudo agregar la tienda.' });
     }
   };
 
   const handleVerBase = () => {
     if (!selectedRow) {
-      alert('Seleccione una tienda para ver la base.');
+      setAlertaConfig({ show: true, mensaje: 'Seleccione una tienda para ver la base.' });
       return;
     }
-
-    const data = JSON.stringify(selectedRow, null, 2);
-    const win = window.open('', '_blank');
-    if (win) {
-      win.document.write(`<pre>${data}</pre>`);
-      win.document.title = `Padron ${selectedRow.tienda || ''}`;
-    } else {
-      alert(data);
-    }
+    setVerBaseData(selectedRow);
   };
 
   const handleCtaCteClick = () => {
@@ -235,7 +228,17 @@ function VerPadron() {
             handleCtaCteClick={handleCtaCteClick}
             onVerBase={handleVerBase}
           />
-          <VerPadronFilters filtros={filtros} pisoTabs={pisoTabs} />
+          <VerPadronFilters filtros={filtros} pisoTabs={pisoTabs} totalFiltered={filteredRows.length} />
+          {!selectedRow && (
+            <small className="text-muted d-block mt-1">
+              <i className="bi bi-arrow-up-circle me-1"></i>Selecciona una fila de la tabla para habilitar acciones.
+            </small>
+          )}
+          {selectedRow && (
+            <small className="text-success d-block mt-1">
+              <i className="bi bi-check-circle me-1"></i>Fila seleccionada: <strong>{selectedRow.tienda}</strong> — {selectedRow.inquilino}
+            </small>
+          )}
         </div>
       </div>
 
@@ -343,6 +346,21 @@ function VerPadron() {
         show={alertaConfig.show}
         mensaje={alertaConfig.mensaje}
         onClose={() => setAlertaConfig({ ...alertaConfig, show: false })}
+      />
+
+      <ModalConfirmar
+        show={confirmarEliminar.show}
+        titulo="Confirmar eliminación"
+        mensaje={`¿Seguro que deseas eliminar la tienda ${confirmarEliminar.item?.tienda ?? ''}?`}
+        onConfirm={handleEliminarConfirmado}
+        onCancel={() => setConfirmarEliminar({ show: false, item: null })}
+        danger
+      />
+
+      <ModalAlerta
+        show={!!verBaseData}
+        mensaje={<pre style={{ fontSize: '0.75rem', maxHeight: '60vh', overflow: 'auto' }}>{JSON.stringify(verBaseData, null, 2)}</pre>}
+        onClose={() => setVerBaseData(null)}
       />
     </div>
   );
