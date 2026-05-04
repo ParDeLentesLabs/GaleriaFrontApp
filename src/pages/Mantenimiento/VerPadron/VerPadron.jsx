@@ -1,86 +1,64 @@
-﻿import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
 import ModalAgregarTienda from '../../../components/ModalAgregarTienda';
 import ModalModificarTienda from '../../../components/ModalModificarTienda';
 import GeneracionDeudasModal from '../../../components/GeneracionDeudasModal';
 import ConfirmRenovationModal from '../../../components/ConfirmRenovationModal';
-import ModalImprimirPadron from '../../../components/ModalImprimirPadron';
+import ModalImpresionGenerico from '../../../components/shared/ModalImpresionGenerico';
 import ModalCobranza from '../../../components/ModalCobranza';
+import ModalCtaCte from '../../../components/ModalCtaCte';
+import ModalAlerta from '../../../components/ModalAlerta';
+import ModalConfirmar from '../../../components/ModalConfirmar';
 import { mantenimientoService } from '../../../api/services';
+import Spinner from '../../../components/Spinner';
+
+import { usePadron } from './hooks/usePadron';
+import VerPadronActions from './components/VerPadronActions';
+import VerPadronFilters from './components/VerPadronFilters';
+import VerPadronTable from './components/VerPadronTable';
+import VerPadronPaginacion from './components/VerPadronPaginacion';
+
 import '../../../styles/pages/VerPadron.css';
 
 function VerPadron() {
-  const navigate = useNavigate();
-  const [busqueda, setBusqueda] = useState('');
-  const [tiendasInactivas, setTiendasInactivas] = useState(false);
-  const [soloMostrarActuales, setSoloMostrarActuales] = useState(false);
+  const { rows, filteredRows, isLoading, loadError, filtros, reload } = usePadron();
 
-  const [rows, setRows] = useState([]);
   const [selectedRow, setSelectedRow] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [showModificarModal, setShowModificarModal] = useState(false);
   const [showGeneracionDeudas, setShowGeneracionDeudas] = useState(false);
   const [showConfirmRenovation, setShowConfirmRenovation] = useState(false);
-
-  const [isLoading, setIsLoading] = useState(false);
-  const [loadError, setLoadError] = useState('');
   const [showImprimirModal, setShowImprimirModal] = useState(false);
   const [showCobranzaModal, setShowCobranzaModal] = useState(false);
+  const [showCtaCteModal, setShowCtaCteModal] = useState(false);
+  const [alertaConfig, setAlertaConfig] = useState({ show: false, mensaje: '' });
+  const [confirmarEliminar, setConfirmarEliminar] = useState({ show: false, item: null });
+  const [verBaseData, setVerBaseData] = useState(null);
+
+  const [page, setPage] = useState(1);
+  const pageSize = filtros.pageSize ?? 25;
+
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pagedRows = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredRows.slice(start, start + pageSize);
+  }, [filteredRows, currentPage]);
 
   useEffect(() => {
-    let isMounted = true;
+    setPage(1);
+  }, [filteredRows.length]);
 
-    const fetchData = async () => {
-      setIsLoading(true);
-      setLoadError('');
-      try {
-        const data = await mantenimientoService.getPadron();
-        const mapped = (data || []).map((item) => ({
-          reg: item.reg,
-          tienda: item.puesto,
-          piso: item.piso || '',
-          inquilino: item.nombre,
-          situacion: item.situacion || '',
-          ruc: item.ruc || '',
-          dni: item.dni || '',
-          representante: item.representanteLegal || '',
-          telefono: item.telefono || '',
-          alquileres: item.cancelaAlquiler || '',
-          mantenimiento: item.cancelaMantenimiento || '',
-          upe: item.upe || '',
-          activo: item.activo,
-        }));
-        if (isMounted) {
-          setRows(mapped);
-        }
-      } catch (error) {
-        if (isMounted) {
-          setLoadError('No se pudo cargar el padron.');
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
+  const pisoTabs = useMemo(() => {
+    const unique = new Set();
+    rows.forEach((item) => {
+      const piso = String(item.piso || '').trim();
+      if (piso) {
+        unique.add(piso);
       }
-    };
-
-    fetchData();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const filteredRows = useMemo(() => {
-    const q = busqueda.trim().toLowerCase();
-    return rows.filter((item) => {
-      if (!tiendasInactivas && (item.situacion?.toUpperCase() === 'INACTIVO' || !item.activo)) return false;
-      if (soloMostrarActuales && item.situacion?.toUpperCase() !== 'ACTUAL') return false;
-      if (!q) return true;
-      return [item.reg, item.tienda, item.inquilino, item.situacion, item.ruc, item.dni]
-        .some((value) => String(value).toLowerCase().includes(q));
     });
-  }, [busqueda, tiendasInactivas, soloMostrarActuales, rows]);
+    return Array.from(unique).sort((a, b) => a.localeCompare(b));
+  }, [rows]);
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -88,231 +66,213 @@ function VerPadron() {
     { label: 'Ver Padron', path: '/mantenimiento/padron-tiendas/ver-padron' }
   ];
 
-  // Manejar click en Renovar
+  const buildPadronPayload = (data) => {
+    const parsedReg = data?.reg ? Number(data.reg) : null;
+    const parsedOrden = data?.nOrden ? Number(data.nOrden) : null;
+    const parsedMeses = data?.meses ? Number(data.meses) : null;
+    const parsedMetraje = data?.metraje ? Number(data.metraje) : null;
+    const parsedPisoId = data?.pisoId ? Number(data.pisoId) : null;
+    const pisoTexto = data?.pisoTexto || data?.piso || null;
+
+    return {
+      puesto: data?.tienda?.trim() || '',
+      nombre: data?.inquilino?.trim() || '',
+      reg: Number.isNaN(parsedReg) ? null : parsedReg,
+      pisoId: Number.isNaN(parsedPisoId) ? null : parsedPisoId,
+      pisoTexto: pisoTexto,
+      situacion: data?.situacion || null,
+      ruc: data?.ruc || null,
+      dni: data?.dni || null,
+      representanteLegal: data?.representante || null,
+      telefono: data?.telefono || null,
+      cancelaAlquiler: data?.alquileres || null,
+      cancelaMantenimiento: data?.mantenimiento || null,
+      upe: data?.upe || null,
+      activo: data?.activo === 'N' ? 'N' : '',
+      orden: Number.isNaN(parsedOrden) ? null : parsedOrden,
+      fechaInicio: data?.fechaInicio || null,
+      fechaFin: data?.fechaFinal || data?.fechaFin || null,
+      numeroMeses: Number.isNaN(parsedMeses) ? null : parsedMeses,
+      metraje: Number.isNaN(parsedMetraje) ? null : parsedMetraje,
+      moneda: data?.moneda || null,
+      celular: data?.celular || null,
+      fax: data?.fax || null,
+      direccion: data?.direccion || null,
+      numeroPartida: data?.partidaElectronica || null,
+      numeroCarnet: data?.carnetExtra || null,
+      observaciones: data?.referencia || null,
+      libre: data?.tiendaLibre || null,
+    };
+  };
+
   const handleRenovar = () => {
     setShowConfirmRenovation(true);
   };
 
-  // Confirmar renovación
-  const handleConfirmRenovation = () => {
+  const handleConfirmRenovation = async () => {
+    if (!selectedRow?.id) {
+      alert('Seleccione una tienda antes de renovar.');
+      return;
+    }
+
     setShowConfirmRenovation(false);
-    setShowGeneracionDeudas(true);
+    try {
+      await mantenimientoService.renovarPadron(selectedRow.id);
+      await reload();
+      setShowGeneracionDeudas(true);
+    } catch (error) {
+      alert('No se pudo renovar el contrato.');
+    }
   };
 
-  // Abrir modal de modificación desde fila
   const handleModificarFila = (item) => {
     setSelectedRow(item);
     setShowModificarModal(true);
   };
 
-  const handleGuardarModificacion = (updatedItem) => {
-    setRows((prev) => prev.map((row) => (row.reg === updatedItem.reg ? { ...row, ...updatedItem } : row)));
-    setShowModificarModal(false);
-    setSelectedRow(null);
+  const handleGuardarModificacion = async (updatedItem) => {
+    if (!selectedRow?.id) {
+      setAlertaConfig({ show: true, mensaje: 'Seleccione una tienda antes de modificar.' });
+      return;
+    }
+
+    try {
+      await mantenimientoService.updatePadron(selectedRow.id, buildPadronPayload(updatedItem));
+      await reload();
+      setShowModificarModal(false);
+      setSelectedRow(null);
+      setAlertaConfig({ show: true, mensaje: 'Tienda modificada correctamente.' });
+    } catch (error) {
+      const apiMessage = error?.response?.data?.message;
+      setAlertaConfig({ show: true, mensaje: apiMessage || 'No se pudo modificar la tienda.' });
+    }
   };
 
   const handleEliminarFila = (item) => {
-    setRows((prev) => prev.filter((row) => row.reg !== item.reg));
-    if (selectedRow?.reg === item.reg) {
-      setSelectedRow(null);
-      setShowModificarModal(false);
+    if (!item?.id) return;
+    setConfirmarEliminar({ show: true, item });
+  };
+
+  const handleEliminarConfirmado = async () => {
+    const item = confirmarEliminar.item;
+    setConfirmarEliminar({ show: false, item: null });
+    if (!item?.id) return;
+    try {
+      await mantenimientoService.deletePadron(item.id);
+      await reload();
+      if (selectedRow?.id === item.id) {
+        setSelectedRow(null);
+        setShowModificarModal(false);
+      }
+    } catch {
+      setAlertaConfig({ show: true, mensaje: 'No se pudo eliminar el registro.' });
     }
   };
+
+  const handleAgregarTienda = async (formData) => {
+    try {
+      const created = await mantenimientoService.createPadron(buildPadronPayload(formData));
+      await reload();
+      setShowModal(false);
+      const createdId = created?.id;
+      const msg = createdId
+        ? `Tienda guardada correctamente (ID: ${createdId}). Si no la ve, revise los filtros.`
+        : 'Tienda guardada correctamente. Si no la ve, revise los filtros.';
+      setAlertaConfig({ show: true, mensaje: msg });
+    } catch (error) {
+      const apiMessage = error?.response?.data?.message;
+      setAlertaConfig({ show: true, mensaje: apiMessage || 'No se pudo agregar la tienda.' });
+    }
+  };
+
+  const handleVerBase = () => {
+    if (!selectedRow) {
+      setAlertaConfig({ show: true, mensaje: 'Seleccione una tienda para ver la base.' });
+      return;
+    }
+    setVerBaseData(selectedRow);
+  };
+
+  const handleCtaCteClick = () => {
+    if (selectedRow) {
+      setShowCtaCteModal(true);
+    } else {
+      setAlertaConfig({ show: true, mensaje: 'Por favor, selecciona una fila primero.' });
+    }
+  };
+
+
+
+  const printHeaderLines = useMemo(() => {
+    const lines = [];
+    lines.push(`Registros impresos: ${filteredRows.length}`);
+    lines.push(`Busqueda: ${filtros.busqueda?.trim() ? filtros.busqueda : 'TODOS'}`);
+    lines.push(`Piso: ${filtros.selectedPiso?.trim() ? filtros.selectedPiso : 'TODOS'}`);
+    lines.push(`Orden: ${filtros.orderMode || 'TIENDA'}`);
+    lines.push(`Solo actuales: ${filtros.soloMostrarActuales ? 'SI' : 'NO'}`);
+    lines.push(`Incluir inactivas: ${filtros.tiendasInactivas ? 'SI' : 'NO'}`);
+    return lines;
+  }, [filteredRows.length, filtros.busqueda, filtros.selectedPiso, filtros.orderMode, filtros.soloMostrarActuales, filtros.tiendasInactivas]);
 
   return (
     <div className="container-fluid ver-padron-page">
       <Breadcrumb items={breadcrumbItems} />
 
-      {/* Barra de controles */}
       <div className="card shadow-sm mb-4">
         <div className="card-body">
-          {/* Botones arriba */}
-          <div className="row g-2 mb-3 align-items-center ver-padron-actions">
-            <div className="col-12 col-md-2">
-              <button className="btn btn-primary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} onClick={() => setShowModal(true)}>
-                <i className="bi bi-plus-lg me-1"></i>Agregar
-              </button>
-            </div>
-            <div className="col-12 col-md-2">
-              <button className="btn btn-outline-secondary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} onClick={handleRenovar}>
-                <i className="bi bi-arrow-repeat me-1"></i>Renovar
-              </button>
-            </div>
-            <div className="col-12 col-md-2">
-              <button className="btn btn-outline-secondary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} onClick={() => setShowImprimirModal(true)}>
-                <i className="bi bi-printer me-1"></i>Imprimir
-              </button>
-            </div>
-            <div className="col-12 col-md-2">
-              <button className="btn btn-outline-secondary btn-sm w-100" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>
-                <i className="bi bi-database me-1"></i>Ver Base
-              </button>
-            </div>
-            <div className="col-12 col-md-2">
-              <button className="btn btn-outline-primary btn-sm w-100 fw-bold" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }} onClick={() => setShowCobranzaModal(true)}>
-                <i className="bi bi-cash-coin me-1"></i>Cobranza
-              </button>
-            </div>
-            <div className="col-12 col-md-2">
-              <button className="btn btn-outline-primary btn-sm w-100 fw-bold" style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>
-                <i className="bi bi-receipt me-1"></i>CTA. CTE.
-              </button>
-            </div>
-          </div>
-
-          {/* Filtros abajo */}
-          <div className="row g-2 align-items-center">
-            <div className="col-12 col-md-3">
-              <input
-                type="text"
-                className="form-control form-control-sm w-100"
-                placeholder="Buscar..."
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                style={{ height: '35px', fontSize: '0.85rem' }}
-              />
-            </div>
-            <div className="col-12 col-md-3">
-              <select className="form-select form-select-sm w-100" style={{ height: '35px', fontSize: '0.85rem' }}>
-                <option value="">Ver Todos los Niveles</option>
-                <option value="1">Nivel 1</option>
-                <option value="2">Nivel 2</option>
-                <option value="3">Nivel 3</option>
-              </select>
-            </div>
-            <div className="col-12 col-md-6 d-flex justify-content-end align-items-center gap-3">
-              <div className="form-check mb-0">
-                <input
-                  className="form-check-input"
-                  type="checkbox"
-                  id="tiendasInactivas"
-                  checked={tiendasInactivas}
-                  onChange={(e) => setTiendasInactivas(e.target.checked)}
-                />
-                <label className="form-check-label" htmlFor="tiendasInactivas" style={{ fontSize: '0.85rem' }}>
-                  Tiendas Inactivas
-                </label>
-              </div>
-              <div className="form-check mb-0">
-                <input
-                  className="form-check-input"
-                  type="checkbox"
-                  id="soloMostrarActuales"
-                  checked={soloMostrarActuales}
-                  onChange={(e) => setSoloMostrarActuales(e.target.checked)}
-                />
-                <label className="form-check-label" htmlFor="soloMostrarActuales" style={{ fontSize: '0.85rem' }}>
-                  Solo Mostrar Actuales
-                </label>
-              </div>
-            </div>
-          </div>
+          <VerPadronActions
+            setShowModal={setShowModal}
+            handleRenovar={handleRenovar}
+            setShowImprimirModal={setShowImprimirModal}
+            setShowCobranzaModal={setShowCobranzaModal}
+            handleCtaCteClick={handleCtaCteClick}
+            onVerBase={handleVerBase}
+          />
+          <VerPadronFilters filtros={filtros} pisoTabs={pisoTabs} totalFiltered={filteredRows.length} />
+          {!selectedRow && (
+            <small className="text-muted d-block mt-1">
+              <i className="bi bi-arrow-up-circle me-1"></i>Selecciona una fila de la tabla para habilitar acciones.
+            </small>
+          )}
+          {selectedRow && (
+            <small className="text-success d-block mt-1">
+              <i className="bi bi-check-circle me-1"></i>Fila seleccionada: <strong>{selectedRow.tienda}</strong> — {selectedRow.inquilino}
+            </small>
+          )}
         </div>
       </div>
 
-      {/* Tabla de datos */}
-      <div className="card shadow-sm">
-        <div className="card-body p-0">
-          <div className="table-responsive">
-            <table className="table table-bordered table-sm mb-0 ver-padron-table" style={{ fontSize: '10px' }}>
-              <thead className="table-light" style={{ fontSize: '10px' }}>
-                <tr>
-                  <th>Reg.</th>
-                  <th>Tienda</th>
-                  <th>Piso</th>
-                  <th>Inquilino</th>
-                  <th>Situacion</th>
-                  <th>Ruc</th>
-                  <th>Dni</th>
-                  <th>Representante Legal</th>
-                  <th>Telefono</th>
-                  <th>Alquileres</th>
-                  <th>Mantenimiento</th>
-                  <th>U.P.E</th>
-                  <th className="text-center">Acción</th>
-                </tr>
-              </thead>
-              <tbody>
-                {isLoading ? (
-                  <tr>
-                    <td colSpan="13" className="text-center py-3">
-                      Cargando registros...
-                    </td>
-                  </tr>
-                ) : loadError ? (
-                  <tr>
-                    <td colSpan="13" className="text-center py-3 text-danger">
-                      {loadError}
-                    </td>
-                  </tr>
-                ) : filteredRows.length === 0 ? (
-                  <tr>
-                    <td colSpan="13" className="text-center py-3">
-                      No hay registros para mostrar.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredRows.map((item) => (
-                    <tr 
-                      key={`${item.reg}-${item.tienda}`} 
-                      className={selectedRow?.reg === item.reg ? 'table-primary' : ''}
-                      onClick={() => setSelectedRow(item)}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      <td>{item.reg}</td>
-                      <td>{item.tienda}</td>
-                      <td>{item.piso}</td>
-                      <td>{item.inquilino}</td>
-                      <td>{item.situacion}</td>
-                      <td>{item.ruc}</td>
-                      <td>{item.dni}</td>
-                      <td>{item.representante}</td>
-                      <td>{item.telefono}</td>
-                      <td className={item.alquileres === 'PENDIENTE' ? 'text-danger fw-bold' : 'text-success'}>
-                        {item.alquileres}
-                      </td>
-                      <td className={item.mantenimiento === 'PENDIENTE' ? 'text-danger fw-bold' : 'text-success'}>
-                        {item.mantenimiento}
-                      </td>
-                      <td>{item.upe}</td>
-                      <td className="text-center">
-                        <button
-                          className="btn btn-sm btn-outline-primary me-1"
-                          style={{ width: '32px', height: '32px', padding: '0.3rem' }}
-                          title="Modificar"
-                          onClick={(e) => { e.stopPropagation(); handleModificarFila(item); }}
-                        >
-                          <i className="bi bi-pencil-fill" style={{ fontSize: '0.85rem' }}></i>
-                        </button>
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          style={{ width: '32px', height: '32px', padding: '0.3rem' }}
-                          title="Eliminar"
-                          onClick={() => handleEliminarFila(item)}
-                        >
-                          <i className="bi bi-trash-fill" style={{ fontSize: '0.85rem' }}></i>
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+
+
+      <div className="bg-transparent border-0 position-relative" style={{ minHeight: '200px' }}>
+        <div className="p-0">
+          <VerPadronTable
+            filteredRows={pagedRows}
+            isLoading={isLoading}
+            loadError={loadError}
+            selectedRow={selectedRow}
+            setSelectedRow={setSelectedRow}
+            handleModificarFila={handleModificarFila}
+            handleEliminarFila={handleEliminarFila}
+          />
+
+          <VerPadronPaginacion 
+            page={currentPage}
+            setPage={setPage}
+            totalPages={totalPages}
+          />
         </div>
+        {isLoading && <Spinner local={true} />}
       </div>
 
-      {/* Modal Confirmación de Renovación */}
       <ConfirmRenovationModal
         show={showConfirmRenovation}
         onConfirm={handleConfirmRenovation}
         onCancel={() => setShowConfirmRenovation(false)}
       />
 
-      {/* Modal Agregar Tienda */}
-      <ModalAgregarTienda show={showModal} onClose={() => setShowModal(false)} />
+      <ModalAgregarTienda show={showModal} onClose={() => setShowModal(false)} onSave={handleAgregarTienda} />
 
-      {/* Modal Modificar Tienda */}
       <ModalModificarTienda
         show={showModificarModal}
         tiendaData={selectedRow}
@@ -323,21 +283,87 @@ function VerPadron() {
         onSave={handleGuardarModificacion}
       />
 
-      {/* Modal Generación de Deudas */}
       <GeneracionDeudasModal
         show={showGeneracionDeudas}
         onClose={() => setShowGeneracionDeudas(false)}
-        tiendasData={rows}
+        tiendaData={selectedRow}
       />
 
-      {/* Modal Imprimir */}
-      <ModalImprimirPadron show={showImprimirModal} onClose={() => setShowImprimirModal(false)} />
+      <ModalImpresionGenerico
+        show={showImprimirModal}
+        onClose={() => setShowImprimirModal(false)}
+        modalTitle="Vista Previa - Ver Padrón"
+        docTitle="PADRON DE TIENDAS"
+        extraHeaderLines={printHeaderLines}
+      >
+        <thead className="text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1, backgroundColor: '#f8f9fa' }}>
+          <tr>
+            <th>Reg.</th>
+            <th>Tienda</th>
+            <th>Piso</th>
+            <th>Inquilino</th>
+            <th>Situacion</th>
+            <th>Ruc</th>
+            <th>Dni</th>
+            <th>Representante Legal</th>
+            <th>Telefono</th>
+            <th>Alquileres</th>
+            <th>Mantenimiento</th>
+            <th>U.P.E</th>
+          </tr>
+        </thead>
+        <tbody>
+          {!filteredRows || filteredRows.length === 0 ? (
+            <tr>
+              <td colSpan="12" className="text-center text-secondary py-3">No hay registros disponibles.</td>
+            </tr>
+          ) : (
+            filteredRows.map((row, index) => (
+              <tr key={row.id ?? `${row.reg ?? 'reg'}-${row.tienda ?? 'tienda'}-${index}`}>
+                <td className="text-center">{row.reg}</td>
+                <td className="text-center">{row.tienda}</td>
+                <td className="text-center">{row.piso}</td>
+                <td>{row.inquilino}</td>
+                <td className="text-center">{row.situacion}</td>
+                <td className="text-center">{row.ruc}</td>
+                <td className="text-center">{row.dni}</td>
+                <td>{row.representante}</td>
+                <td className="text-center">{row.telefono}</td>
+                <td className="text-center">{row.alquileres}</td>
+                <td className="text-center">{row.mantenimiento}</td>
+                <td className="text-center">{row.upe}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </ModalImpresionGenerico>
 
-      {/* Modal Cobranza */}
       <ModalCobranza show={showCobranzaModal} onClose={() => setShowCobranzaModal(false)} tiendaData={selectedRow} />
+
+      <ModalCtaCte show={showCtaCteModal} onClose={() => setShowCtaCteModal(false)} tiendaData={selectedRow} />
+
+      <ModalAlerta
+        show={alertaConfig.show}
+        mensaje={alertaConfig.mensaje}
+        onClose={() => setAlertaConfig({ ...alertaConfig, show: false })}
+      />
+
+      <ModalConfirmar
+        show={confirmarEliminar.show}
+        titulo="Confirmar eliminación"
+        mensaje={`¿Seguro que deseas eliminar la tienda ${confirmarEliminar.item?.tienda ?? ''}?`}
+        onConfirm={handleEliminarConfirmado}
+        onCancel={() => setConfirmarEliminar({ show: false, item: null })}
+        danger
+      />
+
+      <ModalAlerta
+        show={!!verBaseData}
+        mensaje={<pre style={{ fontSize: '0.75rem', maxHeight: '60vh', overflow: 'auto' }}>{JSON.stringify(verBaseData, null, 2)}</pre>}
+        onClose={() => setVerBaseData(null)}
+      />
     </div>
   );
 }
 
 export default VerPadron;
-

@@ -3,6 +3,7 @@ import Breadcrumb from '../../../components/Breadcrumb';
 import { planCuentasMock } from '../../../data/planCuentasMock';
 import PlanCuentasModal from './components/PlanCuentasModal';
 import PlanCuentasDeleteModal from './components/PlanCuentasDeleteModal';
+import ModalImpresionGenerico from '../../../components/shared/ModalImpresionGenerico';
 import '../../../styles/pages/PlanCuentas.css';
 
 const PAGE_SIZE = 10;
@@ -23,6 +24,7 @@ function PlanCuentas() {
   const [modalData, setModalData] = useState(null);
   const [selected, setSelected] = useState(null);
   const [showDelete, setShowDelete] = useState(false);
+  const [showImprimirModal, setShowImprimirModal] = useState(false);
   const [page, setPage] = useState(1);
 
   const filteredData = useMemo(() => {
@@ -56,7 +58,7 @@ function PlanCuentas() {
     setSelected(row);
     setShowDelete(true);
   };
-  const handleImprimir = () => alert('Imprimir listado');
+  const handleImprimir = () => setShowImprimirModal(true);
   const handleSalir = () => window.history.back();
 
   const handleRefresh = () => {
@@ -215,6 +217,32 @@ function PlanCuentas() {
         onConfirm={handleDeleteConfirm}
         selected={selected}
       />
+
+      <ModalImpresionGenerico 
+        show={showImprimirModal} 
+        onClose={() => setShowImprimirModal(false)}
+        modalTitle="Vista Previa - Plan de Cuentas"
+        docTitle="PLAN DE CUENTAS"
+      >
+        <thead className="table-light text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1, backgroundColor: '#f8f9fa' }}>
+          <tr>
+            {columns.map((col) => <th key={col.key}>{col.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {!filteredData || filteredData.length === 0 ? (
+            <tr>
+              <td colSpan={columns.length} className="text-center text-secondary py-3">No hay registros disponibles.</td>
+            </tr>
+          ) : (
+            filteredData.map((row) => (
+              <tr key={row.codigo}>
+                {columns.map((col) => <td key={col.key} className="text-center">{row[col.key]}</td>)}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </ModalImpresionGenerico>
     </div>
   );
 }

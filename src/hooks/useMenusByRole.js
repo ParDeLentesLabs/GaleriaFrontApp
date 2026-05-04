@@ -1,7 +1,64 @@
 import { useMemo } from 'react';
-import navigationConfig from '../data/navigationConfig.json';
-import { hasRoleAccess } from '../utils/roleUtils';
-import { filterNavigationByRoleAndBackendMenu } from '../utils/menuVisibility';
+
+const normalizePath = (path) => {
+  if (typeof path !== 'string') {
+    return '';
+  }
+
+  const trimmed = path.trim();
+  if (!trimmed) {
+    return '';
+  }
+
+  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+};
+
+const buildIdFromPath = (path, fallbackId) => {
+  const normalized = normalizePath(path);
+  if (normalized) {
+    const segments = normalized.split('/').filter(Boolean);
+    if (segments.length) {
+      return segments[segments.length - 1].toLowerCase();
+    }
+  }
+
+  if (fallbackId !== undefined && fallbackId !== null) {
+    return String(fallbackId);
+  }
+
+  return '';
+};
+
+const mapBackendMenu = (node) => {
+  if (!node) {
+    return null;
+  }
+
+  const rawPath = node.url || node.path || '';
+  const path = normalizePath(rawPath);
+  const subNodes = Array.isArray(node.subModulos)
+    ? node.subModulos
+    : Array.isArray(node.submenus)
+      ? node.submenus
+      : [];
+  const submenus = subNodes.map(mapBackendMenu).filter(Boolean);
+  const isClickable = node.isClickable !== false;
+  const resolvedPath = path || (submenus[0]?.path ?? '');
+
+  if (!resolvedPath && submenus.length === 0) {
+    return null;
+  }
+
+  return {
+    id: buildIdFromPath(resolvedPath, node.moduloId ?? node.id),
+    label: node.nombre || node.label || '',
+    path: resolvedPath,
+    icon: node.icono || node.icon || 'bi-folder',
+    description: node.descripcion || node.description || '',
+    submenus,
+    isClickable,
+  };
+};
 
 /**
  * Hook para obtener menús dinámicos según el rol del usuario
@@ -10,9 +67,11 @@ import { filterNavigationByRoleAndBackendMenu } from '../utils/menuVisibility';
  */
 export const useMenusByRole = (userRole, backendMenu = []) => {
   return useMemo(() => {
-    if (!userRole) return [];
+    if (!Array.isArray(backendMenu) || backendMenu.length === 0) {
+      return [];
+    }
 
-    return filterNavigationByRoleAndBackendMenu(navigationConfig.menus, userRole, backendMenu);
+    return backendMenu.map(mapBackendMenu).filter(Boolean);
   }, [userRole, backendMenu]);
 };
 
@@ -23,7 +82,7 @@ export const useMenusByRole = (userRole, backendMenu = []) => {
  */
 export const useRoleInfo = (userRole) => {
   return useMemo(() => {
-    return navigationConfig.roleHierarchy[userRole] || null;
+    return null;
   }, [userRole]);
 };
 
@@ -32,7 +91,7 @@ export const useRoleInfo = (userRole) => {
  * @returns {Object} Configuración completa de navegación
  */
 export const useNavigationConfig = () => {
-  return navigationConfig;
+  return { menus: [] };
 };
 
 /**
@@ -43,8 +102,7 @@ export const useNavigationConfig = () => {
  */
 export const useHasMenuAccess = (userRole, menuId) => {
   return useMemo(() => {
-    const menu = navigationConfig.menus.find(m => m.id === menuId);
-    return menu ? hasRoleAccess(menu.roles, userRole) : false;
+    return false;
   }, [userRole, menuId]);
 };
 

@@ -79,6 +79,20 @@ const mantenimientoService = {
     }
   },
 
+  /**
+   * Renovar contrato de una tienda en el padrón
+   * @param {number} id - ID del registro
+   * @returns {Promise} Resultado de la renovación
+   */
+  renovarPadron: async (id) => {
+    try {
+      const response = await mantenimientoApi.post(MANTENIMIENTO_ENDPOINTS.RENOVAR_PADRON(id));
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
   // ==================== SITUACION ACTUAL ====================
 
   /**
@@ -107,6 +121,49 @@ const mantenimientoService = {
         MANTENIMIENTO_ENDPOINTS.GET_SITUACION_ACTUAL_BY_TIENDA(tienda),
         { params }
       );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Obtener la situacion actual con relacion de padrón (como FoxPro)
+   * @param {Object} params - Parametros de filtrado (opcional)
+   * @returns {Promise} Lista de registros
+   */
+  getSituacionActualPadron: async (params = {}) => {
+    try {
+      const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_SITUACION_ACTUAL_PADRON, { params });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Obtener siguiente numero de memorandum
+   * @param {number} anio - Anio para correlativo (opcional)
+   * @returns {Promise} Numero y numero formateado
+   */
+  getMemorandumNextNumber: async (anio) => {
+    try {
+      const params = anio ? { anio } : {};
+      const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_MEMORANDUM_NEXT_NUMBER, { params });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  /**
+   * Obtener preview de memorandum segun filtros
+   * @param {Object} data - Filtros del memorandum
+   * @returns {Promise} Datos para impresion
+   */
+  getMemorandumPreview: async (data) => {
+    try {
+      const response = await mantenimientoApi.post(MANTENIMIENTO_ENDPOINTS.POST_MEMORANDUM_PREVIEW, data);
       return response.data;
     } catch (error) {
       throw error;

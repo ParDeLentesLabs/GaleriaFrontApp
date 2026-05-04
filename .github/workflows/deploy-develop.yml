@@ -27,13 +27,15 @@ jobs:
             git reset --hard origin/develop
 
             echo "⚙️ Configurar variables de entorno (DEVELOP)"
-            cat > .env.production <<'EOF'
-            VITE_API_AUTH_URL=http://38.250.161.89:5091
-            VITE_API_PISOS_URL=http://38.250.161.89:5091
-            VITE_API_MANTENIMIENTO_URL=http://38.250.161.89:5091
-            VITE_API_CORE_URL=http://38.250.161.89:5091
-            VITE_APP_NAME=Sistema de Gestion de Galeria
-            EOF
+            printf '%s\n' \
+              'VITE_API_AUTH_URL=https://galeriadev.pardelentes.com' \
+              'VITE_API_PISOS_URL=https://galeriadev.pardelentes.com' \
+              'VITE_API_MANTENIMIENTO_URL=https://galeriadev.pardelentes.com' \
+              'VITE_API_CORE_URL=https://galeriadev.pardelentes.com' \
+              'VITE_API_ACCESOS_URL=https://galeriadev.pardelentes.com' \
+              'VITE_APP_NAME=Sistema de Gestion de Galeria' \
+              'VITE_GOOGLE_CLIENT_ID=309885123100-fpe3vduhuqhcnrhb3h5akobn3vqau3ej.apps.googleusercontent.com' \
+              > .env.production
 
             echo "🐳 Build Docker image"
             docker build -t galeriafrontend:develop-${{ github.sha }} .
@@ -42,9 +44,9 @@ jobs:
             docker stop galeriafrontend-dev || true
             docker rm   galeriafrontend-dev || true
 
-            echo "🚀 Run new container (port 3001)"
+            echo "🚀 Run new container (port 3006)"
             docker run -d \
-              -p 3001:4200 \
+              -p 3006:4200 \
               --name galeriafrontend-dev \
               --restart unless-stopped \
               galeriafrontend:develop-${{ github.sha }}

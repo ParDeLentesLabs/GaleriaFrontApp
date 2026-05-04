@@ -1,6 +1,7 @@
 // Endpoints de la API de Autenticación
 export const AUTH_ENDPOINTS = {
   LOGIN: '/api/auth/login',
+  GOOGLE: '/api/auth/google',
   SELECT_EMPRESA: '/api/auth/select-empresa',
   CONFIRMAR_EMPRESA: '/api/auth/confirmar-empresa',
   PROFILE: '/api/auth/profile',
@@ -43,10 +44,14 @@ export const MANTENIMIENTO_ENDPOINTS = {
   CREATE_PADRON: '/api/padron',
   UPDATE_PADRON: (id) => `/api/padron/${id}`,
   DELETE_PADRON: (id) => `/api/padron/${id}`,
+  RENOVAR_PADRON: (id) => `/api/padron/${id}/renovar`,
 
   // Situación actual
   GET_SITUACION_ACTUAL: '/api/situacion-actual',
   GET_SITUACION_ACTUAL_BY_TIENDA: (tienda) => `/api/situacion-actual/tienda/${tienda}`,
+  GET_SITUACION_ACTUAL_PADRON: '/api/situacion-actual/padron',
+  GET_MEMORANDUM_NEXT_NUMBER: '/api/memorandum/next-number',
+  POST_MEMORANDUM_PREVIEW: '/api/memorandum/preview',
   
   // Trabajos de mantenimiento
   GET_TRABAJOS: '/api/trabajos',
@@ -54,6 +59,30 @@ export const MANTENIMIENTO_ENDPOINTS = {
   CREATE_TRABAJO: '/api/trabajos',
   UPDATE_TRABAJO: (id) => `/api/trabajos/${id}`,
   DELETE_TRABAJO: (id) => `/api/trabajos/${id}`,
+};
+
+// Endpoints de Inquilinos
+export const INQUILINOS_ENDPOINTS = {
+  GET_INQUILINOS: '/api/inquilinos',
+  GET_INQUILINO: (id) => `/api/inquilinos/${id}`,
+  CREATE_INQUILINO: '/api/inquilinos',
+  UPDATE_INQUILINO: (id) => `/api/inquilinos/${id}`,
+  DELETE_INQUILINO: (id) => `/api/inquilinos/${id}`,
+};
+
+// Endpoints de la API de Locales Comerciales (dbo.Tienda)
+export const LOCALES_COMERCIALES_ENDPOINTS = {
+  GET_LOCALES: '/api/locales-comerciales',
+  GET_LOCALES_BY_PISO: (pisoId) => `/api/locales-comerciales/piso/${pisoId}`,
+  GET_LOCAL: (id) => `/api/locales-comerciales/${id}`,
+  CREATE_LOCAL: '/api/locales-comerciales',
+  UPDATE_LOCAL: (id) => `/api/locales-comerciales/${id}`,
+  DELETE_LOCAL: (id) => `/api/locales-comerciales/${id}`,
+};
+
+// Endpoints de la API de Deudas
+export const DEUDAS_ENDPOINTS = {
+  GENERAR_ALQUILER: '/api/deudas/alquiler',
 };
 
 // Endpoints de la API Core
