@@ -13,43 +13,55 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy to VPS
+      - name: Crear .env.production
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+        run: |
+          printf 'VITE_API_AUTH_URL=https://galeriadev.pardelentes.com\n' > .env.production
+          printf 'VITE_API_PISOS_URL=https://galeriadev.pardelentes.com\n' >> .env.production
+          printf 'VITE_API_MANTENIMIENTO_URL=https://galeriadev.pardelentes.com\n' >> .env.production
+          printf 'VITE_API_CORE_URL=https://galeriadev.pardelentes.com\n' >> .env.production
+          printf 'VITE_API_ACCESOS_URL=https://galeriadev.pardelentes.com\n' >> .env.production
+          printf 'VITE_GOOGLE_CLIENT_ID=%s\n' "$VITE_GOOGLE_CLIENT_ID" >> .env.production
+          printf 'VITE_APP_NAME=Sistema de Gestion de Galeria\n' >> .env.production
+
+      - name: Build Docker image
+        run: docker build -t galeriafrontend:develop-${{ github.sha }} .
+
+      - name: Exportar imagen Docker
+        run: docker save galeriafrontend:develop-${{ github.sha }} | gzip > /tmp/frontend-develop.tar.gz
+
+      - name: Copiar imagen al VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: /tmp/frontend-develop.tar.gz
+          target: /tmp/
+          strip_components: 2
+
+      - name: Cargar imagen y redesplegar contenedor
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd /apps/galeria-frontend/develop
+            echo "📦 Cargar imagen Docker"
+            docker load < /tmp/frontend-develop.tar.gz
 
-            echo "📥 Pull latest code"
-            git fetch origin develop
-            git reset --hard origin/develop
-
-            echo "⚙️ Configurar variables de entorno (DEVELOP)"
-            printf '%s\n' \
-              'VITE_API_AUTH_URL=https://galeriadev.pardelentes.com' \
-              'VITE_API_PISOS_URL=https://galeriadev.pardelentes.com' \
-              'VITE_API_MANTENIMIENTO_URL=https://galeriadev.pardelentes.com' \
-              'VITE_API_CORE_URL=https://galeriadev.pardelentes.com' \
-              'VITE_API_ACCESOS_URL=https://galeriadev.pardelentes.com' \
-              'VITE_APP_NAME=Sistema de Gestion de Galeria' \
-              'VITE_GOOGLE_CLIENT_ID=309885123100-fpe3vduhuqhcnrhb3h5akobn3vqau3ej.apps.googleusercontent.com' \
-              > .env.production
-
-            echo "🐳 Build Docker image"
-            docker build -t galeriafrontend:develop-${{ github.sha }} .
-
-            echo "🛑 Stop old container"
+            echo "🛑 Detener contenedor anterior"
             docker stop galeriafrontend-dev || true
             docker rm   galeriafrontend-dev || true
 
-            echo "🚀 Run new container (port 3006)"
+            echo "🚀 Iniciar nuevo contenedor (port 3006)"
             docker run -d \
               -p 3006:4200 \
               --name galeriafrontend-dev \
               --restart unless-stopped \
               galeriafrontend:develop-${{ github.sha }}
 
-            echo "🧹 Limpiar imágenes anteriores"
+            echo "🧹 Limpiar imágenes y archivos temporales"
             docker image prune -f
+            rm -f /tmp/frontend-develop.tar.gz
