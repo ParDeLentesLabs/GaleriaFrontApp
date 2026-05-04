@@ -17,6 +17,14 @@
           "description": "Visualizar y gestionar padrón de tiendas"
         },
         {
+          "id": "tiendas",
+          "label": "Locales Comerciales",
+          "path": "/mantenimiento/tiendas",
+          "icon": "bi-shop-window",
+          "roles": ["Admin", "Manager", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Gestionar locales comerciales por piso"
+        },
+        {
           "id": "plan-cuentas",
           "label": "Plan de Cuentas",
           "path": "/mantenimiento/plan-cuentas",
@@ -73,14 +81,6 @@
           "description": "Gestionar pisos del edificio"
         },
         {
-          "id": "tiendas",
-          "label": "Locales Comerciales",
-          "path": "/mantenimiento/tiendas",
-          "icon": "bi-shop-window",
-          "roles": ["Admin", "Manager", "AdministradorGaleria", "AdministradorTiendas"],
-          "description": "Gestionar locales comerciales por piso"
-        },
-        {
           "id": "clientes",
           "label": "Clientes / Inquilinos",
           "path": "/mantenimiento/clientes",
@@ -123,6 +123,22 @@
       "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
       "submenus": [
         {
+          "id": "cobranzas",
+          "label": "Cobranzas",
+          "path": "/comprobantes/cobranzas",
+          "icon": "bi-cash-coin",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Gestión de cobranzas"
+        },
+        {
+          "id": "egreso-caja",
+          "label": "Egreso Caja",
+          "path": "/comprobantes/egreso-caja",
+          "icon": "bi-box-arrow-up-right",
+          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
+          "description": "Registrar egresos de caja"
+        },
+        {
           "id": "deuda-alquiler",
           "label": "Generación de Deuda de Alquiler",
           "path": "/comprobantes/deuda-alquiler",
@@ -161,22 +177,6 @@
           "icon": "bi-tools",
           "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
           "description": "Generar gastos de mantenimiento"
-        },
-        {
-          "id": "cobranzas",
-          "label": "Cobranzas",
-          "path": "/comprobantes/cobranzas",
-          "icon": "bi-cash-coin",
-          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
-          "description": "Gestión de cobranzas"
-        },
-        {
-          "id": "egreso-caja",
-          "label": "Egreso Caja",
-          "path": "/comprobantes/egreso-caja",
-          "icon": "bi-box-arrow-up-right",
-          "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
-          "description": "Registrar egresos de caja"
         },
         {
           "id": "gastos",
