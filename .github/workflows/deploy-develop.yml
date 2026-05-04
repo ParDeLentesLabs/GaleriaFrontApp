@@ -27,15 +27,15 @@ jobs:
             git reset --hard origin/develop
 
             echo "⚙️ Configurar variables de entorno (DEVELOP)"
-            cat > .env.production <<'EOF'
-VITE_API_AUTH_URL=https://galeriadev.pardelentes.com
-VITE_API_PISOS_URL=https://galeriadev.pardelentes.com
-VITE_API_MANTENIMIENTO_URL=https://galeriadev.pardelentes.com
-VITE_API_CORE_URL=https://galeriadev.pardelentes.com
-VITE_API_ACCESOS_URL=https://galeriadev.pardelentes.com
-VITE_APP_NAME=Sistema de Gestion de Galeria
-VITE_GOOGLE_CLIENT_ID=309885123100-fpe3vduhuqhcnrhb3h5akobn3vqau3ej.apps.googleusercontent.com
-EOF
+            printf '%s\n' \
+              'VITE_API_AUTH_URL=https://galeriadev.pardelentes.com' \
+              'VITE_API_PISOS_URL=https://galeriadev.pardelentes.com' \
+              'VITE_API_MANTENIMIENTO_URL=https://galeriadev.pardelentes.com' \
+              'VITE_API_CORE_URL=https://galeriadev.pardelentes.com' \
+              'VITE_API_ACCESOS_URL=https://galeriadev.pardelentes.com' \
+              'VITE_APP_NAME=Sistema de Gestion de Galeria' \
+              'VITE_GOOGLE_CLIENT_ID=309885123100-fpe3vduhuqhcnrhb3h5akobn3vqau3ej.apps.googleusercontent.com' \
+              > .env.production
 
             echo "🐳 Build Docker image"
             docker build -t galeriafrontend:develop-${{ github.sha }} .
