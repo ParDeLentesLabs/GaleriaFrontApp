@@ -28,10 +28,10 @@ jobs:
 
             echo "⚙️ Configurar variables de entorno (DEVELOP)"
             cat > .env.production <<'EOF'
-            VITE_API_AUTH_URL=http://38.250.161.89:5091
-            VITE_API_PISOS_URL=http://38.250.161.89:5091
-            VITE_API_MANTENIMIENTO_URL=http://38.250.161.89:5091
-            VITE_API_CORE_URL=http://38.250.161.89:5091
+            VITE_API_AUTH_URL=https://galeriadev.pardelentes.com
+            VITE_API_PISOS_URL=https://galeriadev.pardelentes.com
+            VITE_API_MANTENIMIENTO_URL=https://galeriadev.pardelentes.com
+            VITE_API_CORE_URL=https://galeriadev.pardelentes.com
             VITE_APP_NAME=Sistema de Gestion de Galeria
             EOF
 
