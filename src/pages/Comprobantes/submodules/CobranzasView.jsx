@@ -1,41 +1,130 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
+import { mantenimientoService } from '../../../api/services';
 
 const TODAY = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const TODAY_ISO = new Date().toISOString().split('T')[0];
 
-const INITIAL_ROWS = [
-  { grupo: 'Alquileres',    total: '', aCta: '', saldo: '', pagos: '0.00', moneda: 'DOLARES', tipoCambio: '0.00', soles: '0.00', showMoneda: true,  showDscto: false },
-  { grupo: 'Mantenimiento', total: '', aCta: '', saldo: '', pagos: '0.00', moneda: '',        tipoCambio: '',     soles: '',     showMoneda: false, showDscto: true  },
+const EMPTY_ROWS = () => [
+  { grupo: 'Alquileres',    total: '', aCta: '', saldo: '', pagos: '0.00', moneda: 'DOLARES', tipoCambio: '0.00', soles: '0.00' },
+  { grupo: 'Mantenimiento', total: '', aCta: '', saldo: '', pagos: '0.00', moneda: '',        tipoCambio: '',     soles: ''     },
 ];
 
+function calcRatios(nMeses, total, aCta, fInicio) {
+  if (!total || parseFloat(total) === 0) return { r1: '', r2: '', r3: '' };
+  const nm  = parseFloat(nMeses) || 0;
+  const tot = parseFloat(total)  || 0;
+  const aCt = parseFloat(aCta)   || 0;
+  const r1  = parseFloat(((aCt * nm) / tot).toFixed(4));
+  const r2  = parseFloat((nm - r1).toFixed(4));
+  let r3 = '';
+  if (fInicio) {
+    const start = new Date(fInicio);
+    const redo  = (new Date() - start) / (1000 * 60 * 60 * 24 * 30);
+    const redo1 = redo - Math.floor(redo) !== 0 ? Math.floor(redo) + 1 : redo;
+    r3 = parseFloat((redo1 - r1).toFixed(4));
+  }
+  return { r1: String(r1), r2: String(r2), r3: r3 === '' ? '' : String(r3) };
+}
+
 function CobranzasView({ onBack }) {
-  const [recibo,     setRecibo]     = useState('');
-  const [fecha]                     = useState(TODAY);
-  const [tienda,     setTienda]     = useState('');
-  const [dni1,       setDni1]       = useState('');
-  const [dni2,       setDni2]       = useState('');
-  const [dni3,       setDni3]       = useState('');
-  const [inquilino,  setInquilino]  = useState('');
-  const [inqCod1,    setInqCod1]    = useState('');
-  const [inqCod2,    setInqCod2]    = useState('');
-  const [inqExtra1,  setInqExtra1]  = useState('');
-  const [inqExtra2,  setInqExtra2]  = useState('');
-  const [inqFecha,   setInqFecha]   = useState('');
-  const [rows,       setRows]       = useState(INITIAL_ROWS);
-  const [obs,        setObs]        = useState('');
-  const [nota,       setNota]       = useState('');
-  const [chkAceptar, setChkAceptar] = useState(false);
-  const [reimprimir, setReimprimir] = useState('');
-  const [chkAnulados, setChkAnulados] = useState(false);
-  const [chkTodasDeudas, setChkTodasDeudas] = useState(false);
+  const [recibo,        setRecibo]        = useState('');
+  const [fecha]                           = useState(TODAY);
+  const [tienda,        setTienda]        = useState('');
+  const [dni,           setDni]           = useState('');
+  const [nMeses,        setNMeses]        = useState('');
+  const [pagoMensual,   setPagoMensual]   = useState('');
+  const [inquilino,     setInquilino]     = useState('');
+  const [reg,           setReg]           = useState('');
+  const [piso,          setPiso]          = useState('');
+  const [fInicio,       setFInicio]       = useState('');
+  const [fFinal,        setFFinal]        = useState('');
+  const [hasta,         setHasta]         = useState('');
+  const [fechaVencMant, setFechaVencMant] = useState(TODAY_ISO);
+  const [rows,          setRows]          = useState(EMPTY_ROWS);
+  const [obs,           setObs]           = useState('');
+  const [nota,          setNota]          = useState('');
+  const [chkAceptar,    setChkAceptar]    = useState(false);
+  const [reimprimir,    setReimprimir]    = useState('');
+  const [chkAnulados,      setChkAnulados]      = useState(false);
+  const [chkTodasDeudas,   setChkTodasDeudas]   = useState(false);
   const [r1, setR1] = useState('');
   const [r2, setR2] = useState('');
   const [r3, setR3] = useState('');
-  const [chkRatiosCancelados,   setChkRatiosCancelados]   = useState(false);
-  const [chkSaldosCancelados,   setChkSaldosCancelados]   = useState(false);
-  const [chkResumenCancelados,  setChkResumenCancelados]  = useState(false);
+  const [chkRatiosCancelados,  setChkRatiosCancelados]  = useState(false);
+  const [chkSaldosCancelados,  setChkSaldosCancelados]  = useState(false);
+  const [chkResumenCancelados, setChkResumenCancelados] = useState(false);
+  const [buscando, setBuscando] = useState(false);
 
   const updateRow = (idx, field, value) =>
     setRows((prev) => prev.map((r, i) => i === idx ? { ...r, [field]: value } : r));
+
+  const handleTiendaKeyDown = useCallback(async (e) => {
+    if (e.key !== 'Enter') return;
+    const busq = tienda.trim();
+    if (!busq) return;
+    setBuscando(true);
+    try {
+      const data = await mantenimientoService.getPadron();
+      const lista = Array.isArray(data) ? data : (data?.data ?? []);
+      const found = lista.find(
+        (p) => String(p.tienda ?? p.puesto ?? '').toUpperCase() === busq.toUpperCase()
+      );
+      if (!found) {
+        alert('No se encontró la tienda: ' + busq);
+        setBuscando(false);
+        return;
+      }
+      // Poblar campos del inquilino
+      setInquilino(found.inquilino ?? found.nombre ?? '');
+      setReg(String(found.reg ?? ''));
+      setPiso(found.piso ?? found.Piso ?? '');
+      setDni(found.dni ?? found.DNI ?? '');
+      setNMeses(String(found.meses ?? found.N_MESES ?? ''));
+      setPagoMensual(String(found.pagoMes ?? found.PAGO_M ?? ''));
+      setFInicio(found.feInicio ?? found.f_inicio ?? '');
+      setFFinal(found.feFinal ?? found.f_final ?? '');
+      setHasta(found.hasta ?? '');
+
+      // Poblar totales de alquileres desde padron
+      const moneda    = found.moneda ?? 'DOLARES';
+      const totalAlq  = String(found.dolares ?? found.soles ?? '');
+      const aCtaAlq   = String(found.aCuenta ?? '');
+      const saldoAlq  = String(found.saldosSoles ?? found.saldosDolares ?? '');
+      setRows([
+        { grupo: 'Alquileres',    total: totalAlq, aCta: aCtaAlq, saldo: saldoAlq, pagos: '0.00', moneda, tipoCambio: '0.00', soles: '0.00' },
+        { grupo: 'Mantenimiento', total: '',        aCta: '',      saldo: '',       pagos: '0.00', moneda: '', tipoCambio: '', soles: '' },
+      ]);
+
+      // Calcular ratios
+      const fisoStr = found.feInicio ?? found.f_inicio ?? '';
+      let fisoDate = '';
+      if (fisoStr) {
+        // soporte "DD/MM/YYYY" o "YYYY-MM-DD"
+        if (fisoStr.includes('/')) {
+          const [d, m, y] = fisoStr.split('/');
+          fisoDate = `${y}-${m}-${d}`;
+        } else {
+          fisoDate = fisoStr;
+        }
+      }
+      const ratios = calcRatios(found.meses ?? found.N_MESES, totalAlq, aCtaAlq, fisoDate);
+      setR1(found.r1 !== undefined ? String(found.r1) : ratios.r1);
+      setR2(found.r2 !== undefined ? String(found.r2) : ratios.r2);
+      setR3(found.r3 !== undefined ? String(found.r3) : ratios.r3);
+    } catch {
+      alert('Error al buscar la tienda.');
+    } finally {
+      setBuscando(false);
+    }
+  }, [tienda]);
+
+  const handleNuevo = () => {
+    setRecibo(''); setTienda(''); setDni(''); setNMeses(''); setPagoMensual('');
+    setInquilino(''); setReg(''); setPiso(''); setFInicio(''); setFFinal(''); setHasta('');
+    setFechaVencMant(TODAY_ISO); setRows(EMPTY_ROWS());
+    setObs(''); setNota(''); setReimprimir('');
+    setR1(''); setR2(''); setR3('');
+  };
 
   return (
     <div className="card shadow-sm">
@@ -46,33 +135,47 @@ function CobranzasView({ onBack }) {
           SELECCIONAR TIENDA ANTES DE REALIZAR UNA OPERACION...
         </div>
 
-        {/* Fila 1: Recibo / Fecha / Tienda / DNI / PASO */}
+        {/* Fila 1: Recibo / Fecha / Tienda / DNI / nMeses / pagoMensual / PASO */}
         <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
           <button className="btn btn-outline-secondary btn-sm px-1 py-0" style={{ lineHeight: 1.2 }}>...</button>
           <label className="mb-0 small fw-semibold">Recibo:</label>
-          <input className="form-control form-control-sm" style={{ width: 80 }} value={recibo} onChange={e => setRecibo(e.target.value)} />
+          <input className="form-control form-control-sm" style={{ width: 85 }} value={recibo} onChange={e => setRecibo(e.target.value)} />
           <label className="mb-0 small fw-semibold">Fecha:</label>
           <input className="form-control form-control-sm" style={{ width: 90 }} value={fecha} readOnly />
           <label className="mb-0 small fw-semibold">Tienda:</label>
-          <input className="form-control form-control-sm" style={{ width: 65 }} value={tienda} onChange={e => setTienda(e.target.value)} />
+          <input
+            className="form-control form-control-sm"
+            style={{ width: 80 }}
+            value={tienda}
+            onChange={e => setTienda(e.target.value)}
+            onKeyDown={handleTiendaKeyDown}
+            disabled={buscando}
+            title="Presiona Enter para buscar"
+          />
           <label className="mb-0 small fw-semibold">D.N.I.:</label>
-          <input className="form-control form-control-sm" style={{ width: 75 }} value={dni1} onChange={e => setDni1(e.target.value)} />
-          <input className="form-control form-control-sm" style={{ width: 55 }} value={dni2} onChange={e => setDni2(e.target.value)} />
-          <input className="form-control form-control-sm" style={{ width: 55 }} value={dni3} onChange={e => setDni3(e.target.value)} />
+          <input className="form-control form-control-sm" style={{ width: 90 }} value={dni} onChange={e => setDni(e.target.value)} />
+          <input className="form-control form-control-sm" style={{ width: 65 }} value={nMeses} onChange={e => setNMeses(e.target.value)} placeholder="Meses" />
+          <input className="form-control form-control-sm" style={{ width: 70 }} value={pagoMensual} onChange={e => setPagoMensual(e.target.value)} placeholder="Pago/mes" />
           <div className="ms-auto">
             <button className="btn btn-secondary btn-sm">PASO</button>
           </div>
         </div>
 
-        {/* Fila 2: Inquilino */}
-        <div className="d-flex align-items-center flex-wrap gap-2 mb-3">
+        {/* Fila 2: Inquilino / reg / piso / fInicio / fFinal / hasta */}
+        <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
           <label className="mb-0 small fw-semibold">Inquilino:</label>
           <input className="form-control form-control-sm" style={{ width: 260 }} value={inquilino} onChange={e => setInquilino(e.target.value)} />
-          <input className="form-control form-control-sm" style={{ width: 55 }} value={inqCod1} onChange={e => setInqCod1(e.target.value)} />
-          <input className="form-control form-control-sm" style={{ width: 55 }} value={inqCod2} onChange={e => setInqCod2(e.target.value)} />
-          <input className="form-control form-control-sm ms-2" style={{ width: 75 }} value={inqExtra1} onChange={e => setInqExtra1(e.target.value)} />
-          <input className="form-control form-control-sm" style={{ width: 75 }} value={inqExtra2} onChange={e => setInqExtra2(e.target.value)} />
-          <input className="form-control form-control-sm" style={{ width: 90 }} value={inqFecha} onChange={e => setInqFecha(e.target.value)} placeholder="  /  /" />
+          <input className="form-control form-control-sm" style={{ width: 50 }} value={reg} onChange={e => setReg(e.target.value)} title="Reg" />
+          <input className="form-control form-control-sm" style={{ width: 100 }} value={piso} onChange={e => setPiso(e.target.value)} placeholder="Piso" />
+          <input className="form-control form-control-sm ms-2" style={{ width: 95 }} value={fInicio} onChange={e => setFInicio(e.target.value)} placeholder="F.Inicio" />
+          <input className="form-control form-control-sm" style={{ width: 95 }} value={fFinal} onChange={e => setFFinal(e.target.value)} placeholder="F.Final" />
+          <input className="form-control form-control-sm bg-light text-muted" style={{ width: 95 }} value={hasta} readOnly placeholder="Hasta" title="Hasta (automático)" />
+        </div>
+
+        {/* Fila 3: Fecha vencimiento mantenimiento */}
+        <div className="d-flex align-items-center gap-2 mb-3">
+          <label className="mb-0 small fw-semibold text-nowrap">Ingresar Fecha de Vencimiento solo para MANTENIMIENTO:</label>
+          <input type="date" className="form-control form-control-sm" style={{ width: 150 }} value={fechaVencMant} onChange={e => setFechaVencMant(e.target.value)} />
         </div>
 
         {/* Tabla principal */}
@@ -163,7 +266,7 @@ function CobranzasView({ onBack }) {
         <div className="row g-2 mb-3">
           <div className="col-md-5">
             <div className="d-flex gap-3 mb-2">
-              <button className="btn btn-outline-secondary btn-sm d-flex flex-column align-items-center px-3">
+              <button className="btn btn-outline-secondary btn-sm d-flex flex-column align-items-center px-3" onClick={handleNuevo}>
                 <i className="bi bi-file-earmark fs-5"></i>
                 <span style={{ fontSize: '0.75rem' }}>Nuevo</span>
               </button>
@@ -218,6 +321,8 @@ function CobranzasView({ onBack }) {
 
         {/* Sección de acciones inferiores */}
         <div className="border rounded p-3">
+          <div className="row g-0">
+            <div className="col">
           {/* Fila RATIOS */}
           <div className="d-flex align-items-center flex-wrap gap-2 mb-2">
             <span className="fw-bold small" style={{ minWidth: 115 }}>RATIOS</span>
@@ -249,6 +354,12 @@ function CobranzasView({ onBack }) {
               <label className="form-check-label small text-danger">Mostrar Cancelados</label>
             </div>
           </div>
+            </div>{/* col */}
+            <div className="col-auto d-flex flex-column gap-2 justify-content-end ps-3 border-start ms-2">
+              <button className="btn btn-sm btn-danger fw-bold">CALCULO ALQUILER</button>
+              <button className="btn btn-sm btn-danger fw-bold">CALCULO MANTENIMIENTO</button>
+            </div>
+          </div>{/* row */}
         </div>
 
       </div>
