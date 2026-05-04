@@ -29,7 +29,7 @@ jobs:
         run: docker build -t galeriafrontend:develop-${{ github.sha }} .
 
       - name: Exportar imagen Docker
-        run: docker save galeriafrontend:develop-${{ github.sha }} | gzip > /tmp/frontend-develop.tar.gz
+        run: docker save galeriafrontend:develop-${{ github.sha }} | gzip > ./frontend-develop.tar.gz
 
       - name: Copiar imagen al VPS
         uses: appleboy/scp-action@v0.1.7
@@ -37,9 +37,8 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: /tmp/frontend-develop.tar.gz
+          source: ./frontend-develop.tar.gz
           target: /tmp/
-          strip_components: 2
 
       - name: Cargar imagen y redesplegar contenedor
         uses: appleboy/ssh-action@v1
