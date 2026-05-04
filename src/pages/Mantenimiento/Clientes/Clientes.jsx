@@ -67,8 +67,8 @@ function Clientes() {
   const pageSize = 50;
 
   const breadcrumbItems = [
-    { label: 'Mantenimiento', path: '/mantenimiento' },
-    { label: 'Clientes / Inquilinos', path: '/mantenimiento/clientes' },
+    { label: 'Clientes', path: '/clientes' },
+    { label: 'Clientes', path: '/clientes/clientes' },
   ];
 
   const loadClientes = useCallback(async () => {
