@@ -254,7 +254,7 @@ function CobranzasView({ onBack }) {
             <label className="mb-0 fw-semibold text-nowrap">Recibo:</label>
             <input className={fldCls} style={{ width: 80 }} value={recibo} onChange={e => setRecibo(e.target.value)} onKeyDown={handleReciboKeyDown} disabled={buscando} />
             <label className="mb-0 fw-semibold text-nowrap">Fecha:</label>
-            <input className={fldCls} style={{ width: 88 }} value={fecha} readOnly />
+            <input className={fldCls} style={{ width: 96 }} value={fecha} readOnly />
             <label className="mb-0 fw-semibold text-nowrap">Tienda:</label>
             <input className={fldCls} style={{ width: 72 }} value={tienda} onChange={e => setTienda(e.target.value)} onKeyDown={handleTiendaKeyDown} disabled={buscando} title="Enter para buscar" />
             <label className="mb-0 fw-semibold text-nowrap">D.N.I.:</label>
@@ -283,27 +283,27 @@ function CobranzasView({ onBack }) {
         </div>
 
         {/* ── BLOQUE 2: Tabla de pagos ───────────────────────────────────── */}
-        <div className="border rounded p-2 mb-2">
-          <table className="table table-bordered table-sm mb-0 align-middle" style={{ fontSize: '0.82rem' }}>
+        <div className="border rounded p-2 mb-2" style={{ overflowX: 'auto' }}>
+          <table className="table table-bordered table-sm mb-0 align-middle" style={{ fontSize: '0.82rem', minWidth: 980 }}>
             <thead className="table-light">
               <tr>
-                <th style={{ width: 110 }}>Grupo</th>
-                <th style={{ width: 68 }}>Total</th>
-                <th style={{ width: 68 }}>A Cta.</th>
-                <th style={{ width: 68 }}>Saldo</th>
-                <th style={{ width: 90 }}></th>
-                <th style={{ width: 72 }}>
+                <th style={{ width: 115 }}>Grupo</th>
+                <th style={{ width: 82 }}>Total</th>
+                <th style={{ width: 82 }}>A Cta.</th>
+                <th style={{ width: 82 }}>Saldo</th>
+                <th style={{ width: 95 }}></th>
+                <th style={{ width: 82 }}>
                   <span className="text-danger me-1" style={{ fontSize: '0.72rem' }}>2</span>Pagos
                 </th>
-                <th style={{ width: 98 }}>Moneda</th>
-                <th style={{ width: 72 }}>
+                <th style={{ width: 110 }}>Moneda</th>
+                <th style={{ width: 82 }}>
                   <span className="text-danger me-1" style={{ fontSize: '0.72rem' }}>1</span>T.Cambio
                 </th>
-                <th style={{ width: 72 }}>
+                <th style={{ width: 82 }}>
                   <span className="text-danger me-1" style={{ fontSize: '0.72rem' }}>2</span>Soles
                 </th>
-                <th style={{ width: 68 }}></th>
-                <th></th>
+                <th style={{ width: 72 }}></th>
+                <th style={{ minWidth: 155 }}></th>
               </tr>
             </thead>
             <tbody>
