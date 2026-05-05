@@ -17,11 +17,11 @@ jobs:
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
         run: |
-          printf 'VITE_API_AUTH_URL=http://149.34.48.63:5092\n' > .env.production
-          printf 'VITE_API_PISOS_URL=http://149.34.48.63:5092\n' >> .env.production
-          printf 'VITE_API_MANTENIMIENTO_URL=http://149.34.48.63:5092\n' >> .env.production
-          printf 'VITE_API_CORE_URL=http://149.34.48.63:5092\n' >> .env.production
-          printf 'VITE_API_ACCESOS_URL=http://149.34.48.63:5092\n' >> .env.production
+          printf 'VITE_API_AUTH_URL=https://qa.arrendandogamarra.com\n' > .env.production
+          printf 'VITE_API_PISOS_URL=https://qa.arrendandogamarra.com\n' >> .env.production
+          printf 'VITE_API_MANTENIMIENTO_URL=https://qa.arrendandogamarra.com\n' >> .env.production
+          printf 'VITE_API_CORE_URL=https://qa.arrendandogamarra.com\n' >> .env.production
+          printf 'VITE_API_ACCESOS_URL=https://qa.arrendandogamarra.com\n' >> .env.production
           printf 'VITE_GOOGLE_CLIENT_ID=%s\n' "$VITE_GOOGLE_CLIENT_ID" >> .env.production
           printf 'VITE_APP_NAME=Sistema de Gestion de Galeria\n' >> .env.production
 
