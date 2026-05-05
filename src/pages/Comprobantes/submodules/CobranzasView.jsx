@@ -235,204 +235,170 @@ function CobranzasView({ onBack }) {
     }
   }, [recibo]);
 
+  const fldCls = 'form-control form-control-sm';
+
   return (
     <>
     <div className="card shadow-sm">
-      <div className="card-body p-3">
+      <div className="card-body p-2" style={{ fontSize: '0.82rem' }}>
 
-        {/* Banner */}
-        <div className="text-primary text-center fw-semibold small mb-2">
-          SELECCIONAR TIENDA ANTES DE REALIZAR UNA OPERACION...
-        </div>
+        {/* ── BLOQUE 1: Cabecera del recibo ─────────────────────────────── */}
+        <div className="border rounded p-2 mb-2">
+          <div className="text-primary text-center fw-semibold mb-2" style={{ fontSize: '0.8rem' }}>
+            SELECCIONAR TIENDA ANTES DE REALIZAR UNA OPERACION...
+          </div>
 
-        {/* Fila 1: Recibo / Fecha / Tienda / DNI / nMeses / pagoMensual / PASO */}
-        <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
-          <button className="btn btn-outline-secondary btn-sm px-1 py-0" style={{ lineHeight: 1.2 }}>...</button>
-          <label className="mb-0 small fw-semibold">Recibo:</label>
-          <input
-            className="form-control form-control-sm"
-            style={{ width: 85 }}
-            value={recibo}
-            onChange={e => setRecibo(e.target.value)}
-            onKeyDown={handleReciboKeyDown}
-            disabled={buscando}
-            title="Enter: busca por número de recibo en MOVIM (op=I)"
-          />
-          <label className="mb-0 small fw-semibold">Fecha:</label>
-          <input className="form-control form-control-sm" style={{ width: 90 }} value={fecha} readOnly />
-          <label className="mb-0 small fw-semibold">Tienda:</label>
-          <input
-            className="form-control form-control-sm"
-            style={{ width: 80 }}
-            value={tienda}
-            onChange={e => setTienda(e.target.value)}
-            onKeyDown={handleTiendaKeyDown}
-            disabled={buscando}
-            title="Presiona Enter para buscar"
-          />
-          <label className="mb-0 small fw-semibold">D.N.I.:</label>
-          <input className="form-control form-control-sm" style={{ width: 90 }} value={dni} onChange={e => setDni(e.target.value)} />
-          <input className="form-control form-control-sm" style={{ width: 65 }} value={nMeses} onChange={e => setNMeses(e.target.value)} placeholder="Meses" />
-          <input className="form-control form-control-sm" style={{ width: 70 }} value={pagoMensual} onChange={e => setPagoMensual(e.target.value)} placeholder="Pago/mes" />
-          <div className="ms-auto">
-            <button className="btn btn-secondary btn-sm">PASO</button>
+          {/* Fila 1: Recibo / Fecha / Tienda / DNI / Meses / Pago/mes / PASO */}
+          <div className="d-flex align-items-center flex-wrap gap-1 mb-1">
+            <button className="btn btn-outline-secondary btn-sm px-1 py-0" style={{ lineHeight: 1.1 }}>...</button>
+            <label className="mb-0 fw-semibold text-nowrap">Recibo:</label>
+            <input className={fldCls} style={{ width: 80 }} value={recibo} onChange={e => setRecibo(e.target.value)} onKeyDown={handleReciboKeyDown} disabled={buscando} />
+            <label className="mb-0 fw-semibold text-nowrap">Fecha:</label>
+            <input className={fldCls} style={{ width: 88 }} value={fecha} readOnly />
+            <label className="mb-0 fw-semibold text-nowrap">Tienda:</label>
+            <input className={fldCls} style={{ width: 72 }} value={tienda} onChange={e => setTienda(e.target.value)} onKeyDown={handleTiendaKeyDown} disabled={buscando} title="Enter para buscar" />
+            <label className="mb-0 fw-semibold text-nowrap">D.N.I.:</label>
+            <input className={fldCls} style={{ width: 90 }} value={dni} onChange={e => setDni(e.target.value)} />
+            <input className={fldCls} style={{ width: 55 }} value={nMeses} onChange={e => setNMeses(e.target.value)} placeholder="Meses" />
+            <input className={fldCls} style={{ width: 70 }} value={pagoMensual} onChange={e => setPagoMensual(e.target.value)} placeholder="Pago/mes" />
+            <button className="btn btn-secondary btn-sm ms-auto fw-bold">PASO</button>
+          </div>
+
+          {/* Fila 2: Inquilino / Reg / Piso / F.Inicio / F.Final / Hasta */}
+          <div className="d-flex align-items-center flex-wrap gap-1 mb-1">
+            <label className="mb-0 fw-semibold text-nowrap">Inquilino:</label>
+            <input className={fldCls} style={{ width: 240 }} value={inquilino} onChange={e => setInquilino(e.target.value)} />
+            <input className={fldCls} style={{ width: 45 }} value={reg} onChange={e => setReg(e.target.value)} placeholder="Reg" />
+            <input className={fldCls} style={{ width: 90 }} value={piso} onChange={e => setPiso(e.target.value)} placeholder="Piso" />
+            <input className={fldCls} style={{ width: 90 }} value={fInicio} onChange={e => setFInicio(e.target.value)} placeholder="F.Inicio" />
+            <input className={fldCls} style={{ width: 90 }} value={fFinal} onChange={e => setFFinal(e.target.value)} placeholder="F.Final" />
+            <input className={`${fldCls} bg-light text-muted`} style={{ width: 90 }} value={hasta} readOnly placeholder="Hasta" />
+          </div>
+
+          {/* Fila 3: Fecha vencimiento mantenimiento */}
+          <div className="d-flex align-items-center gap-1">
+            <label className="mb-0 fw-semibold text-nowrap">Ingresar Fecha de Vencimiento solo para MANTENIMIENTO:</label>
+            <input type="date" className={fldCls} style={{ width: 145 }} value={fechaVencMant} onChange={e => setFechaVencMant(e.target.value)} />
           </div>
         </div>
 
-        {/* Fila 2: Inquilino / reg / piso / fInicio / fFinal / hasta */}
-        <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
-          <label className="mb-0 small fw-semibold">Inquilino:</label>
-          <input className="form-control form-control-sm" style={{ width: 260 }} value={inquilino} onChange={e => setInquilino(e.target.value)} />
-          <input className="form-control form-control-sm" style={{ width: 50 }} value={reg} onChange={e => setReg(e.target.value)} title="Reg" />
-          <input className="form-control form-control-sm" style={{ width: 100 }} value={piso} onChange={e => setPiso(e.target.value)} placeholder="Piso" />
-          <input className="form-control form-control-sm ms-2" style={{ width: 95 }} value={fInicio} onChange={e => setFInicio(e.target.value)} placeholder="F.Inicio" />
-          <input className="form-control form-control-sm" style={{ width: 95 }} value={fFinal} onChange={e => setFFinal(e.target.value)} placeholder="F.Final" />
-          <input className="form-control form-control-sm bg-light text-muted" style={{ width: 95 }} value={hasta} readOnly placeholder="Hasta" title="Hasta (automático)" />
-        </div>
-
-        {/* Fila 3: Fecha vencimiento mantenimiento */}
-        <div className="d-flex align-items-center gap-2 mb-3">
-          <label className="mb-0 small fw-semibold text-nowrap">Ingresar Fecha de Vencimiento solo para MANTENIMIENTO:</label>
-          <input type="date" className="form-control form-control-sm" style={{ width: 150 }} value={fechaVencMant} onChange={e => setFechaVencMant(e.target.value)} />
-        </div>
-
-        {/* Tabla principal */}
-        <div className="table-responsive mb-3">
-          <table className="table table-bordered table-sm comprobantes-submodule-grid mb-0 align-middle">
+        {/* ── BLOQUE 2: Tabla de pagos ───────────────────────────────────── */}
+        <div className="border rounded p-2 mb-2">
+          <table className="table table-bordered table-sm mb-0 align-middle" style={{ fontSize: '0.82rem' }}>
             <thead className="table-light">
               <tr>
-                <th colSpan={4} className="border-0 bg-white"></th>
-                <th className="border-0 bg-white"></th>
-                <th className="text-center text-danger border-0 bg-white py-0" style={{ fontSize: '0.78rem' }}>2</th>
-                <th className="border-0 bg-white"></th>
-                <th className="text-center text-danger border-0 bg-white py-0" style={{ fontSize: '0.78rem' }}>1</th>
-                <th className="text-center text-danger border-0 bg-white py-0" style={{ fontSize: '0.78rem' }}>2</th>
-                <th colSpan={2} className="border-0 bg-white"></th>
-              </tr>
-              <tr>
-                <th>Grupo</th>
-                <th>Total</th>
-                <th>A Cta.</th>
-                <th>Saldo</th>
-                <th></th>
-                <th>Pagos</th>
-                <th>Moneda</th>
-                <th>T.Cambio</th>
-                <th>Soles</th>
-                <th></th>
+                <th style={{ width: 110 }}>Grupo</th>
+                <th style={{ width: 68 }}>Total</th>
+                <th style={{ width: 68 }}>A Cta.</th>
+                <th style={{ width: 68 }}>Saldo</th>
+                <th style={{ width: 90 }}></th>
+                <th style={{ width: 72 }}>
+                  <span className="text-danger me-1" style={{ fontSize: '0.72rem' }}>2</span>Pagos
+                </th>
+                <th style={{ width: 98 }}>Moneda</th>
+                <th style={{ width: 72 }}>
+                  <span className="text-danger me-1" style={{ fontSize: '0.72rem' }}>1</span>T.Cambio
+                </th>
+                <th style={{ width: 72 }}>
+                  <span className="text-danger me-1" style={{ fontSize: '0.72rem' }}>2</span>Soles
+                </th>
+                <th style={{ width: 68 }}></th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {/* Fila Alquileres */}
+              {/* Alquileres */}
               <tr>
                 <td className="fw-semibold text-primary">Alquileres</td>
-                <td style={{ width: 60 }}><input className="form-control form-control-sm text-end" value={rows[0].total} onChange={e => updateRow(0, 'total', e.target.value)} /></td>
-                <td style={{ width: 60 }}><input className="form-control form-control-sm text-end" value={rows[0].aCta} onChange={e => updateRow(0, 'aCta', e.target.value)} /></td>
-                <td style={{ width: 60 }}><input className="form-control form-control-sm text-end" value={rows[0].saldo} onChange={e => updateRow(0, 'saldo', e.target.value)} /></td>
-                <td><button className="btn btn-sm btn-outline-secondary" onClick={() => setDetalleModal('alquileres')}>Ver Detalle</button></td>
-                <td style={{ width: 75 }}>
-                  <input
-                    ref={pagosAlqRef}
-                    className="form-control form-control-sm text-end"
-                    value={rows[0].pagos}
-                    onChange={e => updateRow(0, 'pagos', e.target.value)}
-                    onKeyDown={handlePagosAlqKeyDown}
-                    title="Enter: calcula Soles = Pagos × T.Cambio"
-                  />
-                </td>
+                <td><input className={`${fldCls} text-end`} value={rows[0].total} onChange={e => updateRow(0,'total',e.target.value)} /></td>
+                <td><input className={`${fldCls} text-end`} value={rows[0].aCta}  onChange={e => updateRow(0,'aCta', e.target.value)} /></td>
+                <td><input className={`${fldCls} text-end`} value={rows[0].saldo} onChange={e => updateRow(0,'saldo',e.target.value)} /></td>
+                <td><button className="btn btn-sm btn-outline-secondary w-100" onClick={() => setDetalleModal('alquileres')}>Ver Detalle</button></td>
+                <td><input ref={pagosAlqRef} className={`${fldCls} text-end`} value={rows[0].pagos} onChange={e => updateRow(0,'pagos',e.target.value)} onKeyDown={handlePagosAlqKeyDown} /></td>
                 <td>
-                  <select className="form-select form-select-sm" style={{ width: 95 }} value={rows[0].moneda} onChange={e => updateRow(0, 'moneda', e.target.value)}>
+                  <select className="form-select form-select-sm" value={rows[0].moneda} onChange={e => updateRow(0,'moneda',e.target.value)}>
                     <option value="DOLARES">DOLARES</option>
                     <option value="SOLES">SOLES</option>
                   </select>
                 </td>
-                <td style={{ width: 75 }}>
-                  <input
-                    className="form-control form-control-sm text-end"
-                    value={rows[0].tipoCambio}
-                    onChange={e => updateRow(0, 'tipoCambio', e.target.value)}
-                    onKeyDown={handleTCambioKeyDown}
-                    title="Enter: si Soles>0 calcula Pagos=Soles/TC, sino Soles=Pagos×TC"
-                  />
-                </td>
-                <td style={{ width: 75 }}>
-                  <input
-                    className="form-control form-control-sm text-end"
-                    value={rows[0].soles}
-                    onChange={e => updateRow(0, 'soles', e.target.value)}
-                    onKeyDown={handleSolesKeyDown}
-                    title="Enter: si Soles>0 calcula Pagos=Soles/TC, sino Soles=Pagos×TC"
-                  />
-                </td>
-                <td><button className="btn btn-sm btn-primary fw-semibold" onClick={handleGrabarAlquileres}>Grabar</button></td>
-                <td><button className="btn btn-sm btn-outline-secondary" onClick={() => setDetalleModal('grafico')}>Ver Detalle con Grafico</button></td>
+                <td><input className={`${fldCls} text-end`} value={rows[0].tipoCambio} onChange={e => updateRow(0,'tipoCambio',e.target.value)} onKeyDown={handleTCambioKeyDown} /></td>
+                <td><input className={`${fldCls} text-end`} value={rows[0].soles} onChange={e => updateRow(0,'soles',e.target.value)} onKeyDown={handleSolesKeyDown} /></td>
+                <td><button className="btn btn-sm btn-primary fw-bold w-100" onClick={handleGrabarAlquileres}>Grabar</button></td>
+                <td><button className="btn btn-sm btn-outline-secondary text-nowrap" onClick={() => setDetalleModal('grafico')}>Ver Detalle con Grafico</button></td>
               </tr>
-              {/* Fila Mantenimiento */}
+              {/* Mantenimiento */}
               <tr>
                 <td className="fw-semibold">Mantenimiento</td>
-                <td><input className="form-control form-control-sm text-end" value={rows[1].total} onChange={e => updateRow(1, 'total', e.target.value)} /></td>
-                <td><input className="form-control form-control-sm text-end" value={rows[1].aCta} onChange={e => updateRow(1, 'aCta', e.target.value)} /></td>
-                <td><input className="form-control form-control-sm text-end" value={rows[1].saldo} onChange={e => updateRow(1, 'saldo', e.target.value)} /></td>
-                <td><button className="btn btn-sm btn-outline-secondary" onClick={() => setDetalleModal('mantenimiento')}>Ver Detalle</button></td>
-                <td><input className="form-control form-control-sm text-end" value={rows[1].pagos} onChange={e => updateRow(1, 'pagos', e.target.value)} /></td>
+                <td><input className={`${fldCls} text-end`} value={rows[1].total} onChange={e => updateRow(1,'total',e.target.value)} /></td>
+                <td><input className={`${fldCls} text-end`} value={rows[1].aCta}  onChange={e => updateRow(1,'aCta', e.target.value)} /></td>
+                <td><input className={`${fldCls} text-end`} value={rows[1].saldo} onChange={e => updateRow(1,'saldo',e.target.value)} /></td>
+                <td><button className="btn btn-sm btn-outline-secondary w-100" onClick={() => setDetalleModal('mantenimiento')}>Ver Detalle</button></td>
+                <td><input className={`${fldCls} text-end`} value={rows[1].pagos} onChange={e => updateRow(1,'pagos',e.target.value)} /></td>
                 <td></td>
                 <td>
                   <div className="d-flex align-items-center gap-1">
-                    <label className="mb-0 small fw-semibold text-nowrap">Dscto.:</label>
-                    <input className="form-control form-control-sm" style={{ width: 70 }} value={rows[1].tipoCambio} onChange={e => updateRow(1, 'tipoCambio', e.target.value)} />
+                    <label className="mb-0 fw-semibold text-nowrap">Dscto.:</label>
+                    <input className={fldCls} value={rows[1].tipoCambio} onChange={e => updateRow(1,'tipoCambio',e.target.value)} />
                   </div>
                 </td>
                 <td></td>
-                <td><button className="btn btn-sm btn-primary fw-semibold" onClick={handleGrabarMantenimiento}>Grabar</button></td>
+                <td><button className="btn btn-sm btn-primary fw-bold w-100" onClick={handleGrabarMantenimiento}>Grabar</button></td>
                 <td></td>
               </tr>
             </tbody>
           </table>
+
+          {/* Obs / Aceptar / Nota */}
+          <div className="d-flex align-items-center gap-2 mt-2 flex-wrap">
+            <label className="mb-0 fw-semibold text-nowrap">Obs.:</label>
+            <input className={fldCls} style={{ width: 180 }} value={obs} onChange={e => setObs(e.target.value)} />
+            <div className="form-check mb-0">
+              <input type="checkbox" className="form-check-input" id="chkAceptar" checked={chkAceptar} onChange={e => setChkAceptar(e.target.checked)} />
+              <label className="form-check-label" htmlFor="chkAceptar" style={{ fontSize: '0.78rem' }}>
+                PARA ACEPTAR LOS PAGOS CUANDO SALDO ES IGUAL A 0 HACER CLICK AQUI.....
+              </label>
+            </div>
+          </div>
+          <div className="d-flex align-items-center gap-2 mt-1">
+            <label className="mb-0 fw-semibold text-nowrap">Nota:</label>
+            <input className={fldCls} style={{ width: 360 }} value={nota} onChange={e => setNota(e.target.value)} />
+          </div>
         </div>
 
-        {/* Obs / checkbox / Nota */}
-        <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
-          <label className="mb-0 small fw-semibold">Obs.:</label>
-          <input className="form-control form-control-sm" style={{ width: 200 }} value={obs} onChange={e => setObs(e.target.value)} />
-          <div className="form-check mb-0 ms-2">
-            <input type="checkbox" className="form-check-input" checked={chkAceptar} onChange={e => setChkAceptar(e.target.checked)} />
-            <label className="form-check-label small">PARA ACEPTAR LOS PAGOS CUANDO SALDO ES IGUAL A O HACER CLICK AQUI.....</label>
-          </div>
-        </div>
-        <div className="d-flex align-items-center flex-wrap gap-2 mb-3">
-          <label className="mb-0 small fw-semibold">Nota:</label>
-          <input className="form-control form-control-sm" style={{ width: 380 }} value={nota} onChange={e => setNota(e.target.value)} />
-        </div>
+        {/* ── BLOQUE 3: Acciones inferiores ─────────────────────────────── */}
+        <div className="row g-2 mb-2">
 
-        {/* Fila inferior: izquierda (Nuevo/Salir + checkboxes) | centro (Reimprimir) | derecha (botones rojos) */}
-        <div className="row g-2 mb-3">
-          <div className="col-md-5">
-            <div className="d-flex gap-3 mb-2">
-              <button className="btn btn-outline-secondary btn-sm d-flex flex-column align-items-center px-3" onClick={handleNuevo}>
-                <i className="bi bi-file-earmark fs-5"></i>
-                <span style={{ fontSize: '0.75rem' }}>Nuevo</span>
-              </button>
-              <button className="btn btn-outline-secondary btn-sm d-flex flex-column align-items-center px-3" onClick={onBack}>
-                <i className="bi bi-box-arrow-right fs-5"></i>
-                <span style={{ fontSize: '0.75rem' }}>Salir</span>
-              </button>
-            </div>
-            <div className="form-check mb-1">
-              <input type="checkbox" className="form-check-input" checked={chkAnulados} onChange={e => setChkAnulados(e.target.checked)} />
-              <label className="form-check-label small text-danger fw-semibold">MOSTRAR LOS RECIBOS ANULADOS</label>
-            </div>
-            <div className="form-check">
-              <input type="checkbox" className="form-check-input" checked={chkTodasDeudas} onChange={e => setChkTodasDeudas(e.target.checked)} />
-              <label className="form-check-label small text-danger fw-semibold">MOSTRAR TODAS LAS DEUDAS DEL CLIENTE</label>
+          {/* Col izq: Nuevo/Salir + checkboxes + reimprimir */}
+          <div className="col-md-6">
+            <div className="border rounded p-2 h-100">
+              <div className="d-flex gap-3 mb-2">
+                <button className="btn btn-outline-secondary btn-sm d-flex flex-column align-items-center px-3" onClick={handleNuevo}>
+                  <i className="bi bi-file-earmark fs-5"></i>
+                  <span style={{ fontSize: '0.75rem' }}>Nuevo</span>
+                </button>
+                <button className="btn btn-outline-secondary btn-sm d-flex flex-column align-items-center px-3" onClick={onBack}>
+                  <i className="bi bi-box-arrow-right fs-5"></i>
+                  <span style={{ fontSize: '0.75rem' }}>Salir</span>
+                </button>
+                <div className="ms-auto d-flex align-items-center gap-2">
+                  <label className="mb-0 fw-semibold text-nowrap">Reimprimir Recibo:</label>
+                  <input className={fldCls} style={{ width: 80 }} value={reimprimir} onChange={e => setReimprimir(e.target.value)} />
+                </div>
+              </div>
+              <div className="form-check mb-1">
+                <input type="checkbox" className="form-check-input" id="chkAnulados" checked={chkAnulados} onChange={e => setChkAnulados(e.target.checked)} />
+                <label className="form-check-label text-danger fw-semibold" htmlFor="chkAnulados" style={{ fontSize: '0.78rem' }}>MOSTRAR LOS RECIBOS ANULADOS</label>
+              </div>
+              <div className="form-check">
+                <input type="checkbox" className="form-check-input" id="chkTodasDeudas" checked={chkTodasDeudas} onChange={e => setChkTodasDeudas(e.target.checked)} />
+                <label className="form-check-label text-danger fw-semibold" htmlFor="chkTodasDeudas" style={{ fontSize: '0.78rem' }}>MOSTRAR TODAS LAS DEUDAS DEL CLIENTE</label>
+              </div>
             </div>
           </div>
-          <div className="col-md-3 d-flex align-items-start pt-1">
-            <label className="mb-0 small fw-semibold text-nowrap me-2">Reimprimir Recibo:</label>
-            <input className="form-control form-control-sm" style={{ width: 80 }} value={reimprimir} onChange={e => setReimprimir(e.target.value)} />
-          </div>
-          <div className="col-md-4">
-            <div className="d-grid gap-2">
+
+          {/* Col der: botones de deudas */}
+          <div className="col-md-6">
+            <div className="border rounded p-2 h-100 d-flex flex-column justify-content-center gap-2">
               <button className="btn btn-sm btn-danger" onClick={() => setDeudasModal('alquileres')}>Ver deudas del cliente (Alquileres)</button>
               <button className="btn btn-sm btn-danger" onClick={() => setDeudasModal('mantenimiento')}>Ver deudas del cliente (Mantenimiento)</button>
               <button className="btn btn-sm btn-danger fw-bold" onClick={() => setDeudasModal('sobre')}>IMPRESION DE SOBRE</button>
@@ -440,69 +406,66 @@ function CobranzasView({ onBack }) {
           </div>
         </div>
 
-        {/* RATIOS */}
-        <div className="border rounded p-3 mb-3">
-          <div className="d-flex align-items-start">
+        {/* ── BLOQUE 4: RATIOS ──────────────────────────────────────────── */}
+        <div className="border rounded p-2 mb-2">
+          <div className="d-flex align-items-start gap-3">
             <div className="flex-grow-1">
-              <div className="text-danger fw-bold fs-4 mb-2">RATIOS</div>
+              <div className="text-danger fw-bold mb-2" style={{ fontSize: '1.1rem' }}>RATIOS</div>
               <div className="d-flex align-items-center gap-2 mb-1">
-                <span className="small fw-semibold" style={{ minWidth: 420 }}>R1 -&gt; LO QUE PAGO</span>
-                <input className="form-control form-control-sm" style={{ width: 110 }} value={r1} onChange={e => setR1(e.target.value)} />
+                <span className="fw-semibold text-nowrap" style={{ minWidth: 380 }}>R1 -&gt; LO QUE PAGO</span>
+                <input className={fldCls} style={{ width: 110 }} value={r1} onChange={e => setR1(e.target.value)} />
               </div>
               <div className="d-flex align-items-center gap-2 mb-1">
-                <span className="small fw-semibold" style={{ minWidth: 420 }}>R2 -&gt; LO QUE FALTA PAGAR</span>
-                <input className="form-control form-control-sm" style={{ width: 110 }} value={r2} onChange={e => setR2(e.target.value)} />
+                <span className="fw-semibold text-nowrap" style={{ minWidth: 380 }}>R2 -&gt; LO QUE FALTA PAGAR</span>
+                <input className={fldCls} style={{ width: 110 }} value={r2} onChange={e => setR2(e.target.value)} />
               </div>
               <div className="d-flex align-items-center gap-2">
-                <span className="small fw-semibold" style={{ minWidth: 420 }}>R3 -&gt; LO QUE FALTA PAGAR PARA ESTAR AL DIA EN EL PERIODO ACTUAL</span>
-                <input className="form-control form-control-sm" style={{ width: 110 }} value={r3} onChange={e => setR3(e.target.value)} />
+                <span className="fw-semibold text-nowrap" style={{ minWidth: 380 }}>R3 -&gt; LO QUE FALTA PAGAR PARA ESTAR AL DIA EN EL PERIODO ACTUAL</span>
+                <input className={fldCls} style={{ width: 110 }} value={r3} onChange={e => setR3(e.target.value)} />
               </div>
             </div>
-            <button className="btn btn-sm btn-outline-secondary ms-3 mt-4">...</button>
+            <button className="btn btn-sm btn-outline-secondary mt-4">...</button>
           </div>
         </div>
 
-        {/* Sección de acciones inferiores */}
-        <div className="border rounded p-3">
+        {/* ── BLOQUE 5: Consolidados y Cálculos ────────────────────────── */}
+        <div className="border rounded p-2">
           <div className="row g-0">
             <div className="col">
-          {/* Fila RATIOS */}
-          <div className="d-flex align-items-center flex-wrap gap-2 mb-2">
-            <span className="fw-bold small" style={{ minWidth: 115 }}>RATIOS</span>
-            <button className="btn btn-sm btn-warning fw-bold">MOSTRAR</button>
-            <button className="btn btn-sm btn-success fw-bold">A EXCEL</button>
-            <span className="fw-bold small ms-2">TODOS</span>
-            <button className="btn btn-sm btn-success fw-bold">A EXCEL</button>
-            <div className="form-check mb-0 ms-1">
-              <input type="checkbox" className="form-check-input" checked={chkRatiosCancelados} onChange={e => setChkRatiosCancelados(e.target.checked)} />
-              <label className="form-check-label small text-danger">Mostrar Cancelados</label>
+              <div className="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                <span className="fw-bold text-nowrap" style={{ minWidth: 108 }}>RATIOS</span>
+                <button className="btn btn-sm btn-warning fw-bold">MOSTRAR</button>
+                <button className="btn btn-sm btn-success fw-bold">A EXCEL</button>
+                <span className="fw-bold ms-2">TODOS</span>
+                <button className="btn btn-sm btn-success fw-bold">A EXCEL</button>
+                <div className="form-check mb-0 ms-1">
+                  <input type="checkbox" className="form-check-input" checked={chkRatiosCancelados} onChange={e => setChkRatiosCancelados(e.target.checked)} />
+                  <label className="form-check-label text-danger" style={{ fontSize: '0.78rem' }}>Mostrar Cancelados</label>
+                </div>
+              </div>
+              <div className="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                <span className="fw-bold text-nowrap" style={{ minWidth: 108 }}>SALDOS CON R3</span>
+                <button className="btn btn-sm btn-warning fw-bold">MOSTRAR</button>
+                <button className="btn btn-sm btn-success fw-bold">A EXCEL</button>
+                <div className="form-check mb-0 ms-1">
+                  <input type="checkbox" className="form-check-input" checked={chkSaldosCancelados} onChange={e => setChkSaldosCancelados(e.target.checked)} />
+                  <label className="form-check-label text-danger" style={{ fontSize: '0.78rem' }}>Mostrar Cancelados</label>
+                </div>
+              </div>
+              <div className="d-flex align-items-center gap-2 flex-wrap">
+                <button className="btn btn-sm btn-secondary fw-bold">RESUMEN CONSOLIDADO</button>
+                <button className="btn btn-sm btn-success fw-bold">EXCEL CONSOLIDADO</button>
+                <div className="form-check mb-0 ms-1">
+                  <input type="checkbox" className="form-check-input" checked={chkResumenCancelados} onChange={e => setChkResumenCancelados(e.target.checked)} />
+                  <label className="form-check-label text-danger" style={{ fontSize: '0.78rem' }}>Mostrar Cancelados</label>
+                </div>
+              </div>
             </div>
-          </div>
-          {/* Fila SALDOS CON R3 */}
-          <div className="d-flex align-items-center flex-wrap gap-2 mb-2">
-            <span className="fw-bold small" style={{ minWidth: 115 }}>SALDOS CON R3</span>
-            <button className="btn btn-sm btn-warning fw-bold">MOSTRAR</button>
-            <button className="btn btn-sm btn-success fw-bold">A EXCEL</button>
-            <div className="form-check mb-0 ms-1">
-              <input type="checkbox" className="form-check-input" checked={chkSaldosCancelados} onChange={e => setChkSaldosCancelados(e.target.checked)} />
-              <label className="form-check-label small text-danger">Mostrar Cancelados</label>
-            </div>
-          </div>
-          {/* Fila RESUMEN CONSOLIDADO */}
-          <div className="d-flex align-items-center flex-wrap gap-2">
-            <button className="btn btn-sm btn-secondary fw-bold">RESUMEN CONSOLIDADO</button>
-            <button className="btn btn-sm btn-success fw-bold">EXCEL CONSOLIDADO</button>
-            <div className="form-check mb-0 ms-1">
-              <input type="checkbox" className="form-check-input" checked={chkResumenCancelados} onChange={e => setChkResumenCancelados(e.target.checked)} />
-              <label className="form-check-label small text-danger">Mostrar Cancelados</label>
-            </div>
-          </div>
-            </div>{/* col */}
-            <div className="col-auto d-flex flex-column gap-2 justify-content-end ps-3 border-start ms-2">
+            <div className="col-auto d-flex flex-column gap-2 justify-content-center ps-3 border-start ms-2">
               <button className="btn btn-sm btn-danger fw-bold">CALCULO ALQUILER</button>
               <button className="btn btn-sm btn-danger fw-bold">CALCULO MANTENIMIENTO</button>
             </div>
-          </div>{/* row */}
+          </div>
         </div>
 
       </div>
