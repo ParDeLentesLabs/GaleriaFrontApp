@@ -21,6 +21,7 @@ import Tiendas from './pages/Mantenimiento/Tiendas/Tiendas';
 import ClientesIndex from './pages/Clientes';
 import Inquilinos from './pages/Clientes/Inquilinos/Inquilinos';
 import Asignaciones from './pages/Clientes/Asignaciones/Asignaciones';
+import CobranzaPage from './pages/Cobranza/CobranzaPage';
 import { RequireSelectedGaleria, RequireToken } from './components/RouteGuards';
 
 function App() {
@@ -42,6 +43,7 @@ function App() {
             <Route path="/mantenimiento" element={<Mantenimiento />} />
             <Route path="/mantenimiento/padron-tiendas" element={<PadronTiendas />} />
             <Route path="/mantenimiento/padron-tiendas/ver-padron" element={<VerPadron />} />
+            <Route path="/mantenimiento/padron-tiendas/ver-padron/cobranza" element={<CobranzaPage />} />
             <Route path="/mantenimiento/pisos" element={<Pisos />} />
             <Route path="/accesos" element={<Accesos />} />
             <Route path="/comprobantes" element={<Comprobantes />} />

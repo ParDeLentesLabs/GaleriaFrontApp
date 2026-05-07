@@ -4,6 +4,13 @@
   min-height: 36.06px !important;
   font-size: 0.82rem !important;
 }
+.cobranza-modal-custom .table input:not([type="checkbox"]):not([type="radio"]),
+.cobranza-modal-custom .table select {
+  font-size: 0.72rem !important;
+  padding-left: 0.2rem !important;
+  padding-right: 0.2rem !important;
+  text-align: center !important;
+}
 .cobranza-modal-custom .form-label, 
 .cobranza-modal-custom .small,
 .cobranza-modal-custom label,
@@ -37,4 +44,9 @@
 }
 .cobranza-modal-custom .react-datepicker-wrapper {
    width: 100%;
+}
+
+.cobranza-modal-custom input.form-control:not(.border-primary):not(.border-danger),
+.cobranza-modal-custom select.form-select:not(.border-primary):not(.border-danger) {
+  border-color: #343a40 !important;
 }

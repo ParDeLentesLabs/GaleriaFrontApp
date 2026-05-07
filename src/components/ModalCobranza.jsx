@@ -21,11 +21,7 @@ function ModalCobranza({ show, onClose, tiendaData }) {
       <div className="modal-dialog modal-dialog-centered modal-xl" style={{ maxWidth: '1100px' }}>
         <div className="modal-content" style={{ display: 'flex', flexDirection: 'column', maxHeight: '90vh' }}>
 
-          {/* Header */}
-          <div className="modal-header text-white" style={{ backgroundColor: '#0d6efd', flexShrink: 0 }}>
-            <h5 className="modal-title fw-bold">COBRANZA</h5>
-            <button type="button" className="btn-close btn-close-white" onClick={onClose}></button>
-          </div>
+
 
           {/* Body */}
           <div className="modal-body" style={{ backgroundColor: '#f5f5f5', overflowY: 'auto', flex: 1 }}>
