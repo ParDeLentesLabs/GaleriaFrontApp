@@ -5,7 +5,6 @@ import ModalModificarTienda from '../../../components/ModalModificarTienda';
 import GeneracionDeudasModal from '../../../components/GeneracionDeudasModal';
 import ConfirmRenovationModal from '../../../components/ConfirmRenovationModal';
 import ModalImpresionGenerico from '../../../components/shared/ModalImpresionGenerico';
-import ModalCobranza from '../../../components/ModalCobranza';
 import ModalCtaCte from '../../../components/ModalCtaCte';
 import ModalAlerta from '../../../components/ModalAlerta';
 import ModalConfirmar from '../../../components/ModalConfirmar';
@@ -29,7 +28,6 @@ function VerPadron() {
   const [showGeneracionDeudas, setShowGeneracionDeudas] = useState(false);
   const [showConfirmRenovation, setShowConfirmRenovation] = useState(false);
   const [showImprimirModal, setShowImprimirModal] = useState(false);
-  const [showCobranzaModal, setShowCobranzaModal] = useState(false);
   const [showCtaCteModal, setShowCtaCteModal] = useState(false);
   const [alertaConfig, setAlertaConfig] = useState({ show: false, mensaje: '' });
   const [confirmarEliminar, setConfirmarEliminar] = useState({ show: false, item: null });
@@ -224,9 +222,16 @@ function VerPadron() {
             setShowModal={setShowModal}
             handleRenovar={handleRenovar}
             setShowImprimirModal={setShowImprimirModal}
-            setShowCobranzaModal={setShowCobranzaModal}
             handleCtaCteClick={handleCtaCteClick}
             onVerBase={handleVerBase}
+            handleCobranzaClick={() => {
+              if (!selectedRow) {
+                setAlertaConfig({ show: true, mensaje: 'Seleccione una fila primero para ir a Cobranza.' });
+                return;
+              }
+              // This function will just pass the event, the actual navigation is in VerPadronActions
+            }}
+            selectedRow={selectedRow}
           />
           <VerPadronFilters filtros={filtros} pisoTabs={pisoTabs} totalFiltered={filteredRows.length} />
           {!selectedRow && (
@@ -241,8 +246,6 @@ function VerPadron() {
           )}
         </div>
       </div>
-
-
 
       <div className="bg-transparent border-0 position-relative" style={{ minHeight: '200px' }}>
         <div className="p-0">
@@ -337,8 +340,6 @@ function VerPadron() {
           )}
         </tbody>
       </ModalImpresionGenerico>
-
-      <ModalCobranza show={showCobranzaModal} onClose={() => setShowCobranzaModal(false)} tiendaData={selectedRow} />
 
       <ModalCtaCte show={showCtaCteModal} onClose={() => setShowCtaCteModal(false)} tiendaData={selectedRow} />
 

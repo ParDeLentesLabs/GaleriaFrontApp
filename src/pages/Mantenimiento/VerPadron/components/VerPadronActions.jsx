@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const VerPadronActions = ({ 
   setShowModal, 
@@ -6,8 +7,12 @@ const VerPadronActions = ({
   setShowImprimirModal, 
   setShowCobranzaModal, 
   handleCtaCteClick,
-  onVerBase
+  onVerBase,
+  handleCobranzaClick,
+  selectedRow
 }) => {
+  const navigate = useNavigate();
+
   return (
     <div className="row g-2 mb-3 align-items-center ver-padron-actions">
       <div className="col-12 col-md-2">
@@ -50,7 +55,10 @@ const VerPadronActions = ({
         <button 
           className="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-bold" 
           style={{ fontSize: '0.82rem', height: '40px' }} 
-          onClick={() => setShowCobranzaModal(true)}
+          onClick={() => {
+            if (handleCobranzaClick) handleCobranzaClick();
+            if (selectedRow) navigate('/mantenimiento/padron-tiendas/ver-padron/cobranza', { state: { tiendaData: selectedRow } });
+          }}
         >
           <i className="bi bi-cash-coin me-2 fs-6"></i>Cobranza
         </button>
