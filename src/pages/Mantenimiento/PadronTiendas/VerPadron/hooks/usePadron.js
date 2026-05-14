@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { mantenimientoService } from '../../../../api/services';
+import { mantenimientoService } from '../../../../../api/services';
 
 export const usePadron = () => {
   const [rows, setRows] = useState([]);
