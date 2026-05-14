@@ -1,0 +1,210 @@
+import { useContext, useEffect, useMemo, useState } from 'react';
+import { accesosService } from '../../../api/services';
+import { AuthContext } from '../../../context/AuthContext';
+import { resolveEffectiveRole } from '../../../utils/roleUtils';
+import {
+  PAGE_SIZE,
+  MODERATOR_ALLOWED_ROLE_NAMES,
+  CANONICAL_ROLE_SET,
+  INITIAL_CREATE_USER_FORM,
+  isSuperAdminUser,
+  normalizeUsuarioRoles
+} from '../utils';
+
+export const useAccesos = () => {
+  const authContext = useContext(AuthContext);
+  const currentRole = resolveEffectiveRole(authContext?.user);
+
+  const [activeTab, setActiveTab] = useState('roles');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+
+  const [roles, setRoles] = useState([]);
+  const [usuarios, setUsuarios] = useState([]);
+  const [auditoria, setAuditoria] = useState([]);
+  const [rolesPage, setRolesPage] = useState(1);
+  const [usuariosPage, setUsuariosPage] = useState(1);
+  const [auditoriaPage, setAuditoriaPage] = useState(1);
+  const [selectedRoleByUser, setSelectedRoleByUser] = useState({});
+  const [filtroTexto, setFiltroTexto] = useState('');
+  const [filtroRol, setFiltroRol] = useState('');
+  const [filtroEstado, setFiltroEstado] = useState('');
+  
+  // Modals state
+  const [showGaleriasModal, setShowGaleriasModal] = useState(false);
+  const [loadingGaleriasModal, setLoadingGaleriasModal] = useState(false);
+  const [currentUsuarioGalerias, setCurrentUsuarioGalerias] = useState(null);
+  const [catalogoGalerias, setCatalogoGalerias] = useState([]);
+  const [usuarioGalerias, setUsuarioGalerias] = useState([]);
+  const [selectedEmpresaIds, setSelectedEmpresaIds] = useState([]);
+  const [empresaToAssign, setEmpresaToAssign] = useState('');
+  
+  const [showCreateUsuarioModal, setShowCreateUsuarioModal] = useState(false);
+  const [loadingCreateUsuarioModal, setLoadingCreateUsuarioModal] = useState(false);
+  const [creatingUsuario, setCreatingUsuario] = useState(false);
+  const [createUsuarioForm, setCreateUsuarioForm] = useState(INITIAL_CREATE_USER_FORM);
+  const [catalogoGaleriasCrear, setCatalogoGaleriasCrear] = useState([]);
+  
+  const [showModulosRolModal, setShowModulosRolModal] = useState(false);
+  const [loadingModulosRolModal, setLoadingModulosRolModal] = useState(false);
+  const [savingModulosRol, setSavingModulosRol] = useState(false);
+  const [currentRolModulos, setCurrentRolModulos] = useState(null);
+  const [catalogoModulos, setCatalogoModulos] = useState([]);
+  const [selectedModuloIds, setSelectedModuloIds] = useState([]);
+
+  const rolePermissions = useMemo(() => {
+    if (currentRole === 'SuperAdmin' || currentRole === 'AdminGaleria') {
+      return { manageRoles: true, manageEstado: true, manageGalerias: true, roleRestriction: 'none' };
+    }
+    if (currentRole === 'Moderador') {
+      return { manageRoles: true, manageEstado: true, manageGalerias: false, roleRestriction: 'moderador' };
+    }
+    return { manageRoles: false, manageEstado: false, manageGalerias: false, roleRestriction: 'readonly' };
+  }, [currentRole]);
+
+  const assignableRoles = useMemo(() => {
+    if (!rolePermissions.manageRoles) return [];
+    if (rolePermissions.roleRestriction === 'moderador') {
+      return roles.filter((role) => MODERATOR_ALLOWED_ROLE_NAMES.has(role.name));
+    }
+    return roles;
+  }, [roles, rolePermissions]);
+
+  const selectedCreateRole = useMemo(() => {
+    const roleId = Number(createUsuarioForm.rolId);
+    if (!roleId) return null;
+    return assignableRoles.find((role) => role.roleId === roleId) || null;
+  }, [createUsuarioForm.rolId, assignableRoles]);
+
+  const isCreateRoleSuperAdmin = Boolean(selectedCreateRole && selectedCreateRole.name === 'SuperAdmin');
+
+  const metrics = useMemo(() => {
+    const totalUsuarios = usuarios.length;
+    const activos = usuarios.filter((u) => u.estado === 'Activo').length;
+    const superAdmins = usuarios.filter((u) => isSuperAdminUser(u)).length;
+    return { totalUsuarios, activos, superAdmins };
+  }, [usuarios]);
+
+  const nombresRoles = useMemo(() => roles.map((r) => r.name).sort((a, b) => a.localeCompare(b)), [roles]);
+
+  const usuariosFiltrados = useMemo(() => {
+    const text = filtroTexto.trim().toLowerCase();
+    return usuarios.filter((u) => {
+      const email = (u.email || '').toLowerCase();
+      const nombreCompleto = `${u.nombre || ''} ${u.apellido || ''}`.trim().toLowerCase();
+      const rolesUsuario = u.roles || [];
+      const matchTexto = !text || email.includes(text) || nombreCompleto.includes(text);
+      const matchRol = !filtroRol || rolesUsuario.includes(filtroRol);
+      const matchEstado = !filtroEstado || u.estado === filtroEstado;
+      return matchTexto && matchRol && matchEstado;
+    });
+  }, [usuarios, filtroTexto, filtroRol, filtroEstado]);
+
+  const rolesTotalPages = Math.max(1, Math.ceil(roles.length / PAGE_SIZE));
+  const usuariosTotalPages = Math.max(1, Math.ceil(usuariosFiltrados.length / PAGE_SIZE));
+  const auditoriaTotalPages = Math.max(1, Math.ceil(auditoria.length / PAGE_SIZE));
+
+  const rolesPaginados = useMemo(() => roles.slice((rolesPage - 1) * PAGE_SIZE, rolesPage * PAGE_SIZE), [roles, rolesPage]);
+  const usuariosPaginados = useMemo(() => usuariosFiltrados.slice((usuariosPage - 1) * PAGE_SIZE, usuariosPage * PAGE_SIZE), [usuariosFiltrados, usuariosPage]);
+  const auditoriaPaginada = useMemo(() => auditoria.slice((auditoriaPage - 1) * PAGE_SIZE, auditoriaPage * PAGE_SIZE), [auditoria, auditoriaPage]);
+
+  useEffect(() => setRolesPage((prev) => Math.min(prev, rolesTotalPages)), [rolesTotalPages]);
+  useEffect(() => setUsuariosPage((prev) => Math.min(prev, usuariosTotalPages)), [usuariosTotalPages]);
+  useEffect(() => setAuditoriaPage((prev) => Math.min(prev, auditoriaTotalPages)), [auditoriaTotalPages]);
+
+  const clearAlerts = () => { setError(''); setSuccessMessage(''); };
+  const showError = (message) => { setSuccessMessage(''); setError(message); };
+  const showSuccess = (message) => { setError(''); setSuccessMessage(message); };
+
+  const canAssignRoleToUser = (usuario) => {
+    if (!rolePermissions.manageRoles) return false;
+    if (rolePermissions.roleRestriction === 'moderador') return !isSuperAdminUser(usuario) && !usuario?.isProtectedSystemUser;
+    return true;
+  };
+
+  const canRevocarRoleToUser = (usuario, roleName) => {
+    if (!canAssignRoleToUser(usuario)) return false;
+    if (rolePermissions.roleRestriction === 'moderador' && !MODERATOR_ALLOWED_ROLE_NAMES.has(roleName)) return false;
+    return true;
+  };
+
+  const canToggleEstadoUsuario = (usuario) => {
+    if (!rolePermissions.manageEstado) return false;
+    if (rolePermissions.roleRestriction === 'moderador') return !isSuperAdminUser(usuario) && !usuario?.isProtectedSystemUser;
+    return !usuario?.isProtectedSystemUser;
+  };
+
+  const canManageGaleriasUsuario = (usuario) => {
+    if (!rolePermissions.manageGalerias) return false;
+    if (!usuario) return false;
+    return !isSuperAdminUser(usuario);
+  };
+
+  const canManageRoleModules = currentRole === 'SuperAdmin' || currentRole === 'AdminGaleria';
+
+  const loadData = async () => {
+    try {
+      clearAlerts();
+      setLoading(true);
+      const [rolesData, usuariosData, auditoriaData] = await Promise.all([
+        accesosService.getRoles(),
+        accesosService.getUsuarios(),
+        accesosService.getAuditoria({ take: 100 }),
+      ]);
+      const rolesCanonicos = rolesData.filter((role) => CANONICAL_ROLE_SET.has(role.name));
+      const usuariosNormalizados = usuariosData.map((usuario) => ({
+        ...usuario,
+        roles: normalizeUsuarioRoles(usuario.roles),
+      }));
+      setRoles(rolesCanonicos);
+      setUsuarios(usuariosNormalizados);
+      setAuditoria(auditoriaData);
+      const nextSelection = {};
+      usuariosNormalizados.forEach((usuario) => {
+        const currentRoleName = usuario.roles?.[0];
+        const match = rolesCanonicos.find((r) => r.name === currentRoleName);
+        nextSelection[usuario.usuarioId] = match?.roleId || '';
+      });
+      setSelectedRoleByUser(nextSelection);
+    } catch (e) {
+      showError(e?.message || 'No se pudo cargar el módulo de accesos');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { loadData(); }, []);
+
+  const refreshAuditoria = async () => {
+    try {
+      const auditoriaData = await accesosService.getAuditoria({ take: 100 });
+      setAuditoria(auditoriaData);
+      setAuditoriaPage(1);
+    } catch (e) {
+      showError(e?.message || 'No se pudo refrescar auditoría');
+    }
+  };
+
+  return {
+    activeTab, setActiveTab, loading, error, successMessage, setError, setSuccessMessage,
+    roles, usuarios, auditoria, rolesPage, setRolesPage, usuariosPage, setUsuariosPage,
+    auditoriaPage, setAuditoriaPage, selectedRoleByUser, setSelectedRoleByUser,
+    filtroTexto, setFiltroTexto, filtroRol, setFiltroRol, filtroEstado, setFiltroEstado,
+    showGaleriasModal, setShowGaleriasModal, loadingGaleriasModal, setLoadingGaleriasModal,
+    currentUsuarioGalerias, setCurrentUsuarioGalerias, catalogoGalerias, setCatalogoGalerias,
+    usuarioGalerias, setUsuarioGalerias, selectedEmpresaIds, setSelectedEmpresaIds,
+    empresaToAssign, setEmpresaToAssign, showCreateUsuarioModal, setShowCreateUsuarioModal,
+    loadingCreateUsuarioModal, setLoadingCreateUsuarioModal, creatingUsuario, setCreatingUsuario,
+    createUsuarioForm, setCreateUsuarioForm, catalogoGaleriasCrear, setCatalogoGaleriasCrear,
+    showModulosRolModal, setShowModulosRolModal, loadingModulosRolModal, setLoadingModulosRolModal,
+    savingModulosRol, setSavingModulosRol, currentRolModulos, setCurrentRolModulos,
+    catalogoModulos, setCatalogoModulos, selectedModuloIds, setSelectedModuloIds,
+    rolePermissions, assignableRoles, selectedCreateRole, isCreateRoleSuperAdmin,
+    metrics, nombresRoles, usuariosFiltrados, rolesTotalPages, usuariosTotalPages,
+    auditoriaTotalPages, rolesPaginados, usuariosPaginados, auditoriaPaginada,
+    clearAlerts, showError, showSuccess, canAssignRoleToUser, canRevocarRoleToUser,
+    canToggleEstadoUsuario, canManageGaleriasUsuario, canManageRoleModules,
+    loadData, refreshAuditoria, accesosService
+  };
+};

@@ -1,33 +1,10 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
+import { useEliminarRecibos } from './hooks/useEliminarRecibos';
+import EliminarRecibosForm from './components/EliminarRecibosForm';
 
 function EliminarRecibos() {
-  const navigate = useNavigate();
-  const [reciboInicial, setReciboInicial] = useState('');
-  const [reciboFinal, setReciboFinal] = useState('');
-
-  const handleAceptar = () => {
-    const inicio = Number(reciboInicial);
-    const fin = Number(reciboFinal);
-
-    if (!reciboInicial || !reciboFinal) {
-      alert('Debe ingresar ambos rangos de recibo.');
-      return;
-    }
-
-    if (Number.isNaN(inicio) || Number.isNaN(fin)) {
-      alert('Los números de recibo deben ser numéricos.');
-      return;
-    }
-
-    if (inicio > fin) {
-      alert('El recibo inicial no puede ser mayor que el recibo final.');
-      return;
-    }
-
-    alert(`Proceso mock: se eliminarán recibos del ${reciboInicial} al ${reciboFinal}.`);
-  };
+  const hooks = useEliminarRecibos();
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -47,37 +24,14 @@ function EliminarRecibos() {
             </div>
           </div>
 
-          <div className="row g-3 mb-4">
-            <div className="col-md-4">
-              <label className="form-label">N° Recibo Inicial</label>
-              <input
-                type="text"
-                className="form-control"
-                value={reciboInicial}
-                onChange={(e) => setReciboInicial(e.target.value)}
-                placeholder="Ej: 1000"
-              />
-            </div>
-            <div className="col-md-4">
-              <label className="form-label">N° Recibo Final</label>
-              <input
-                type="text"
-                className="form-control"
-                value={reciboFinal}
-                onChange={(e) => setReciboFinal(e.target.value)}
-                placeholder="Ej: 1200"
-              />
-            </div>
-          </div>
-
-          <div className="d-flex flex-wrap gap-2">
-            <button className="btn btn-primary px-4" onClick={handleAceptar}>
-              <i className="bi bi-check2-circle me-1" /> Aceptar
-            </button>
-            <button className="btn btn-outline-dark px-4" onClick={() => navigate('/mantenimiento')}>
-              <i className="bi bi-box-arrow-left me-1" /> Salir
-            </button>
-          </div>
+          <EliminarRecibosForm
+            reciboInicial={hooks.reciboInicial}
+            setReciboInicial={hooks.setReciboInicial}
+            reciboFinal={hooks.reciboFinal}
+            setReciboFinal={hooks.setReciboFinal}
+            handleAceptar={hooks.handleAceptar}
+            handleSalir={hooks.handleSalir}
+          />
         </div>
       </div>
     </div>

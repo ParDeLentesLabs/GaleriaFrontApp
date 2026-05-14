@@ -1,0 +1,41 @@
+.cobranzas-module input.form-control,
+.cobranzas-module select.form-select,
+.cobranzas-module .input-group-text,
+.cobranzas-module button.btn {
+    height: 40px;
+    display: flex;
+    align-items: center;
+}
+
+.cobranzas-module button.btn {
+    justify-content: center;
+}
+
+.cobranzas-module input.form-control {
+    display: block; /* inputs don't work well as flex containers */
+}
+
+.cobranzas-module input.form-control,
+.cobranzas-module .input-group-text {
+    border-color: #000;
+    color: #000;
+}
+
+.cobranzas-module select.form-select {
+    border-color: #000;
+    color: #000;
+}
+
+/* Para mantener las tablas compactas, revertimos los inputs de la tabla a un tamaño normal si es necesario,
+   o los dejamos de 40px. El usuario dijo "los inputs y botones deben ser de 40",
+   esto aplica a todo el modulo */
+.cobranzas-module table input.form-control,
+.cobranzas-module table select.form-select,
+.cobranzas-module table button.btn {
+    height: 40px !important;
+}
+
+/* Alineacion vertical del texto del input group */
+.cobranzas-module .input-group-text {
+    justify-content: center;
+}
