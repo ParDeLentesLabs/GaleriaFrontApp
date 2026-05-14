@@ -1,10 +1,10 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
-import SelectBuilding from './pages/SelectBuilding';
+import SeleccionGaleria from './pages/SeleccionGaleria';
 import Home from './pages/Home';
 import Mantenimiento from './pages/Mantenimiento';
-import PadronTiendas from './pages/Mantenimiento/PadronTiendas/PadronTiendas';
-import VerPadron from './pages/Mantenimiento/VerPadron/VerPadron';
+import PadronTiendas from './pages/Mantenimiento/PadronTiendas';
+import VerPadron from './pages/Mantenimiento/PadronTiendas/VerPadron/VerPadron';
 import Pisos from './pages/Mantenimiento/Pisos/Pisos';
 import Accesos from './pages/Accesos';
 import Comprobantes from './pages/Comprobantes';
@@ -33,7 +33,7 @@ function App() {
         
         {/* Seleccionar galería */}
         <Route element={<RequireToken />}>
-          <Route path="/seleccion-galeria" element={<SelectBuilding />} />
+          <Route path="/seleccion-galeria" element={<SeleccionGaleria />} />
         </Route>
 
         {/* Layout con sidebar para TODOS los módulos incluyendo Home */}

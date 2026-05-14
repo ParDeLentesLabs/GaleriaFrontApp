@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import Breadcrumb from '../../../components/Breadcrumb';
-import ModalAgregarTienda from '../../../components/ModalAgregarTienda';
-import ModalModificarTienda from '../../../components/ModalModificarTienda';
-import GeneracionDeudasModal from '../../../components/GeneracionDeudasModal';
-import ConfirmRenovationModal from '../../../components/ConfirmRenovationModal';
-import ModalImpresionGenerico from '../../../components/shared/ModalImpresionGenerico';
-import ModalCtaCte from '../../../components/ModalCtaCte';
-import ModalAlerta from '../../../components/ModalAlerta';
-import ModalConfirmar from '../../../components/ModalConfirmar';
-import { mantenimientoService } from '../../../api/services';
-import Spinner from '../../../components/Spinner';
+import Breadcrumb from '../../../../components/Breadcrumb';
+import ModalAgregarTienda from '../../../../components/ModalAgregarTienda';
+import ModalModificarTienda from '../../../../components/ModalModificarTienda';
+import GeneracionDeudasModal from '../../../../components/GeneracionDeudasModal';
+import ConfirmRenovationModal from '../../../../components/ConfirmRenovationModal';
+import ModalImpresionGenerico from '../../../../components/shared/ModalImpresionGenerico';
+import ModalCtaCte from '../../../../components/ModalCtaCte';
+import ModalAlerta from '../../../../components/ModalAlerta';
+import ModalConfirmar from '../../../../components/ModalConfirmar';
+import { mantenimientoService } from '../../../../api/services';
+import Spinner from '../../../../components/Spinner';
 
 import { usePadron } from './hooks/usePadron';
 import VerPadronActions from './components/VerPadronActions';
@@ -17,7 +17,7 @@ import VerPadronFilters from './components/VerPadronFilters';
 import VerPadronTable from './components/VerPadronTable';
 import VerPadronPaginacion from './components/VerPadronPaginacion';
 
-import '../../../styles/pages/VerPadron.css';
+import '../../../../styles/pages/VerPadron.css';
 
 function VerPadron() {
   const { rows, filteredRows, isLoading, loadError, filtros, reload } = usePadron();
