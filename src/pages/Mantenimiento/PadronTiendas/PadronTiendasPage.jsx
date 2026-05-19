@@ -1,6 +1,6 @@
 import React from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
-import ModalMemo from '../../../components/ModalMemo';
+import ModalMemo from './components/ModalMemo';
 import Spinner from '../../../components/Spinner';
 import '../../../styles/pages/PadronTiendas.css';
 

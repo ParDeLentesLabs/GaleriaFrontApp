@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import './ModalCobranza.css'; // Reuse existing styles for consistency
-import { deudasService } from '../api/services';
+import { deudasService } from '../../../../../api/services';
 
 function GeneracionDeudasModal({ show, onClose, tiendaData }) {
   const [lineas, setLineas] = useState([]);

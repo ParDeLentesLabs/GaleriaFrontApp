@@ -1,4 +1,4 @@
-import '../styles/components/ConfirmRenovationModal.css';
+import '../../../../../styles/components/ConfirmRenovationModal.css';
 
 function ConfirmRenovationModal({ show, onConfirm, onCancel }) {
   if (!show) return null;
