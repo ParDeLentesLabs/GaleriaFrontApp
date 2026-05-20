@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { mantenimientoService } from '../api/services';
+import { mantenimientoService } from '../../../../api/services';
 
 function ModalMemo({ show, onClose }) {
   const [fecha, setFecha] = useState('');

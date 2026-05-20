@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import Breadcrumb from '../../../../components/Breadcrumb';
-import ModalAgregarTienda from '../../../../components/ModalAgregarTienda';
-import ModalModificarTienda from '../../../../components/ModalModificarTienda';
-import GeneracionDeudasModal from '../../../../components/GeneracionDeudasModal';
-import ConfirmRenovationModal from '../../../../components/ConfirmRenovationModal';
+import ModalAgregarTienda from './components/ModalAgregarTienda';
+import ModalModificarTienda from './components/ModalModificarTienda';
+import GeneracionDeudasModal from './components/GeneracionDeudasModal';
+import ConfirmRenovationModal from './components/ConfirmRenovationModal';
 import ModalImpresionGenerico from '../../../../components/shared/ModalImpresionGenerico';
-import ModalCtaCte from '../../../../components/ModalCtaCte';
+import ModalCtaCte from './components/ModalCtaCte';
 import ModalAlerta from '../../../../components/ModalAlerta';
 import ModalConfirmar from '../../../../components/ModalConfirmar';
 import { mantenimientoService } from '../../../../api/services';

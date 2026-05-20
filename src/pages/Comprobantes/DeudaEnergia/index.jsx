@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { grillaLecturasMock } from '../../../data/comprobantesSubmodulosMock';
-import ModalGenerarDeudaEnergia from '../../../components/ModalGenerarDeudaEnergia';
-import ModalLecturaMedidores from '../../../components/ModalLecturaMedidores';
+import ModalGenerarDeudaEnergia from './components/ModalGenerarDeudaEnergia';
+import ModalLecturaMedidores from './components/ModalLecturaMedidores';
 import ModalImpresionGenerico from '../../../components/shared/ModalImpresionGenerico';
 
 export default function DeudaEnergiaView({ onBack }) {

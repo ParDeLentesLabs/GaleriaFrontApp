@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { grillaGastosMantenimientoMock } from '../../../data/comprobantesSubmodulosMock';
-import ModalGenerarDeudaMantenimiento from '../../../components/ModalGenerarDeudaMantenimiento';
+import ModalGenerarDeudaMantenimiento from './components/ModalGenerarDeudaMantenimiento';
 
 export default function GastosMantenimientoView() {
   const [gastos, setGastos] = useState(grillaGastosMantenimientoMock.map(g => ({ ...g, marca: '' })));

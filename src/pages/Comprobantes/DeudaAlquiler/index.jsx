@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { deudaAlquilerCabeceraMock, deudaAlquilerLineasMock } from '../../../data/comprobantesSubmodulosMock';
 import { formatNumber } from '../shared';
-import ModalAgregarLineaDeuda from '../../../components/ModalAgregarLineaDeuda';
+import ModalAgregarLineaDeuda from './components/ModalAgregarLineaDeuda';
 import '../Gastos/Gastos.css';
 
 function DeudaAlquilerView({ onBack }) {
