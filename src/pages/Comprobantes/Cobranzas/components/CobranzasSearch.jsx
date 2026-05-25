@@ -4,17 +4,19 @@ function CobranzasSearch({
   recibo, setRecibo,
   fecha,
   tienda, setTienda,
+  inquilino,
   dni, setDni,
   nMeses, setNMeses,
   pagoMensual, setPagoMensual,
-  inquilino, setInquilino,
   reg, setReg,
   piso, setPiso,
   fInicio, setFInicio,
   fFinal, setFFinal,
   buscando,
   handleReciboKeyDown,
-  handleTiendaKeyDown
+  handleTiendaKeyDown,
+  onOpenTiendaModal,
+  onOpenDniModal,
 }) {
   return (
     <div className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
@@ -33,19 +35,54 @@ function CobranzasSearch({
         </div>
         <div className="col-md-2">
           <label className="form-label fw-semibold small">Tienda:</label>
-          <input type="text" className="form-control form-control-sm border-primary fw-bold text-primary bg-white" value={tienda} onChange={e => setTienda(e.target.value)} onKeyDown={handleTiendaKeyDown} disabled={buscando} title="Enter para buscar" />
+          <div className="input-group input-group-sm">
+            <input
+              type="text"
+              className={`form-control fw-bold bg-white ${inquilino ? 'border-success text-success' : 'border-primary text-primary'}`}
+              value={tienda}
+              onChange={e => setTienda(e.target.value)}
+              onKeyDown={handleTiendaKeyDown}
+              disabled={buscando}
+              title="Escribe el código y pulsa Enter, o haz clic en 🔍 para buscar"
+            />
+            <button
+              type="button"
+              className="btn btn-outline-primary"
+              onClick={onOpenTiendaModal}
+              disabled={buscando}
+              title="Seleccionar tienda"
+            >
+              <i className="bi bi-search"></i>
+            </button>
+          </div>
         </div>
         <div className="col-md-2">
           <label className="form-label fw-semibold small">D.N.I.:</label>
-          <input type="text" className="form-control form-control-sm border-primary fw-bold text-primary bg-white" value={dni} onChange={e => setDni(e.target.value)} />
+          <div className="input-group input-group-sm">
+            <input
+              type="text"
+              className="form-control border-primary fw-bold text-primary bg-white"
+              value={dni}
+              onChange={e => setDni(e.target.value)}
+            />
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={onOpenDniModal}
+              disabled={buscando}
+              title="Buscar DNI/RUC"
+            >
+              <i className="bi bi-person-badge"></i>
+            </button>
+          </div>
         </div>
         <div className="col-md-1">
-          <label className="form-label fw-semibold small">Extra 1:</label>
-          <input type="text" className="form-control form-control-sm text-end" value={nMeses} onChange={e => setNMeses(e.target.value)} onFocus={(e) => e.target.select()} placeholder="Meses" />
+          <label className="form-label fw-semibold small">N° Meses:</label>
+          <input type="text" className="form-control form-control-sm text-end" value={nMeses} onChange={e => setNMeses(e.target.value)} onFocus={(e) => e.target.select()} placeholder="0" />
         </div>
         <div className="col-md-1">
-          <label className="form-label fw-semibold small">Extra 2:</label>
-          <input type="text" className="form-control form-control-sm text-end" value={pagoMensual} onChange={e => setPagoMensual(e.target.value)} onFocus={(e) => e.target.select()} placeholder="Pago/mes" />
+          <label className="form-label fw-semibold small">Pago/Mes:</label>
+          <input type="text" className="form-control form-control-sm text-end" value={pagoMensual} onChange={e => setPagoMensual(e.target.value)} onFocus={(e) => e.target.select()} placeholder="0.00" />
         </div>
         <div className="col-md-2">
           <label className="form-label d-none d-md-block">&nbsp;</label>

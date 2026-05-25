@@ -5,6 +5,9 @@ import CobranzasPagos from './components/CobranzasPagos';
 import CobranzasRatios from './components/CobranzasRatios';
 import ModalCobranzasDetalle from './components/Modals/ModalCobranzasDetalle';
 import ModalCobranzasDeudas from './components/Modals/ModalCobranzasDeudas';
+import ModalCobranzasSobre from './components/Modals/ModalCobranzasSobre';
+import ModalSeleccionTienda from './components/Modals/ModalSeleccionTienda';
+import ModalSeleccionDNI from './components/Modals/ModalSeleccionDNI';
 import './Cobranzas.css';
 
 function CobranzasPage({ onBack, tiendaData }) {
@@ -25,10 +28,32 @@ function CobranzasPage({ onBack, tiendaData }) {
         <button type="button" className="btn btn-outline-secondary px-4 fw-semibold border-2" onClick={hooks.handleNuevo}>
           <i className="bi bi-file-earmark me-2"></i>NUEVO
         </button>
-        <button type="button" className="btn btn-primary px-5 fw-bold shadow-sm" style={{ backgroundColor: '#0d6efd' }} onClick={() => alert('Opción Grabar/Imprimir seleccionada')}>
-          <i className="bi bi-save me-2"></i>GRABAR / IMPRIMIR
+        <button
+          type="button"
+          className="btn btn-primary px-5 fw-bold shadow-sm"
+          style={{ backgroundColor: '#0d6efd' }}
+          onClick={hooks.handleGrabarFooter}
+          disabled={hooks.grabando}
+        >
+          {hooks.grabando
+            ? <><span className="spinner-border spinner-border-sm me-2" role="status" />Grabando...</>
+            : <><i className="bi bi-save me-2" />GRABAR / IMPRIMIR</>
+          }
         </button>
       </div>
+
+      <ModalSeleccionTienda
+        open={hooks.tiendaModalOpen}
+        onClose={() => hooks.setTiendaModalOpen(false)}
+        onSelect={hooks.handleSelectTiendaFromModal}
+      />
+
+      <ModalSeleccionDNI
+        open={hooks.dniModalOpen}
+        onClose={() => hooks.setDniModalOpen(false)}
+        onSelect={hooks.handleSelectDniFromModal}
+        tienda={hooks.tienda}
+      />
 
       <ModalCobranzasDetalle 
         detalleModal={hooks.detalleModal}
@@ -37,6 +62,8 @@ function CobranzasPage({ onBack, tiendaData }) {
         inquilino={hooks.inquilino}
         reg={hooks.reg}
         rows={hooks.rows}
+        movimientos={hooks.movimientos}
+        cargandoMovimientos={hooks.cargandoMovimientos}
       />
       
       <ModalCobranzasDeudas 
@@ -44,7 +71,111 @@ function CobranzasPage({ onBack, tiendaData }) {
         setDeudasModal={hooks.setDeudasModal}
         tienda={hooks.tienda}
         inquilino={hooks.inquilino}
+        dni={hooks.dni}
+        rows={hooks.rows}
+        movimientos={hooks.movimientos}
+        cargandoMovimientos={hooks.cargandoMovimientos}
       />
+
+      <ModalCobranzasSobre
+        sobreModal={hooks.sobreModal}
+        setSobreModal={hooks.setSobreModal}
+        tienda={hooks.tienda}
+        inquilino={hooks.inquilino}
+        reg={hooks.reg}
+        piso={hooks.piso}
+        sobreData={hooks.sobreData}
+        cargandoSobre={hooks.cargandoSobre}
+      />
+
+      {/* Toast notification */}
+      {hooks.toast.show && (
+        <div className="position-fixed bottom-0 end-0 p-3" style={{ zIndex: 1100 }}>
+          <div
+            className={`toast show align-items-center text-white border-0 rounded-3 shadow-lg ${
+              hooks.toast.type === 'success' ? 'bg-success' : 'bg-danger'
+            }`}
+            style={{ minWidth: '320px' }}
+          >
+            <div className="d-flex">
+              <div className="toast-body fw-semibold d-flex align-items-center gap-2">
+                <i className={`bi fs-5 ${
+                  hooks.toast.type === 'success' ? 'bi-check-circle-fill' : 'bi-x-circle-fill'
+                }`} />
+                <span>
+                  {hooks.toast.message}
+                  {hooks.toast.recibo && (
+                    <span className="ms-2 badge bg-white text-success fw-bold">Recibo: {hooks.toast.recibo}</span>
+                  )}
+                </span>
+              </div>
+              <button type="button" className="btn-close btn-close-white me-2 m-auto" onClick={hooks.hideToast} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de confirmación */}
+      {hooks.confirmarModal.show && (
+        <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.45)', zIndex: 1050 }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content shadow-lg border-0 rounded-3">
+              <div className="modal-header bg-primary text-white rounded-top-3">
+                <h5 className="modal-title">
+                  <i className="bi bi-shield-check me-2" />
+                  Confirmar Pago
+                </h5>
+                <button type="button" className="btn-close btn-close-white" onClick={() => hooks.setConfirmarModal({ show: false, tipo: null })} />
+              </div>
+              <div className="modal-body py-4">
+                <p className="mb-3 text-secondary small">¿Confirma el registro del siguiente pago?</p>
+                <div className="bg-light rounded-3 p-3 border">
+                  <div className="row g-2 small mb-2">
+                    <div className="col-6"><span className="text-muted">Tienda:</span> <strong>{hooks.tienda}</strong></div>
+                    <div className="col-6"><span className="text-muted">Reg:</span> <strong>{hooks.reg}</strong></div>
+                    <div className="col-12"><span className="text-muted">Inquilino:</span> <strong>{hooks.inquilino}</strong></div>
+                  </div>
+                  <hr className="my-2" />
+                  <div className="d-flex justify-content-between align-items-center">
+                    <span className={`badge ${
+                      hooks.confirmarModal.tipo === 'alquiler' ? 'bg-primary' : 'bg-info text-dark'
+                    } px-3 py-2`}>
+                      {hooks.confirmarModal.tipo === 'alquiler' ? 'ALQUILERES' : 'MANTENIMIENTO'}
+                    </span>
+                    <strong className="text-success fs-5">
+                      {hooks.confirmarModal.tipo === 'alquiler'
+                        ? `${parseFloat(hooks.rows[0]?.pagos ?? 0).toFixed(2)} ${hooks.rows[0]?.moneda ?? ''}`
+                        : `${parseFloat(hooks.rows[1]?.pagos ?? 0).toFixed(2)} SOLES`
+                      }
+                    </strong>
+                  </div>
+                </div>
+              </div>
+              <div className="modal-footer border-0">
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary px-4"
+                  onClick={() => hooks.setConfirmarModal({ show: false, tipo: null })}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary fw-bold px-5"
+                  onClick={() => {
+                    const tipo = hooks.confirmarModal.tipo;
+                    hooks.setConfirmarModal({ show: false, tipo: null });
+                    if (tipo === 'alquiler') hooks.handleGrabarAlquileres();
+                    else hooks.handleGrabarMantenimiento();
+                  }}
+                >
+                  <i className="bi bi-check-circle-fill me-2" />Confirmar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

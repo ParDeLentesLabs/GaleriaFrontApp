@@ -4,11 +4,15 @@ function CobranzasRatios({
   r1, setR1,
   r2, setR2,
   r3, setR3,
+  reg,
+  buscando,
+  handleBuscarPorReg,
   reimprimir, setReimprimir,
   chkAnulados, setChkAnulados,
   chkTodasDeudas, setChkTodasDeudas,
   chkResumenCancelados, setChkResumenCancelados,
-  setDeudasModal
+  setDeudasModal,
+  setSobreModal,
 }) {
   const handleNumericKeyDown = (e) => {
     if (!/^[0-9.]$/.test(e.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter'].includes(e.key)) {
@@ -55,7 +59,18 @@ function CobranzasRatios({
                   <span className="input-group-text bg-danger bg-opacity-10 text-danger fw-bold border-danger">$</span>
                   <input type="text" className="form-control border-danger text-end fw-bold text-danger" value={r3} onChange={e => setR3(e.target.value)} onFocus={(e) => e.target.select()} onKeyDown={handleNumericKeyDown} />
                 </div>
-                <button className="btn btn-outline-danger btn-sm" style={{ padding: '0 8px' }}><i className="bi bi-three-dots"></i></button>
+                <button
+                    className="btn btn-outline-danger btn-sm"
+                    style={{ padding: '0 8px' }}
+                    onClick={handleBuscarPorReg}
+                    disabled={buscando || !reg}
+                    title={`Buscar tienda por REG ${reg || ''}`}
+                  >
+                    {buscando
+                      ? <span className="spinner-border spinner-border-sm" role="status" />
+                      : <i className="bi bi-three-dots"></i>
+                    }
+                  </button>
               </div>
             </div>
           </div>
@@ -97,7 +112,7 @@ function CobranzasRatios({
                 <button className="btn btn-outline-danger btn-sm text-start justify-content-start w-100 fw-semibold" onClick={() => setDeudasModal('mantenimiento')}>
                   <i className="bi bi-file-earmark-person me-2"></i>Ver Deudas (Mante...)
                 </button>
-                <button className="btn btn-danger btn-sm text-start w-100 justify-content-start fw-bold" onClick={() => setDeudasModal('sobre')}>
+                <button className="btn btn-danger btn-sm text-start w-100 justify-content-start fw-bold" onClick={() => setSobreModal(true)}>
                   <i className="bi bi-envelope-paper me-2"></i>IMPRESIÓN DE SOBRE
                 </button>
               </div>

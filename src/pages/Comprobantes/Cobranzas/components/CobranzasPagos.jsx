@@ -8,7 +8,9 @@ function CobranzasPagos({
   chkAceptar, setChkAceptar,
   handleGrabarAlquileres,
   handleGrabarMantenimiento,
-  setDetalleModal
+  setDetalleModal,
+  grabando,
+  pedirConfirmacion,
 }) {
   const pagosAlqRef = useRef(null);
 
@@ -77,9 +79,9 @@ function CobranzasPagos({
               <td className="fw-bold text-primary text-center">Alquileres</td>
               <td><input type="text" className="form-control form-control-sm text-end" value={rows[0].total} onChange={e => updateRow(0, 'total', e.target.value)} onFocus={(e) => e.target.select()} onKeyDown={handleNumericKeyDown} /></td>
               <td><input type="text" className="form-control form-control-sm text-end" value={rows[0].aCta} onChange={e => updateRow(0, 'aCta', e.target.value)} onFocus={(e) => e.target.select()} onKeyDown={handleNumericKeyDown} /></td>
-              <td><input type="text" className="form-control form-control-sm text-end text-primary fw-bold" value={rows[0].saldo} onChange={e => updateRow(0, 'saldo', e.target.value)} onFocus={(e) => e.target.select()} onKeyDown={handleNumericKeyDown} /></td>
+              <td><input type="text" className={`form-control form-control-sm text-end fw-bold ${parseFloat(rows[0].saldo) > 0 ? 'border-warning text-danger bg-warning bg-opacity-10' : 'text-primary'}`} value={rows[0].saldo} onChange={e => updateRow(0, 'saldo', e.target.value)} onFocus={(e) => e.target.select()} onKeyDown={handleNumericKeyDown} /></td>
               <td className="text-center"><button className="btn btn-link btn-sm text-decoration-none py-0" onClick={() => setDetalleModal('alquileres')}>Ver Detalle</button></td>
-              <td><input type="text" ref={pagosAlqRef} className="form-control form-control-sm text-end" value={rows[0].pagos} onChange={e => updateRow(0, 'pagos', e.target.value)} onKeyDown={handlePagosAlqKeyDown} onFocus={(e) => e.target.select()} /></td>
+              <td><input type="text" ref={pagosAlqRef} className={`form-control form-control-sm text-end fw-bold ${parseFloat(rows[0].pagos) > 0 ? 'border-success text-success' : ''}`} value={rows[0].pagos} onChange={e => updateRow(0, 'pagos', e.target.value)} onKeyDown={handlePagosAlqKeyDown} onFocus={(e) => e.target.select()} /></td>
               <td>
                 <select className="form-select form-select-sm" value={rows[0].moneda} onChange={e => updateRow(0, 'moneda', e.target.value)}>
                   <option value="DOLARES">DOLARES</option>
@@ -88,7 +90,18 @@ function CobranzasPagos({
               </td>
               <td><input type="text" className="form-control form-control-sm text-end" value={rows[0].tipoCambio} onChange={e => updateRow(0, 'tipoCambio', e.target.value)} onKeyDown={handleTCambioKeyDown} onFocus={(e) => e.target.select()} /></td>
               <td><input type="text" className="form-control form-control-sm text-end" value={rows[0].soles} onChange={e => updateRow(0, 'soles', e.target.value)} onKeyDown={handleSolesKeyDown} onFocus={(e) => e.target.select()} /></td>
-              <td className="text-center"><button className="btn btn-outline-danger btn-sm py-0 rounded-pill px-3" onClick={handleGrabarAlquileres}>Grabar</button></td>
+              <td className="text-center">
+                <button
+                  className="btn btn-outline-danger btn-sm py-0 rounded-pill px-3"
+                  onClick={() => pedirConfirmacion('alquiler')}
+                  disabled={grabando}
+                >
+                  {grabando
+                    ? <span className="spinner-border spinner-border-sm" role="status" />
+                    : 'Grabar'
+                  }
+                </button>
+              </td>
               <td className="text-center"><button className="btn btn-outline-secondary btn-sm py-0 rounded-pill px-3" onClick={() => setDetalleModal('grafico')}>Ver Gráfico</button></td>
             </tr>
             <tr>
@@ -105,7 +118,18 @@ function CobranzasPagos({
                   <input type="text" className="form-control form-control-sm text-end" style={{ width: '60px' }} value={rows[1].tipoCambio} onChange={e => updateRow(1, 'tipoCambio', e.target.value)} onFocus={(e) => e.target.select()} onKeyDown={handleNumericKeyDown} />
                 </div>
               </td>
-              <td className="text-center"><button className="btn btn-outline-danger btn-sm py-0 rounded-pill px-3" onClick={handleGrabarMantenimiento}>Grabar</button></td>
+              <td className="text-center">
+                <button
+                  className="btn btn-outline-danger btn-sm py-0 rounded-pill px-3"
+                  onClick={() => pedirConfirmacion('mantenimiento')}
+                  disabled={grabando}
+                >
+                  {grabando
+                    ? <span className="spinner-border spinner-border-sm" role="status" />
+                    : 'Grabar'
+                  }
+                </button>
+              </td>
               <td></td>
             </tr>
           </tbody>

@@ -127,6 +127,17 @@ const mantenimientoService = {
     }
   },
 
+  getSituacionActualByReg: async (reg) => {
+    try {
+      const response = await mantenimientoApi.get(
+        MANTENIMIENTO_ENDPOINTS.GET_SITUACION_ACTUAL_BY_REG(reg)
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
   /**
    * Obtener la situacion actual con relacion de padrón (como FoxPro)
    * @param {Object} params - Parametros de filtrado (opcional)

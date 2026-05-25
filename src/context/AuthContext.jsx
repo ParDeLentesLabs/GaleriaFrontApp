@@ -32,7 +32,19 @@ export const AuthProvider = ({ children }) => {
         const isValid = await authService.validateToken();
         
         if (isValid) {
-          setUser(storedUser);
+          // Refrescar perfil desde el servidor para obtener menú actualizado
+          try {
+            const profileResponse = await authService.getCurrentUser();
+            if (profileResponse?.success && profileResponse?.data) {
+              const updatedUser = { ...storedUser, ...profileResponse.data };
+              setUser(updatedUser);
+              localStorage.setItem('user', JSON.stringify(updatedUser));
+            } else {
+              setUser(storedUser);
+            }
+          } catch {
+            setUser(storedUser);
+          }
           setIsAuthenticated(true);
           if (storedGaleria) {
             setSelectedGaleria(JSON.parse(storedGaleria));
