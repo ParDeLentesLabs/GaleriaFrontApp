@@ -1,57 +1,121 @@
 import React from 'react';
-import { controlCobranzaUsuariosListMock } from '../../../../data/comprobantesSubmodulosMock';
 
 export default function ControlCobranzaForm({
-  usuario, setUsuario,
-  estadoMarcado, setEstadoMarcado,
-  tipoConcepto, setTipoConcepto
+  tienda, setTienda,
+  piso, setPiso,
+  busqueda, setBusqueda,
+  grupo, setGrupo,
+  fechaDesde, setFechaDesde,
+  fechaHasta, setFechaHasta,
+  cargando,
+  buscar,
+  limpiar,
 }) {
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    buscar();
+  };
+
   return (
-    <div className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
-      <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">FILTROS DE CONTROL</h6>
+    <form onSubmit={handleSubmit} className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
+      <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">FILTROS DE BÚSQUEDA</h6>
       <div className="row g-3 align-items-end">
+
         <div className="col-md-3">
-          <label className="form-label fw-semibold small">Usuario:</label>
-          <select className="form-select" style={{ height: '40px' }} value={usuario} onChange={(e) => setUsuario(e.target.value)}>
-            <option value="Todos">Todos</option>
-            {controlCobranzaUsuariosListMock.map((u) => <option key={u} value={u}>{u}</option>)}
+          <label className="form-label fw-semibold small">Tienda:</label>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Código tienda"
+            value={tienda}
+            onChange={(e) => setTienda(e.target.value.toUpperCase())}
+            style={{ height: '38px' }}
+          />
+        </div>
+
+        <div className="col-md-2">
+          <label className="form-label fw-semibold small">Piso:</label>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Piso"
+            value={piso}
+            onChange={(e) => setPiso(e.target.value)}
+            style={{ height: '38px' }}
+          />
+        </div>
+
+        <div className="col-md-3">
+          <label className="form-label fw-semibold small">Cliente / DNI:</label>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Nombre o DNI"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            style={{ height: '38px' }}
+          />
+        </div>
+
+        <div className="col-md-2">
+          <label className="form-label fw-semibold small">Concepto:</label>
+          <select
+            className="form-select"
+            value={grupo}
+            onChange={(e) => setGrupo(e.target.value)}
+            style={{ height: '38px' }}
+          >
+            <option value="">Todos</option>
+            <option value="ALQUILER">Alquiler</option>
+            <option value="MANTENIMIENTO">Mantenimiento</option>
           </select>
         </div>
-        <div className="col-md-5">
-          <label className="form-label fw-semibold small">Estado:</label>
-          <div className="d-flex gap-3 px-2 border rounded bg-light align-items-center" style={{ height: '40px' }}>
-            <div className="form-check mb-0">
-              <input className="form-check-input" type="radio" id="est-todos" checked={estadoMarcado === 'todos'} onChange={() => setEstadoMarcado('todos')} />
-              <label className="form-check-label small" htmlFor="est-todos">Todos</label>
-            </div>
-            <div className="form-check mb-0">
-              <input className="form-check-input" type="radio" id="est-marcados" checked={estadoMarcado === 'marcados'} onChange={() => setEstadoMarcado('marcados')} />
-              <label className="form-check-label small" htmlFor="est-marcados">Marcados</label>
-            </div>
-            <div className="form-check mb-0">
-              <input className="form-check-input" type="radio" id="est-sin-marcar" checked={estadoMarcado === 'sin-marcar'} onChange={() => setEstadoMarcado('sin-marcar')} />
-              <label className="form-check-label small" htmlFor="est-sin-marcar">Sin Marcar</label>
-            </div>
-          </div>
+
+        <div className="col-md-2">
+          <label className="form-label fw-semibold small">Fecha desde:</label>
+          <input
+            type="date"
+            className="form-control"
+            value={fechaDesde}
+            onChange={(e) => setFechaDesde(e.target.value)}
+            style={{ height: '38px' }}
+          />
         </div>
-        <div className="col-md-4">
-          <label className="form-label fw-semibold small">Concepto:</label>
-          <div className="d-flex gap-3 px-2 border rounded bg-light align-items-center" style={{ height: '40px' }}>
-            <div className="form-check mb-0">
-              <input className="form-check-input" type="radio" id="tipo-todos" checked={tipoConcepto === 'todos'} onChange={() => setTipoConcepto('todos')} />
-              <label className="form-check-label small" htmlFor="tipo-todos">Todos</label>
-            </div>
-            <div className="form-check mb-0">
-              <input className="form-check-input" type="radio" id="tipo-alquiler" checked={tipoConcepto === 'alquiler'} onChange={() => setTipoConcepto('alquiler')} />
-              <label className="form-check-label small" htmlFor="tipo-alquiler">Alquiler</label>
-            </div>
-            <div className="form-check mb-0">
-              <input className="form-check-input" type="radio" id="tipo-mant" checked={tipoConcepto === 'mantenimiento'} onChange={() => setTipoConcepto('mantenimiento')} />
-              <label className="form-check-label small" htmlFor="tipo-mant">Mantenimiento</label>
-            </div>
-          </div>
+
+        <div className="col-md-2">
+          <label className="form-label fw-semibold small">Fecha hasta:</label>
+          <input
+            type="date"
+            className="form-control"
+            value={fechaHasta}
+            onChange={(e) => setFechaHasta(e.target.value)}
+            style={{ height: '38px' }}
+          />
+        </div>
+
+        <div className="col-md-3 d-flex gap-2">
+          <button
+            type="submit"
+            className="btn btn-primary fw-semibold flex-fill"
+            style={{ height: '38px' }}
+            disabled={cargando}
+          >
+            {cargando
+              ? <><span className="spinner-border spinner-border-sm me-2" />Buscando...</>
+              : <><i className="bi bi-search me-2" />Buscar</>}
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline-secondary fw-semibold"
+            style={{ height: '38px' }}
+            onClick={limpiar}
+            disabled={cargando}
+          >
+            <i className="bi bi-x-lg" />
+          </button>
         </div>
       </div>
-    </div>
+    </form>
   );
 }
+

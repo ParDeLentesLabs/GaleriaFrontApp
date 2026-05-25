@@ -34,7 +34,7 @@ const SUBMODULE_COMPONENTS = {
   'gastos': GastosView,
   'anulacion-recibos': AnulacionRecibosView,
   'recibos-mantenimiento': RecibosMantenimientoView,
-  'control-usuarios': ControlCobranzaUsuariosView,
+  'consulta-cobranzas': ControlCobranzaUsuariosView,
   'descuentos': DescuentosView,
 };
 

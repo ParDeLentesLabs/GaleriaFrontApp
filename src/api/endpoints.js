@@ -49,6 +49,7 @@ export const MANTENIMIENTO_ENDPOINTS = {
   // Situación actual
   GET_SITUACION_ACTUAL: '/api/situacion-actual',
   GET_SITUACION_ACTUAL_BY_TIENDA: (tienda) => `/api/situacion-actual/tienda/${tienda}`,
+  GET_SITUACION_ACTUAL_BY_REG: (reg) => `/api/situacion-actual/reg/${reg}`,
   GET_SITUACION_ACTUAL_PADRON: '/api/situacion-actual/padron',
   GET_MEMORANDUM_NEXT_NUMBER: '/api/memorandum/next-number',
   POST_MEMORANDUM_PREVIEW: '/api/memorandum/preview',
@@ -83,6 +84,32 @@ export const LOCALES_COMERCIALES_ENDPOINTS = {
 // Endpoints de la API de Deudas
 export const DEUDAS_ENDPOINTS = {
   GENERAR_ALQUILER: '/api/deudas/alquiler',
+};
+
+// Endpoints de Cobranzas
+export const COBRANZAS_ENDPOINTS = {
+  REGISTRAR_PAGO: '/api/cobranzas',
+  GET_MOVIMIENTOS: (tienda, grupo) =>
+    `/api/cobranzas/movimientos?tienda=${encodeURIComponent(tienda)}${grupo ? `&grupo=${encodeURIComponent(grupo)}` : ''}`,
+  GET_MOVIMIENTO_BY_RECIBO: (recibo) => `/api/cobranzas/movimientos/recibo/${encodeURIComponent(recibo)}`,
+  GET_ESTADO_CUENTA: (tienda, reg, grupo) =>
+    `/api/cobranzas/estado-cuenta?tienda=${encodeURIComponent(tienda)}&reg=${reg}&grupo=${encodeURIComponent(grupo)}`,
+  GET_ESTADO_CUENTA_DNI: (dni, tienda, grupo = 'ALQUILER', soloTienda = true, incluirAnulados = false) =>
+    `/api/cobranzas/estado-cuenta-dni?dni=${encodeURIComponent(dni)}&tienda=${encodeURIComponent(tienda)}&grupo=${encodeURIComponent(grupo)}&soloTienda=${soloTienda}&incluirAnulados=${incluirAnulados}`,
+  GET_DNIS_TIENDA: (tienda) =>
+    `/api/cobranzas/dnis-tienda?tienda=${encodeURIComponent(tienda)}`,
+  GET_SOBRE: (tienda, reg, incluirAnulados = false) =>
+    `/api/cobranzas/sobre?tienda=${encodeURIComponent(tienda)}&reg=${reg}&incluirAnulados=${incluirAnulados}`,
+  GET_HISTORIAL: (params = {}) => {
+    const q = new URLSearchParams();
+    if (params.tienda)     q.set('tienda',     params.tienda);
+    if (params.piso)       q.set('piso',       params.piso);
+    if (params.busqueda)   q.set('busqueda',   params.busqueda);
+    if (params.grupo)      q.set('grupo',      params.grupo);
+    if (params.fechaDesde) q.set('fechaDesde', params.fechaDesde);
+    if (params.fechaHasta) q.set('fechaHasta', params.fechaHasta);
+    return `/api/cobranzas/historial?${q.toString()}`;
+  },
 };
 
 // Endpoints de la API Core
