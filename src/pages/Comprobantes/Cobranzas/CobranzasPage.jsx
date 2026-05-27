@@ -6,6 +6,9 @@ import CobranzasRatios from './components/CobranzasRatios';
 import ModalCobranzasDetalle from './components/Modals/ModalCobranzasDetalle';
 import ModalCobranzasDeudas from './components/Modals/ModalCobranzasDeudas';
 import ModalCobranzasSobre from './components/Modals/ModalCobranzasSobre';
+import ModalCobranzasRatios from './components/Modals/ModalCobranzasRatios';
+import ModalCobranzasSaldos from './components/Modals/ModalCobranzasSaldos';
+import ModalCobranzasConsolidado from './components/Modals/ModalCobranzasConsolidado';
 import ModalSeleccionTienda from './components/Modals/ModalSeleccionTienda';
 import ModalSeleccionDNI from './components/Modals/ModalSeleccionDNI';
 import './Cobranzas.css';
@@ -41,6 +44,33 @@ function CobranzasPage({ onBack, tiendaData }) {
           }
         </button>
       </div>
+
+      <ModalCobranzasRatios
+        open={hooks.ratiosModal}
+        onClose={() => hooks.setRatiosModal(false)}
+        data={hooks.ratiosData}
+        cargando={hooks.cargandoRatios}
+      />
+      <ModalCobranzasRatios
+        open={hooks.todosModal}
+        onClose={() => hooks.setTodosModal(false)}
+        data={hooks.todosData}
+        cargando={hooks.cargandoRatios}
+        titulo="Reporte TODOS"
+      />
+
+      <ModalCobranzasSaldos
+        open={hooks.saldosModal}
+        onClose={() => hooks.setSaldosModal(false)}
+        data={hooks.saldosData}
+        cargando={hooks.cargandoSaldos}
+      />
+      <ModalCobranzasConsolidado
+        open={hooks.consolidadoModal}
+        onClose={() => hooks.setConsolidadoModal(false)}
+        data={hooks.consolidadoData}
+        cargando={hooks.cargandoConsolidado}
+      />
 
       <ModalSeleccionTienda
         open={hooks.tiendaModalOpen}
