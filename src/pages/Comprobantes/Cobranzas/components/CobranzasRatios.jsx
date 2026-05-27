@@ -11,6 +11,19 @@ function CobranzasRatios({
   chkAnulados, setChkAnulados,
   chkTodasDeudas, setChkTodasDeudas,
   chkResumenCancelados, setChkResumenCancelados,
+  chkRatiosCancelados, setChkRatiosCancelados,
+  handleMostrarRatios,
+  handleExportarRatiosExcel,
+  handleExportarTodosExcel,
+  handleMostrarTodos,
+  handleMostrarSaldos,
+  handleExportarSaldosExcel,
+  handleMostrarConsolidado,
+  handleExportarConsolidadoExcel,
+  chkSaldosCancelados, setChkSaldosCancelados,
+  cargandoRatios,
+  cargandoSaldos,
+  cargandoConsolidado,
   setDeudasModal,
   setSobreModal,
 }) {
@@ -49,29 +62,29 @@ function CobranzasRatios({
               </div>
             </div>
 
-            <div className="d-flex justify-content-between align-items-center">
+            <div className="d-flex justify-content-between align-items-center mb-3">
               <div className="d-flex align-items-center">
                 <span className="badge bg-danger bg-opacity-10 text-danger border border-danger me-2" style={{ padding: '0.4em 0.6em', fontSize: '0.75rem' }}>R3</span>
-                <span className="fw-bold text-danger" style={{ fontSize: '0.75rem', lineHeight: '1.2' }}>PERIODO ACTUAL</span>
+                <span className="fw-bold text-danger" style={{ fontSize: '0.75rem', lineHeight: '1.2' }}>LO QUE FALTA PAGAR PARA ESTAR AL DIA EN EL PERIODO ACTUAL</span>
               </div>
-              <div className="d-flex w-50 gap-1">
-                <div className="input-group input-group-sm">
-                  <span className="input-group-text bg-danger bg-opacity-10 text-danger fw-bold border-danger">$</span>
-                  <input type="text" className="form-control border-danger text-end fw-bold text-danger" value={r3} onChange={e => setR3(e.target.value)} onFocus={(e) => e.target.select()} onKeyDown={handleNumericKeyDown} />
-                </div>
-                <button
-                    className="btn btn-outline-danger btn-sm"
-                    style={{ padding: '0 8px' }}
-                    onClick={handleBuscarPorReg}
-                    disabled={buscando || !reg}
-                    title={`Buscar tienda por REG ${reg || ''}`}
-                  >
-                    {buscando
-                      ? <span className="spinner-border spinner-border-sm" role="status" />
-                      : <i className="bi bi-three-dots"></i>
-                    }
-                  </button>
+              <div className="input-group input-group-sm w-50">
+                <span className="input-group-text bg-danger bg-opacity-10 text-danger fw-bold border-danger">$</span>
+                <input type="text" className="form-control border-danger text-end fw-bold text-danger" value={r3} onChange={e => setR3(e.target.value)} onFocus={(e) => e.target.select()} onKeyDown={handleNumericKeyDown} />
               </div>
+            </div>
+
+            <div className="d-flex justify-content-end">
+              <button
+                className="btn btn-outline-secondary btn-sm"
+                onClick={handleBuscarPorReg}
+                disabled={buscando || !reg}
+                title={`Buscar tienda por REG ${reg || ''}`}
+              >
+                {buscando
+                  ? <span className="spinner-border spinner-border-sm" role="status" />
+                  : <><i className="bi bi-three-dots me-1"></i>Buscar por REG</>
+                }
+              </button>
             </div>
           </div>
         </div>
@@ -124,50 +137,101 @@ function CobranzasRatios({
       <div className="bg-white p-3 rounded shadow-sm mt-3 border border-light">
         <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom border-light">REPORTES Y CONSOLIDADOS</h6>
         <div className="row g-3">
-          <div className="col-md-3">
-            <div className="p-3 border border-light rounded text-center h-100 d-flex flex-column shadow-sm" style={{ backgroundColor: '#fdfdfd' }}>
-              <span className="badge bg-light text-dark border text-uppercase fw-bold mb-3 w-100">RATIOS</span>
-              <div className="mt-auto d-flex gap-2">
-                <button className="btn btn-outline-primary fw-semibold flex-fill">Mostrar</button>
-                <button className="btn btn-outline-secondary fw-semibold flex-fill"><i className="bi bi-file-earmark-excel me-1"></i>Excel</button>
-              </div>
-            </div>
-          </div>
-
-          <div className="col-md-3">
-            <div className="p-3 border border-light rounded text-center h-100 d-flex flex-column shadow-sm" style={{ backgroundColor: '#fdfdfd' }}>
-              <span className="badge bg-light text-dark border text-uppercase fw-bold mb-3 w-100">TODOS</span>
-              <div className="mt-auto d-flex gap-2">
-                <button className="btn btn-outline-secondary fw-semibold flex-fill"><i className="bi bi-file-earmark-excel me-1"></i>Excel</button>
-              </div>
-            </div>
-          </div>
-
-          <div className="col-md-3">
-            <div className="p-3 border border-light rounded text-center h-100 d-flex flex-column shadow-sm" style={{ backgroundColor: '#fdfdfd' }}>
-              <span className="badge bg-light text-dark border text-uppercase fw-bold mb-3 w-100">SALDOS CON R3</span>
-              <div className="mt-auto d-flex gap-2">
-                <button className="btn btn-outline-primary fw-semibold flex-fill">Mostrar</button>
-                <button className="btn btn-outline-secondary fw-semibold flex-fill"><i className="bi bi-file-earmark-excel me-1"></i>Excel</button>
-              </div>
-            </div>
-          </div>
-
-          <div className="col-md-3">
-            <div className="p-3 border border-light rounded text-center h-100 d-flex flex-column shadow-sm" style={{ backgroundColor: '#fdfdfd' }}>
-              <span className="badge bg-light text-dark border text-uppercase fw-bold mb-2 w-100">CONSOLIDADO</span>
-              <div className="mt-auto row g-1 align-items-center">
-                <div className="col-6">
-                  <button className="btn btn-outline-secondary fw-semibold w-100 px-1"><i className="bi bi-file-earmark-excel me-1"></i>Excel</button>
+          <div className="col-md-6">
+            <div className="p-3 border border-light rounded h-100 d-flex flex-column shadow-sm" style={{ backgroundColor: '#fdfdfd' }}>
+              <div className="d-flex align-items-center justify-content-between mb-3">
+                <span className="badge bg-light text-dark border text-uppercase fw-bold">RATIOS</span>
+                <div className="form-check d-flex gap-1 align-items-center p-0 m-0">
+                  <input
+                    className="form-check-input m-0 flex-shrink-0"
+                    type="checkbox"
+                    id="chkRatiosCancelados"
+                    checked={chkRatiosCancelados}
+                    onChange={e => setChkRatiosCancelados(e.target.checked)}
+                    style={{ width: '16px', height: '16px' }}
+                  />
+                  <label className="form-check-label fw-bold text-secondary" style={{ fontSize: '0.75rem' }} htmlFor="chkRatiosCancelados">
+                    Incluir Cancelados
+                  </label>
                 </div>
-                <div className="col-6 text-start ps-1">
-                  <div className="form-check mb-0 d-flex gap-1 align-items-center p-0 m-0">
-                    <input className="form-check-input m-0 flex-shrink-0" type="checkbox" id="chkCanceladosGeneral" checked={chkResumenCancelados} onChange={e => setChkResumenCancelados(e.target.checked)} style={{ width: '16px', height: '16px' }} />
-                    <label className="form-check-label fw-bold text-secondary lh-1" style={{ fontSize: '0.70rem' }} htmlFor="chkCanceladosGeneral">
-                      Incluir<br />Cancelados
-                    </label>
-                  </div>
+              </div>
+              <div className="mt-auto d-flex flex-column gap-2">
+                <div className="d-flex align-items-center gap-2">
+                  <span className="text-muted fw-semibold" style={{ fontSize: '0.72rem', width: '40px', flexShrink: 0 }}>RATIOS</span>
+                  <button className="btn btn-outline-primary btn-sm fw-semibold flex-fill" onClick={handleMostrarRatios} disabled={cargandoRatios}>
+                    {cargandoRatios ? <span className="spinner-border spinner-border-sm" role="status" /> : 'Mostrar'}
+                  </button>
+                  <button className="btn btn-outline-secondary btn-sm fw-semibold flex-fill" onClick={handleExportarRatiosExcel} disabled={cargandoRatios}>
+                    {cargandoRatios ? <span className="spinner-border spinner-border-sm" role="status" /> : <><i className="bi bi-file-earmark-excel me-1"></i>Excel</>}
+                  </button>
                 </div>
+                <div className="d-flex align-items-center gap-2">
+                  <span className="text-muted fw-semibold" style={{ fontSize: '0.72rem', width: '40px', flexShrink: 0 }}>TODOS</span>
+                  <button className="btn btn-outline-primary btn-sm fw-semibold flex-fill" onClick={handleMostrarTodos} disabled={cargandoRatios}>
+                    {cargandoRatios ? <span className="spinner-border spinner-border-sm" role="status" /> : 'Mostrar'}
+                  </button>
+                  <button className="btn btn-outline-secondary btn-sm fw-semibold flex-fill" onClick={handleExportarTodosExcel} disabled={cargandoRatios}>
+                    {cargandoRatios ? <span className="spinner-border spinner-border-sm" role="status" /> : <><i className="bi bi-file-earmark-excel me-1"></i>Excel</>}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-md-3">
+            <div className="p-3 border border-light rounded h-100 d-flex flex-column shadow-sm" style={{ backgroundColor: '#fdfdfd' }}>
+              <div className="d-flex align-items-center justify-content-between mb-3">
+                <span className="badge bg-light text-dark border text-uppercase fw-bold">SALDOS CON R3</span>
+                <div className="form-check d-flex gap-1 align-items-center p-0 m-0">
+                  <input
+                    className="form-check-input m-0 flex-shrink-0"
+                    type="checkbox"
+                    id="chkSaldosCancelados"
+                    checked={chkSaldosCancelados}
+                    onChange={e => setChkSaldosCancelados(e.target.checked)}
+                    style={{ width: '16px', height: '16px' }}
+                  />
+                  <label className="form-check-label fw-bold text-secondary" style={{ fontSize: '0.75rem' }} htmlFor="chkSaldosCancelados">
+                    Cancelados
+                  </label>
+                </div>
+              </div>
+              <div className="mt-auto d-flex gap-2">
+                <button className="btn btn-outline-primary btn-sm fw-semibold flex-fill" onClick={handleMostrarSaldos} disabled={cargandoSaldos}>
+                  {cargandoSaldos ? <span className="spinner-border spinner-border-sm" role="status" /> : 'Mostrar'}
+                </button>
+                <button className="btn btn-outline-secondary btn-sm fw-semibold flex-fill" onClick={handleExportarSaldosExcel} disabled={cargandoSaldos}>
+                  {cargandoSaldos ? <span className="spinner-border spinner-border-sm" role="status" /> : <><i className="bi bi-file-earmark-excel me-1"></i>Excel</>}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-md-3">
+            <div className="p-3 border border-light rounded h-100 d-flex flex-column shadow-sm" style={{ backgroundColor: '#fdfdfd' }}>
+              <div className="d-flex align-items-center justify-content-between mb-3">
+                <span className="badge bg-light text-dark border text-uppercase fw-bold">CONSOLIDADO</span>
+                <div className="form-check d-flex gap-1 align-items-center p-0 m-0">
+                  <input
+                    className="form-check-input m-0 flex-shrink-0"
+                    type="checkbox"
+                    id="chkCanceladosGeneral"
+                    checked={chkResumenCancelados}
+                    onChange={e => setChkResumenCancelados(e.target.checked)}
+                    style={{ width: '16px', height: '16px' }}
+                  />
+                  <label className="form-check-label fw-bold text-secondary" style={{ fontSize: '0.75rem' }} htmlFor="chkCanceladosGeneral">
+                    Cancelados
+                  </label>
+                </div>
+              </div>
+              <div className="mt-auto d-flex gap-2">
+                <button className="btn btn-outline-primary btn-sm fw-semibold flex-fill" onClick={handleMostrarConsolidado} disabled={cargandoConsolidado}>
+                  {cargandoConsolidado ? <span className="spinner-border spinner-border-sm" role="status" /> : 'Mostrar'}
+                </button>
+                <button className="btn btn-outline-secondary btn-sm fw-semibold flex-fill" onClick={handleExportarConsolidadoExcel} disabled={cargandoConsolidado}>
+                  {cargandoConsolidado ? <span className="spinner-border spinner-border-sm" role="status" /> : <><i className="bi bi-file-earmark-excel me-1"></i>Excel</>}
+                </button>
               </div>
             </div>
           </div>

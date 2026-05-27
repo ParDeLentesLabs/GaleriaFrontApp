@@ -1,4 +1,5 @@
 ﻿import { useState, useCallback, useEffect } from 'react';
+import * as XLSX from 'xlsx';
 import { mantenimientoService } from '../../../../api/services';
 import cobranzasService from '../../../../api/services/cobranzasService';
 
@@ -108,6 +109,17 @@ export const useCobranzas = (tiendaData) => {
   const [sobreModal, setSobreModal] = useState(false);
   const [tiendaModalOpen, setTiendaModalOpen] = useState(false);
   const [dniModalOpen, setDniModalOpen] = useState(false);
+  const [ratiosModal, setRatiosModal] = useState(false);
+  const [ratiosData, setRatiosData] = useState([]);
+  const [cargandoRatios, setCargandoRatios] = useState(false);
+  const [todosModal, setTodosModal] = useState(false);
+  const [todosData, setTodosData] = useState([]);
+  const [saldosModal, setSaldosModal] = useState(false);
+  const [saldosData, setSaldosData] = useState([]);
+  const [cargandoSaldos, setCargandoSaldos] = useState(false);
+  const [consolidadoModal, setConsolidadoModal] = useState(false);
+  const [consolidadoData, setConsolidadoData] = useState([]);
+  const [cargandoConsolidado, setCargandoConsolidado] = useState(false);
 
   // Movimientos para ModalCobranzasDetalle
   const [movimientos, setMovimientos] = useState([]);
@@ -283,6 +295,270 @@ export const useCobranzas = (tiendaData) => {
     }
   }, [reg, cargarDatosTienda]);
 
+  const handleMostrarRatios = useCallback(async () => {
+    setCargandoRatios(true);
+    setRatiosModal(true);
+    try {
+      const data = await mantenimientoService.getSituacionActual();
+      const lista = Array.isArray(data) ? data : (data?.data ?? []);
+      const filtered = lista.filter(item => {
+        if (!item.periodo || item.periodo <= 0) return false;
+        if (!chkRatiosCancelados && item.estado !== 'SALDO') return false;
+        return true;
+      });
+      setRatiosData(filtered);
+    } catch {
+      setRatiosData([]);
+    } finally {
+      setCargandoRatios(false);
+    }
+  }, [chkRatiosCancelados]);
+
+  const handleExportarRatiosExcel = useCallback(async () => {
+    setCargandoRatios(true);
+    try {
+      const data = await mantenimientoService.getSituacionActual();
+      const lista = Array.isArray(data) ? data : (data?.data ?? []);
+      const filtered = lista.filter(item => {
+        if (!item.periodo || item.periodo <= 0) return false;
+        if (!chkRatiosCancelados && item.estado !== 'SALDO') return false;
+        return true;
+      });
+
+      const excelRows = filtered.map(item => {
+        const isDolares = Number(item.totalDolares || 0) > 0;
+        const total  = isDolares ? (item.totalDolares ?? 0) : (item.totalSoles ?? 0);
+        const saldo  = isDolares ? (item.saldoDolares ?? 0) : (item.saldoSoles ?? 0);
+        const final_ = isDolares ? Number(item.r3Dolares || 0) : Number(item.r3Soles || 0);
+        return {
+          'Tienda':       item.tienda,
+          'Nombre':       item.nombre,
+          'Meses':        item.meses,
+          'Mensual':      Number(item.mensual || 0),
+          'Fecha Inicio': item.fechaInicio ? item.fechaInicio.split('T')[0] : '',
+          'Fecha Fin':    item.fechaFin    ? item.fechaFin.split('T')[0]    : '',
+          'Total':        Number(total),
+          'A Cuenta':     Number(item.aCuenta || 0),
+          'Saldo':        Number(saldo),
+          'Estado':       item.estado,
+          'R1':           Number(item.r1 || 0),
+          'R2':           Number(item.r2 || 0),
+          'R3':           Number(item.r3 || 0),
+          'Periodo':      item.periodo,
+          'Final':        parseFloat(final_.toFixed(2)),
+          'Vencimiento':  item.vencimiento ? item.vencimiento.split('T')[0] : '',
+        };
+      });
+
+      const ws = XLSX.utils.json_to_sheet(excelRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'RATIOS');
+      XLSX.writeFile(wb, 'reporte_sistema_ratios.xlsx');
+    } catch {
+      showToast('error', 'Error al exportar a Excel.');
+    } finally {
+      setCargandoRatios(false);
+    }
+  }, [chkRatiosCancelados, showToast]);
+
+  const handleMostrarTodos = useCallback(async () => {
+    setCargandoRatios(true);
+    try {
+      const data = await mantenimientoService.getSituacionActual();
+      const lista = Array.isArray(data) ? data : (data?.data ?? []);
+
+      const processed = lista.map(item => {
+        const periodo = item.periodo > 0 ? item.periodo : (Number(item.meses) || 0);
+        const r1      = Number(item.r1 || 0);
+        const r3      = parseFloat((periodo - r1).toFixed(4));
+        const final_  = parseFloat((Number(item.mensual || 0) * r3).toFixed(2));
+        return { ...item, _periodo: periodo, _r3: r3, _final: final_ };
+      });
+
+      const filtered = processed.filter(item => {
+        if (item._periodo <= 0) return false;
+        if (!chkRatiosCancelados && item.estado !== 'SALDO') return false;
+        return true;
+      });
+
+      // Normalizar r3/final para que el modal use los valores calculados
+      const normalized = filtered.map(item => ({ ...item, r3: item._r3, periodo: item._periodo }));
+      setTodosData(normalized);
+      setTodosModal(true);
+    } catch {
+      setTodosData([]);
+    } finally {
+      setCargandoRatios(false);
+    }
+  }, [chkRatiosCancelados]);
+
+  const handleExportarTodosExcel = useCallback(async () => {
+    setCargandoRatios(true);
+    try {
+      const data = await mantenimientoService.getSituacionActual();
+      const lista = Array.isArray(data) ? data : (data?.data ?? []);
+
+      // TODOS: fallback periodo = meses cuando no hay CtaCte match (periodo = 0)
+      const processed = lista.map(item => {
+        const periodo = item.periodo > 0 ? item.periodo : (Number(item.meses) || 0);
+        const r1      = Number(item.r1 || 0);
+        const r3      = parseFloat((periodo - r1).toFixed(4));
+        const final_  = parseFloat((Number(item.mensual || 0) * r3).toFixed(2));
+        return { ...item, _periodo: periodo, _r3: r3, _final: final_ };
+      });
+
+      const filtered = processed.filter(item => {
+        if (item._periodo <= 0) return false;
+        if (!chkRatiosCancelados && item.estado !== 'SALDO') return false;
+        return true;
+      });
+
+      const excelRows = filtered.map(item => {
+        const isDolares = Number(item.totalDolares || 0) > 0;
+        const total = isDolares ? (item.totalDolares ?? 0) : (item.totalSoles ?? 0);
+        const saldo = isDolares ? (item.saldoDolares ?? 0) : (item.saldoSoles ?? 0);
+        const final_ = isDolares ? Number(item.r3Dolares || 0) : Number(item.r3Soles || 0);
+        return {
+          'Tienda':       item.tienda,
+          'Nombre':       item.nombre,
+          'Meses':        item.meses,
+          'Mensual':      Number(item.mensual || 0),
+          'Fecha Inicio': item.fechaInicio ? item.fechaInicio.split('T')[0] : '',
+          'Fecha Fin':    item.fechaFin    ? item.fechaFin.split('T')[0]    : '',
+          'Total':        Number(total),
+          'A Cuenta':     Number(item.aCuenta || 0),
+          'Saldo':        Number(saldo),
+          'Estado':       item.estado,
+          'R1':           Number(item.r1 || 0),
+          'R2':           Number(item.r2 || 0),
+          'R3':           item._r3,
+          'Periodo':      item._periodo,
+          'Final':        item._final,
+          'Vencimiento':  item.vencimiento ? item.vencimiento.split('T')[0] : '',
+        };
+      });
+
+      const ws = XLSX.utils.json_to_sheet(excelRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'TODOS');
+      XLSX.writeFile(wb, 'reporte_sistema_todos.xlsx');
+    } catch {
+      showToast('error', 'Error al exportar a Excel.');
+    } finally {
+      setCargandoRatios(false);
+    }
+  }, [chkRatiosCancelados, showToast]);
+
+  // ── SALDOS CON R3 ──────────────────────────────────────────────────────────
+  const buildSaldosData = useCallback(async () => {
+    const data = await mantenimientoService.getSituacionActual();
+    const lista = Array.isArray(data) ? data : (data?.data ?? []);
+    return lista.filter(item => {
+      if (!chkSaldosCancelados && item.estado !== 'SALDO') return false;
+      return true;
+    });
+  }, [chkSaldosCancelados]);
+
+  const handleMostrarSaldos = useCallback(async () => {
+    setCargandoSaldos(true);
+    try {
+      const filtered = await buildSaldosData();
+      setSaldosData(filtered);
+      setSaldosModal(true);
+    } catch {
+      setSaldosData([]);
+    } finally {
+      setCargandoSaldos(false);
+    }
+  }, [buildSaldosData]);
+
+  const handleExportarSaldosExcel = useCallback(async () => {
+    setCargandoSaldos(true);
+    try {
+      const filtered = await buildSaldosData();
+      const excelRows = filtered.map(item => ({
+        'Tienda':    item.tienda,
+        'Nombre':    item.nombre,
+        'Meses':     item.meses,
+        'Mensual':   Number(item.mensual || 0),
+        'Total S':   Number(item.totalSoles || 0),
+        'Total D':   Number(item.totalDolares || 0),
+        'A Cuenta':  Number(item.aCuenta || 0),
+        'Saldo S':   Number(item.saldoSoles || 0),
+        'Saldo D':   Number(item.saldoDolares || 0),
+        'Estado':    item.estado,
+      }));
+      const ws = XLSX.utils.json_to_sheet(excelRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'SALDOS');
+      XLSX.writeFile(wb, 'reporte_sistema_saldos.xlsx');
+    } catch {
+      showToast('error', 'Error al exportar a Excel.');
+    } finally {
+      setCargandoSaldos(false);
+    }
+  }, [buildSaldosData, showToast]);
+
+  // ── CONSOLIDADO ────────────────────────────────────────────────────────────
+  const buildConsolidadoData = useCallback(async () => {
+    const data = await mantenimientoService.getSituacionActual();
+    const lista = Array.isArray(data) ? data : (data?.data ?? []);
+    // r3Soles / r3Dolares ya vienen calculados desde BD (mensual × r3 por moneda)
+    return lista.filter(item => {
+      if (!item.periodo || item.periodo <= 0) return false;
+      if (!chkResumenCancelados && item.estado !== 'SALDO') return false;
+      return true;
+    });
+  }, [chkResumenCancelados]);
+
+  const handleMostrarConsolidado = useCallback(async () => {
+    setCargandoConsolidado(true);
+    try {
+      const filtered = await buildConsolidadoData();
+      setConsolidadoData(filtered);
+      setConsolidadoModal(true);
+    } catch {
+      setConsolidadoData([]);
+    } finally {
+      setCargandoConsolidado(false);
+    }
+  }, [buildConsolidadoData]);
+
+  const handleExportarConsolidadoExcel = useCallback(async () => {
+    setCargandoConsolidado(true);
+    try {
+      const filtered = await buildConsolidadoData();
+      const excelRows = filtered.map(item => ({
+        'TDA':      item.tienda,
+        'REG':      item.reg,
+        'NOMBRE':   item.nombre,
+        'FECHA_I':  item.fechaInicio ? item.fechaInicio.split('T')[0] : '',
+        'FECHA_F':  item.fechaFin    ? item.fechaFin.split('T')[0]    : '',
+        'MENSUAL':  Number(item.mensual || 0),
+        'MESES':    item.meses,
+        'TOTAL_S':  Number(item.totalSoles || 0),
+        'TOTAL_D':  Number(item.totalDolares || 0),
+        'A_CTA_C':  '',
+        'A_CTA':    Number(item.aCuenta || 0),
+        'SALDO_S':  Number(item.saldoSoles || 0),
+        'SALDO_D':  Number(item.saldoDolares || 0),
+        'R1':       Number(item.r1 || 0),
+        'R2':       Number(item.r2 || 0),
+        'R3':       Number(item.r3 || 0),
+        'FINAL_S':  Number(item.r3Soles || 0),
+        'FINAL_D':  Number(item.r3Dolares || 0),
+      }));
+      const ws = XLSX.utils.json_to_sheet(excelRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'CONSOLIDADO');
+      XLSX.writeFile(wb, 'reporte_consolidado_sistema_xx.xlsx');
+    } catch {
+      showToast('error', 'Error al exportar a Excel.');
+    } finally {
+      setCargandoConsolidado(false);
+    }
+  }, [buildConsolidadoData, showToast]);
+
   const handleNuevo = () => {    setRecibo(''); setTienda(''); setDni(''); setNMeses(''); setPagoMensual('');
     setInquilino(''); setReg(''); setPiso(''); setFInicio(''); setFFinal(''); setHasta('');
     setFechaVencMant(TODAY_ISO); setRows(EMPTY_ROWS());
@@ -438,6 +714,25 @@ export const useCobranzas = (tiendaData) => {
     sobreModal, setSobreModal,
     sobreData,
     cargandoSobre,
+    ratiosModal, setRatiosModal,
+    ratiosData,
+    cargandoRatios,
+    todosModal, setTodosModal,
+    todosData,
+    saldosModal, setSaldosModal,
+    saldosData,
+    cargandoSaldos,
+    handleMostrarRatios,
+    handleExportarRatiosExcel,
+    handleMostrarTodos,
+    handleExportarTodosExcel,
+    handleMostrarSaldos,
+    handleExportarSaldosExcel,
+    consolidadoModal, setConsolidadoModal,
+    consolidadoData,
+    cargandoConsolidado,
+    handleMostrarConsolidado,
+    handleExportarConsolidadoExcel,
     tiendaModalOpen, setTiendaModalOpen,
     onOpenTiendaModal: () => setTiendaModalOpen(true),
     handleSelectTiendaFromModal: cargarDatosTienda,
