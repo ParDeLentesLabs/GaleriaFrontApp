@@ -1,6 +1,6 @@
-import React, { useState, useCallback } from 'react';
-import mantenimientoService from '../../../api/services/mantenimientoService';
+import React, { useState } from 'react';
 import deudasService from '../../../api/services/deudasService';
+import ModalBuscarTienda from './components/ModalBuscarTienda';
 import ModalAgregarLineaDeuda from './components/ModalAgregarLineaDeuda';
 import '../Gastos/Gastos.css';
 
@@ -16,10 +16,7 @@ function fmtNum(v) {
 }
 
 function DeudaAlquilerView() {
-  const [filtro, setFiltro]                 = useState('');
-  const [resultados, setResultados]         = useState([]);
-  const [buscando, setBuscando]             = useState(false);
-  const [errorBusqueda, setErrorBusqueda]   = useState('');
+  const [showBuscar, setShowBuscar]         = useState(false);
 
   const [padron, setPadron]                 = useState(null); // PadronDto seleccionado
   const [lineas, setLineas]                 = useState([]);
@@ -31,36 +28,10 @@ function DeudaAlquilerView() {
   const [errorGen, setErrorGen]             = useState('');
 
   // ── Búsqueda ─────────────────────────────────────────────────────────────
-  const handleBuscar = useCallback(async () => {
-    const q = filtro.trim();
-    if (!q) return;
-    setBuscando(true);
-    setErrorBusqueda('');
-    setResultados([]);
-    try {
-      const data = await mantenimientoService.getPadron();
-      const lista = Array.isArray(data) ? data : (data?.data ?? []);
-      const ql = q.toLowerCase();
-      const filtrados = lista.filter(p =>
-        (p.puesto   ?? '').toLowerCase().includes(ql) ||
-        (p.nombre   ?? '').toLowerCase().includes(ql) ||
-        (p.dni      ?? '').toLowerCase().includes(ql) ||
-        String(p.reg ?? '').includes(ql)
-      );
-      setResultados(filtrados);
-    } catch {
-      setErrorBusqueda('Error al buscar. Intente nuevamente.');
-    } finally {
-      setBuscando(false);
-    }
-  }, [filtro]);
-
   const handleSeleccionar = (item) => {
     setPadron(item);
     setLineas([]);
     setSelectedIndexes(new Set());
-    setResultados([]);
-    setFiltro('');
     setExito('');
     setErrorGen('');
   };
@@ -122,78 +93,19 @@ function DeudaAlquilerView() {
     <>
       {/* ── Búsqueda ── */}
       <div className="card shadow-sm mb-3">
-        <div className="card-body p-3">
-          <div className="row g-2 align-items-end">
-            <div className="col">
-              <label className="form-label text-secondary mb-1" style={LBL}>
-                Buscar tienda por nombre, código o DNI
-              </label>
-              <input
-                className="form-control form-control-sm"
-                placeholder="Ej: 0001 · Roger Castañeda · 44386699"
-                value={filtro}
-                onChange={e => setFiltro(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && handleBuscar()}
-              />
-            </div>
-            <div className="col-auto">
-              <button
-                className="btn btn-primary btn-sm px-4 fw-semibold"
-                style={{ height: '32px' }}
-                onClick={handleBuscar}
-                disabled={buscando || !filtro.trim()}
-              >
-                {buscando
-                  ? <><span className="spinner-border spinner-border-sm me-1" />Buscando…</>
-                  : <><i className="bi bi-search me-1" />Buscar</>}
-              </button>
-            </div>
-          </div>
-
-          {errorBusqueda && (
-            <div className="alert alert-danger py-2 px-3 mt-2 mb-0 small">{errorBusqueda}</div>
-          )}
-
-          {resultados.length > 0 && (
-            <div className="mt-2 border rounded" style={{ maxHeight: 220, overflowY: 'auto' }}>
-              <table className="table table-sm table-hover mb-0" style={{ fontSize: '0.78rem' }}>
-                <thead className="table-light sticky-top">
-                  <tr>
-                    <th>Tienda</th><th>Nombre</th><th>DNI/RUC</th>
-                    <th>Piso</th><th>Reg</th><th>Mensual</th><th>Moneda</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {resultados.map((r, i) => (
-                    <tr
-                      key={i}
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => handleSeleccionar(r)}
-                    >
-                      <td className="fw-semibold text-primary">{r.puesto}</td>
-                      <td>{r.nombre}</td>
-                      <td>{r.dni || r.ruc || '—'}</td>
-                      <td>{r.piso || '—'}</td>
-                      <td>{r.reg ?? '—'}</td>
-                      <td className="text-end">{fmtNum(r.pagoMensual)}</td>
-                      <td>{r.moneda || '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {resultados.length === 0 && !buscando && filtro === '' && padron === null && (
-            <p className="text-muted small mb-0 mt-2">
+        <div className="card-body p-3 d-flex align-items-center gap-3">
+          <button
+            className="btn btn-primary btn-sm fw-semibold px-4"
+            style={{ height: '34px' }}
+            onClick={() => setShowBuscar(true)}
+          >
+            <i className="bi bi-search me-2" />Buscar Tienda
+          </button>
+          {!padron && (
+            <span className="text-muted small">
               <i className="bi bi-info-circle me-1" />
               Seleccione una tienda para generar su deuda de alquiler.
-            </p>
-          )}
-          {resultados.length === 0 && !buscando && filtro !== '' && !errorBusqueda && (
-            <p className="text-warning small mb-0 mt-2">
-              <i className="bi bi-exclamation-triangle me-1" />
-              No se encontraron tiendas con ese criterio.
-            </p>
+            </span>
           )}
         </div>
       </div>
@@ -384,6 +296,11 @@ function DeudaAlquilerView() {
         </div>
       )}
 
+      <ModalBuscarTienda
+        show={showBuscar}
+        onClose={() => setShowBuscar(false)}
+        onSelect={handleSeleccionar}
+      />
       <ModalAgregarLineaDeuda
         show={showModal}
         onClose={() => setShowModal(false)}
