@@ -98,6 +98,8 @@ export const COBRANZAS_ENDPOINTS = {
     `/api/cobranzas/estado-cuenta-dni?dni=${encodeURIComponent(dni)}&tienda=${encodeURIComponent(tienda)}&grupo=${encodeURIComponent(grupo)}&soloTienda=${soloTienda}&incluirAnulados=${incluirAnulados}`,
   GET_DNIS_TIENDA: (tienda) =>
     `/api/cobranzas/dnis-tienda?tienda=${encodeURIComponent(tienda)}`,
+  GET_DEUDORES: (grupo) =>
+    `/api/cobranzas/deudores?grupo=${encodeURIComponent(grupo ?? '')}`,
   GET_SOBRE: (tienda, reg, incluirAnulados = false) =>
     `/api/cobranzas/sobre?tienda=${encodeURIComponent(tienda)}&reg=${reg}&incluirAnulados=${incluirAnulados}`,
   GET_HISTORIAL: (params = {}) => {

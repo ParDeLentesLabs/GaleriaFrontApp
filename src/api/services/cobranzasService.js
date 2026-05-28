@@ -70,6 +70,18 @@ const cobranzasService = {
   },
 
   /**
+   * Tiendas con saldo neto de deuda pendiente (FoxPro: botón DEUDORES).
+   * @param {string} grupo - 'ALQUILER' | 'MANTENIMIENTO' | '' (ambos)
+   * @returns {Promise<Array<{puesto, piso, nombre, soles, dolares}>>}
+   */
+  getDeudores: async (grupo = '') => {
+    const response = await mantenimientoApi.get(
+      COBRANZAS_ENDPOINTS.GET_DEUDORES(grupo)
+    );
+    return response.data;
+  },
+
+  /**
    * Datos para Impresión de Sobre: padron info + cobros ALQUILER para tienda+reg.
    * @param {string} tienda
    * @param {number} reg
