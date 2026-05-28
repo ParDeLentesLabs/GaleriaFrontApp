@@ -100,7 +100,7 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
         fechaVencimiento: dDesde.toISOString().slice(0, 10),
         desde: dDesde.toISOString().slice(0, 10),
         hasta: dHasta.toISOString().slice(0, 10),
-        importe: tiendaData?.alquileres || '0.00',
+        importe: tiendaData?.pagoMensual ?? '0.00',
         mes: String(dDesde.getMonth() + 1).padStart(2, '0'),
         año: String(dDesde.getFullYear())
       });
@@ -117,7 +117,7 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
         fechaVencimiento: '',
         desde: '',
         hasta: '',
-        importe: tiendaData?.alquileres || '0.00',
+        importe: tiendaData?.pagoMensual ?? '0.00',
         mes: '',
         año: new Date().getFullYear()
       }
@@ -227,7 +227,7 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
                   </div>
                   <div className="col-md-3">
                     <label className="form-label fw-semibold small text-secondary">PAGO MENSUAL:</label>
-                    <input type="text" className="form-control text-primary fw-bold text-end" value={tiendaData?.alquileres || '0.00'} readOnly />
+                    <input type="text" className="form-control text-primary fw-bold text-end" value={tiendaData?.pagoMensual ?? '0.00'} readOnly />
                   </div>
                   <div className="col-md-3">
                     <label className="form-label fw-semibold small text-secondary">MONEDA:</label>

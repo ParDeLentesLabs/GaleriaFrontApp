@@ -43,6 +43,7 @@ export const usePadron = () => {
         fechaFinal: item.fechaFin || '',
         meses: item.numeroMeses ?? '',
         metraje: item.metraje ?? '',
+        pagoMensual: item.pagoMensual ?? 0,
         moneda: item.moneda || '',
         tiendaLibre: item.libre || '',
         alquileres: item.cancelaAlquiler || '',
