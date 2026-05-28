@@ -1,99 +1,189 @@
 import React, { useState } from 'react';
 import deudasService from '../../../api/services/deudasService';
 import ModalBuscarTienda from './components/ModalBuscarTienda';
-import ModalAgregarLineaDeuda from './components/ModalAgregarLineaDeuda';
-import '../Gastos/Gastos.css';
-
-const LBL = { fontSize: '0.82rem', fontWeight: '500', marginBottom: '0.25rem' };
-
-function fmtDate(d) {
-  if (!d) return '';
-  const date = new Date(d);
-  return date.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-}
-function fmtNum(v) {
-  return Number(v || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
 
 function DeudaAlquilerView() {
-  const [showBuscar, setShowBuscar]         = useState(false);
+  const [showBuscar, setShowBuscar] = useState(false);
+  const [padron, setPadron]         = useState(null);
+  const [lineas, setLineas]         = useState([]);
+  const [meses, setMeses]           = useState('3');
+  const [desde, setDesde]           = useState('');
+  const [hasta, setHasta]           = useState('');
+  const [saving, setSaving]         = useState(false);
+  const [saveResult, setSaveResult] = useState(null);
 
-  const [padron, setPadron]                 = useState(null); // PadronDto seleccionado
-  const [lineas, setLineas]                 = useState([]);
-  const [selectedIndexes, setSelectedIndexes] = useState(new Set());
-  const [showModal, setShowModal]           = useState(false);
-
-  const [generando, setGenerando]           = useState(false);
-  const [exito, setExito]                   = useState('');
-  const [errorGen, setErrorGen]             = useState('');
-
-  // ── Búsqueda ─────────────────────────────────────────────────────────────
+  // ── Seleccionar tienda desde modal ───────────────────────────────────────
   const handleSeleccionar = (item) => {
     setPadron(item);
     setLineas([]);
-    setSelectedIndexes(new Set());
-    setExito('');
-    setErrorGen('');
+    setDesde('');
+    setHasta('');
+    setMeses('3');
+    setSaveResult(null);
+  };
+
+  // ── Controles N° Meses / Desde / Hasta ───────────────────────────────────
+  const handleMesesChange = (e) => {
+    const val = e.target.value;
+    setMeses(val);
+    if (desde && val && !isNaN(val)) {
+      const d = new Date(`${desde}T00:00:00`);
+      d.setMonth(d.getMonth() + parseInt(val, 10));
+      setHasta(d.toISOString().slice(0, 10));
+    }
+  };
+
+  const handleDesdeChange = (e) => {
+    const val = e.target.value;
+    setDesde(val);
+    if (val && meses && !isNaN(meses)) {
+      const d = new Date(`${val}T00:00:00`);
+      d.setMonth(d.getMonth() + parseInt(meses, 10));
+      setHasta(d.toISOString().slice(0, 10));
+    }
+  };
+
+  const handleHastaChange = (e) => {
+    const val = e.target.value;
+    setHasta(val);
+    if (desde && val) {
+      const d1 = new Date(`${desde}T00:00:00`);
+      const d2 = new Date(`${val}T00:00:00`);
+      let m = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+      if (d2.getDate() < d1.getDate()) m--;
+      setMeses(m > 0 ? String(m) : '0');
+    }
   };
 
   // ── Líneas ───────────────────────────────────────────────────────────────
-  const handleAddLinea = (linea) => setLineas(prev => [...prev, linea]);
-
-  const handleDeleteLineas = () => {
-    if (selectedIndexes.size === 0) return;
-    setLineas(prev => prev.filter((_, i) => !selectedIndexes.has(i)));
-    setSelectedIndexes(new Set());
+  const generarDeuda = () => {
+    if (!desde || !meses || isNaN(meses) || parseInt(meses, 10) <= 0) {
+      setSaveResult({ success: false, message: 'Debe ingresar la fecha DESDE y una cantidad de MESES válida.' });
+      return;
+    }
+    const numMeses = parseInt(meses, 10);
+    const nuevasLineas = [];
+    for (let i = 0; i < numMeses; i++) {
+      const dDesde = new Date(`${desde}T00:00:00`);
+      dDesde.setMonth(dDesde.getMonth() + i);
+      const dHasta = new Date(`${desde}T00:00:00`);
+      dHasta.setMonth(dHasta.getMonth() + i + 1);
+      nuevasLineas.push({
+        id: Date.now() + i,
+        tienda:           padron?.puesto || '',
+        fechaVencimiento: dDesde.toISOString().slice(0, 10),
+        desde:            dDesde.toISOString().slice(0, 10),
+        hasta:            dHasta.toISOString().slice(0, 10),
+        importe:          padron?.pagoMensual ?? '0.00',
+        mes:              String(dDesde.getMonth() + 1).padStart(2, '0'),
+        año:              String(dDesde.getFullYear()),
+      });
+    }
+    setLineas(nuevasLineas);
+    setSaveResult(null);
   };
 
-  const handleToggleSelect = (idx) =>
-    setSelectedIndexes(prev => {
-      const next = new Set(prev);
-      next.has(idx) ? next.delete(idx) : next.add(idx);
-      return next;
-    });
+  const agregarLinea = () => {
+    setLineas([...lineas, {
+      id:               Date.now(),
+      tienda:           padron?.puesto || '',
+      fechaVencimiento: '',
+      desde:            '',
+      hasta:            '',
+      importe:          padron?.pagoMensual ?? '0.00',
+      mes:              '',
+      año:              String(new Date().getFullYear()),
+    }]);
+  };
 
-  const handleToggleAll = (e) =>
-    setSelectedIndexes(e.target.checked ? new Set(lineas.map((_, i) => i)) : new Set());
+  const eliminarLinea = () => {
+    if (lineas.length > 0) setLineas(lineas.slice(0, -1));
+  };
 
-  // ── Generar Deuda ────────────────────────────────────────────────────────
-  const handleGenerarDeuda = async () => {
-    if (!padron || lineas.length === 0) return;
-    if (!window.confirm(`¿Está seguro de generar la deuda de alquileres para la tienda ${padron.puesto}?`)) return;
+  const actualizarLinea = (id, campo, valor) => {
+    setLineas(lineas.map(l => l.id === id ? { ...l, [campo]: valor } : l));
+  };
 
-    setGenerando(true);
-    setExito('');
-    setErrorGen('');
+  // ── Guardar ──────────────────────────────────────────────────────────────
+  const handleGuardar = async () => {
+    if (lineas.length === 0) {
+      setSaveResult({ success: false, message: 'No hay líneas para guardar.' });
+      return;
+    }
+    setSaving(true);
+    setSaveResult(null);
     try {
-      const moneda = (padron.moneda ?? '').toUpperCase() === 'DOLARES' ? 'DOLARES' : 'SOLES';
-      const lineasDto = lineas.map(l => ({
-        tienda:           padron.puesto,
-        reg:              padron.reg ?? null,
-        piso:             padron.piso ?? null,
+      const payload = lineas.map(l => ({
+        tienda:           l.tienda,
+        reg:              padron?.reg ?? null,
+        piso:             padron?.piso ?? null,
         fechaVencimiento: l.fechaVencimiento,
         desde:            l.desde,
         hasta:            l.hasta,
-        importe:          l.importe,
+        importe:          parseFloat(l.importe) || 0,
         mes:              String(l.mes),
-        anno:             l.anno,
-        moneda,
+        anno:             parseInt(l.año, 10),
+        moneda:           padron?.moneda || 'SOLES',
       }));
-      const result = await deudasService.generarAlquiler(lineasDto);
-      setExito(`Se generaron ${result.insertadas} deuda(s) correctamente.`);
+      const result = await deudasService.generarAlquiler(payload);
+      setSaveResult({ success: true, message: result?.message || `${lineas.length} deuda(s) guardadas correctamente.` });
       setLineas([]);
-      setSelectedIndexes(new Set());
     } catch (err) {
-      setErrorGen(err?.response?.data?.message || 'Error al generar la deuda.');
+      setSaveResult({ success: false, message: err?.response?.data?.message || 'Error al guardar las deudas.' });
     } finally {
-      setGenerando(false);
+      setSaving(false);
     }
   };
 
   // ── Render ───────────────────────────────────────────────────────────────
   return (
     <>
-      {/* ── Búsqueda ── */}
-      <div className="card shadow-sm mb-3">
-        <div className="card-body p-3 d-flex align-items-center gap-3">
+      <style>{`
+        .deuda-alquiler-page {
+          font-size: 0.82rem;
+        }
+        .deuda-alquiler-page .form-control,
+        .deuda-alquiler-page .form-select,
+        .deuda-alquiler-page .input-group-text {
+          height: 36.06px;
+          font-size: 0.82rem;
+        }
+        .deuda-alquiler-page .form-label {
+          margin-bottom: 0.2rem;
+        }
+        .btn-side-action {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding: 0.5rem;
+          background-color: white;
+          color: #880000;
+          font-weight: bold;
+          font-size: 0.82rem;
+          border: 1px solid #dee2e6;
+          border-radius: 0.375rem;
+          box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+          transition: all 0.2s;
+        }
+        .btn-side-action:hover {
+          background-color: #f8f9fa;
+          border-color: #c82333;
+          color: #c82333;
+        }
+        .btn-side-action i {
+          font-size: 1.5rem;
+          margin-bottom: 0.25rem;
+        }
+        .btn-side-action:disabled {
+          opacity: 0.55;
+          pointer-events: none;
+        }
+      `}</style>
+
+      <div className="deuda-alquiler-page" style={{ backgroundColor: '#f5f5f5', padding: '0.5rem' }}>
+
+        {/* ── Buscar Tienda ── */}
+        <div className="mb-3 d-flex align-items-center gap-3">
           <button
             className="btn btn-primary btn-sm fw-semibold px-4"
             style={{ height: '34px' }}
@@ -101,213 +191,218 @@ function DeudaAlquilerView() {
           >
             <i className="bi bi-search me-2" />Buscar Tienda
           </button>
-          {!padron && (
-            <span className="text-muted small">
-              <i className="bi bi-info-circle me-1" />
-              Seleccione una tienda para generar su deuda de alquiler.
+          {padron && (
+            <span className="fw-semibold text-primary" style={{ fontSize: '0.85rem' }}>
+              <i className="bi bi-shop me-2" />{padron.puesto} — {padron.nombre}
             </span>
           )}
         </div>
+
+        {/* ── Sin tienda seleccionada ── */}
+        {!padron && (
+          <div className="alert alert-warning py-2 fw-bold text-center mb-3">
+            SELECCIONAR LA TIENDA PREVIAMENTE PARA HACER CUALQUIER OPERACIÓN...
+          </div>
+        )}
+
+        {padron && (
+          <>
+            {/* ── Sección 1: DATOS DE LA TIENDA ── */}
+            <div className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
+              <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">DATOS DE LA TIENDA</h6>
+
+              <div className="row g-3 mb-3">
+                <div className="col-md-2">
+                  <label className="form-label fw-semibold small text-secondary">TIENDA:</label>
+                  <input type="text" className="form-control fw-bold" value={padron.puesto || ''} readOnly />
+                </div>
+                <div className="col-md-5">
+                  <label className="form-label fw-semibold small text-secondary">INQUILINO:</label>
+                  <input type="text" className="form-control text-primary fw-bold" value={padron.nombre || ''} readOnly />
+                </div>
+                <div className="col-md-2">
+                  <label className="form-label fw-semibold small text-secondary">REG:</label>
+                  <input type="text" className="form-control text-primary fw-bold text-center" value={padron.reg || ''} readOnly />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-semibold small text-secondary">RUC / DNI:</label>
+                  <input type="text" className="form-control text-primary fw-bold text-center" value={padron.ruc || padron.dni || ''} readOnly />
+                </div>
+              </div>
+
+              <div className="row g-3 mb-3">
+                <div className="col-md-3">
+                  <label className="form-label fw-semibold small text-secondary">PISO:</label>
+                  <input type="text" className="form-control text-primary fw-bold" value={padron.piso || ''} readOnly />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-semibold small text-secondary">METRAJE:</label>
+                  <input type="text" className="form-control text-primary fw-bold text-end" value={padron.metraje || '0.00'} readOnly />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-semibold small text-secondary">PAGO MENSUAL:</label>
+                  <input type="text" className="form-control text-primary fw-bold text-end" value={padron.pagoMensual ?? '0.00'} readOnly />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-semibold small text-secondary">MONEDA:</label>
+                  <input type="text" className="form-control text-primary fw-bold text-center" value={padron.moneda || 'SOLES'} readOnly />
+                </div>
+              </div>
+
+              <div className="row g-3">
+                <div className="col-md-3">
+                  <label className="form-label fw-semibold small text-secondary">N° DE MESES:</label>
+                  <div className="input-group shadow-sm">
+                    <input
+                      type="number"
+                      className="form-control text-primary fw-bold text-center border-end-0"
+                      value={meses}
+                      onChange={handleMesesChange}
+                      min="0"
+                    />
+                    <span className="input-group-text bg-light text-secondary fw-semibold border-start-0" style={{ fontSize: '0.75rem' }}>
+                      Meses
+                    </span>
+                  </div>
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-semibold small text-secondary">DESDE:</label>
+                  <div
+                    className="input-group shadow-sm"
+                    onClick={() => document.getElementById('deuda-desde-input')?.showPicker()}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <span className="input-group-text bg-white border-end-0 pe-1">
+                      <i className="bi bi-calendar-check text-primary" />
+                    </span>
+                    <input
+                      id="deuda-desde-input"
+                      type="date"
+                      className="form-control text-primary fw-bold border-start-0 ps-1"
+                      value={desde}
+                      onChange={handleDesdeChange}
+                      style={{ cursor: 'pointer' }}
+                    />
+                  </div>
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-semibold small text-secondary">HASTA:</label>
+                  <div
+                    className="input-group shadow-sm"
+                    onClick={() => document.getElementById('deuda-hasta-input')?.showPicker()}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <span className="input-group-text bg-white border-end-0 pe-1">
+                      <i className="bi bi-calendar-x text-danger" />
+                    </span>
+                    <input
+                      id="deuda-hasta-input"
+                      type="date"
+                      className="form-control text-primary fw-bold border-start-0 ps-1"
+                      value={hasta}
+                      onChange={handleHastaChange}
+                      style={{ cursor: 'pointer' }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* ── Sección 2: DETALLE DE DEUDA ── */}
+            <div className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
+              <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">DETALLE DE DEUDA</h6>
+              <div className="row">
+                <div className="col-md-10">
+                  <div className="table-responsive border" style={{ height: '280px', overflowY: 'auto' }}>
+                    <table className="table table-bordered table-sm mb-0">
+                      <thead className="table-light text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
+                        <tr>
+                          <th style={{ width: '10%' }}>Tienda</th>
+                          <th style={{ width: '15%' }}>Fecha Vencmto.</th>
+                          <th style={{ width: '15%' }}>Desde</th>
+                          <th style={{ width: '15%' }}>Hasta</th>
+                          <th style={{ width: '15%' }}>Importe</th>
+                          <th style={{ width: '15%' }}>Mes</th>
+                          <th style={{ width: '15%' }}>Año</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {lineas.map((linea) => (
+                          <tr key={linea.id}>
+                            <td className="p-0">
+                              <input type="text" className="form-control form-control-sm border-0 rounded-0" value={linea.tienda} readOnly />
+                            </td>
+                            <td className="p-0">
+                              <input type="date" className="form-control form-control-sm border-0 rounded-0" value={linea.fechaVencimiento} onChange={(e) => actualizarLinea(linea.id, 'fechaVencimiento', e.target.value)} />
+                            </td>
+                            <td className="p-0">
+                              <input type="date" className="form-control form-control-sm border-0 rounded-0" value={linea.desde} onChange={(e) => actualizarLinea(linea.id, 'desde', e.target.value)} />
+                            </td>
+                            <td className="p-0">
+                              <input type="date" className="form-control form-control-sm border-0 rounded-0" value={linea.hasta} onChange={(e) => actualizarLinea(linea.id, 'hasta', e.target.value)} />
+                            </td>
+                            <td className="p-0">
+                              <input type="number" className="form-control form-control-sm border-0 rounded-0 text-end" value={linea.importe} onChange={(e) => actualizarLinea(linea.id, 'importe', e.target.value)} />
+                            </td>
+                            <td className="p-0">
+                              <input type="text" className="form-control form-control-sm border-0 rounded-0" value={linea.mes} onChange={(e) => actualizarLinea(linea.id, 'mes', e.target.value)} />
+                            </td>
+                            <td className="p-0">
+                              <input type="text" className="form-control form-control-sm border-0 rounded-0" value={linea.año} onChange={(e) => actualizarLinea(linea.id, 'año', e.target.value)} />
+                            </td>
+                          </tr>
+                        ))}
+                        {Array.from({ length: Math.max(0, 8 - lineas.length) }).map((_, i) => (
+                          <tr key={`empty-${i}`}>
+                            <td style={{ height: '30px' }}>&nbsp;</td>
+                            <td /><td /><td /><td /><td /><td />
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* ── Botones laterales ── */}
+                <div className="col-md-2 d-flex flex-column gap-3 justify-content-start px-3">
+                  <button className="btn btn-side-action" onClick={generarDeuda}>
+                    <i className="bi bi-check-square-fill text-success" />
+                    <span>Generar Deuda</span>
+                  </button>
+                  <button className="btn btn-side-action" onClick={agregarLinea}>
+                    <i className="bi bi-file-earmark-plus text-dark" />
+                    <span>Agregar Linea</span>
+                  </button>
+                  <button className="btn btn-side-action" onClick={eliminarLinea}>
+                    <i className="bi bi-file-earmark-x text-danger" />
+                    <span>Eliminar Linea</span>
+                  </button>
+                  <button
+                    className="btn btn-side-action"
+                    onClick={handleGuardar}
+                    disabled={saving || lineas.length === 0}
+                  >
+                    <i className={`bi ${saving ? 'bi-hourglass-split text-secondary' : 'bi-floppy-fill text-primary'}`} />
+                    <span>{saving ? 'Guardando...' : 'Guardar Deudas'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* ── Resultado ── */}
+            {saveResult && (
+              <div className={`alert ${saveResult.success ? 'alert-success' : 'alert-danger'} py-2 mb-3`}>
+                {saveResult.message}
+              </div>
+            )}
+          </>
+        )}
       </div>
-
-      {/* ── Cabecera del padrón seleccionado ── */}
-      {padron && (
-        <div className="card shadow-sm mb-3">
-          <div className="card-header py-2 d-flex justify-content-between align-items-center" style={{ background: '#e7f0fb' }}>
-            <span className="fw-bold text-primary" style={{ fontSize: '0.85rem' }}>
-              <i className="bi bi-shop me-2" />TIENDA SELECCIONADA
-            </span>
-            <button
-              className="btn btn-sm btn-outline-secondary py-0 px-2"
-              style={{ fontSize: '0.75rem' }}
-              onClick={() => { setPadron(null); setLineas([]); setExito(''); setErrorGen(''); }}
-            >
-              <i className="bi bi-x-lg me-1" />Cambiar
-            </button>
-          </div>
-          <div className="card-body p-3">
-            <div className="row g-2" style={{ fontSize: '0.82rem' }}>
-              <div className="col-6 col-md-2">
-                <label className="form-label text-secondary mb-1" style={LBL}>Tienda</label>
-                <input className="form-control form-control-sm fw-bold" value={padron.puesto} readOnly />
-              </div>
-              <div className="col-12 col-md-4">
-                <label className="form-label text-secondary mb-1" style={LBL}>Inquilino</label>
-                <input className="form-control form-control-sm" value={padron.nombre} readOnly />
-              </div>
-              <div className="col-6 col-md-1">
-                <label className="form-label text-secondary mb-1" style={LBL}>Reg</label>
-                <input className="form-control form-control-sm text-center" value={padron.reg ?? ''} readOnly />
-              </div>
-              <div className="col-6 col-md-2">
-                <label className="form-label text-secondary mb-1" style={LBL}>DNI / RUC</label>
-                <input className="form-control form-control-sm" value={padron.dni || padron.ruc || ''} readOnly />
-              </div>
-              <div className="col-6 col-md-3">
-                <label className="form-label text-secondary mb-1" style={LBL}>Piso</label>
-                <input className="form-control form-control-sm" value={padron.piso || ''} readOnly />
-              </div>
-              <div className="col-6 col-md-2">
-                <label className="form-label text-secondary mb-1" style={LBL}>Metraje</label>
-                <input className="form-control form-control-sm text-end" value={fmtNum(padron.metraje)} readOnly />
-              </div>
-              <div className="col-6 col-md-2">
-                <label className="form-label text-secondary mb-1" style={LBL}>Pago Mensual</label>
-                <input className="form-control form-control-sm text-end fw-semibold" value={fmtNum(padron.pagoMensual)} readOnly />
-              </div>
-              <div className="col-6 col-md-2">
-                <label className="form-label text-secondary mb-1" style={LBL}>Moneda</label>
-                <input
-                  className={`form-control form-control-sm fw-semibold ${(padron.moneda ?? '').toUpperCase() === 'DOLARES' ? 'text-success' : 'text-primary'}`}
-                  value={padron.moneda || ''}
-                  readOnly
-                />
-              </div>
-              <div className="col-6 col-md-1">
-                <label className="form-label text-secondary mb-1" style={LBL}>Nro. Meses</label>
-                <input className="form-control form-control-sm text-center" value={padron.numeroMeses ?? ''} readOnly />
-              </div>
-              <div className="col-6 col-md-2">
-                <label className="form-label text-secondary mb-1" style={LBL}>Desde</label>
-                <input className="form-control form-control-sm text-center" value={fmtDate(padron.fechaInicio)} readOnly />
-              </div>
-              <div className="col-6 col-md-2">
-                <label className="form-label text-secondary mb-1" style={LBL}>Hasta</label>
-                <input className="form-control form-control-sm text-center" value={fmtDate(padron.fechaFin)} readOnly />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Grid de líneas + botones ── */}
-      {padron && (
-        <div className="card shadow-sm">
-          <div className="card-body p-3">
-            {/* Alertas */}
-            {exito && (
-              <div className="alert alert-success py-2 px-3 mb-3 small d-flex align-items-center gap-2">
-                <i className="bi bi-check-circle-fill" />{exito}
-              </div>
-            )}
-            {errorGen && (
-              <div className="alert alert-danger py-2 px-3 mb-3 small d-flex align-items-center gap-2">
-                <i className="bi bi-exclamation-triangle-fill" />{errorGen}
-              </div>
-            )}
-
-            {/* Botones de acción */}
-            <div className="row g-2 mb-3 align-items-center border-bottom pb-3">
-              <div className="col-12 col-md-auto">
-                <button
-                  className="btn btn-primary btn-sm fw-semibold d-flex align-items-center gap-2 px-4"
-                  style={{ height: '36px', fontSize: '0.82rem' }}
-                  onClick={handleGenerarDeuda}
-                  disabled={generando || lineas.length === 0}
-                >
-                  {generando
-                    ? <><span className="spinner-border spinner-border-sm" />Generando…</>
-                    : <><i className="bi bi-gear-fill" />Generar Deuda</>}
-                </button>
-              </div>
-              <div className="col-12 col-md-auto">
-                <button
-                  className="btn btn-outline-dark btn-sm fw-semibold d-flex align-items-center gap-2 px-3"
-                  style={{ height: '36px', fontSize: '0.82rem' }}
-                  onClick={() => setShowModal(true)}
-                >
-                  <i className="bi bi-plus-square" />Agregar Línea
-                </button>
-              </div>
-              <div className="col-12 col-md-auto">
-                <button
-                  className="btn btn-outline-danger btn-sm fw-semibold d-flex align-items-center gap-2 px-3"
-                  style={{ height: '36px', fontSize: '0.82rem' }}
-                  onClick={handleDeleteLineas}
-                  disabled={selectedIndexes.size === 0}
-                >
-                  <i className="bi bi-file-earmark-x" />Eliminar Línea
-                </button>
-              </div>
-              <div className="col ms-auto text-end text-muted" style={{ fontSize: '0.75rem' }}>
-                {lineas.length} línea(s)
-              </div>
-            </div>
-
-            {/* Tabla */}
-            <div className="table-responsive">
-              <table
-                className="table table-bordered table-sm mb-0 comprobantes-submodule-grid align-middle"
-                style={{ fontSize: '0.78rem' }}
-              >
-                <thead className="table-light">
-                  <tr>
-                    <th style={{ width: 36, textAlign: 'center' }}>
-                      <input
-                        type="checkbox"
-                        className="form-check-input m-0"
-                        onChange={handleToggleAll}
-                        checked={lineas.length > 0 && selectedIndexes.size === lineas.length}
-                      />
-                    </th>
-                    <th>Tienda</th>
-                    <th>Fecha Venc.</th>
-                    <th>Desde</th>
-                    <th>Hasta</th>
-                    <th className="text-end">Importe</th>
-                    <th className="text-center">Mes</th>
-                    <th className="text-center">Año</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {lineas.length === 0 ? (
-                    <tr>
-                      <td colSpan={8} className="text-center py-4 text-muted">
-                        <i className="bi bi-inbox me-2" />
-                        Agregue líneas de deuda para continuar.
-                      </td>
-                    </tr>
-                  ) : lineas.map((item, idx) => (
-                    <tr
-                      key={idx}
-                      className={selectedIndexes.has(idx) ? 'table-warning' : ''}
-                    >
-                      <td className="text-center">
-                        <input
-                          type="checkbox"
-                          className="form-check-input m-0"
-                          checked={selectedIndexes.has(idx)}
-                          onChange={() => handleToggleSelect(idx)}
-                        />
-                      </td>
-                      <td className="fw-semibold">{item.tienda}</td>
-                      <td className="text-center">{fmtDate(item.fechaVencimiento)}</td>
-                      <td className="text-center">{fmtDate(item.desde)}</td>
-                      <td className="text-center">{fmtDate(item.hasta)}</td>
-                      <td className="text-end">{fmtNum(item.importe)}</td>
-                      <td className="text-center">{item.mes}</td>
-                      <td className="text-center">{item.anno}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
 
       <ModalBuscarTienda
         show={showBuscar}
         onClose={() => setShowBuscar(false)}
         onSelect={handleSeleccionar}
-      />
-      <ModalAgregarLineaDeuda
-        show={showModal}
-        onClose={() => setShowModal(false)}
-        onAdd={handleAddLinea}
-        tienda={padron?.puesto ?? ''}
-        pagoMensual={padron?.pagoMensual ?? 0}
-        moneda={padron?.moneda ?? 'SOLES'}
       />
     </>
   );
