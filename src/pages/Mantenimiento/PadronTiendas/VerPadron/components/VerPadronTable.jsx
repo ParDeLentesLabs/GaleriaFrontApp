@@ -88,10 +88,14 @@ const VerPadronTable = ({
                       <td>{item.dni}</td>
                       <td>{item.representante}</td>
                       <td>{item.telefono}</td>
-                      <td className={item.alquileres === 'PENDIENTE' ? 'text-danger fw-bold' : 'text-success'}>
+                      <td style={item.alquileres === 'PENDIENTE'
+                        ? { backgroundColor: '#a40404', color: '#fff', fontWeight: 700 }
+                        : { backgroundColor: '#fff', color: '#155724' }}>
                         {item.alquileres}
                       </td>
-                      <td className={item.mantenimiento === 'PENDIENTE' ? 'text-danger fw-bold' : 'text-success'}>
+                      <td style={item.mantenimiento === 'PENDIENTE'
+                        ? { backgroundColor: '#a40404', color: '#fff', fontWeight: 700 }
+                        : { backgroundColor: '#fff', color: '#155724' }}>
                         {item.mantenimiento}
                       </td>
                       <td>{item.upe}</td>

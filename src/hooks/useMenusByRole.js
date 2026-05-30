@@ -18,7 +18,7 @@ const buildIdFromPath = (path, fallbackId) => {
   if (normalized) {
     const segments = normalized.split('/').filter(Boolean);
     if (segments.length) {
-      return segments[segments.length - 1].toLowerCase();
+      return segments.map((s) => s.toLowerCase()).join('-');
     }
   }
 

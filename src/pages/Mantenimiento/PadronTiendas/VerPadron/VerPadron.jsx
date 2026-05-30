@@ -100,6 +100,7 @@ function VerPadron() {
       numeroCarnet: data?.carnetExtra || null,
       observaciones: data?.referencia || null,
       libre: data?.tiendaLibre || null,
+      tiendaId: data?.tiendaId ? Number(data.tiendaId) : null,
     };
   };
 
@@ -227,9 +228,21 @@ function VerPadron() {
             handleCobranzaClick={() => {
               if (!selectedRow) {
                 setAlertaConfig({ show: true, mensaje: 'Seleccione una fila primero para ir a Cobranza.' });
-                return;
+                return false;
               }
-              // This function will just pass the event, the actual navigation is in VerPadronActions
+              // Buscar el primer registro PENDIENTE activo con el mismo puesto+DNI (lógica FoxPro)
+              const pendiente = rows.find(
+                (r) =>
+                  String(r.tienda).trim().toUpperCase() === String(selectedRow.tienda).trim().toUpperCase() &&
+                  String(r.dni).trim() === String(selectedRow.dni).trim() &&
+                  String(r.alquileres).trim().toUpperCase() === 'PENDIENTE' &&
+                  String(r.activo ?? '').trim().toUpperCase() !== 'N'
+              );
+              if (!pendiente) {
+                setAlertaConfig({ show: true, mensaje: 'No hay registros PENDIENTES activos para esta tienda/inquilino.' });
+                return false;
+              }
+              return pendiente;
             }}
             selectedRow={selectedRow}
           />

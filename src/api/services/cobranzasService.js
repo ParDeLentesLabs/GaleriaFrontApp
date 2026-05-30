@@ -104,6 +104,18 @@ const cobranzasService = {
     );
     return response.data;
   },
+
+  /**
+   * Anula un recibo: Estado=0 y revierte SituacionActual.
+   * @param {string} recibo - número de recibo a anular
+   * @returns {Promise<{recibo, tienda, grupo, monto, moneda, mensaje}>}
+   */
+  anularRecibo: async (recibo) => {
+    const response = await mantenimientoApi.delete(
+      COBRANZAS_ENDPOINTS.ANULAR_RECIBO(recibo)
+    );
+    return response.data;
+  },
 };
 
 export default cobranzasService;

@@ -56,8 +56,10 @@ const VerPadronActions = ({
           className="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-bold" 
           style={{ fontSize: '0.82rem', height: '40px' }} 
           onClick={() => {
-            if (handleCobranzaClick) handleCobranzaClick();
-            if (selectedRow) navigate('/mantenimiento/padron-tiendas/ver-padron/cobranza', { state: { tiendaData: selectedRow } });
+            const pendiente = handleCobranzaClick ? handleCobranzaClick() : null;
+            if (pendiente) {
+              navigate('/mantenimiento/padron-tiendas/ver-padron/cobranza', { state: { tiendaData: pendiente } });
+            }
           }}
         >
           <i className="bi bi-cash-coin me-2 fs-6"></i>Cobranza

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../../../../context/AuthContext';
-import { pisosEdificioService } from '../../../../../api/services';
+import { localesService, pisosEdificioService } from '../../../../../api/services';
 
 function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
   const authContext = useContext(AuthContext);
@@ -43,9 +43,11 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
     direccion: '',
     partidaElectronica: '',
     carnetExtra: '',
-    referencia: ''
+    referencia: '',
+    tiendaId: ''
   });
   const [pisosOptions, setPisosOptions] = useState([]);
+  const [tiendas, setTiendas] = useState([]);
 
   const toDateInputValue = (value) => {
     if (!value) {
@@ -127,10 +129,19 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
         direccion: tiendaData.direccion || '',
         partidaElectronica: tiendaData.partidaElectronica || '',
         carnetExtra: tiendaData.carnetExtra || '',
-        referencia: tiendaData.referencia || ''
+        referencia: tiendaData.referencia || '',
+        tiendaId: tiendaData.tiendaId ? String(tiendaData.tiendaId) : ''
       });
     }
   }, [show, tiendaData]);
+
+  useEffect(() => {
+    if (show) {
+      localesService.getLocales()
+        .then((data) => setTiendas(data || []))
+        .catch(() => setTiendas([]));
+    }
+  }, [show]);
 
   useEffect(() => {
     const fetchPisos = async () => {
@@ -173,6 +184,25 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
       ...prev,
       pisoId: value,
       pisoTexto: selected?.label || prev.pisoTexto
+    }));
+  };
+
+  const handleTiendaSelect = (e) => {
+    const id = e.target.value;
+    const selected = tiendas.find((t) => String(t.tiendaId) === id);
+    if (!selected) {
+      setForm((prev) => ({ ...prev, tiendaId: '' }));
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      tiendaId: id,
+      tienda: selected.codigo || '',
+      pisoId: selected.pisoId ? String(selected.pisoId) : prev.pisoId,
+      pisoTexto: selected.pisoTexto || prev.pisoTexto,
+      metraje: selected.metraje != null ? String(selected.metraje) : prev.metraje,
+      upe: selected.upe || prev.upe,
+      nOrden: selected.orden != null ? String(selected.orden) : prev.nOrden,
     }));
   };
 
@@ -232,6 +262,21 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
             <div className="bg-white p-3 rounded mb-3 shadow-sm">
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">INFORMACIÓN GENERAL</h6>
               <div className="row g-3">
+                <div className="col-12">
+                  <label className="form-label fw-semibold small">VINCULAR A TIENDA:</label>
+                  <select
+                    className="form-select form-select-sm"
+                    value={form.tiendaId}
+                    onChange={handleTiendaSelect}
+                  >
+                    <option value="">Seleccionar tienda (opcional)...</option>
+                    {tiendas.map((t) => (
+                      <option key={t.tiendaId} value={String(t.tiendaId)}>
+                        {t.codigo} — {t.nombre || t.codigo}{t.pisoTexto ? ` (Piso: ${t.pisoTexto})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div className="col-md-4">
                   <label className="form-label fw-semibold small">R.U.C:</label>
                   <input

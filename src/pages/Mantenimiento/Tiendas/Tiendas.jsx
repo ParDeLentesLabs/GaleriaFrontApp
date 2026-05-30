@@ -10,7 +10,7 @@ function Tiendas() {
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
-    { label: 'Agregar Tiendas', path: '/mantenimiento/tiendas' },
+    { label: 'Tiendas', path: '/mantenimiento/tiendas' },
   ];
 
   if (!hooks.selectedGaleria) {
@@ -29,7 +29,7 @@ function Tiendas() {
       <div className="d-flex align-items-center justify-content-between mb-3">
         <h4 className="mb-0">
           <i className="bi bi-shop me-2"></i>
-          Agregar Tiendas — {hooks.selectedGaleria.nombre || hooks.selectedGaleria.nombreComercial || `Galería ${hooks.selectedGaleria.id}`}
+          Tiendas — {hooks.selectedGaleria.nombre || hooks.selectedGaleria.nombreComercial || `Galería ${hooks.selectedGaleria.id}`}
         </h4>
         <button className="btn btn-primary btn-sm" onClick={hooks.handleOpenCreate}>
           <i className="bi bi-plus-lg me-1"></i> Nuevo Local
@@ -76,6 +76,20 @@ function Tiendas() {
         handleSave={hooks.handleSave}
         saving={hooks.saving}
         pisos={hooks.pisos}
+        upeConflict={hooks.upeConflict}
+        propietarios={hooks.propietarios}
+        loadingProps={hooks.loadingProps}
+        propForm={hooks.propForm}
+        editingPropId={hooks.editingPropId}
+        showPropForm={hooks.showPropForm}
+        setShowPropForm={hooks.setShowPropForm}
+        savingProp={hooks.savingProp}
+        propError={hooks.propError}
+        handlePropChange={hooks.handlePropChange}
+        handleAddPropClick={hooks.handleAddPropClick}
+        handleEditPropClick={hooks.handleEditPropClick}
+        handleSaveProp={hooks.handleSaveProp}
+        handleDeleteProp={hooks.handleDeleteProp}
       />
 
       <ModalDeleteTienda 

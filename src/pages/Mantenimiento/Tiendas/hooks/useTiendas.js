@@ -11,12 +11,6 @@ export const EMPTY_FORM = {
   pisoId: '',
   pisoTexto: '',
   nombre: '',
-  ruc: '',
-  dni: '',
-  representanteLegal: '',
-  telefono: '',
-  celular: '',
-  direccion: '',
   metraje: '',
   fechaInicio: '',
   fechaFin: '',
@@ -25,6 +19,17 @@ export const EMPTY_FORM = {
   situacion: 'ACTUAL',
   activo: 'S',
   orden: '',
+  upe: '',
+};
+
+export const EMPTY_PROP_FORM = {
+  ruc: '',
+  dni: '',
+  representanteLegal: '',
+  telefono: '',
+  celular: '',
+  direccion: '',
+  orden: 1,
 };
 
 export const useTiendas = () => {
@@ -52,6 +57,15 @@ export const useTiendas = () => {
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+
+  // Propietarios
+  const [propietarios, setPropietarios] = useState([]);
+  const [loadingProps, setLoadingProps] = useState(false);
+  const [propForm, setPropForm] = useState(EMPTY_PROP_FORM);
+  const [editingPropId, setEditingPropId] = useState(null);
+  const [showPropForm, setShowPropForm] = useState(false);
+  const [savingProp, setSavingProp] = useState(false);
+  const [propError, setPropError] = useState('');
 
   useEffect(() => {
     if (selectedGaleria?.id) {
@@ -103,29 +117,26 @@ export const useTiendas = () => {
     }
   };
 
+  const cargarPropietarios = async (tiendaId) => {
+    setLoadingProps(true);
+    try {
+      const data = await localesService.getPropietarios(tiendaId);
+      setPropietarios(data || []);
+    } catch {
+      setPropietarios([]);
+    } finally {
+      setLoadingProps(false);
+    }
+  };
+
   const handleOpenCreate = () => {
     setEditingId(null);
-    setForm({
-      codigo: 'T-TEST-01',
-      reg: '1',
-      pisoId: selectedPisoId || (pisos[0]?.pisoId ?? pisos[0]?.id ?? ''),
-      pisoTexto: 'Piso 1',
-      nombre: 'Tienda de Prueba',
-      ruc: '20123456789',
-      dni: '12345678',
-      representanteLegal: 'Juan Pérez López',
-      telefono: '014445566',
-      celular: '987654321',
-      direccion: 'Av. Principal 123, Lima',
-      metraje: '25.5',
-      fechaInicio: '2026-01-01',
-      fechaFin: '2026-12-31',
-      pagoMensual: '1500',
-      moneda: 'SOLES',
-      situacion: 'ACTUAL',
-      activo: 'S',
-      orden: '1',
-    });
+    setForm({ ...EMPTY_FORM, pisoId: selectedPisoId || '' });
+    setPropietarios([]);
+    setPropForm(EMPTY_PROP_FORM);
+    setEditingPropId(null);
+    setShowPropForm(false);
+    setPropError('');
     setFormError('');
     setShowModal(true);
   };
@@ -138,12 +149,6 @@ export const useTiendas = () => {
       pisoId: local.pisoId ?? '',
       pisoTexto: local.pisoTexto || '',
       nombre: local.nombre || '',
-      ruc: local.ruc || '',
-      dni: local.dni || '',
-      representanteLegal: local.representanteLegal || '',
-      telefono: local.telefono || '',
-      celular: local.celular || '',
-      direccion: local.direccion || '',
       metraje: local.metraje ?? '',
       fechaInicio: local.fechaInicio ? local.fechaInicio.substring(0, 10) : '',
       fechaFin: local.fechaFin ? local.fechaFin.substring(0, 10) : '',
@@ -152,7 +157,13 @@ export const useTiendas = () => {
       situacion: local.situacion || 'ACTUAL',
       activo: local.activo || 'S',
       orden: local.orden ?? '',
+      upe: local.upe || '',
     });
+    cargarPropietarios(local.tiendaId);
+    setPropForm(EMPTY_PROP_FORM);
+    setEditingPropId(null);
+    setShowPropForm(false);
+    setPropError('');
     setFormError('');
     setShowModal(true);
   };
@@ -168,12 +179,6 @@ export const useTiendas = () => {
     pisoId: form.pisoId !== '' ? Number(form.pisoId) : null,
     pisoTexto: form.pisoTexto.trim() || null,
     nombre: form.nombre.trim() || null,
-    ruc: form.ruc.trim() || null,
-    dni: form.dni.trim() || null,
-    representanteLegal: form.representanteLegal.trim() || null,
-    telefono: form.telefono.trim() || null,
-    celular: form.celular.trim() || null,
-    direccion: form.direccion.trim() || null,
     metraje: form.metraje !== '' ? Number(form.metraje) : null,
     fechaInicio: form.fechaInicio || null,
     fechaFin: form.fechaFin || null,
@@ -182,7 +187,75 @@ export const useTiendas = () => {
     situacion: form.situacion || null,
     activo: form.activo || null,
     orden: form.orden !== '' ? Number(form.orden) : null,
+    upe: form.upe.trim() || null,
   });
+
+  const handlePropChange = (e) => {
+    const { name, value } = e.target;
+    setPropForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleAddPropClick = () => {
+    setEditingPropId(null);
+    setPropForm(EMPTY_PROP_FORM);
+    setPropError('');
+    setShowPropForm(true);
+  };
+
+  const handleEditPropClick = (prop) => {
+    setEditingPropId(prop.propietarioId);
+    setPropForm({
+      ruc: prop.ruc || '',
+      dni: prop.dni || '',
+      representanteLegal: prop.representanteLegal || '',
+      telefono: prop.telefono || '',
+      celular: prop.celular || '',
+      direccion: prop.direccion || '',
+      orden: prop.orden ?? 1,
+    });
+    setPropError('');
+    setShowPropForm(true);
+  };
+
+  const handleSaveProp = async () => {
+    if (!editingId) return;
+    setSavingProp(true);
+    setPropError('');
+    try {
+      const payload = {
+        ruc: propForm.ruc.trim() || null,
+        dni: propForm.dni.trim() || null,
+        representanteLegal: propForm.representanteLegal.trim() || null,
+        telefono: propForm.telefono.trim() || null,
+        celular: propForm.celular.trim() || null,
+        direccion: propForm.direccion.trim() || null,
+        orden: Number(propForm.orden) || 1,
+      };
+      if (editingPropId) {
+        await localesService.updatePropietario(editingId, editingPropId, payload);
+      } else {
+        await localesService.addPropietario(editingId, payload);
+      }
+      await cargarPropietarios(editingId);
+      setShowPropForm(false);
+      setEditingPropId(null);
+      setPropForm(EMPTY_PROP_FORM);
+    } catch (err) {
+      setPropError(err?.response?.data?.message || 'Error al guardar el propietario.');
+    } finally {
+      setSavingProp(false);
+    }
+  };
+
+  const handleDeleteProp = async (propietarioId) => {
+    if (!editingId) return;
+    try {
+      await localesService.deletePropietario(editingId, propietarioId);
+      setPropietarios((prev) => prev.filter((p) => p.propietarioId !== propietarioId));
+    } catch {
+      setPropError('No se pudo eliminar el propietario.');
+    }
+  };
 
   const handleSave = async () => {
     if (!form.codigo.trim()) {
@@ -244,6 +317,13 @@ export const useTiendas = () => {
     return piso ? piso.nombre : pisoId ?? '—';
   };
 
+  // Detectar si el código UPE ingresado ya está asignado a otra tienda
+  const upeConflict = form.upe.trim()
+    ? locales.find(
+        (l) => l.upe && l.upe.trim() === form.upe.trim() && l.tiendaId !== editingId
+      ) ?? null
+    : null;
+
   return {
     selectedGaleria,
     pisos, selectedPisoId, setSelectedPisoId, locales,
@@ -251,6 +331,11 @@ export const useTiendas = () => {
     showModal, setShowModal, editingId, form, formError, saving,
     showDeleteModal, setShowDeleteModal, deleteTarget,
     handleOpenCreate, handleOpenEdit, handleChange, handleSave,
-    handleDeleteClick, handleDeleteConfirm, pisoNombre
+    handleDeleteClick, handleDeleteConfirm, pisoNombre,
+    upeConflict,
+    // Propietarios
+    propietarios, loadingProps, propForm, editingPropId, showPropForm, setShowPropForm,
+    savingProp, propError,
+    handlePropChange, handleAddPropClick, handleEditPropClick, handleSaveProp, handleDeleteProp,
   };
 };
