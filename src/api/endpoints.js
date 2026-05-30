@@ -79,6 +79,11 @@ export const LOCALES_COMERCIALES_ENDPOINTS = {
   CREATE_LOCAL: '/api/locales-comerciales',
   UPDATE_LOCAL: (id) => `/api/locales-comerciales/${id}`,
   DELETE_LOCAL: (id) => `/api/locales-comerciales/${id}`,
+  // Propietarios
+  GET_PROPIETARIOS: (id) => `/api/locales-comerciales/${id}/propietarios`,
+  ADD_PROPIETARIO: (id) => `/api/locales-comerciales/${id}/propietarios`,
+  UPDATE_PROPIETARIO: (id, propId) => `/api/locales-comerciales/${id}/propietarios/${propId}`,
+  DELETE_PROPIETARIO: (id, propId) => `/api/locales-comerciales/${id}/propietarios/${propId}`,
 };
 
 // Endpoints de la API de Deudas
@@ -112,6 +117,7 @@ export const COBRANZAS_ENDPOINTS = {
     if (params.fechaHasta) q.set('fechaHasta', params.fechaHasta);
     return `/api/cobranzas/historial?${q.toString()}`;
   },
+  ANULAR_RECIBO: (recibo) => `/api/cobranzas/recibo/${encodeURIComponent(recibo)}`,
 };
 
 // Endpoints de la API Core

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../../../../../context/AuthContext';
-import { mantenimientoService, pisosEdificioService } from '../../../../../api/services';
+import { localesService, mantenimientoService, pisosEdificioService } from '../../../../../api/services';
 
 function ModalAgregarTienda({ show, onClose, onSave }) {
   const authContext = useContext(AuthContext);
@@ -40,7 +40,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     referencia: 'REGISTRO DE PRUEBA TEMPORAL',
     tiendaLibre: 'N',
     activo: '',
-    situacion: 'ACTUAL'
+    situacion: 'ACTUAL',
+    tiendaId: ''
   }), []);
 
   const emptyForm = useMemo(() => ({
@@ -67,11 +68,13 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     referencia: '',
     tiendaLibre: '',
     activo: '',
-    situacion: ''
+    situacion: '',
+    tiendaId: ''
   }), []);
   const [form, setForm] = useState(emptyForm);
   const [searching, setSearching] = useState(false);
   const [pisosOptions, setPisosOptions] = useState([]);
+  const [tiendas, setTiendas] = useState([]);
 
   const toDateInputValue = (value) => {
     if (!value) {
@@ -128,6 +131,9 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     if (show) {
       // Temporary QA seed values to test end-to-end save flow.
       setForm({ ...emptyForm, ...testSeedForm });
+      localesService.getLocales()
+        .then((data) => setTiendas(data || []))
+        .catch(() => setTiendas([]));
     }
   }, [show, emptyForm, testSeedForm]);
 
@@ -267,6 +273,25 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     }
   };
 
+  const handleTiendaSelect = (e) => {
+    const id = e.target.value;
+    const selected = tiendas.find((t) => String(t.tiendaId) === id);
+    if (!selected) {
+      setForm((prev) => ({ ...prev, tiendaId: '' }));
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      tiendaId: id,
+      tienda: selected.codigo || '',
+      pisoId: selected.pisoId ? String(selected.pisoId) : prev.pisoId,
+      pisoTexto: selected.pisoTexto || prev.pisoTexto,
+      metraje: selected.metraje != null ? String(selected.metraje) : prev.metraje,
+      upe: selected.upe || prev.upe,
+      nOrden: selected.orden != null ? String(selected.orden) : prev.nOrden,
+    }));
+  };
+
   const handleBuscarTienda = async () => {
     if (!form.tienda.trim()) {
       return;
@@ -323,6 +348,21 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
             <div className="bg-white p-3 rounded mb-3 shadow-sm">
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">INFORMACIÓN GENERAL</h6>
               <div className="row g-3">
+                <div className="col-12">
+                  <label className="form-label fw-semibold small">VINCULAR A TIENDA:</label>
+                  <select
+                    className="form-select form-select-sm"
+                    value={form.tiendaId}
+                    onChange={handleTiendaSelect}
+                  >
+                    <option value="">Seleccionar tienda (opcional)...</option>
+                    {tiendas.map((t) => (
+                      <option key={t.tiendaId} value={String(t.tiendaId)}>
+                        {t.codigo} — {t.nombre || t.codigo}{t.pisoTexto ? ` (Piso: ${t.pisoTexto})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div className="col-md-4">
                   <label className="form-label fw-semibold small">R.U.C:</label>
                   <div className="input-group">

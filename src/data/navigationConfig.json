@@ -253,6 +253,14 @@
           "description": "Tasa de ocupación de espacios"
         },
         {
+          "id": "reportes-detalle-ingresos",
+          "label": "Detalle de Ingresos",
+          "path": "/reportes/detalle-ingresos",
+          "icon": "bi-list-columns-reverse",
+          "roles": ["Admin", "Manager", "Support", "Owner", "AdministradorGaleria"],
+          "description": "Movimientos de ingresos con filtros por fecha, tipo y usuario"
+        },
+        {
           "id": "reportes-ganancias",
           "label": "Reporte de Ganancias",
           "path": "/reportes/ganancias",

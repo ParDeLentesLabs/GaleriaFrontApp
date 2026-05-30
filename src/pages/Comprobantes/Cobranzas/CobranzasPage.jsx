@@ -94,6 +94,10 @@ function CobranzasPage({ onBack, tiendaData }) {
         rows={hooks.rows}
         movimientos={hooks.movimientos}
         cargandoMovimientos={hooks.cargandoMovimientos}
+        nMeses={hooks.nMeses}
+        pagoMensual={hooks.pagoMensual}
+        fInicio={hooks.fInicio}
+        fFinal={hooks.fFinal}
       />
       
       <ModalCobranzasDeudas 

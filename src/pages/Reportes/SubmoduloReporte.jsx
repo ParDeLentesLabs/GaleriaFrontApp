@@ -8,11 +8,13 @@ import useMenusByRole from '../../hooks/useMenusByRole';
 import ReporteVentasView from './Ventas';
 import ReporteOcupacionView from './Ocupacion';
 import ReporteGananciasView from './Ganancias';
+import DetalleIngresosView from './DetalleIngresos';
 
 const SUBMODULE_COMPONENTS = {
-  'reportes-ventas': ReporteVentasView,
-  'reportes-ocupacion': ReporteOcupacionView,
-  'reportes-ganancias': ReporteGananciasView,
+  'ventas':           ReporteVentasView,
+  'ocupacion':        ReporteOcupacionView,
+  'ganancias':        ReporteGananciasView,
+  'detalle-ingresos': DetalleIngresosView,
 };
 
 function NotImplementedSubmoduleView() {
