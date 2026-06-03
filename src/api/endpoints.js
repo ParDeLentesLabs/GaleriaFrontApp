@@ -120,6 +120,34 @@ export const COBRANZAS_ENDPOINTS = {
   ANULAR_RECIBO: (recibo) => `/api/cobranzas/recibo/${encodeURIComponent(recibo)}`,
 };
 
+// Endpoints de Gastos de Mantenimiento
+export const GASTOS_MANT_ENDPOINTS = {
+  GET_PADRON:        '/api/gastos-mantenimiento/padron',
+  GET_CONCEPTOS:     '/api/gastos-mantenimiento/conceptos',
+  GET_PROXIMO_RECIBO:'/api/gastos-mantenimiento/proximo-recibo',
+  GET_MES_ANTERIOR:  (mes, anno, cconcepto) =>
+    `/api/gastos-mantenimiento/mes-anterior?mes=${mes}&anno=${anno}&cconcepto=${encodeURIComponent(cconcepto)}`,
+  GENERAR:           '/api/gastos-mantenimiento/generar',
+};
+
+// Endpoints de Gastos (Egresos)
+export const GASTOS_ENDPOINTS = {
+  GET_COMPROBANTES: '/api/gastos/comprobantes',
+  GET_GASTO: (documento, recibo) =>
+    `/api/gastos?documento=${encodeURIComponent(documento)}&recibo=${encodeURIComponent(recibo)}`,
+  GET_AFILIADO: (dni) => `/api/gastos/afiliado/${encodeURIComponent(dni)}`,
+  GRABAR: '/api/gastos',
+  ELIMINAR: (documento, recibo) =>
+    `/api/gastos?documento=${encodeURIComponent(documento)}&recibo=${encodeURIComponent(recibo)}`,
+};
+
+// Endpoints de Egreso Caja
+export const EGRESO_CAJA_ENDPOINTS = {
+  GET: (recibo) => `/api/egreso-caja/recibo/${encodeURIComponent(recibo)}`,
+  GRABAR: '/api/egreso-caja',
+  ANULAR: (recibo) => `/api/egreso-caja/recibo/${encodeURIComponent(recibo)}`,
+};
+
 // Endpoints de la API Core
 export const CORE_ENDPOINTS = {
   // Comprobantes

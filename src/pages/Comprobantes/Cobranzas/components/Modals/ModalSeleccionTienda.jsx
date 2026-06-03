@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { mantenimientoService } from '../../../../../api/services';
+import gastosMantenimientoService from '../../../../../api/services/gastosMantenimientoService';
 
 function ModalSeleccionTienda({ open, onClose, onSelect }) {
   const [lista, setLista] = useState([]);
@@ -7,15 +8,32 @@ function ModalSeleccionTienda({ open, onClose, onSelect }) {
   const [filtro, setFiltro] = useState('');
   const filtroRef = useRef(null);
 
-  // Cargar todas las tiendas al abrir el modal
+  // Cargar todas las tiendas al abrir el modal (SituacionActual + Padrón de mantenimiento)
   useEffect(() => {
     if (!open) return;
     setFiltro('');
     setCargando(true);
-    mantenimientoService.getSituacionActual()
-      .then(data => setLista(Array.isArray(data) ? data : []))
-      .catch(() => setLista([]))
-      .finally(() => setCargando(false));
+    Promise.all([
+      mantenimientoService.getSituacionActual().catch(() => []),
+      gastosMantenimientoService.getPadron().catch(() => []),
+    ]).then(([situacion, padron]) => {
+      const situacionList = Array.isArray(situacion) ? situacion : [];
+      const padronList = Array.isArray(padron) ? padron : [];
+      // Agregar tiendas del padrón que no estén ya en SituacionActual
+      const tiendaSet = new Set(situacionList.map(s => String(s.tienda ?? '').trim().toLowerCase()));
+      const padronExtra = padronList
+        .filter(p => !tiendaSet.has(String(p.puesto ?? '').trim().toLowerCase()))
+        .map(p => ({
+          tienda: p.puesto,
+          nombre: p.nombre,
+          piso: p.pisoNombre ?? '',
+          reg: p.reg ?? 0,
+          situacion: 'ACTUAL',
+          totalDolares: null,
+          saldoDolares: null,
+        }));
+      setLista([...situacionList, ...padronExtra]);
+    }).finally(() => setCargando(false));
   }, [open]);
 
   // Enfocar el buscador cuando se abre

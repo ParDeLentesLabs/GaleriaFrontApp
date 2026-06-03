@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
 
-function ModalImpresionGenerico({ 
-  show, 
-  onClose, 
-  modalTitle = "Vista Previa de Impresión",
-  docTitle = "REPORTE",
-  userName = "Administrador",
-  galeriaName = "Galeria Exportadores",
+function ModalImpresionGenerico({
+  show,
+  onClose,
+  modalTitle = 'Vista Previa de Impresión',
+  docTitle = 'REPORTE',
+  docSubtitle = '',
+  userName = 'Administrador',
+  galeriaName = 'Galeria Exportadores',
   extraHeaderLines = [],
-  children 
+  footerLeftContent = null,
+  printChildren,
+  children,
 }) {
   const [currentDate, setCurrentDate] = useState('');
   const [currentTime, setCurrentTime] = useState('');
@@ -61,8 +64,13 @@ function ModalImpresionGenerico({
             padding: 0;
           }
 
-          .print-hide {
+          .print-hide,
+          .screen-only {
             display: none !important;
+          }
+
+          .print-only {
+            display: block !important;
           }
 
           .print-table-wrapper {
@@ -79,6 +87,10 @@ function ModalImpresionGenerico({
             page-break-after: auto;
           }
 
+          tfoot {
+            display: table-row-group;
+          }
+
           thead {
             display: table-header-group;
           }
@@ -87,21 +99,20 @@ function ModalImpresionGenerico({
       <div className="modal-dialog modal-dialog-centered modal-xl print-document">
         <div className="modal-content border-0 shadow-lg">
           <div className="modal-header bg-white text-dark border-bottom py-3">
-            <h5 className="modal-title fs-5 mb-0">
-              {modalTitle}
-            </h5>
-            <button type="button" className="btn-close print-hide" onClick={onClose} aria-label="Close"></button>
+            <h5 className="modal-title fs-5 mb-0">{modalTitle}</h5>
+            <button type="button" className="btn-close print-hide" onClick={onClose} aria-label="Close" />
           </div>
           <div className="modal-body p-4 bg-white">
-            
-            {/* Cabecera del documento simulado */}
             <div className="row mb-3" style={{ fontSize: '0.75rem', fontFamily: 'monospace' }}>
               <div className="col-4">
                 <div>{galeriaName}</div>
                 <div className="mt-2">Usuario : {userName}</div>
               </div>
               <div className="col-4 text-center d-flex align-items-center justify-content-center">
-                <h6 className="fw-bold fst-italic m-0" style={{ fontSize: '1rem' }}>{docTitle}</h6>
+                <div className="text-center lh-1">
+                  <h6 className="fw-bold fst-italic m-0" style={{ fontSize: '1rem' }}>{docTitle}</h6>
+                  {docSubtitle && <div className="fw-bold mt-1" style={{ fontSize: '0.86rem' }}>{docSubtitle}</div>}
+                </div>
               </div>
               <div className="col-4 text-end">
                 <div>Fecha : {currentDate}</div>
@@ -118,20 +129,29 @@ function ModalImpresionGenerico({
               </div>
             )}
 
-            <div className="table-responsive print-table-wrapper" style={{ maxHeight: '60vh' }}>
+            <div className="table-responsive print-table-wrapper screen-only" style={{ maxHeight: '60vh' }}>
               <table className="table table-bordered border-dark table-sm align-middle mb-0" style={{ fontSize: '0.75rem' }}>
                 {children}
               </table>
             </div>
+
+            <div className="table-responsive print-only" style={{ display: 'none' }}>
+              <table className="table table-bordered border-dark table-sm align-middle mb-0" style={{ fontSize: '0.75rem' }}>
+                {printChildren ?? children}
+              </table>
+            </div>
           </div>
           <div className="modal-footer border-0 bg-white pt-2 pb-3 px-4 justify-content-end print-hide">
-            <div className="d-flex gap-2">
-              <button type="button" className="btn btn-secondary d-flex align-items-center justify-content-center fw-medium px-4" style={{ height: '40px' }} onClick={onClose}>
-                <i className="bi bi-x-circle me-2 fs-6"></i>Cerrar
-              </button>
-              <button type="button" className="btn btn-primary d-flex align-items-center justify-content-center fw-medium px-4" style={{ height: '40px' }} onClick={handlePrint}>
-                <i className="bi bi-printer-fill me-2 fs-6"></i>Imprimir Documento
-              </button>
+            <div className="d-flex w-100 align-items-center justify-content-between gap-2 flex-wrap">
+              <div>{footerLeftContent}</div>
+              <div className="d-flex gap-2 ms-auto">
+                <button type="button" className="btn btn-secondary d-flex align-items-center justify-content-center fw-medium px-4" style={{ height: '40px' }} onClick={onClose}>
+                  <i className="bi bi-x-circle me-2 fs-6"></i>Cerrar
+                </button>
+                <button type="button" className="btn btn-primary d-flex align-items-center justify-content-center fw-medium px-4" style={{ height: '40px' }} onClick={handlePrint}>
+                  <i className="bi bi-printer-fill me-2 fs-6"></i>Imprimir Documento
+                </button>
+              </div>
             </div>
           </div>
         </div>

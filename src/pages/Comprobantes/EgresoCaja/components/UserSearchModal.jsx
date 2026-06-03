@@ -15,14 +15,14 @@ export default function UserSearchModal({
       <div className="modal-dialog modal-dialog-centered">
         <div className="modal-content">
           <div className="modal-header">
-            <h5 className="modal-title">Buscar usuario</h5>
+            <h5 className="modal-title">Buscar nombre</h5>
             <button type="button" className="btn-close" onClick={onClose}></button>
           </div>
           <div className="modal-body">
             <input
               autoFocus
               className="form-control mb-3"
-              placeholder="Buscar por nombre, documento o tienda..."
+              placeholder="Buscar por nombre, DNI o puesto..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -30,19 +30,30 @@ export default function UserSearchModal({
               <table className="table table-sm table-hover">
                 <thead className="table-light">
                   <tr>
+                    <th>Puesto</th>
                     <th>Nombre</th>
-                    <th>Documento</th>
-                    <th>Tienda</th>
+                    <th>DNI</th>
+                    <th>REG</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredUsers.map((u) => (
-                    <tr key={u.id} onClick={() => onSelect(u)}>
-                      <td>{u.nombre}</td>
-                      <td>{u.documento}</td>
-                      <td>{u.tienda}</td>
+                  {filteredUsers.length === 0 && (
+                    <tr>
+                      <td colSpan="4" className="text-center text-muted py-3">Sin resultados</td>
                     </tr>
-                  ))}
+                  )}
+                  {filteredUsers.map((u, index) => {
+                    const key = [u.tiendaId ?? u.TiendaId ?? u.puesto ?? u.Puesto ?? 'padron', u.reg ?? u.Reg ?? '', index].join('|');
+
+                    return (
+                      <tr key={key} onClick={() => onSelect(u)}>
+                      <td>{u.puesto ?? u.Puesto ?? ''}</td>
+                      <td>{u.nombre}</td>
+                      <td>{u.dni ?? u.Dni ?? ''}</td>
+                      <td>{u.reg ?? u.Reg ?? ''}</td>
+                    </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
