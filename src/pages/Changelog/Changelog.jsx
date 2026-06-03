@@ -2,6 +2,29 @@ import { useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
 
 const RELEASES = [
+  // ── Comprobantes Mayores ──────────────────────────────────────────────────
+  {
+    id: 'comprobantes-may',
+    fecha: '31 May 2026',
+    titulo: 'Comprobantes — Gastos + Egreso de Caja',
+    subtitulo: 'Ajustes funcionales, validaciones de guardado, impresión y estilo visual',
+    tags: ['Backend', 'Frontend', 'Base de datos', 'UX'],
+    color: '#1e3a5f',
+    icon: 'bi-receipt-cutoff',
+    items: [
+      { cat: 'Backend', icon: 'bi-braces', text: 'Egreso de Caja: nuevo flujo sobre dbo.Movimiento con Op = EC, grabar / buscar / anular por recibo y validación de acceso por empresa' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'Egreso de Caja: correlativo automático si no se envía recibo; reutiliza el recibo existente cuando se guarda el mismo registro' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Egreso de Caja: formulario FoxPro-like con búsqueda F2, modal de padrón, impresión habilitada solo después de guardar y recibo formateado para impresión' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Egreso de Caja: modal de búsqueda con keys únicas para evitar warnings de React al listar padrón repetido' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Egreso de Caja: impresión estilo recibo con encabezado, monto en letras, fecha, observación y firmas, similar a la captura compartida' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Gastos: estilo visual alineado con Egreso de Caja, manteniendo la lógica existente y los colores azul/blanco del módulo' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Gastos: fix del guardado para enviar Mes en formato numérico de dos dígitos y evitar truncamiento en dbo.Movimiento' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Gastos: manejo de 404 esperado al buscar recibo y silenciamiento del mensaje de consola en Axios para no ensuciar el flujo normal' },
+      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Validación directa en SQL Server: los registros de gastos quedan en dbo.Movimiento con Op = E; el último guardado se verificó manualmente en la base' },
+      { cat: 'UX', icon: 'bi-palette', text: 'Egreso de Caja + Gastos: refuerzo de jerarquía visual con encabezados, cards limpias, inputs con foco azul y botones más consistentes' },
+    ],
+  },
+
   // ── HU-4 ───────────────────────────────────────────────────────────────────
   {
     id: 'hu4',
@@ -324,7 +347,7 @@ function Changelog() {
           </div>
           <div className="ms-auto text-end d-none d-md-block">
             <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>Última actualización</div>
-            <div className="fw-bold" style={{ fontSize: '0.95rem' }}>29 May 2026</div>
+            <div className="fw-bold" style={{ fontSize: '0.95rem' }}>31 May 2026</div>
           </div>
         </div>
       </div>

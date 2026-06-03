@@ -1,188 +1,444 @@
-import React, { useState } from 'react';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
-import { CardHeader } from '../shared';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import gastosService from '../../../api/services/gastosService';
+import { planCuentasMock } from '../../../data/planCuentasMock';
 import './Gastos.css';
 
-function GastosView({ onBack }) {
-  const [formData, setFormData] = useState({
-    documento: 'FACTURA',
-    numero: '',
-    fecha: new Date(),
-    proveedor: '',
-    concepto: '',
-    monto: '0.00',
-    moneda: 'DOLARES',
-    obs: ''
-  });
+const MESES = [
+  'ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
+  'JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE',
+];
+const MESES_CODIGO = MESES.map((_, index) => String(index + 1).padStart(2, '0'));
+const MES_POR_NOMBRE = Object.fromEntries(MESES.map((nombre, index) => [nombre, String(index + 1).padStart(2, '0')]));
 
-  const handleChange = (e) => {
+const planConceptos = planCuentasMock.filter(p => p.tc === 'S');
+
+const today = () => {
+  const d = new Date();
+  return d.toISOString().split('T')[0];
+};
+const currentMes = () => String(new Date().getMonth() + 1).padStart(2, '0');
+const currentAnno = () => new Date().getFullYear();
+const normalizeMes = (value) => {
+  const raw = String(value ?? '').trim();
+  if (!raw) return currentMes();
+  if (MES_POR_NOMBRE[raw.toUpperCase()]) return MES_POR_NOMBRE[raw.toUpperCase()];
+  if (/^\d{1,2}$/.test(raw)) return raw.padStart(2, '0');
+  return currentMes();
+};
+
+const emptyForm = () => ({
+  documento: '',
+  recibo: '',
+  fecha: today(),
+  dni: '',
+  afiliado: '',
+  concepto: '',
+  ccodigo: '',
+  grupo: '',
+  monto: '0.00',
+  moneda: 'Soles',
+  mes: currentMes(),
+  anno: currentAnno(),
+  obs: '',
+});
+
+export default function GastosView({ onBack }) {
+  const [form, setForm] = useState(emptyForm());
+  const [tiposDocumento, setTiposDocumento] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState(null); // { type: 'success'|'danger', msg }
+  const reciboRef = useRef(null);
+  const dniRef = useRef(null);
+
+  // ── Cargar tipos de documento al montar ────────────────────────────────────
+  useEffect(() => {
+    gastosService.getComprobantes()
+      .then(list => {
+        setTiposDocumento(list);
+        if (list.length > 0)
+          setForm(f => ({ ...f, documento: list[0] }));
+      })
+      .catch(() => setTiposDocumento([]));
+  }, []);
+
+  // ── Toast auto-dismiss ──────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const showToast = (type, msg) => setToast({ type, msg });
+
+  // ── Handlers ───────────────────────────────────────────────────────────────
+  const handleChange = e => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
+    setForm(f => ({ ...f, [name]: value }));
+  };
+
+  // Buscar gasto cuando se sale del campo Recibo
+  const handleReciboBuscar = useCallback(async () => {
+    const doc = form.documento?.trim();
+    const rec = form.recibo?.trim();
+    if (!doc || !rec) return;
+    try {
+      const gasto = await gastosService.getGasto(doc, rec);
+      setForm(f => ({
+        ...f,
+        fecha:    gasto.fecha ? gasto.fecha.split('T')[0] : today(),
+        dni:      gasto.dNI ?? gasto.dni ?? '',
+        afiliado: gasto.afiliado ?? '',
+        concepto: gasto.concepto ?? '',
+        ccodigo:  gasto.cCodigo ?? gasto.ccodigo ?? '',
+        grupo:    gasto.grupo ?? '',
+        monto:    (gasto.montoS ?? 0).toFixed(2),
+        moneda:   gasto.moneda ?? 'Soles',
+        mes:      normalizeMes(gasto.mes),
+        anno:     gasto.anno ?? currentAnno(),
+        obs:      gasto.obs ?? '',
+      }));
+    } catch {
+      // No encontrado — dejar campos en blanco (nuevo registro)
+    }
+  }, [form.documento, form.recibo]);
+
+  const handleReciboKeyDown = e => {
+    if (e.key === 'Enter' || e.key === 'Tab') handleReciboBuscar();
+  };
+
+  // Buscar afiliado por DNI
+  const handleDniBuscar = useCallback(async () => {
+    const dni = form.dni?.trim();
+    if (!dni) return;
+    try {
+      const res = await gastosService.getAfiliado(dni);
+      if (res.afiliado)
+        setForm(f => ({ ...f, afiliado: res.afiliado }));
+    } catch {
+      // DNI no encontrado — no hacer nada
+    }
+  }, [form.dni]);
+
+  const handleDniKeyDown = e => {
+    if (e.key === 'Enter' || e.key === 'Tab') handleDniBuscar();
+  };
+
+  // Selección de concepto → llenar código y grupo
+  const handleConceptoChange = e => {
+    const val = e.target.value;
+    const item = planConceptos.find(p => p.cuenta === val);
+    setForm(f => ({
+      ...f,
+      concepto: val,
+      ccodigo:  item?.codigo ?? '',
+      grupo:    item?.grupo ?? '',
     }));
   };
 
-  const handleDateChange = (date) => {
-    setFormData(prev => ({
-      ...prev,
-      fecha: date
+  // ── Grabar ─────────────────────────────────────────────────────────────────
+  const handleGrabar = async () => {
+    if (!form.documento?.trim()) return showToast('danger', 'Seleccione el tipo de documento.');
+    if (!form.recibo?.trim())    return showToast('danger', 'Ingrese el número de recibo.');
+    const monto = parseFloat(form.monto) || 0;
+    if (monto <= 0)              return showToast('danger', 'El monto debe ser mayor a cero.');
+
+    setLoading(true);
+    try {
+      await gastosService.grabar({
+        documento: form.documento.trim(),
+        recibo:    form.recibo.trim(),
+        fecha:     form.fecha,
+        dNI:       form.dni || null,
+        afiliado:  form.afiliado || null,
+        concepto:  form.concepto || null,
+        cCodigo:   form.ccodigo || null,
+        grupo:     form.grupo || null,
+        montoS:    monto,
+        montoD:    0,
+        moneda:    form.moneda,
+        mes:       normalizeMes(form.mes),
+        anno:      form.anno ? parseInt(form.anno) : null,
+        obs:       form.obs || null,
+      });
+      showToast('success', 'Gasto grabado correctamente.');
+    } catch (err) {
+      showToast('danger', err?.response?.data?.message ?? 'Error al grabar el gasto.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ── Nuevo ──────────────────────────────────────────────────────────────────
+  const handleNuevo = () => {
+    setForm(f => ({
+      ...emptyForm(),
+      documento: f.documento,
     }));
   };
 
-  const handleDecimalInput = (e) => {
-    const permitidos = ['Backspace', 'Tab', 'ArrowLeft', 'ArrowRight', 'Delete', 'Enter'];
-    if (permitidos.includes(e.key)) return;
-
-    if (!/[0-9.]/.test(e.key)) {
-      e.preventDefault();
-    }
-    if (e.key === '.' && e.target.value.includes('.')) {
-      e.preventDefault();
-    }
-  };
-
-  const handleIntegerInput = (e) => {
-    const permitidos = ['Backspace', 'Tab', 'ArrowLeft', 'ArrowRight', 'Delete', 'Enter'];
-    if (permitidos.includes(e.key)) return;
-
-    if (!/[0-9\-]/.test(e.key)) {
-      e.preventDefault();
+  // ── Eliminar ───────────────────────────────────────────────────────────────
+  const handleEliminar = async () => {
+    if (!form.documento?.trim() || !form.recibo?.trim())
+      return showToast('danger', 'Debe especificar documento y recibo para eliminar.');
+    if (!window.confirm(`¿Eliminar el gasto ${form.documento} N° ${form.recibo}?`)) return;
+    setLoading(true);
+    try {
+      await gastosService.eliminar(form.documento.trim(), form.recibo.trim());
+      showToast('success', 'Gasto eliminado.');
+      handleNuevo();
+    } catch (err) {
+      showToast('danger', err?.response?.data?.message ?? 'Error al eliminar el gasto.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const labelStyle = { fontSize: '0.82rem', fontWeight: '500', marginBottom: '0.25rem' };
-  const buttonStyle = { fontSize: '0.82rem', padding: '0.45rem 1rem' };
-
+  // ── Render ─────────────────────────────────────────────────────────────────
   return (
-    <div className="card shadow-sm mb-4">
-      <div className="card-body p-4">
+    <div className="gastos-module container-fluid px-3 pt-2 position-relative">
+      {/* Encabezado */}
+      <div className="gastos-header d-flex align-items-center mb-3 gap-2">
+        {onBack && (
+          <button className="btn btn-sm btn-outline-secondary" onClick={onBack}>
+            <i className="bi bi-arrow-left" />
+          </button>
+        )}
+        <h5 className="mb-0 fw-semibold">
+          <i className="bi bi-cash-stack me-2 text-primary" />
+          Registro de Gastos
+        </h5>
+      </div>
 
-        <div className="comprobantes-form-box mt-3 mb-4 p-4 border rounded bg-light">
-          <div className="row g-3 align-items-end">
-            <div className="col-12 col-md-3">
-              <label className="form-label text-secondary" style={labelStyle}>Documento</label>
+      {/* Toast */}
+      {toast && (
+        <div className={`alert alert-${toast.type} alert-dismissible py-2 mb-3`} role="alert">
+          {toast.msg}
+          <button type="button" className="btn-close" onClick={() => setToast(null)} />
+        </div>
+      )}
+
+      {/* Formulario */}
+      <div className="card shadow-sm gastos-card comprobantes-form-box">
+        <div className="card-body">
+          <div className="row g-2">
+
+            {/* Tipo documento + Nº Recibo */}
+            <div className="col-md-4">
+              <label className="form-label small mb-1">Tipo Documento</label>
               <select
                 className="form-select form-select-sm"
                 name="documento"
-                value={formData.documento}
+                value={form.documento}
                 onChange={handleChange}
               >
-                <option value="FACTURA">FACTURA</option>
-                <option value="BOLETA">BOLETA DE VENTA</option>
-                <option value="RECIBO_HONORARIOS">RECIBO POR HONORARIOS</option>
-                <option value="TICKET">TICKET / CINTA</option>
-                <option value="OTROS">OTROS</option>
+                {tiposDocumento.length === 0 && (
+                  <option value="">Cargando...</option>
+                )}
+                {tiposDocumento.map(d => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
               </select>
             </div>
-            <div className="col-12 col-md-2">
-              <label className="form-label text-secondary" style={labelStyle}>Número</label>
+
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Nº Recibo</label>
               <input
-                className="form-control form-control-sm"
-                name="numero"
-                value={formData.numero}
+                ref={reciboRef}
+                type="text"
+                className="form-control form-control-sm text-uppercase"
+                name="recibo"
+                value={form.recibo}
                 onChange={handleChange}
-                onKeyDown={handleIntegerInput}
-                placeholder="Ej. 001-1234"
-              />
-            </div>
-            <div className="col-12 col-md-2 gastos-date-picker">
-              <label className="form-label text-secondary" style={labelStyle}>Fecha</label>
-              <DatePicker
-                selected={formData.fecha}
-                onChange={handleDateChange}
-                className="form-control form-control-sm w-100"
-                wrapperClassName="w-100"
-                dateFormat="dd/MM/yyyy"
-                placeholderText="dd/mm/yyyy"
-              />
-            </div>
-            <div className="col-12 col-md-5">
-              <label className="form-label text-secondary" style={labelStyle}>Proveedor</label>
-              <input
-                className="form-control form-control-sm"
-                name="proveedor"
-                value={formData.proveedor}
-                onChange={handleChange}
-                placeholder="Nombre del proveedor"
+                onBlur={handleReciboBuscar}
+                onKeyDown={handleReciboKeyDown}
+                placeholder="Ej: 001-0001"
               />
             </div>
 
-            <div className="col-12 col-md-6">
-              <label className="form-label text-secondary" style={labelStyle}>Concepto</label>
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Fecha</label>
               <input
+                type="date"
                 className="form-control form-control-sm"
-                name="concepto"
-                value={formData.concepto}
+                name="fecha"
+                value={form.fecha}
                 onChange={handleChange}
-                placeholder="Descripción del gasto"
               />
             </div>
-            <div className="col-12 col-md-3">
-              <label className="form-label text-secondary" style={labelStyle}>Monto</label>
-              <div className="input-group input-group-sm" style={{ height: '36.06px' }}>
-                <span className="input-group-text bg-white" style={{ fontSize: '0.82rem' }}>
-                  {formData.moneda === 'SOLES' ? 'S/' : '$'}
-                </span>
-                <input
-                  className="form-control form-control-sm text-end border-start-0"
-                  style={{ paddingLeft: 0 }}
-                  name="monto"
-                  value={formData.monto}
-                  onChange={handleChange}
-                  onKeyDown={handleDecimalInput}
-                  placeholder="0.00"
-                />
-              </div>
+
+            {/* DNI + Proveedor/Afiliado */}
+            <div className="col-md-2">
+              <label className="form-label small mb-1">DNI</label>
+              <input
+                ref={dniRef}
+                type="text"
+                className="form-control form-control-sm"
+                name="dni"
+                value={form.dni}
+                onChange={handleChange}
+                onBlur={handleDniBuscar}
+                onKeyDown={handleDniKeyDown}
+                maxLength={15}
+              />
             </div>
-            <div className="col-12 col-md-3">
-              <label className="form-label text-secondary" style={labelStyle}>Moneda</label>
+
+            <div className="col-md-10">
+              <label className="form-label small mb-1">Proveedor / Afiliado</label>
+              <input
+                type="text"
+                className="form-control form-control-sm text-uppercase"
+                name="afiliado"
+                value={form.afiliado}
+                onChange={handleChange}
+              />
+            </div>
+
+            {/* Concepto */}
+            <div className="col-md-6">
+              <label className="form-label small mb-1">Concepto</label>
+              <select
+                className="form-select form-select-sm"
+                name="concepto"
+                value={form.concepto}
+                onChange={handleConceptoChange}
+              >
+                <option value="">-- Seleccione --</option>
+                {planConceptos.map(p => (
+                  <option key={p.codigo} value={p.cuenta}>{p.cuenta}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Código Concepto</label>
+              <input
+                type="text"
+                className="form-control form-control-sm"
+                name="ccodigo"
+                value={form.ccodigo}
+                onChange={handleChange}
+                readOnly
+              />
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Grupo</label>
+              <input
+                type="text"
+                className="form-control form-control-sm"
+                name="grupo"
+                value={form.grupo}
+                onChange={handleChange}
+                readOnly
+              />
+            </div>
+
+            {/* Monto + Moneda */}
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Monto</label>
+              <input
+                type="number"
+                className="form-control form-control-sm text-end"
+                name="monto"
+                value={form.monto}
+                onChange={handleChange}
+                onFocus={e => e.target.select()}
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Moneda</label>
               <select
                 className="form-select form-select-sm"
                 name="moneda"
-                value={formData.moneda}
+                value={form.moneda}
                 onChange={handleChange}
               >
-                <option value="DOLARES">DÓLARES</option>
-                <option value="SOLES">SOLES</option>
+                <option value="Soles">Soles</option>
+                <option value="Dólares">Dólares</option>
               </select>
             </div>
 
-            <div className="col-12">
-              <label className="form-label text-secondary" style={labelStyle}>Observaciones</label>
-              <textarea
-                className="form-control form-control-sm"
-                style={{ fontSize: '0.82rem', minHeight: '80px', resize: 'vertical' }}
-                name="obs"
-                value={formData.obs}
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Mes</label>
+              <select
+                className="form-select form-select-sm"
+                name="mes"
+                value={form.mes}
                 onChange={handleChange}
-                placeholder="Notas adicionales..."
-                rows="3"
+              >
+                {MESES.map((m, i) => (
+                  <option key={m} value={MESES_CODIGO[i]}>{m}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Año</label>
+              <input
+                type="number"
+                className="form-control form-control-sm"
+                name="anno"
+                value={form.anno}
+                onChange={handleChange}
+                min="2000"
+                max="2099"
               />
             </div>
+
+            {/* Observación */}
+            <div className="col-12">
+              <label className="form-label small mb-1">Observación</label>
+              <input
+                type="text"
+                className="form-control form-control-sm text-uppercase"
+                name="obs"
+                value={form.obs}
+                onChange={handleChange}
+                maxLength={200}
+              />
+            </div>
+
           </div>
-        </div>
 
-        <div className="d-flex justify-content-center gap-3 border-top pt-3 mt-4">
-          <button className="btn btn-primary d-flex flex-column align-items-center justify-content-center px-4 py-2" type="button" style={{ minWidth: '90px' }}>
-            <i className="bi bi-floppy fs-5 mb-1"></i>
-            <span style={{ fontSize: '0.82rem' }}>Grabar</span>
-          </button>
+          {/* Botones */}
+          <div className="gastos-actions d-flex gap-2 mt-3 flex-wrap">
+            <button
+              className="btn btn-primary px-4 fw-semibold border-2"
+              style={{ height: '40px' }}
+              onClick={handleGrabar}
+              disabled={loading}
+            >
+              {loading ? (
+                <><span className="spinner-border spinner-border-sm me-1" />Grabando...</>
+              ) : (
+                <><i className="bi bi-save me-1" />Grabar</>
+              )}
+            </button>
 
-          <button className="btn btn-outline-secondary d-flex flex-column align-items-center justify-content-center px-4 py-2" type="button" style={{ minWidth: '90px' }}>
-            <i className="bi bi-file-earmark-plus fs-5 mb-1"></i>
-            <span style={{ fontSize: '0.82rem' }}>Nuevo</span>
-          </button>
+            <button
+              className="btn btn-outline-secondary px-4 fw-semibold border-2"
+              style={{ height: '40px' }}
+              onClick={handleNuevo}
+              disabled={loading}
+            >
+              <i className="bi bi-file-earmark me-1" />Nuevo
+            </button>
 
-          <button className="btn btn-outline-danger d-flex flex-column align-items-center justify-content-center px-4 py-2" type="button" style={{ minWidth: '90px' }}>
-            <i className="bi bi-file-earmark-x fs-5 mb-1"></i>
-            <span style={{ fontSize: '0.82rem' }}>Eliminar</span>
-          </button>
+            <button
+              className="btn btn-outline-danger px-4 fw-semibold border-2"
+              style={{ height: '40px' }}
+              onClick={handleEliminar}
+              disabled={loading}
+            >
+              <i className="bi bi-trash me-1" />Eliminar
+            </button>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-export default GastosView;

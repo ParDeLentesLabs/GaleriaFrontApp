@@ -145,6 +145,16 @@ function DashboardLayout() {
                 <i className="bi bi-clock-history" style={{ fontSize: '0.9rem' }} />
                 <span className="d-none d-lg-inline">Changelog</span>
               </button>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
+                style={{ fontSize: '0.75rem', height: '34px', whiteSpace: 'nowrap' }}
+                onClick={() => navigate('/tutoriales')}
+                title="Tutoriales de uso"
+              >
+                <i className="bi bi-journal-text" style={{ fontSize: '0.9rem' }} />
+                <span className="d-none d-lg-inline">Tutoriales</span>
+              </button>
               <div 
                 className="db-navbar-user-trigger"
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}

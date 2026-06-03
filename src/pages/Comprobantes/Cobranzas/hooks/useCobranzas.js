@@ -2,6 +2,7 @@
 import * as XLSX from 'xlsx';
 import { mantenimientoService } from '../../../../api/services';
 import cobranzasService from '../../../../api/services/cobranzasService';
+import gastosMantenimientoService from '../../../../api/services/gastosMantenimientoService';
 
 const TODAY = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const TODAY_ISO = new Date().toISOString().split('T')[0];
@@ -236,7 +237,17 @@ export const useCobranzas = (tiendaData) => {
       const data = await mantenimientoService.getSituacionActualByTienda(busq);
       const lista = Array.isArray(data) ? data : (data?.data ?? []);
       if (!lista.length) {
-        showToast('error', 'No se encontró la tienda: ' + busq);
+        // Fallback: buscar en padrón de mantenimiento (tiendas sin contrato de alquiler)
+        const padron = await gastosMantenimientoService.getPadron().catch(() => []);
+        const padronList = Array.isArray(padron) ? padron : [];
+        const found = padronList.find(
+          p => String(p.puesto ?? '').trim().toLowerCase() === busq.toLowerCase()
+        );
+        if (!found) {
+          showToast('error', 'No se encontró la tienda: ' + busq);
+          return;
+        }
+        cargarDatosTienda({ tienda: found.puesto, nombre: found.nombre, reg: found.reg ?? 0, piso: found.pisoNombre ?? '' });
         return;
       }
       cargarDatosTienda(lista[0]);

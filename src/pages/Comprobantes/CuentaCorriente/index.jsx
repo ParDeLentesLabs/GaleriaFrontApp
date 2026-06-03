@@ -49,7 +49,7 @@ function CuentaCorrienteView({ onBack }) {
   function handleSelectTienda(row) {
     setTienda(row.puesto ?? row.Puesto ?? '');
     setInquilino(row.nombre ?? row.Nombre ?? '');
-    setReg(String(row.reg ?? row.Reg ?? ''));
+    setReg('');           // limpia Reg → la query devuelve todos los registros de esa tienda
     setPiso(row.piso ?? row.Piso ?? '');
     setLineas([]);
     setConsultado(false);

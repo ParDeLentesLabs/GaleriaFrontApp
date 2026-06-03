@@ -46,9 +46,6 @@ const createApiInstance = (baseURL) => {
           case 403:
             console.error('Acceso prohibido');
             break;
-          case 404:
-            console.error('Recurso no encontrado');
-            break;
           case 500:
             console.error('Error del servidor');
             break;
