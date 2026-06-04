@@ -1,7 +1,19 @@
 import React from 'react';
 import ModalImpresionGenerico from '../../../../components/shared/ModalImpresionGenerico';
 
-function ModalImpresionPadron({ show, onClose, rowsFiltradas }) {
+const formatAmount = (value) => Number(value ?? 0).toFixed(2);
+
+function ModalImpresionPadron({ show, onClose, rowsFiltradas, totals }) {
+  const safeTotals = totals || {
+    aCuenta: 0,
+    soles: 0,
+    dolares: 0,
+    saldosSoles: 0,
+    saldosDolares: 0,
+    saldosR3Soles: 0,
+    saldosR3Dolares: 0,
+  };
+
   return (
     <ModalImpresionGenerico 
       show={show} 
@@ -49,26 +61,39 @@ function ModalImpresionPadron({ show, onClose, rowsFiltradas }) {
               <td className="text-center">{row.tienda}</td>
               <td className="text-center">{row.reg}</td>
               <td>{row.inquilino}</td>
-              <td className="text-end">{Number(row.metraje).toFixed(2)}</td>
+              <td className="text-end">{formatAmount(row.metraje)}</td>
               <td className="text-center">{row.situacion}</td>
               <td className="text-center">{row.feInicio}</td>
               <td className="text-center">{row.feFinal}</td>
               <td className="text-center">{row.meses}</td>
-              <td className="text-end">{Number(row.pagoMes).toFixed(2)}</td>
-              <td className="text-end">{Number(row.soles).toFixed(2)}</td>
-              <td className="text-end">{Number(row.dolares).toFixed(2)}</td>
-              <td className="text-end">{Number(row.aCuenta).toFixed(2)}</td>
-              <td className="text-end">{Number(row.saldosSoles).toFixed(2)}</td>
-              <td className="text-end">{Number(row.saldosDolares).toFixed(2)}</td>
-              <td className="text-end">{Number(row.r1).toFixed(2)}</td>
-              <td className="text-end">{Number(row.r2).toFixed(2)}</td>
-              <td className="text-end">{Number(row.r3).toFixed(2)}</td>
-              <td className="text-end">{Number(row.saldosR3Soles).toFixed(2)}</td>
-              <td className="text-end">{Number(row.saldosR3Dolares).toFixed(2)}</td>
+              <td className="text-end">{formatAmount(row.pagoMes)}</td>
+              <td className="text-end">{formatAmount(row.soles)}</td>
+              <td className="text-end">{formatAmount(row.dolares)}</td>
+              <td className="text-end">{formatAmount(row.aCuenta)}</td>
+              <td className="text-end">{formatAmount(row.saldosSoles)}</td>
+              <td className="text-end">{formatAmount(row.saldosDolares)}</td>
+              <td className="text-end">{formatAmount(row.r1)}</td>
+              <td className="text-end">{formatAmount(row.r2)}</td>
+              <td className="text-end">{formatAmount(row.r3)}</td>
+              <td className="text-end">{formatAmount(row.saldosR3Soles)}</td>
+              <td className="text-end">{formatAmount(row.saldosR3Dolares)}</td>
             </tr>
           ))
         )}
       </tbody>
+      <tfoot>
+        <tr>
+          <td colSpan="9" className="text-end fw-bold">TOTAL :</td>
+          <td className="text-end fw-bold">{formatAmount(safeTotals.aCuenta)}</td>
+          <td className="text-end fw-bold">{formatAmount(safeTotals.soles)}</td>
+          <td className="text-end fw-bold">{formatAmount(safeTotals.dolares)}</td>
+          <td className="text-end fw-bold">{formatAmount(safeTotals.saldosSoles)}</td>
+          <td className="text-end fw-bold">{formatAmount(safeTotals.saldosDolares)}</td>
+          <td colSpan="3"></td>
+          <td className="text-end fw-bold">{formatAmount(safeTotals.saldosR3Soles)}</td>
+          <td className="text-end fw-bold">{formatAmount(safeTotals.saldosR3Dolares)}</td>
+        </tr>
+      </tfoot>
     </ModalImpresionGenerico>
   );
 }

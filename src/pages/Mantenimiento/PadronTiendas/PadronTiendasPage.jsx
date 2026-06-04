@@ -97,6 +97,7 @@ function PadronTiendasPage() {
         show={showImprimirModal} 
         onClose={() => setShowImprimirModal(false)} 
         rowsFiltradas={rowsFiltradas} 
+        totals={totals}
       />
       <ModalMemo show={showMemoModal} onClose={() => setShowMemoModal(false)} />
     </div>
