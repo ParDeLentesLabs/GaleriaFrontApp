@@ -4,6 +4,15 @@ import * as XLSX from 'xlsx';
 
 const PAGE_SIZE = 10;
 
+const toNullableNumber = (value) => {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+
+  const parsed = Number(value);
+  return Number.isNaN(parsed) ? null : parsed;
+};
+
 export const usePadronTiendas = () => {
   const [busqueda, setBusqueda] = useState('');
   const [filtro, setFiltro] = useState('');
@@ -32,22 +41,25 @@ export const usePadronTiendas = () => {
         tienda: item.tienda,
         reg: item.reg,
         inquilino: item.nombre,
-        metraje: Number(item.area) || 0,
+        metraje: toNullableNumber(item.area),
         situacion: item.situacion || '',
         feInicio: formatDate(item.fechaInicio),
         feFinal: formatDate(item.fechaFin),
-        meses: item.meses || 0,
-        pagoMes: Number(item.mensual) || 0,
-        aCuenta: Number(item.aCuenta) || 0,
-        soles: Number(item.totalSoles) || 0,
-        dolares: Number(item.totalDolares) || 0,
-        saldosSoles: Number(item.saldoSoles) || 0,
-        saldosDolares: Number(item.saldoDolares) || 0,
-        r1: Number(item.r1) || 0,
-        r2: Number(item.r2) || 0,
-        r3: Number(item.r3) || 0,
-        saldosR3Soles: Number(item.r3Soles) || 0,
-        saldosR3Dolares: Number(item.r3Dolares) || 0,
+        meses: toNullableNumber(item.meses),
+        pagoMes: toNullableNumber(item.mensual),
+        aCuenta: toNullableNumber(item.aCuenta),
+        soles: toNullableNumber(item.totalSoles),
+        dolares: toNullableNumber(item.totalDolares),
+        saldosSoles: toNullableNumber(item.saldoSoles),
+        saldosDolares: toNullableNumber(item.saldoDolares),
+        r1: toNullableNumber(item.r1),
+        r2: toNullableNumber(item.r2),
+        r3: toNullableNumber(item.r3),
+        saldosR3Soles: toNullableNumber(item.r3Soles),
+        saldosR3Dolares: toNullableNumber(item.r3Dolares),
+        periodo: toNullableNumber(item.periodo),
+        vencimiento: formatDate(item.vencimiento),
+        deuda: (toNullableNumber(item.saldoSoles) ?? 0) + (toNullableNumber(item.saldoDolares) ?? 0),
         estado: item.estado || '',
       }));
       setRows(mapped);
@@ -134,6 +146,9 @@ export const usePadronTiendas = () => {
       R3: item.r3,
       'Saldos R3 Soles': item.saldosR3Soles,
       'Saldos R3 Dolares': item.saldosR3Dolares,
+      Periodo: item.periodo,
+      Vencimiento: item.vencimiento,
+      Deuda: item.deuda,
       Estado: item.estado,
     }));
 

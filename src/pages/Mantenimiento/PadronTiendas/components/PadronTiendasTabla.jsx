@@ -1,5 +1,7 @@
 import React from 'react';
 
+const formatAmount = (value) => Number(value ?? 0).toFixed(2);
+
 function PadronTiendasTabla({ isLoading, loadError, paginatedRows, totals }) {
   return (
     <div className="table-responsive">
@@ -58,22 +60,22 @@ function PadronTiendasTabla({ isLoading, loadError, paginatedRows, totals }) {
                 <td>{item.tienda}</td>
                 <td>{item.reg}</td>
                 <td>{item.inquilino}</td>
-                <td className="text-end">{Number(item.metraje).toFixed(2)}</td>
+                <td className="text-end">{formatAmount(item.metraje)}</td>
                 <td>{item.situacion}</td>
                 <td>{item.feInicio}</td>
                 <td>{item.feFinal}</td>
                 <td className="text-center">{item.meses}</td>
-                <td className="text-end">{Number(item.pagoMes).toFixed(2)}</td>
-                <td className="text-end">{Number(item.aCuenta).toFixed(2)}</td>
-                <td className="text-end">{Number(item.soles).toFixed(2)}</td>
-                <td className="text-end">{Number(item.dolares).toFixed(2)}</td>
-                <td className="text-end">{Number(item.saldosSoles).toFixed(2)}</td>
-                <td className="text-end">{Number(item.saldosDolares).toFixed(2)}</td>
-                <td className="text-end">{Number(item.r1).toFixed(2)}</td>
-                <td className="text-end">{Number(item.r2).toFixed(2)}</td>
-                <td className="text-end">{Number(item.r3).toFixed(2)}</td>
-                <td className="text-end">{Number(item.saldosR3Soles).toFixed(2)}</td>
-                <td className="text-end">{Number(item.saldosR3Dolares).toFixed(2)}</td>
+                <td className="text-end">{formatAmount(item.pagoMes)}</td>
+                <td className="text-end">{formatAmount(item.aCuenta)}</td>
+                <td className="text-end">{formatAmount(item.soles)}</td>
+                <td className="text-end">{formatAmount(item.dolares)}</td>
+                <td className="text-end">{formatAmount(item.saldosSoles)}</td>
+                <td className="text-end">{formatAmount(item.saldosDolares)}</td>
+                <td className="text-end">{formatAmount(item.r1)}</td>
+                <td className="text-end">{formatAmount(item.r2)}</td>
+                <td className="text-end">{formatAmount(item.r3)}</td>
+                <td className="text-end">{formatAmount(item.saldosR3Soles)}</td>
+                <td className="text-end">{formatAmount(item.saldosR3Dolares)}</td>
               </tr>
             ))
           )}

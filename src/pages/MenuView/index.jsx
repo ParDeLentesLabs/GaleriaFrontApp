@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { resolveEffectiveRole } from '../../utils/roleUtils';
 import useMenusByRole from '../../hooks/useMenusByRole';
+import { getSubmoduleHighlight } from '../../utils/submoduleHighlights';
 import '../Home/Home.css'; // Reutilizar estilos de tarjetas
 
 function MenuView() {
@@ -59,28 +60,37 @@ function MenuView() {
 
       {submenus.length > 0 ? (
         <div className="modules-grid">
-          {submenus.map(submenu => (
-            <div
-              key={submenu.id}
-              className="module-card"
-              onClick={() => handleSubmenuClick(submenu.path)}
-              role="button"
-              tabIndex={0}
-              onKeyPress={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  handleSubmenuClick(submenu.path);
-                }
-              }}
-            >
-              <div className="module-icon">
-                <i className={`bi ${submenu.icon}`}></i>
+          {submenus.map((submenu) => {
+            const highlight = getSubmoduleHighlight(submenu.path);
+
+            return (
+              <div
+                key={submenu.id}
+                className={`module-card${highlight ? ` module-card--${highlight.tone}` : ''}`}
+                onClick={() => handleSubmenuClick(submenu.path)}
+                role="button"
+                tabIndex={0}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    handleSubmenuClick(submenu.path);
+                  }
+                }}
+              >
+                <div className="module-icon">
+                  <i className={`bi ${submenu.icon}`}></i>
+                </div>
+                {highlight && (
+                  <span className={`module-card-badge module-card-badge--${highlight.tone}`}>
+                    {highlight.label}
+                  </span>
+                )}
+                <h3 className="module-title">{submenu.label}</h3>
+                {submenu.description && (
+                  <p className="module-description">{submenu.description}</p>
+                )}
               </div>
-              <h3 className="module-title">{submenu.label}</h3>
-              {submenu.description && (
-                <p className="module-description">{submenu.description}</p>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="alert alert-info">
