@@ -15,10 +15,10 @@ jobs:
 
       - name: Validar secretos requeridos
         env:
-          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID_RELEASE }}
+          SSH_HOST: ${{ secrets.SSH_HOST_RELEASE }}
+          SSH_USER: ${{ secrets.SSH_USER_RELEASE }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY_RELEASE }}
         run: |
           missing=()
 
@@ -34,7 +34,7 @@ jobs:
 
       - name: Crear .env.production
         env:
-          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID_RELEASE }}
         run: |
           cat > .env.production <<EOF
           VITE_API_AUTH_URL=https://qa.arrendandogamarra.com
@@ -55,18 +55,18 @@ jobs:
       - name: Copiar imagen al VPS
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          host: ${{ secrets.SSH_HOST_RELEASE }}
+          username: ${{ secrets.SSH_USER_RELEASE }}
+          key: ${{ secrets.SSH_PRIVATE_KEY_RELEASE }}
           source: ./frontend-release.tar.gz
           target: /tmp/
 
       - name: Cargar imagen y redesplegar contenedor
         uses: appleboy/ssh-action@v1
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          host: ${{ secrets.SSH_HOST_RELEASE }}
+          username: ${{ secrets.SSH_USER_RELEASE }}
+          key: ${{ secrets.SSH_PRIVATE_KEY_RELEASE }}
           script: |
             echo "📦 Cargar imagen Docker"
             docker load < /tmp/frontend-release.tar.gz
