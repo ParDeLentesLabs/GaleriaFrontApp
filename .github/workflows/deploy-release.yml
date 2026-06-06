@@ -13,6 +13,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Validar secretos requeridos
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          missing=()
+
+          if [ -z "${VITE_GOOGLE_CLIENT_ID:-}" ]; then missing+=("VITE_GOOGLE_CLIENT_ID"); fi
+          if [ -z "${SSH_HOST:-}" ]; then missing+=("SSH_HOST"); fi
+          if [ -z "${SSH_USER:-}" ]; then missing+=("SSH_USER"); fi
+          if [ -z "${SSH_PRIVATE_KEY:-}" ]; then missing+=("SSH_PRIVATE_KEY"); fi
+
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "ERROR: faltan secretos requeridos para el deploy: ${missing[*]}" >&2
+            exit 1
+          fi
+
       - name: Crear .env.production
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
