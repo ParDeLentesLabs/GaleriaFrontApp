@@ -17,13 +17,15 @@ jobs:
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
         run: |
-          printf 'VITE_API_AUTH_URL=https://galeriadev.pardelentes.com\n' > .env.production
-          printf 'VITE_API_PISOS_URL=https://galeriadev.pardelentes.com\n' >> .env.production
-          printf 'VITE_API_MANTENIMIENTO_URL=https://galeriadev.pardelentes.com\n' >> .env.production
-          printf 'VITE_API_CORE_URL=https://galeriadev.pardelentes.com\n' >> .env.production
-          printf 'VITE_API_ACCESOS_URL=https://galeriadev.pardelentes.com\n' >> .env.production
-          printf 'VITE_GOOGLE_CLIENT_ID=%s\n' "$VITE_GOOGLE_CLIENT_ID" >> .env.production
-          printf 'VITE_APP_NAME=Sistema de Gestion de Galeria\n' >> .env.production
+          cat > .env.production <<EOF
+          VITE_API_AUTH_URL=https://galeriadev.pardelentes.com
+          VITE_API_PISOS_URL=https://galeriadev.pardelentes.com
+          VITE_API_MANTENIMIENTO_URL=https://galeriadev.pardelentes.com
+          VITE_API_CORE_URL=https://galeriadev.pardelentes.com
+          VITE_API_ACCESOS_URL=https://galeriadev.pardelentes.com
+          VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
+          VITE_APP_NAME=Sistema de Gestion de Galeria
+          EOF
 
       - name: Build Docker image
         run: docker build -t galeriafrontend:develop-${{ github.sha }} .
