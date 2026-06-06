@@ -31,6 +31,27 @@ const localesService = {
     const response = await pisosApi.delete(LOCALES_COMERCIALES_ENDPOINTS.DELETE_LOCAL(id));
     return response.data;
   },
+
+  // Propietarios
+  getPropietarios: async (tiendaId) => {
+    const response = await pisosApi.get(LOCALES_COMERCIALES_ENDPOINTS.GET_PROPIETARIOS(tiendaId));
+    return response.data;
+  },
+
+  addPropietario: async (tiendaId, data) => {
+    const response = await pisosApi.post(LOCALES_COMERCIALES_ENDPOINTS.ADD_PROPIETARIO(tiendaId), data);
+    return response.data;
+  },
+
+  updatePropietario: async (tiendaId, propietarioId, data) => {
+    const response = await pisosApi.put(LOCALES_COMERCIALES_ENDPOINTS.UPDATE_PROPIETARIO(tiendaId, propietarioId), data);
+    return response.data;
+  },
+
+  deletePropietario: async (tiendaId, propietarioId) => {
+    const response = await pisosApi.delete(LOCALES_COMERCIALES_ENDPOINTS.DELETE_PROPIETARIO(tiendaId, propietarioId));
+    return response.data;
+  },
 };
 
 export default localesService;

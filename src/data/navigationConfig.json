@@ -211,9 +211,9 @@
           "description": "Emitir recibos de mantenimiento"
         },
         {
-          "id": "control-usuarios",
-          "label": "Control de Cobranza de Usuarios",
-          "path": "/comprobantes/control-usuarios",
+          "id": "consulta-cobranzas",
+          "label": "Consulta de Cobranzas",
+          "path": "/comprobantes/consulta-cobranzas",
           "icon": "bi-people",
           "roles": ["Admin", "Manager", "Support", "AdministradorGaleria", "AdministradorTiendas"],
           "description": "Control y marcación de cobranzas por usuario"
@@ -251,6 +251,14 @@
           "icon": "bi-percent",
           "roles": ["Admin", "Manager", "Owner", "AdministradorGaleria"],
           "description": "Tasa de ocupación de espacios"
+        },
+        {
+          "id": "reportes-detalle-ingresos",
+          "label": "Detalle de Ingresos",
+          "path": "/reportes/detalle-ingresos",
+          "icon": "bi-list-columns-reverse",
+          "roles": ["Admin", "Manager", "Support", "Owner", "AdministradorGaleria"],
+          "description": "Movimientos de ingresos con filtros por fecha, tipo y usuario"
         },
         {
           "id": "reportes-ganancias",

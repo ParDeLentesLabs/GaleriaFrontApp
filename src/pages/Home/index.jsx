@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { resolveEffectiveRole } from '../../utils/roleUtils';
 import useMenusByRole from '../../hooks/useMenusByRole';
+import { getSubmoduleHighlight } from '../../utils/submoduleHighlights';
 import '../../styles/pages/Home.css';
 
 function Home() {
@@ -39,28 +40,37 @@ function Home() {
 
       {availableModules.length > 0 ? (
         <div className="modules-grid">
-          {availableModules.map(module => (
-            <div
-              key={module.id}
-              className="module-card"
-              onClick={() => handleModuleClick(module.path)}
-              role="button"
-              tabIndex={0}
-              onKeyPress={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  handleModuleClick(module.path);
-                }
-              }}
-            >
-              <div className="module-icon">
-                <i className={`bi ${module.icon}`}></i>
+          {availableModules.map((module) => {
+            const highlight = getSubmoduleHighlight(module.path);
+
+            return (
+              <div
+                key={module.id}
+                className={`module-card${highlight ? ` module-card--${highlight.tone}` : ''}`}
+                onClick={() => handleModuleClick(module.path)}
+                role="button"
+                tabIndex={0}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    handleModuleClick(module.path);
+                  }
+                }}
+              >
+                <div className="module-icon">
+                  <i className={`bi ${module.icon}`}></i>
+                </div>
+                {highlight && (
+                  <span className={`module-card-badge module-card-badge--${highlight.tone}`}>
+                    {highlight.label}
+                  </span>
+                )}
+                <h3 className="module-title">{module.label}</h3>
+                {module.description && (
+                  <p className="module-description">{module.description}</p>
+                )}
               </div>
-              <h3 className="module-title">{module.label}</h3>
-              {module.description && (
-                <p className="module-description">{module.description}</p>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="alert alert-info">

@@ -1,0 +1,362 @@
+import React, { useState, useCallback } from 'react';
+import { CardHeader } from '../shared';
+import cobranzasService from '../../../api/services/cobranzasService';
+import ModalSeleccionTienda from './ModalSeleccionTienda';
+import ModalSeleccionPiso from './ModalSeleccionPiso';
+
+const fmt = (v) => Number(v || 0).toFixed(2);
+const fmtFecha = (f) => f ? new Date(f).toLocaleDateString('es-PE') : '—';
+
+function AnulacionRecibosView({ onBack }) {
+  // ── Filtros ────────────────────────────────────────────────────────────────
+  const [filtros, setFiltros] = useState({ recibo: '', tienda: '', piso: '', cliente: '', grupo: '' });
+  const setF = (k) => (e) => setFiltros((prev) => ({ ...prev, [k]: e.target.value }));
+
+  // ── Modales de selección ───────────────────────────────────────────────────
+  const [modalTienda, setModalTienda] = useState(false);
+  const [modalPiso,   setModalPiso]   = useState(false);
+
+  // ── Estado tabla ───────────────────────────────────────────────────────────
+  const [rows, setRows]       = useState([]);
+  const [buscado, setBuscado] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError]     = useState(null);
+
+  // ── Confirmación ──────────────────────────────────────────────────────────
+  const [confirmRow, setConfirmRow]     = useState(null);   // fila del historial
+  const [movDetail, setMovDetail]       = useState(null);   // detalle completo del recibo
+  const [anulando, setAnulando]         = useState(false);
+  const [errorModal, setErrorModal]     = useState(null);
+  const [successMsg, setSuccessMsg]     = useState(null);
+
+  // ── Buscar ─────────────────────────────────────────────────────────────────
+  const handleBuscar = useCallback(async () => {
+    const { recibo, tienda, piso, cliente, grupo } = filtros;
+    const hayFiltro = recibo.trim() || tienda.trim() || piso.trim() || cliente.trim() || grupo;
+    if (!hayFiltro) { setError('Ingresa al menos un filtro.'); return; }
+
+    setLoading(true); setError(null); setSuccessMsg(null); setBuscado(false);
+    try {
+      // Si hay número de recibo exacto: buscar directamente
+      if (recibo.trim()) {
+        const mov = await cobranzasService.getMovimientoByRecibo(recibo.trim());
+        setRows([{
+          movimientoId: mov.id,
+          recibo: mov.recibo,
+          fecha: mov.fecha,
+          tienda: mov.codigo ?? mov.tienda,
+          inquilino: mov.afiliado,
+          dni: mov.dni,
+          concepto: mov.concepto,
+          grupo: mov.grupo,
+          monto: mov.moneda === 'D' ? mov.montoD : mov.montoS,
+          moneda: mov.moneda,
+          piso: mov.piso,
+          estado: mov.estado ?? true,
+          _raw: mov,
+        }]);
+      } else {
+        const data = await cobranzasService.getHistorial({
+          tienda: tienda.trim() || undefined,
+          piso: piso.trim() || undefined,
+          busqueda: cliente.trim() || undefined,
+          grupo: grupo || undefined,
+        });
+        setRows(data.map((i) => ({ ...i, _raw: null })));
+      }
+      setBuscado(true);
+    } catch (err) {
+      const msg = err?.response?.data?.message ?? err?.response?.data ?? 'No se encontraron resultados.';
+      setError(msg); setRows([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [filtros]);
+
+  const handleLimpiar = () => {
+    setFiltros({ recibo: '', tienda: '', piso: '', cliente: '', grupo: '' });
+    setRows([]); setBuscado(false); setError(null); setSuccessMsg(null);
+  };
+
+  // ── Seleccionar recibo para anular ────────────────────────────────────────
+  const handleSeleccionar = useCallback(async (row) => {
+    setErrorModal(null);
+    if (row._raw) {
+      setMovDetail(row._raw); setConfirmRow(row); return;
+    }
+    try {
+      const mov = await cobranzasService.getMovimientoByRecibo(row.recibo);
+      setMovDetail(mov); setConfirmRow(row);
+    } catch {
+      setError(`No se pudo obtener el detalle del recibo ${row.recibo}.`);
+    }
+  }, []);
+
+  // ── Confirmar anulación ───────────────────────────────────────────────────
+  const handleConfirmar = useCallback(async () => {
+    if (!confirmRow) return;
+    setAnulando(true); setErrorModal(null);
+    try {
+      const result = await cobranzasService.anularRecibo(confirmRow.recibo);
+      setSuccessMsg(result.mensaje);
+      setRows((prev) => prev.map((r) =>
+        r.recibo === confirmRow.recibo ? { ...r, estado: false } : r
+      ));
+      setConfirmRow(null); setMovDetail(null);
+    } catch (err) {
+      const msg = err?.response?.data?.message ?? err?.response?.data ?? 'Error al anular el recibo.';
+      setErrorModal(msg);
+    } finally {
+      setAnulando(false);
+    }
+  }, [confirmRow]);
+
+  const handleCerrarModal = () => { setConfirmRow(null); setMovDetail(null); setErrorModal(null); };
+
+  const onKeyDown = (e) => { if (e.key === 'Enter') handleBuscar(); };
+
+  // ── Render ─────────────────────────────────────────────────────────────────
+  return (
+    <div className="card shadow-sm">
+      <div className="card-body p-4">
+        <CardHeader
+          title="Anulación de Recibos"
+          description="Busca por recibo, tienda, piso o cliente y selecciona el recibo a anular"
+        />
+
+        {/* ── Panel de filtros ── */}
+        <div className="bg-light border rounded p-3 mb-4">
+          <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom small">FILTROS DE BÚSQUEDA</h6>
+          <div className="row g-3 align-items-end">
+            <div className="col-md-2">
+              <label className="form-label fw-semibold small mb-1">N° Recibo</label>
+              <input className="form-control form-control-sm" placeholder="000123"
+                value={filtros.recibo} onChange={setF('recibo')} onKeyDown={onKeyDown} />
+            </div>
+            <div className="col-md-2">
+              <label className="form-label fw-semibold small mb-1">Tienda</label>
+              <div className="input-group input-group-sm">
+                <input className="form-control form-control-sm" placeholder="Código tienda"
+                  value={filtros.tienda}
+                  onChange={(e) => setFiltros((p) => ({ ...p, tienda: e.target.value.toUpperCase() }))}
+                  onKeyDown={onKeyDown} />
+                <button className="btn btn-outline-secondary" type="button" title="Buscar tienda"
+                  onClick={() => setModalTienda(true)}>
+                  <i className="bi bi-search" />
+                </button>
+              </div>
+            </div>
+            <div className="col-md-2">
+              <label className="form-label fw-semibold small mb-1">Piso</label>
+              <div className="input-group input-group-sm">
+                <input className="form-control form-control-sm" placeholder="Piso"
+                  value={filtros.piso} onChange={setF('piso')} onKeyDown={onKeyDown} />
+                <button className="btn btn-outline-secondary" type="button" title="Buscar piso"
+                  onClick={() => setModalPiso(true)}>
+                  <i className="bi bi-search" />
+                </button>
+              </div>
+            </div>
+            <div className="col-md-3">
+              <label className="form-label fw-semibold small mb-1">Cliente / DNI</label>
+              <input className="form-control form-control-sm" placeholder="Nombre o DNI"
+                value={filtros.cliente} onChange={setF('cliente')} onKeyDown={onKeyDown} />
+            </div>
+            <div className="col-md-2">
+              <label className="form-label fw-semibold small mb-1">Grupo</label>
+              <select className="form-select form-select-sm" value={filtros.grupo} onChange={setF('grupo')}>
+                <option value="">Todos</option>
+                <option value="ALQUILER">Alquiler</option>
+                <option value="MANTENIMIENTO">Mantenimiento</option>
+              </select>
+            </div>
+            <div className="col-md-1 d-flex gap-2">
+              <button className="btn btn-primary btn-sm flex-fill" onClick={handleBuscar} disabled={loading}>
+                {loading
+                  ? <span className="spinner-border spinner-border-sm" />
+                  : <i className="bi bi-search" />}
+              </button>
+              <button className="btn btn-outline-secondary btn-sm" onClick={handleLimpiar} title="Limpiar">
+                <i className="bi bi-x-lg" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Mensajes ── */}
+        {error && (
+          <div className="alert alert-danger d-flex align-items-center gap-2 py-2 mb-3">
+            <i className="bi bi-exclamation-triangle-fill" />{error}
+          </div>
+        )}
+        {successMsg && (
+          <div className="alert alert-success d-flex align-items-center gap-2 py-2 mb-3">
+            <i className="bi bi-check-circle-fill" />{successMsg}
+          </div>
+        )}
+
+        {/* ── Tabla de resultados ── */}
+        {buscado && (
+          rows.length === 0 ? (
+            <div className="text-center text-muted py-4">
+              <i className="bi bi-inbox fs-3 d-block mb-2" />Sin resultados para los filtros indicados.
+            </div>
+          ) : (
+            <div className="table-responsive">
+              <table className="table table-sm table-hover table-bordered align-middle mb-0">
+                <thead className="table-light">
+                  <tr>
+                    <th>Recibo</th>
+                    <th>Fecha</th>
+                    <th>Tienda</th>
+                    <th>Piso</th>
+                    <th>Cliente</th>
+                    <th>Grupo</th>
+                    <th>Concepto</th>
+                    <th className="text-end">Monto</th>
+                    <th className="text-center">Estado</th>
+                    <th className="text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, i) => {
+                    const anulado = row.estado === false || row.estado === 0;
+                    return (
+                      <tr key={row.movimientoId ?? i} className={anulado ? 'table-secondary text-muted' : ''}>
+                        <td className="fw-semibold">{row.recibo ?? '—'}</td>
+                        <td>{fmtFecha(row.fecha)}</td>
+                        <td>{row.tienda ?? '—'}</td>
+                        <td>{row.piso ?? '—'}</td>
+                        <td>{row.inquilino || row.dni || '—'}</td>
+                        <td>{row.grupo ?? '—'}</td>
+                        <td>{row.concepto ?? '—'}</td>
+                        <td className="text-end">
+                          {row.moneda === 'D'
+                            ? `$ ${fmt(row.monto)}`
+                            : `S/ ${fmt(row.monto)}`}
+                        </td>
+                        <td className="text-center">
+                          {anulado
+                            ? <span className="badge bg-secondary">ANULADO</span>
+                            : <span className="badge bg-success">ACTIVO</span>}
+                        </td>
+                        <td className="text-center">
+                          <button
+                            className="btn btn-sm btn-outline-danger"
+                            onClick={() => handleSeleccionar(row)}
+                            disabled={anulado}
+                            title={anulado ? 'Ya anulado' : 'Anular recibo'}
+                          >
+                            <i className="bi bi-trash3" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <div className="text-muted small mt-2">{rows.length} registro(s) encontrado(s)</div>
+            </div>
+          )
+        )}
+
+        {/* ── Botón Salir ── */}
+        <div className="d-flex justify-content-end mt-4">
+          <button className="btn btn-outline-dark" onClick={onBack}>
+            <i className="bi bi-arrow-left me-1" />Volver
+          </button>
+        </div>
+      </div>
+
+      {/* ── Modales de selección ── */}
+      <ModalSeleccionTienda
+        open={modalTienda}
+        onClose={() => setModalTienda(false)}
+        onSelect={(item) => setFiltros((p) => ({ ...p, tienda: item.tienda ?? '' }))}
+      />
+      <ModalSeleccionPiso
+        open={modalPiso}
+        onClose={() => setModalPiso(false)}
+        onSelect={(item) => setFiltros((p) => ({ ...p, piso: String(item.nivel ?? item.nombre ?? '') }))}
+      />
+
+      {/* ── Modal de confirmación ── */}
+      {confirmRow && (
+        <div className="modal d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,.45)' }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header bg-warning-subtle">
+                <h5 className="modal-title">
+                  <i className="bi bi-exclamation-triangle-fill text-warning me-2" />
+                  Confirmar Anulación
+                </h5>
+                <button type="button" className="btn-close" onClick={handleCerrarModal} disabled={anulando} />
+              </div>
+              <div className="modal-body">
+                <p className="mb-3">¿Está seguro que desea anular el siguiente recibo?</p>
+                {movDetail ? (
+                  <table className="table table-sm table-bordered mb-0">
+                    <tbody>
+                      <tr><th style={{ width: '40%' }}>Recibo</th><td>{movDetail.recibo}</td></tr>
+                      <tr><th>Fecha</th><td>{fmtFecha(movDetail.fecha)}</td></tr>
+                      <tr><th>Tienda</th><td>{movDetail.codigo ?? movDetail.tienda ?? '—'}</td></tr>
+                      <tr><th>Piso</th><td>{movDetail.piso ?? confirmRow.piso ?? '—'}</td></tr>
+                      <tr><th>Grupo</th><td>{movDetail.grupo ?? '—'}</td></tr>
+                      <tr><th>Concepto</th><td>{movDetail.concepto ?? '—'}</td></tr>
+                      <tr>
+                        <th>Monto</th>
+                        <td>
+                          {movDetail.moneda === 'D'
+                            ? `$ ${fmt(movDetail.montoD)}`
+                            : `S/ ${fmt(movDetail.montoS)}`}
+                        </td>
+                      </tr>
+                      <tr><th>Cliente / DNI</th><td>{movDetail.afiliado ?? movDetail.dni ?? '—'}</td></tr>
+                    </tbody>
+                  </table>
+                ) : (
+                  <table className="table table-sm table-bordered mb-0">
+                    <tbody>
+                      <tr><th style={{ width: '40%' }}>Recibo</th><td>{confirmRow.recibo}</td></tr>
+                      <tr><th>Tienda</th><td>{confirmRow.tienda ?? '—'}</td></tr>
+                      <tr><th>Grupo</th><td>{confirmRow.grupo ?? '—'}</td></tr>
+                      <tr>
+                        <th>Monto</th>
+                        <td>
+                          {confirmRow.moneda === 'D'
+                            ? `$ ${fmt(confirmRow.monto)}`
+                            : `S/ ${fmt(confirmRow.monto)}`}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                )}
+                {errorModal && (
+                  <div className="alert alert-danger mt-3 py-2 mb-0">
+                    <i className="bi bi-exclamation-circle me-1" />{errorModal}
+                  </div>
+                )}
+                <div className="alert alert-warning mt-3 py-2 mb-0">
+                  <i className="bi bi-info-circle me-1" />
+                  Esta acción revertirá el saldo en SituacionActual y <strong>no se puede deshacer</strong>.
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button className="btn btn-outline-secondary" onClick={handleCerrarModal} disabled={anulando}>
+                  Cancelar
+                </button>
+                <button className="btn btn-danger" onClick={handleConfirmar} disabled={anulando}>
+                  {anulando
+                    ? <><span className="spinner-border spinner-border-sm me-1" />Anulando…</>
+                    : <><i className="bi bi-trash3 me-1" />Confirmar Anulación</>}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default AnulacionRecibosView;

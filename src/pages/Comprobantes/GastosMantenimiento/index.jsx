@@ -1,0 +1,387 @@
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import gastosMantenimientoService from '../../../api/services/gastosMantenimientoService';
+import Spinner from '../../../components/Spinner';
+
+const MESES_NOMBRE = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                      'Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
+
+function padRecibo(n) { return String(n).padStart(8, '0'); }
+function day28ISO(mes, anno) { return `${anno}-${String(mes).padStart(2,'0')}-28`; }
+
+export default function GastosMantenimientoView() {
+  const today = new Date();
+  const mesActual  = today.getMonth() + 1;
+  const annoActual = today.getFullYear();
+
+  const [rows,            setRows]            = useState([]);
+  const [conceptos,       setConceptos]       = useState([]);
+  const [cconcepto,       setCConcepto]       = useState('');
+  const [concepto,        setConcepto]        = useState('');
+  const [mes,             setMes]             = useState(mesActual);
+  const [anno,            setAnno]            = useState(annoActual);
+  const [fechaEmision,    setFechaEmision]    = useState(day28ISO(mesActual, annoActual));
+  const [fechaVencimiento,setFechaVencimiento]= useState(today.toISOString().slice(0,10));
+  const [lecturaHasta,    setLecturaHasta]    = useState(day28ISO(mesActual, annoActual));
+  const [proximoRecibo,   setProximoRecibo]   = useState(1);
+  const [monto,           setMonto]           = useState('0.00');
+  const [calcTipo,        setCalcTipo]        = useState('monto');
+  const [loading,         setLoading]         = useState(false);
+  const [loadingMes,      setLoadingMes]      = useState(false);
+  const [loadingGen,      setLoadingGen]      = useState(false);
+  const [loadingBuscar,   setLoadingBuscar]   = useState(false);
+  const [toast,           setToast]           = useState(null);
+  const [selectedIdx,     setSelectedIdx]     = useState(null);
+  const tableRef = useRef(null);
+
+  /* Carga inicial */
+  useEffect(() => {
+    setLoading(true);
+    Promise.all([
+      gastosMantenimientoService.getPadron(),
+      gastosMantenimientoService.getConceptos(),
+      gastosMantenimientoService.getProximoRecibo(),
+    ]).then(([padron, conc, recibo]) => {
+      setRows(padron.map(p => ({ ...p, marcado: true, monto: 0 })));
+      if (conc.length > 0) {
+        setConceptos(conc);
+        setCConcepto(conc[0].cconcepto);
+        setConcepto(conc[0].concepto);
+      }
+      setProximoRecibo(recibo.numero ?? 1);
+    }).catch(() => showToast('danger', 'Error al cargar datos del servidor.'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  function showToast(type, msg) {
+    setToast({ type, msg });
+    setTimeout(() => setToast(null), 4500);
+  }
+
+  const handleConceptoChange = (e) => {
+    const sel = conceptos.find(c => c.cconcepto === e.target.value);
+    if (sel) { setCConcepto(sel.cconcepto); setConcepto(sel.concepto); }
+  };
+
+  const handleMesChange = (e) => {
+    const m = Number(e.target.value);
+    setMes(m);
+    setFechaEmision(day28ISO(m, anno));
+    setLecturaHasta(day28ISO(m, anno));
+  };
+
+  const toggleMarca = useCallback((idx) => {
+    setRows(prev => prev.map((r, i) => i === idx ? { ...r, marcado: !r.marcado } : r));
+  }, []);
+
+  const handleTableKeyDown = (e) => {
+    if (e.code === 'Space' && selectedIdx !== null) {
+      e.preventDefault();
+      toggleMarca(selectedIdx);
+    }
+    if (e.code === 'ArrowDown') { e.preventDefault(); setSelectedIdx(p => Math.min((p ?? 0) + 1, rows.length - 1)); }
+    if (e.code === 'ArrowUp')   { e.preventDefault(); setSelectedIdx(p => Math.max((p ?? 0) - 1, 0)); }
+  };
+
+  const handleCalcular = () => {
+    const xmonto = parseFloat(monto) || 0;
+    setRows(prev => prev.map(r => {
+      if (!r.marcado || r.tieneLibre) return r;
+      return { ...r, monto: calcTipo === 'monto' ? xmonto : Math.ceil(xmonto * r.metraje) };
+    }));
+  };
+
+  const handleMesAnterior = async () => {
+    if (!concepto) { showToast('danger', 'Seleccione un concepto primero.'); return; }
+    const annoPrev = mes === 1 ? anno - 1 : anno;
+    setLoadingMes(true);
+    try {
+      const montos = await gastosMantenimientoService.getMesAnterior(mesPrev, annoPrev, cconcepto);
+      setRows(prev => prev.map(r => ({
+        ...r, monto: montos[r.puesto] !== undefined ? Number(montos[r.puesto]) : r.monto,
+      })));
+      showToast('success', `Montos de ${MESES_NOMBRE[mesPrev-1]} ${annoPrev} cargados.`);
+    } catch { showToast('danger', 'Error al cargar datos del mes anterior.'); }
+    finally  { setLoadingMes(false); }
+  };
+
+  const handleBuscar = async () => {
+    if (!concepto) { showToast('danger', 'Seleccione un concepto primero.'); return; }
+    try {
+      const [padron, montos] = await Promise.all([
+        gastosMantenimientoService.getPadron(),
+        gastosMantenimientoService.getMesAnterior(mes, anno, cconcepto).catch(() => ({})),
+      ]);
+      setRows(padron.map(p => ({
+        ...p,
+        marcado: true,
+        monto: montos[p.puesto] !== undefined ? Number(montos[p.puesto]) : 0,
+      })));
+      showToast('success', `Padrón actualizado para ${MESES_NOMBRE[mes-1]} ${anno}.`);
+    } catch { showToast('danger', 'Error al buscar datos.'); }
+    finally  { setLoadingBuscar(false); }
+  };
+
+  const handleGenerarDeuda = async () => {
+    const lineas = rows
+      .filter(r => r.marcado && !r.tieneLibre && r.monto > 0)
+      .map(r => ({ puesto: r.puesto, reg: r.reg, piso: r.pisoNombre, monto: r.monto }));
+    if (lineas.length === 0) {
+      showToast('danger', 'Ninguna fila tiene monto asignado. Ingrese un monto y haga clic en «Calcular», o use «Cargar Mes Anterior».');
+      return;
+    }
+    if (!concepto) { showToast('danger', 'Seleccione un concepto.'); return; }
+    setLoadingGen(true);
+    try {
+      const result = await gastosMantenimientoService.generar({
+        cconcepto, concepto, mes, anno,
+        fechaEmision:     fechaEmision     + 'T00:00:00',
+        fechaVencimiento: fechaVencimiento + 'T00:00:00',
+        lecturaHasta:     lecturaHasta     + 'T00:00:00',
+        numeroInicial:    proximoRecibo,
+        lineas,
+      });
+      showToast('success', result.message);
+      const rec = await gastosMantenimientoService.getProximoRecibo();
+      setProximoRecibo(rec.numero ?? 1);
+      setRows(prev => prev.map(r => ({ ...r, marcado: false, monto: 0 })));
+    } catch (err) {
+      showToast('danger', err?.response?.data?.message || 'Error al generar deuda.');
+    } finally { setLoadingGen(false); }
+  };
+
+  if (loading) return <div className="p-4"><Spinner /></div>;
+
+  const marcados   = rows.filter(r => r.marcado && !r.tieneLibre).length;
+  const totalMonto = rows.filter(r => r.marcado && !r.tieneLibre).reduce((s, r) => s + r.monto, 0);
+  const listos     = rows.filter(r => r.marcado && !r.tieneLibre && r.monto > 0).length;
+
+  return (
+    <div className="container-fluid px-0">
+      {/* Toast */}
+      {toast && (
+        <div className={`alert alert-${toast.type} alert-dismissible position-fixed top-0 end-0 m-3`}
+             style={{ zIndex: 9999, minWidth: 300 }}>
+          {toast.msg}
+          <button type="button" className="btn-close" onClick={() => setToast(null)} />
+        </div>
+      )}
+
+      {/* Banner FoxPro */}
+      <div className="text-white text-center fw-bold py-2 mb-3"
+           style={{ background: '#003580', fontSize: '0.9rem', letterSpacing: '0.5px' }}>
+        PARA MARCAR O DESMARCAR PRESIONE — LA BARRA ESPACIADORA — ……
+      </div>
+
+      {/* Controles: concepto/monto (izq) + fechas/recibo (der) */}
+      <div className="row g-3 mb-3">
+        <div className="col-12 col-lg-7">
+          <div className="card border-0 shadow-sm h-100">
+            <div className="card-body p-3">
+              <div className="row g-2 align-items-center mb-2">
+                <div className="col-auto">
+                  <div className="form-check mb-1">
+                    <input className="form-check-input" type="radio" name="calcTipo" id="rPorMonto"
+                           checked={calcTipo === 'monto'} onChange={() => setCalcTipo('monto')} />
+                    <label className="form-check-label small fw-semibold" htmlFor="rPorMonto">Por Monto</label>
+                  </div>
+                  <div className="form-check">
+                    <input className="form-check-input" type="radio" name="calcTipo" id="rPorMetro"
+                           checked={calcTipo === 'metro'} onChange={() => setCalcTipo('metro')} />
+                    <label className="form-check-label small fw-semibold" htmlFor="rPorMetro">Por Metro Cuadrado</label>
+                  </div>
+                </div>
+                <div className="col">
+                  <label className="form-label small fw-semibold text-secondary mb-1">CONCEPTO:</label>
+                  <div className="d-flex gap-2">
+                    <select className="form-select form-select-sm" style={{ fontSize: '0.82rem' }}
+                            value={cconcepto} onChange={handleConceptoChange}>
+                      {conceptos.map(c => (
+                        <option key={`${c.cconcepto}-${c.concepto}`} value={c.cconcepto}>{c.concepto}</option>
+                      ))}
+                    </select>
+                    <input type="text" className="form-control form-control-sm text-muted text-center"
+                           style={{ width: 80, fontSize: '0.78rem' }} value={cconcepto} readOnly />
+                  </div>
+                </div>
+              </div>
+              <div className="row g-2 align-items-center">
+                <div className="col-auto">
+                  <label className="form-label small fw-semibold text-secondary mb-0">MONTO:</label>
+                </div>
+                <div className="col-auto">
+                  <input type="number" step="0.01" className="form-control form-control-sm text-end"
+                         style={{ width: 110, fontSize: '0.85rem' }}
+                         value={monto} onChange={e => setMonto(e.target.value)} />
+                </div>
+                <div className="col-auto">
+                  <button className="btn btn-secondary btn-sm px-3" style={{ fontSize: '0.82rem' }}
+                          onClick={handleCalcular}>Calcular</button>
+                </div>
+                <div className="col text-end">
+                  <span className="badge bg-light text-dark border me-1">{marcados} marcados</span>
+                  <span className="badge bg-primary">S/ {totalMonto.toFixed(2)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-12 col-lg-5">
+          <div className="card border-0 shadow-sm h-100">
+            <div className="card-body p-3">
+              <div className="row g-2">
+                <div className="col-7">
+                  <label className="form-label small fw-semibold text-secondary mb-1">MES:</label>
+                  <div className="d-flex gap-2">
+                    <select className="form-select form-select-sm" style={{ fontSize: '0.82rem' }}
+                            value={mes} onChange={handleMesChange}>
+                      {MESES_NOMBRE.map((m, i) => <option key={i} value={i+1}>{m}</option>)}
+                    </select>
+                    <input type="number" className="form-control form-control-sm text-center"
+                           style={{ width: 55, fontSize: '0.82rem' }} value={mes} readOnly />
+                  </div>
+                </div>
+                <div className="col-5">
+                  <label className="form-label small fw-semibold text-secondary mb-1">AÑO:</label>
+                  <input type="number" className="form-control form-control-sm text-center"
+                         style={{ fontSize: '0.82rem' }}
+                         value={anno} onChange={e => setAnno(Number(e.target.value))} />
+                </div>
+                <div className="col-6">
+                  <label className="form-label small fw-semibold text-secondary mb-1">Fecha de Venc.:</label>
+                  <input type="date" className="form-control form-control-sm" style={{ fontSize: '0.82rem' }}
+                         value={fechaVencimiento} onChange={e => setFechaVencimiento(e.target.value)} />
+                </div>
+                <div className="col-6">
+                  <label className="form-label small fw-semibold text-secondary mb-1">Fecha de Emisión:</label>
+                  <input type="date" className="form-control form-control-sm" style={{ fontSize: '0.82rem' }}
+                         value={fechaEmision} onChange={e => setFechaEmision(e.target.value)} />
+                </div>
+                <div className="col-6">
+                  <label className="form-label small fw-semibold text-secondary mb-1">Lectura Hasta:</label>
+                  <input type="date" className="form-control form-control-sm" style={{ fontSize: '0.82rem' }}
+                         value={lecturaHasta} onChange={e => setLecturaHasta(e.target.value)} />
+                </div>
+                <div className="col-6">
+                  <label className="form-label small fw-semibold text-secondary mb-1">N° INICIAL:</label>
+                  <input type="text" className="form-control form-control-sm text-center fw-bold"
+                         style={{ fontSize: '0.82rem', background: '#fff9c4' }}
+                         value={padRecibo(proximoRecibo)} readOnly />
+                </div>
+                <div className="col-12 mt-1">
+                  <button className="btn btn-success btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
+                          style={{ fontSize: '0.82rem', height: 34 }}
+                          onClick={handleBuscar} disabled={loadingBuscar}>
+                    {loadingBuscar
+                      ? <span className="spinner-border spinner-border-sm" />
+                      : <i className="bi bi-search" />}
+                    Buscar / Actualizar Grilla
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Botones */}
+      <div className="d-flex flex-wrap gap-2 mb-3">
+        <button className={`btn btn-sm d-flex align-items-center gap-2 ${listos > 0 ? 'btn-primary' : 'btn-outline-primary'}`}
+                style={{ fontSize: '0.82rem', height: 38 }}
+                onClick={handleGenerarDeuda} disabled={loadingGen}>
+          {loadingGen ? <span className="spinner-border spinner-border-sm" /> : <i className="bi bi-gear-fill fs-6" />}
+          Generar Deuda
+          {listos > 0
+            ? <span className="badge bg-white text-primary ms-1">{listos}</span>
+            : <span className="badge bg-secondary ms-1">0</span>}
+        </button>
+        <button className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
+                style={{ fontSize: '0.82rem', height: 38 }} onClick={() => setRows(prev => prev.map(r => ({ ...r, marcado: false })))}>
+          <i className="bi bi-square fs-6" />Desmarcar Todo
+        </button>
+        <button className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
+                style={{ fontSize: '0.82rem', height: 38 }} onClick={() => setRows(prev => prev.map(r => ({ ...r, marcado: true })))}>
+          <i className="bi bi-check2-square fs-6" />Marcar Todo
+        </button>
+        <button className="btn btn-outline-info btn-sm d-flex align-items-center gap-2"
+                style={{ fontSize: '0.82rem', height: 38 }}
+                onClick={handleMesAnterior} disabled={loadingMes}>
+          {loadingMes ? <span className="spinner-border spinner-border-sm" /> : <i className="bi bi-cloud-arrow-down fs-6" />}
+          Cargar Mes Anterior
+        </button>
+      </div>
+
+      {/* Aviso cuando hay marcados pero sin monto */}
+      {marcados > 0 && listos === 0 && (
+        <div className="alert alert-warning py-2 px-3 mb-2 d-flex align-items-center gap-2" style={{ fontSize: '0.82rem' }}>
+          <i className="bi bi-exclamation-triangle-fill" />
+          <span>
+            Hay <strong>{marcados}</strong> fila(s) marcada(s) pero sin monto.
+            Ingrese un valor en <strong>MONTO</strong> y presione <strong>Calcular</strong>, o use <strong>Cargar Mes Anterior</strong>.
+          </span>
+        </div>
+      )}
+
+      {/* Tabla */}
+      <div className="table-responsive bg-white rounded shadow-sm border"
+           style={{ maxHeight: '55vh', overflowY: 'auto' }}
+           tabIndex={0} ref={tableRef} onKeyDown={handleTableKeyDown}>
+        <table className="table table-bordered table-hover table-sm align-middle mb-0"
+               style={{ fontSize: '0.82rem' }}>
+          <thead className="table-dark text-center sticky-top">
+            <tr>
+              <th style={{ width: 70 }}>Tienda</th>
+              <th style={{ width: 130 }}>Piso</th>
+              <th>Nombre</th>
+              <th style={{ width: 80 }}>Metraje</th>
+              <th style={{ width: 90 }}>Monto S/.</th>
+              <th style={{ width: 60 }}>Marca</th>
+              <th style={{ width: 90 }}>Situación</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr><td colSpan={7} className="text-center text-secondary py-3">No hay registros disponibles.</td></tr>
+            ) : rows.map((row, idx) => (
+              <tr key={idx}
+                  onClick={() => setSelectedIdx(idx)}
+                  onDoubleClick={() => toggleMarca(idx)}
+                  style={{
+                    cursor: 'pointer',
+                    background: idx === selectedIdx ? '#cfe2ff' : (row.marcado ? '#fff' : '#f8f9fa'),
+                  }}>
+                <td className="text-center fw-medium">{row.puesto}</td>
+                <td>{row.pisoNombre}</td>
+                <td>{row.nombre}</td>
+                <td className="text-end">{Number(row.metraje).toFixed(2)}</td>
+                <td className="p-0" style={{ minWidth: 90 }}>
+                  <input
+                    type="number" step="0.01" min="0"
+                    className="form-control form-control-sm text-end border-0 fw-semibold text-primary h-100"
+                    style={{ fontSize: '0.82rem', background: 'transparent', width: '100%' }}
+                    value={row.monto === 0 ? '' : row.monto}
+                    placeholder="0.00"
+                    onChange={e => {
+                      const val = parseFloat(e.target.value) || 0;
+                      setRows(prev => prev.map((r, i) => i === idx ? { ...r, monto: val } : r));
+                    }}
+                    onClick={e => e.stopPropagation()}
+                  />
+                </td>
+                <td className="text-center fw-bold text-danger" style={{ fontSize: '1rem' }}>
+                  {row.marcado ? 'X' : ''}
+                </td>
+                <td className="text-center">{row.situacion}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p className="mt-2 text-muted mb-0" style={{ fontSize: '0.75rem' }}>
+        <i className="bi bi-info-circle me-1" />
+        Clic para seleccionar · <kbd>Espacio</kbd> marca/desmarca · <kbd>↑↓</kbd> navegar · Doble clic marca/desmarca
+      </p>
+    </div>
+  );
+}

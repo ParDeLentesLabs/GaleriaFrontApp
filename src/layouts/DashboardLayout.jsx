@@ -5,6 +5,7 @@ import Spinner from '../components/Spinner';
 import { AuthContext } from '../context/AuthContext';
 import userAvatar from '../assets/images/user.jpg';
 import '../styles/components/DashboardLayout.css';
+import useExchangeRate from '../hooks/useExchangeRate';
 
 function DashboardLayout() {
   const authContext = useContext(AuthContext);
@@ -38,6 +39,7 @@ function DashboardLayout() {
 
   const userEmail = user?.email || user?.nombreUsuario || 'Usuario';
   const galeriaNombre = selectedGaleria?.nombre || 'Sin galeria seleccionada';
+  const tc = useExchangeRate();
 
   useEffect(() => {
     // Simular carga del dashboard
@@ -96,7 +98,63 @@ function DashboardLayout() {
               </button>
             )}
 
-            <div className="ms-auto" ref={dropdownRef} style={{ position: 'relative' }}>
+            <div className="ms-auto d-flex align-items-center gap-2" ref={dropdownRef} style={{ position: 'relative' }}>
+              {/* Widget tipo de cambio USD/PEN */}
+              <div
+                className="d-flex align-items-center gap-1 px-2 rounded"
+                style={{
+                  height: '34px',
+                  background: '#f0fdf4',
+                  border: '1px solid #bbf7d0',
+                  fontSize: '0.73rem',
+                  cursor: tc.loading ? 'default' : 'pointer',
+                  userSelect: 'none',
+                  minWidth: '94px',
+                  justifyContent: 'center',
+                }}
+                onClick={() => !tc.loading && tc.refresh()}
+                title={tc.date ? `Fuente: Frankfurter (ECB) · ${tc.date} · Clic para actualizar` : 'Clic para obtener tipo de cambio'}
+              >
+                {tc.loading ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm text-success" style={{ width: '10px', height: '10px', borderWidth: '1.5px' }} />
+                    <span className="text-muted d-none d-sm-inline">TC…</span>
+                  </>
+                ) : tc.error ? (
+                  <>
+                    <i className="bi bi-exclamation-triangle-fill text-warning" style={{ fontSize: '0.75rem' }} />
+                    <span className="text-muted d-none d-sm-inline" style={{ fontSize: '0.7rem' }}>TC</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="fw-semibold text-success">$1</span>
+                    <span className="text-muted">=</span>
+                    <span className="fw-bold" style={{ color: '#15803d' }}>S/&nbsp;{tc.rate?.toFixed(3)}</span>
+                    <i className="bi bi-arrow-clockwise text-muted d-none d-lg-inline" style={{ fontSize: '0.7rem', marginLeft: '2px' }} />
+                  </>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
+                style={{ fontSize: '0.75rem', height: '34px', whiteSpace: 'nowrap' }}
+                onClick={() => navigate('/changelog')}
+                title="Historial de cambios"
+              >
+                <i className="bi bi-clock-history" style={{ fontSize: '0.9rem' }} />
+                <span className="d-none d-lg-inline">Changelog</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
+                style={{ fontSize: '0.75rem', height: '34px', whiteSpace: 'nowrap' }}
+                onClick={() => navigate('/tutoriales')}
+                title="Tutoriales de uso"
+              >
+                <i className="bi bi-journal-text" style={{ fontSize: '0.9rem' }} />
+                <span className="d-none d-lg-inline">Tutoriales</span>
+              </button>
               <div 
                 className="db-navbar-user-trigger"
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}

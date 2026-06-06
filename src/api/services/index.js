@@ -7,3 +7,4 @@ export { default as mantenimientoService } from './mantenimientoService';
 export { default as deudasService } from './deudasService';
 export { default as coreService } from './coreService';
 export { default as inquilinosService } from './inquilinosService';
+export { default as cobranzasService } from './cobranzasService';

@@ -1,0 +1,764 @@
+﻿import { useState, useCallback, useEffect } from 'react';
+import * as XLSX from 'xlsx';
+import { mantenimientoService } from '../../../../api/services';
+import cobranzasService from '../../../../api/services/cobranzasService';
+import gastosMantenimientoService from '../../../../api/services/gastosMantenimientoService';
+
+const TODAY = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const TODAY_ISO = new Date().toISOString().split('T')[0];
+
+const EMPTY_ROWS = () => [
+  { grupo: 'Alquileres', total: '', aCta: '', saldo: '', pagos: '0.00', moneda: 'DOLARES', tipoCambio: '0.00', soles: '0.00' },
+  { grupo: 'Mantenimiento', total: '', aCta: '', saldo: '', pagos: '0.00', moneda: '', tipoCambio: '', soles: '' },
+];
+
+/** Normaliza cualquier formato de fecha a YYYY-MM-DD (o '' si vacÃ­o). */
+const parseFecha = (val) => {
+  if (!val) return '';
+  if (typeof val === 'string') {
+    if (val.includes('T')) return val.split('T')[0];
+    if (val.includes('/')) { const [d, m, y] = val.split('/'); return `${y}-${m}-${d}`; }
+  }
+  return String(val);
+};
+
+function calcRatios(nMeses, total, aCta, fInicio) {
+  if (!total || parseFloat(total) === 0) return { r1: '', r2: '', r3: '' };
+  const nm = parseFloat(nMeses) || 0;
+  const tot = parseFloat(total) || 0;
+  const aCt = parseFloat(aCta) || 0;
+  const r1 = parseFloat(((aCt * nm) / tot).toFixed(4));
+  const r2 = parseFloat((nm - r1).toFixed(4));
+  let r3 = '';
+  if (fInicio) {
+    const start = new Date(fInicio);
+    const redo = (new Date() - start) / (1000 * 60 * 60 * 24 * 30);
+    const redo1 = redo - Math.floor(redo) !== 0 ? Math.floor(redo) + 1 : redo;
+    r3 = parseFloat((redo1 - r1).toFixed(4));
+  }
+  return { r1: String(r1), r2: String(r2), r3: r3 === '' ? '' : String(r3) };
+}
+
+export const useCobranzas = (tiendaData) => {
+  const [recibo, setRecibo] = useState('');
+  const [fecha] = useState(TODAY_ISO);
+  const [tienda, setTienda] = useState('MU-0241');
+  const [dni, setDni] = useState('12345678');
+  const [nMeses, setNMeses] = useState('6');
+  const [pagoMensual, setPagoMensual] = useState('340');
+  const [inquilino, setInquilino] = useState('MOISES PADILLA LIZANA');
+  const [reg, setReg] = useState('3427');
+  const [piso, setPiso] = useState('1');
+  const [fInicio, setFInicio] = useState('2023-04-03');
+  const [fFinal, setFFinal] = useState('2023-10-03');
+  const [hasta, setHasta] = useState('');
+  const [fechaVencMant, setFechaVencMant] = useState(TODAY_ISO);
+  const [rows, setRows] = useState(() => [
+    { grupo: 'Alquileres',   total: '2040', aCta: '0', saldo: '500', pagos: '100.00', moneda: 'DOLARES', tipoCambio: '0.00', soles: '0.00' },
+    { grupo: 'Mantenimiento', total: '',    aCta: '',  saldo: '',    pagos: '0.00',   moneda: '',        tipoCambio: '',     soles: '' },
+  ]);
+  const [obs, setObs] = useState('');
+  const [nota, setNota] = useState('');
+  const [chkAceptar, setChkAceptar] = useState(true);
+  const [reimprimir, setReimprimir] = useState('');
+  const [chkAnulados, setChkAnulados] = useState(false);
+  const [chkTodasDeudas, setChkTodasDeudas] = useState(false);
+  const [r1, setR1] = useState('');
+  const [r2, setR2] = useState('');
+  const [r3, setR3] = useState('');
+  const [chkRatiosCancelados, setChkRatiosCancelados] = useState(false);
+  const [chkSaldosCancelados, setChkSaldosCancelados] = useState(false);
+  const [chkResumenCancelados, setChkResumenCancelados] = useState(false);
+  const [buscando, setBuscando] = useState(false);
+  const [grabando, setGrabando] = useState(false);
+
+  // ── Toast notification ──────────────────────────────────────────────────────
+  const [toast, setToast] = useState({ show: false, type: 'success', message: '', recibo: null });
+  const showToast = useCallback((type, message, recibo = null) => {
+    setToast({ show: true, type, message, recibo });
+    if (type === 'success') setTimeout(() => setToast(t => ({ ...t, show: false })), 5000);
+  }, []);
+  const hideToast = useCallback(() => setToast(t => ({ ...t, show: false })), []);
+
+  // ── Confirmación modal ───────────────────────────────────────────────────────
+  const [confirmarModal, setConfirmarModal] = useState({ show: false, tipo: null });
+  const pedirConfirmacion = useCallback((tipo) => {
+    if (!tienda.trim()) { showToast('error', 'Debe seleccionar una tienda.'); return; }
+    if (tipo === 'alquiler') {
+      const pagos = parseFloat(rows[0].pagos) || 0;
+      const saldo = parseFloat(rows[0].saldo) || 0;
+      if (!chkAceptar && pagos > saldo) { showToast('error', 'El monto ingresado es mayor al SALDO.'); return; }
+      if (pagos === 0 || !rows[0].moneda)  { showToast('error', 'Ingrese un monto en Pagos y seleccione la Moneda.'); return; }
+    } else {
+      const pagos = parseFloat(rows[1].pagos) || 0;
+      const saldo = parseFloat(rows[1].saldo) || 0;
+      if (!chkAceptar && pagos > saldo) { showToast('error', 'El monto ingresado es mayor al SALDO.'); return; }
+      if (pagos === 0) { showToast('error', 'Ingrese un monto en Pagos.'); return; }
+    }
+    setConfirmarModal({ show: true, tipo });
+  }, [rows, chkAceptar, tienda, showToast]);
+
+  const handleGrabarFooter = useCallback(() => {
+    if ((parseFloat(rows[0].pagos) || 0) > 0) { pedirConfirmacion('alquiler'); return; }
+    if ((parseFloat(rows[1].pagos) || 0) > 0) { pedirConfirmacion('mantenimiento'); return; }
+    showToast('error', 'Ingrese un monto en Pagos para grabar.');
+  }, [rows, pedirConfirmacion, showToast]);
+
+  // Modales
+  const [detalleModal, setDetalleModal] = useState(null);
+  const [deudasModal, setDeudasModal] = useState(null);
+  const [sobreModal, setSobreModal] = useState(false);
+  const [tiendaModalOpen, setTiendaModalOpen] = useState(false);
+  const [dniModalOpen, setDniModalOpen] = useState(false);
+  const [ratiosModal, setRatiosModal] = useState(false);
+  const [ratiosData, setRatiosData] = useState([]);
+  const [cargandoRatios, setCargandoRatios] = useState(false);
+  const [todosModal, setTodosModal] = useState(false);
+  const [todosData, setTodosData] = useState([]);
+  const [saldosModal, setSaldosModal] = useState(false);
+  const [saldosData, setSaldosData] = useState([]);
+  const [cargandoSaldos, setCargandoSaldos] = useState(false);
+  const [consolidadoModal, setConsolidadoModal] = useState(false);
+  const [consolidadoData, setConsolidadoData] = useState([]);
+  const [cargandoConsolidado, setCargandoConsolidado] = useState(false);
+
+  // Movimientos para ModalCobranzasDetalle
+  const [movimientos, setMovimientos] = useState([]);
+  const [cargandoMovimientos, setCargandoMovimientos] = useState(false);
+
+  // Datos para ModalCobranzasSobre
+  const [sobreData, setSobreData] = useState(null);
+  const [cargandoSobre, setCargandoSobre] = useState(false);
+
+  const updateRow = (idx, field, value) =>
+    setRows((prev) => prev.map((r, i) => i === idx ? { ...r, [field]: value } : r));
+
+  /** Carga datos en el formulario a partir de un objeto SituacionActualDto (camelCase) o Padron legacy. */
+  const cargarDatosTienda = useCallback((found) => {
+    setTienda(found.tienda ?? found.puesto ?? '');
+    setInquilino(found.inquilino ?? found.nombre ?? '');
+    setReg(String(found.reg ?? ''));
+    setPiso(found.piso ?? found.Piso ?? '');
+    setDni(found.dni ?? found.DNI ?? '');
+    setNMeses(String(found.meses ?? found.N_MESES ?? ''));
+    setPagoMensual(String(found.mensual ?? found.pagoMes ?? found.PAGO_M ?? ''));
+
+    const fiInicio = parseFecha(found.fechaInicio ?? found.feInicio ?? found.f_inicio ?? '');
+    const fiFinal  = parseFecha(found.fechaFin   ?? found.feFinal  ?? found.f_final  ?? '');
+    const fiHasta  = parseFecha(found.vencimiento ?? found.hasta ?? '');
+    setFInicio(fiInicio);
+    setFFinal(fiFinal);
+    setHasta(fiHasta);
+
+    const moneda   = found.moneda ?? 'DOLARES';
+    const totalAlq = String(found.totalDolares ?? found.dolares ?? found.soles ?? '');
+    const aCtaAlq  = String(found.aCuenta ?? '');
+    const saldoAlq = String(found.saldoDolares ?? found.saldosSoles ?? found.saldosDolares ?? '');
+
+    setRows([
+      { grupo: 'Alquileres', total: totalAlq, aCta: aCtaAlq, saldo: saldoAlq, pagos: '0.00', moneda, tipoCambio: '0.00', soles: '0.00' },
+      {
+        grupo: 'Mantenimiento',
+        total: String(found.totalSoles ?? ''),
+        aCta: '',
+        saldo: String(found.saldoSoles ?? ''),
+        pagos: '0.00', moneda: '', tipoCambio: '', soles: '',
+      },
+    ]);
+
+    const ratios = calcRatios(found.meses ?? found.N_MESES, totalAlq, aCtaAlq, fiInicio);
+    setR1(found.r1 !== undefined ? String(found.r1) : ratios.r1);
+    setR2(found.r2 !== undefined ? String(found.r2) : ratios.r2);
+    setR3(found.r3 !== undefined ? String(found.r3) : ratios.r3);
+  }, []);
+
+  useEffect(() => {
+    if (tiendaData) cargarDatosTienda(tiendaData);
+  }, [tiendaData, cargarDatosTienda]);
+
+  // Cargar estado de cuenta (cargos + cobros) cuando se abre el modal de detalle
+  useEffect(() => {
+    if (!detalleModal || !tienda) return;
+    setMovimientos([]);
+    setCargandoMovimientos(true);
+
+    if (detalleModal === 'mantenimiento') {
+      // Mantenimiento: filtrar por tienda + reg (lógica original)
+      const regNum = parseInt(reg) || 0;
+      cobranzasService.getEstadoCuenta(tienda.trim(), regNum, 'MANTENIMIENTO')
+        .then(data => setMovimientos(Array.isArray(data) ? data : []))
+        .catch(() => setMovimientos([]))
+        .finally(() => setCargandoMovimientos(false));
+    } else {
+      // Alquileres / Gráfico: filtrar por DNI (FoxPro "Ver Alquileres")
+      //   CHECK1=1 → todas las tiendas del DNI → chkTodasDeudas=true → soloTienda=false
+      //   CHECK1=0 → solo esta tienda          → chkTodasDeudas=false → soloTienda=true
+      if (!dni) { setCargandoMovimientos(false); return; }
+      cobranzasService.getEstadoCuentaPorDni(dni.trim(), tienda.trim(), 'ALQUILER', !chkTodasDeudas, chkAnulados)
+        .then(data => setMovimientos(Array.isArray(data) ? data : []))
+        .catch(() => setMovimientos([]))
+        .finally(() => setCargandoMovimientos(false));
+    }
+  }, [detalleModal, tienda, reg, dni, chkTodasDeudas, chkAnulados]);
+
+  // Cargar deudas de MANTENIMIENTO por DNI cuando se abre ModalCobranzasDeudas
+  // FoxPro "Ver Deudas del Cliente": CHECK1=0 → todas las tiendas (INVERTIDO respecto a Alquileres)
+  //   CHECK1=0 → todas las tiendas del DNI → chkTodasDeudas=false → soloTienda=false
+  //   CHECK1=1 → solo esta tienda          → chkTodasDeudas=true  → soloTienda=true
+  useEffect(() => {
+    if (!deudasModal || !tienda) return;
+    setMovimientos([]);
+    setCargandoMovimientos(true);
+    if (!dni) { setCargandoMovimientos(false); return; }
+    cobranzasService.getEstadoCuentaPorDni(dni.trim(), tienda.trim(), 'MANTENIMIENTO', chkTodasDeudas, chkAnulados)
+      .then(data => setMovimientos(Array.isArray(data) ? data : []))
+      .catch(() => setMovimientos([]))
+      .finally(() => setCargandoMovimientos(false));
+  }, [deudasModal, tienda, dni, chkTodasDeudas, chkAnulados]);
+
+  // Cargar datos del sobre cuando se abre ModalCobranzasSobre (FoxPro: Impresión de Sobre)
+  useEffect(() => {
+    if (!sobreModal || !tienda) return;
+    setSobreData(null);
+    setCargandoSobre(true);
+    const regNum = parseInt(reg) || 0;
+    cobranzasService.getSobre(tienda.trim(), regNum, chkAnulados)
+      .then(data => setSobreData(data ?? null))
+      .catch(() => setSobreData(null))
+      .finally(() => setCargandoSobre(false));
+  }, [sobreModal, tienda, reg, chkAnulados]);
+
+  const handleTiendaKeyDown = useCallback(async (e) => {
+    if (e.key !== 'Enter') return;
+    const busq = tienda.trim();
+    if (!busq) return;
+    setBuscando(true);
+    try {
+      const data = await mantenimientoService.getSituacionActualByTienda(busq);
+      const lista = Array.isArray(data) ? data : (data?.data ?? []);
+      if (!lista.length) {
+        // Fallback: buscar en padrón de mantenimiento (tiendas sin contrato de alquiler)
+        const padron = await gastosMantenimientoService.getPadron().catch(() => []);
+        const padronList = Array.isArray(padron) ? padron : [];
+        const found = padronList.find(
+          p => String(p.puesto ?? '').trim().toLowerCase() === busq.toLowerCase()
+        );
+        if (!found) {
+          showToast('error', 'No se encontró la tienda: ' + busq);
+          return;
+        }
+        cargarDatosTienda({ tienda: found.puesto, nombre: found.nombre, reg: found.reg ?? 0, piso: found.pisoNombre ?? '' });
+        return;
+      }
+      cargarDatosTienda(lista[0]);
+    } catch {
+      showToast('error', 'Error al buscar la tienda.');
+    } finally {
+      setBuscando(false);
+    }
+  }, [tienda, cargarDatosTienda]);
+
+  const handleReciboKeyDown = useCallback(async (e) => {
+    if (e.key !== 'Enter') return;
+    const nroRecibo = recibo.trim();
+    if (!nroRecibo) return;
+    setBuscando(true);
+    try {
+      const mov = await cobranzasService.getMovimientoByRecibo(nroRecibo);
+      if (!mov) {
+        showToast('error', 'No se encontró el recibo: ' + nroRecibo);
+        return;
+      }
+      // Si el movimiento tiene tienda, cargar sus datos de situaciÃ³n actual
+      if (mov.codigo) {
+        const situData = await mantenimientoService.getSituacionActualByTienda(mov.codigo);
+        const lista = Array.isArray(situData) ? situData : (situData?.data ?? []);
+        if (lista.length) cargarDatosTienda(lista[0]);
+      }
+      if (mov.obs) setObs(mov.obs);
+    } catch {
+      showToast('error', 'No se encontró el recibo: ' + nroRecibo);
+    } finally {
+      setBuscando(false);
+    }
+  }, [recibo, cargarDatosTienda]);
+
+  // FoxPro "..." button: buscar tienda por número de REG (LOCATE FOR REG=XXXXXXREG en Padron)
+  const handleBuscarPorReg = useCallback(async () => {
+    const regNum = parseInt(reg) || 0;
+    if (!regNum) {
+      showToast('error', 'Ingrese un número de REG válido.');
+      return;
+    }
+    setBuscando(true);
+    try {
+      const data = await mantenimientoService.getSituacionActualByReg(regNum);
+      const lista = Array.isArray(data) ? data : (data?.data ?? []);
+      if (!lista.length) {
+        showToast('error', 'No se encontró ninguna tienda con REG: ' + regNum);
+        return;
+      }
+      cargarDatosTienda(lista[0]);
+    } catch {
+      showToast('error', 'Error al buscar por REG.');
+    } finally {
+      setBuscando(false);
+    }
+  }, [reg, cargarDatosTienda]);
+
+  const handleMostrarRatios = useCallback(async () => {
+    setCargandoRatios(true);
+    setRatiosModal(true);
+    try {
+      const data = await mantenimientoService.getSituacionActual();
+      const lista = Array.isArray(data) ? data : (data?.data ?? []);
+      const filtered = lista.filter(item => {
+        if (!item.periodo || item.periodo <= 0) return false;
+        if (!chkRatiosCancelados && item.estado !== 'SALDO') return false;
+        return true;
+      });
+      setRatiosData(filtered);
+    } catch {
+      setRatiosData([]);
+    } finally {
+      setCargandoRatios(false);
+    }
+  }, [chkRatiosCancelados]);
+
+  const handleExportarRatiosExcel = useCallback(async () => {
+    setCargandoRatios(true);
+    try {
+      const data = await mantenimientoService.getSituacionActual();
+      const lista = Array.isArray(data) ? data : (data?.data ?? []);
+      const filtered = lista.filter(item => {
+        if (!item.periodo || item.periodo <= 0) return false;
+        if (!chkRatiosCancelados && item.estado !== 'SALDO') return false;
+        return true;
+      });
+
+      const excelRows = filtered.map(item => {
+        const isDolares = Number(item.totalDolares || 0) > 0;
+        const total  = isDolares ? (item.totalDolares ?? 0) : (item.totalSoles ?? 0);
+        const saldo  = isDolares ? (item.saldoDolares ?? 0) : (item.saldoSoles ?? 0);
+        const final_ = isDolares ? Number(item.r3Dolares || 0) : Number(item.r3Soles || 0);
+        return {
+          'Tienda':       item.tienda,
+          'Nombre':       item.nombre,
+          'Meses':        item.meses,
+          'Mensual':      Number(item.mensual || 0),
+          'Fecha Inicio': item.fechaInicio ? item.fechaInicio.split('T')[0] : '',
+          'Fecha Fin':    item.fechaFin    ? item.fechaFin.split('T')[0]    : '',
+          'Total':        Number(total),
+          'A Cuenta':     Number(item.aCuenta || 0),
+          'Saldo':        Number(saldo),
+          'Estado':       item.estado,
+          'R1':           Number(item.r1 || 0),
+          'R2':           Number(item.r2 || 0),
+          'R3':           Number(item.r3 || 0),
+          'Periodo':      item.periodo,
+          'Final':        parseFloat(final_.toFixed(2)),
+          'Vencimiento':  item.vencimiento ? item.vencimiento.split('T')[0] : '',
+        };
+      });
+
+      const ws = XLSX.utils.json_to_sheet(excelRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'RATIOS');
+      XLSX.writeFile(wb, 'reporte_sistema_ratios.xlsx');
+    } catch {
+      showToast('error', 'Error al exportar a Excel.');
+    } finally {
+      setCargandoRatios(false);
+    }
+  }, [chkRatiosCancelados, showToast]);
+
+  const handleMostrarTodos = useCallback(async () => {
+    setCargandoRatios(true);
+    try {
+      const data = await mantenimientoService.getSituacionActual();
+      const lista = Array.isArray(data) ? data : (data?.data ?? []);
+
+      const processed = lista.map(item => {
+        const periodo = item.periodo > 0 ? item.periodo : (Number(item.meses) || 0);
+        const r1      = Number(item.r1 || 0);
+        const r3      = parseFloat((periodo - r1).toFixed(4));
+        const final_  = parseFloat((Number(item.mensual || 0) * r3).toFixed(2));
+        return { ...item, _periodo: periodo, _r3: r3, _final: final_ };
+      });
+
+      const filtered = processed.filter(item => {
+        if (item._periodo <= 0) return false;
+        if (!chkRatiosCancelados && item.estado !== 'SALDO') return false;
+        return true;
+      });
+
+      // Normalizar r3/final para que el modal use los valores calculados
+      const normalized = filtered.map(item => ({ ...item, r3: item._r3, periodo: item._periodo }));
+      setTodosData(normalized);
+      setTodosModal(true);
+    } catch {
+      setTodosData([]);
+    } finally {
+      setCargandoRatios(false);
+    }
+  }, [chkRatiosCancelados]);
+
+  const handleExportarTodosExcel = useCallback(async () => {
+    setCargandoRatios(true);
+    try {
+      const data = await mantenimientoService.getSituacionActual();
+      const lista = Array.isArray(data) ? data : (data?.data ?? []);
+
+      // TODOS: fallback periodo = meses cuando no hay CtaCte match (periodo = 0)
+      const processed = lista.map(item => {
+        const periodo = item.periodo > 0 ? item.periodo : (Number(item.meses) || 0);
+        const r1      = Number(item.r1 || 0);
+        const r3      = parseFloat((periodo - r1).toFixed(4));
+        const final_  = parseFloat((Number(item.mensual || 0) * r3).toFixed(2));
+        return { ...item, _periodo: periodo, _r3: r3, _final: final_ };
+      });
+
+      const filtered = processed.filter(item => {
+        if (item._periodo <= 0) return false;
+        if (!chkRatiosCancelados && item.estado !== 'SALDO') return false;
+        return true;
+      });
+
+      const excelRows = filtered.map(item => {
+        const isDolares = Number(item.totalDolares || 0) > 0;
+        const total = isDolares ? (item.totalDolares ?? 0) : (item.totalSoles ?? 0);
+        const saldo = isDolares ? (item.saldoDolares ?? 0) : (item.saldoSoles ?? 0);
+        const final_ = isDolares ? Number(item.r3Dolares || 0) : Number(item.r3Soles || 0);
+        return {
+          'Tienda':       item.tienda,
+          'Nombre':       item.nombre,
+          'Meses':        item.meses,
+          'Mensual':      Number(item.mensual || 0),
+          'Fecha Inicio': item.fechaInicio ? item.fechaInicio.split('T')[0] : '',
+          'Fecha Fin':    item.fechaFin    ? item.fechaFin.split('T')[0]    : '',
+          'Total':        Number(total),
+          'A Cuenta':     Number(item.aCuenta || 0),
+          'Saldo':        Number(saldo),
+          'Estado':       item.estado,
+          'R1':           Number(item.r1 || 0),
+          'R2':           Number(item.r2 || 0),
+          'R3':           item._r3,
+          'Periodo':      item._periodo,
+          'Final':        item._final,
+          'Vencimiento':  item.vencimiento ? item.vencimiento.split('T')[0] : '',
+        };
+      });
+
+      const ws = XLSX.utils.json_to_sheet(excelRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'TODOS');
+      XLSX.writeFile(wb, 'reporte_sistema_todos.xlsx');
+    } catch {
+      showToast('error', 'Error al exportar a Excel.');
+    } finally {
+      setCargandoRatios(false);
+    }
+  }, [chkRatiosCancelados, showToast]);
+
+  // ── SALDOS CON R3 ──────────────────────────────────────────────────────────
+  const buildSaldosData = useCallback(async () => {
+    const data = await mantenimientoService.getSituacionActual();
+    const lista = Array.isArray(data) ? data : (data?.data ?? []);
+    return lista.filter(item => {
+      if (!chkSaldosCancelados && item.estado !== 'SALDO') return false;
+      return true;
+    });
+  }, [chkSaldosCancelados]);
+
+  const handleMostrarSaldos = useCallback(async () => {
+    setCargandoSaldos(true);
+    try {
+      const filtered = await buildSaldosData();
+      setSaldosData(filtered);
+      setSaldosModal(true);
+    } catch {
+      setSaldosData([]);
+    } finally {
+      setCargandoSaldos(false);
+    }
+  }, [buildSaldosData]);
+
+  const handleExportarSaldosExcel = useCallback(async () => {
+    setCargandoSaldos(true);
+    try {
+      const filtered = await buildSaldosData();
+      const excelRows = filtered.map(item => ({
+        'Tienda':    item.tienda,
+        'Nombre':    item.nombre,
+        'Meses':     item.meses,
+        'Mensual':   Number(item.mensual || 0),
+        'Total S':   Number(item.totalSoles || 0),
+        'Total D':   Number(item.totalDolares || 0),
+        'A Cuenta':  Number(item.aCuenta || 0),
+        'Saldo S':   Number(item.saldoSoles || 0),
+        'Saldo D':   Number(item.saldoDolares || 0),
+        'Estado':    item.estado,
+      }));
+      const ws = XLSX.utils.json_to_sheet(excelRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'SALDOS');
+      XLSX.writeFile(wb, 'reporte_sistema_saldos.xlsx');
+    } catch {
+      showToast('error', 'Error al exportar a Excel.');
+    } finally {
+      setCargandoSaldos(false);
+    }
+  }, [buildSaldosData, showToast]);
+
+  // ── CONSOLIDADO ────────────────────────────────────────────────────────────
+  const buildConsolidadoData = useCallback(async () => {
+    const data = await mantenimientoService.getSituacionActual();
+    const lista = Array.isArray(data) ? data : (data?.data ?? []);
+    // r3Soles / r3Dolares ya vienen calculados desde BD (mensual × r3 por moneda)
+    return lista.filter(item => {
+      if (!item.periodo || item.periodo <= 0) return false;
+      if (!chkResumenCancelados && item.estado !== 'SALDO') return false;
+      return true;
+    });
+  }, [chkResumenCancelados]);
+
+  const handleMostrarConsolidado = useCallback(async () => {
+    setCargandoConsolidado(true);
+    try {
+      const filtered = await buildConsolidadoData();
+      setConsolidadoData(filtered);
+      setConsolidadoModal(true);
+    } catch {
+      setConsolidadoData([]);
+    } finally {
+      setCargandoConsolidado(false);
+    }
+  }, [buildConsolidadoData]);
+
+  const handleExportarConsolidadoExcel = useCallback(async () => {
+    setCargandoConsolidado(true);
+    try {
+      const filtered = await buildConsolidadoData();
+      const excelRows = filtered.map(item => ({
+        'TDA':      item.tienda,
+        'REG':      item.reg,
+        'NOMBRE':   item.nombre,
+        'FECHA_I':  item.fechaInicio ? item.fechaInicio.split('T')[0] : '',
+        'FECHA_F':  item.fechaFin    ? item.fechaFin.split('T')[0]    : '',
+        'MENSUAL':  Number(item.mensual || 0),
+        'MESES':    item.meses,
+        'TOTAL_S':  Number(item.totalSoles || 0),
+        'TOTAL_D':  Number(item.totalDolares || 0),
+        'A_CTA_C':  '',
+        'A_CTA':    Number(item.aCuenta || 0),
+        'SALDO_S':  Number(item.saldoSoles || 0),
+        'SALDO_D':  Number(item.saldoDolares || 0),
+        'R1':       Number(item.r1 || 0),
+        'R2':       Number(item.r2 || 0),
+        'R3':       Number(item.r3 || 0),
+        'FINAL_S':  Number(item.r3Soles || 0),
+        'FINAL_D':  Number(item.r3Dolares || 0),
+      }));
+      const ws = XLSX.utils.json_to_sheet(excelRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'CONSOLIDADO');
+      XLSX.writeFile(wb, 'reporte_consolidado_sistema_xx.xlsx');
+    } catch {
+      showToast('error', 'Error al exportar a Excel.');
+    } finally {
+      setCargandoConsolidado(false);
+    }
+  }, [buildConsolidadoData, showToast]);
+
+  const handleNuevo = () => {    setRecibo(''); setTienda(''); setDni(''); setNMeses(''); setPagoMensual('');
+    setInquilino(''); setReg(''); setPiso(''); setFInicio(''); setFFinal(''); setHasta('');
+    setFechaVencMant(TODAY_ISO); setRows(EMPTY_ROWS());
+    setObs(''); setNota(''); setReimprimir('');
+    setR1(''); setR2(''); setR3('');
+    setMovimientos([]);
+  };
+
+  const handleGrabarAlquileres = useCallback(async () => {
+    const pagos  = parseFloat(rows[0].pagos) || 0;
+    const saldo  = parseFloat(rows[0].saldo) || 0;
+    const moneda = rows[0].moneda;
+
+    if (!chkAceptar && pagos > saldo) {
+      showToast('error', 'El monto ingresado es mayor al SALDO.');
+      return;
+    }
+    if (pagos === 0 || !moneda) {
+      showToast('error', 'Ingrese un monto en Pagos y seleccione la Moneda.');
+      return;
+    }
+    if (!tienda.trim()) {
+      showToast('error', 'Debe seleccionar una tienda.');
+      return;
+    }
+
+    setGrabando(true);
+    try {
+      const result = await cobranzasService.registrarPago({
+        tienda:      tienda.trim(),
+        reg:         parseInt(reg) || 0,
+        grupo:       'ALQUILER',
+        monto:       pagos,
+        moneda,
+        tipoCambio:  parseFloat(rows[0].tipoCambio) || 0,
+        montoSoles:  parseFloat(rows[0].soles) || 0,
+        obs:         obs || null,
+        dni:         dni || null,
+        inquilino:   inquilino || null,
+        piso:        piso || null,
+        fInicio:     fInicio || null,
+        fFinal:      fFinal || null,
+      });
+
+      showToast('success', 'Pago ALQUILERES grabado.', result.recibo);
+
+      // Recargar SituacionActual para reflejar el nuevo saldo
+      const updData = await mantenimientoService.getSituacionActualByTienda(tienda.trim());
+      const lista = Array.isArray(updData) ? updData : (updData?.data ?? []);
+      if (lista.length) {
+        const sa = lista[0];
+        setRows(prev => prev.map((r, i) => i === 0
+          ? { ...r, aCta: String(sa.aCuenta ?? ''), saldo: String(sa.saldoDolares ?? ''), pagos: '0.00', tipoCambio: '0.00', soles: '0.00' }
+          : r
+        ));
+        setR1(String(sa.r1 ?? '')); setR2(String(sa.r2 ?? '')); setR3(String(sa.r3 ?? ''));
+      }
+    } catch (err) {
+      showToast('error', 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido'));
+    } finally {
+      setGrabando(false);
+    }
+  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal]);
+
+  const handleGrabarMantenimiento = useCallback(async () => {
+    const pagos = parseFloat(rows[1].pagos) || 0;
+    const saldo = parseFloat(rows[1].saldo) || 0;
+
+    if (!chkAceptar && pagos > saldo) {
+      showToast('error', 'El monto ingresado es mayor al SALDO.');
+      return;
+    }
+    if (pagos === 0) {
+      showToast('error', 'Ingrese un monto en Pagos.');
+      return;
+    }
+    if (!tienda.trim()) {
+      showToast('error', 'Debe seleccionar una tienda.');
+      return;
+    }
+
+    setGrabando(true);
+    try {
+      const result = await cobranzasService.registrarPago({
+        tienda:     tienda.trim(),
+        reg:        parseInt(reg) || 0,
+        grupo:      'MANTENIMIENTO',
+        monto:      pagos,
+        moneda:     'SOLES',
+        tipoCambio: 0,
+        montoSoles: pagos,
+        obs:        obs || null,
+        dni:        dni || null,
+        inquilino:  inquilino || null,
+        piso:       piso || null,
+        fInicio:    fInicio || null,
+        fFinal:     fFinal || null,
+        fechaMod:   fechaVencMant || null,
+      });
+
+      showToast('success', 'Pago MANTENIMIENTO grabado.', result.recibo);
+
+      // Recargar para reflejar el nuevo saldo de soles
+      const updData = await mantenimientoService.getSituacionActualByTienda(tienda.trim());
+      const lista = Array.isArray(updData) ? updData : (updData?.data ?? []);
+      if (lista.length) {
+        const sa = lista[0];
+        setRows(prev => prev.map((r, i) => i === 1
+          ? { ...r, saldo: String(sa.saldoSoles ?? ''), pagos: '0.00' }
+          : r
+        ));
+      }
+    } catch (err) {
+      showToast('error', 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido'));
+    } finally {
+      setGrabando(false);
+    }
+  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal]);
+
+  return {
+    recibo, setRecibo,
+    fecha,
+    tienda, setTienda,
+    dni, setDni,
+    nMeses, setNMeses,
+    pagoMensual, setPagoMensual,
+    inquilino, setInquilino,
+    reg, setReg,
+    piso, setPiso,
+    fInicio, setFInicio,
+    fFinal, setFFinal,
+    hasta, setHasta,
+    fechaVencMant, setFechaVencMant,
+    rows, setRows, updateRow,
+    obs, setObs,
+    nota, setNota,
+    chkAceptar, setChkAceptar,
+    reimprimir, setReimprimir,
+    chkAnulados, setChkAnulados,
+    chkTodasDeudas, setChkTodasDeudas,
+    r1, setR1,
+    r2, setR2,
+    r3, setR3,
+    chkRatiosCancelados, setChkRatiosCancelados,
+    chkSaldosCancelados, setChkSaldosCancelados,
+    chkResumenCancelados, setChkResumenCancelados,
+    buscando,
+    grabando,
+    movimientos,
+    cargandoMovimientos,
+    detalleModal, setDetalleModal,
+    deudasModal, setDeudasModal,
+    sobreModal, setSobreModal,
+    sobreData,
+    cargandoSobre,
+    ratiosModal, setRatiosModal,
+    ratiosData,
+    cargandoRatios,
+    todosModal, setTodosModal,
+    todosData,
+    saldosModal, setSaldosModal,
+    saldosData,
+    cargandoSaldos,
+    handleMostrarRatios,
+    handleExportarRatiosExcel,
+    handleMostrarTodos,
+    handleExportarTodosExcel,
+    handleMostrarSaldos,
+    handleExportarSaldosExcel,
+    consolidadoModal, setConsolidadoModal,
+    consolidadoData,
+    cargandoConsolidado,
+    handleMostrarConsolidado,
+    handleExportarConsolidadoExcel,
+    tiendaModalOpen, setTiendaModalOpen,
+    onOpenTiendaModal: () => setTiendaModalOpen(true),
+    handleSelectTiendaFromModal: cargarDatosTienda,
+    dniModalOpen, setDniModalOpen,
+    onOpenDniModal: () => setDniModalOpen(true),
+    handleSelectDniFromModal: (item) => { setDni(item.dni); setDniModalOpen(false); },
+    handleTiendaKeyDown,
+    handleReciboKeyDown,
+    handleBuscarPorReg,
+    handleNuevo,
+    handleGrabarAlquileres,
+    handleGrabarMantenimiento,
+    toast, hideToast,
+    confirmarModal, setConfirmarModal,
+    pedirConfirmacion,
+    handleGrabarFooter,
+  };
+};

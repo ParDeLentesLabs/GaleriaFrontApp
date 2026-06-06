@@ -1,0 +1,121 @@
+import { mantenimientoApi } from '../axios.config';
+import { COBRANZAS_ENDPOINTS } from '../endpoints';
+
+const cobranzasService = {
+  /**
+   * Registra un pago (cobro) para una tienda.
+   * @param {Object} dto - { tienda, reg, grupo, monto, moneda, tipoCambio, montoSoles, obs, dni, inquilino, piso, fInicio, fFinal }
+   */
+  registrarPago: async (dto) => {
+    const response = await mantenimientoApi.post(COBRANZAS_ENDPOINTS.REGISTRAR_PAGO, dto);
+    return response.data;
+  },
+
+  /**
+   * Lista movimientos de una tienda, opcionalmente filtrados por grupo.
+   * @param {string} tienda
+   * @param {string|null} grupo - 'ALQUILER' | 'MANTENIMIENTO' | null para todos
+   */
+  getMovimientos: async (tienda, grupo = null) => {
+    const response = await mantenimientoApi.get(COBRANZAS_ENDPOINTS.GET_MOVIMIENTOS(tienda, grupo));
+    return response.data;
+  },
+
+  /**
+   * Busca un movimiento por número de recibo.
+   * @param {string} recibo
+   */
+  getMovimientoByRecibo: async (recibo) => {
+    const response = await mantenimientoApi.get(COBRANZAS_ENDPOINTS.GET_MOVIMIENTO_BY_RECIBO(recibo));
+    return response.data;
+  },
+  /**
+   * Estado de cuenta combinado: cargos (CtaCte) + cobros (Movimiento).
+   * @param {string} tienda
+   * @param {number} reg
+   * @param {string} grupo - 'ALQUILER' | 'MANTENIMIENTO'
+   */
+  getEstadoCuenta: async (tienda, reg, grupo) => {
+    const response = await mantenimientoApi.get(
+      COBRANZAS_ENDPOINTS.GET_ESTADO_CUENTA(tienda, reg, grupo)
+    );
+    return response.data;
+  },
+
+  /**
+   * Estado de cuenta filtrado por DNI (FoxPro: Ver Alquileres / Ver Deudas del Cliente).
+   * @param {string} dni
+   * @param {string} tienda
+   * @param {string} grupo - 'ALQUILER' | 'MANTENIMIENTO'
+   * @param {boolean} soloTienda - false = todas las tiendas del DNI
+   * @param {boolean} incluirAnulados - true = incluir ANULADO
+   */
+  getEstadoCuentaPorDni: async (dni, tienda, grupo = 'ALQUILER', soloTienda = true, incluirAnulados = false) => {
+    const response = await mantenimientoApi.get(
+      COBRANZAS_ENDPOINTS.GET_ESTADO_CUENTA_DNI(dni, tienda, grupo, soloTienda, incluirAnulados)
+    );
+    return response.data;
+  },
+
+  /**
+   * DNI principal (Padron) + anteriores (Movimiento) para la tienda.
+   * @param {string} tienda
+   * @returns {Promise<Array<{dni, nombre, esPrincipal}>>}
+   */
+  getDnisTienda: async (tienda) => {
+    const response = await mantenimientoApi.get(
+      COBRANZAS_ENDPOINTS.GET_DNIS_TIENDA(tienda)
+    );
+    return response.data;
+  },
+
+  /**
+   * Tiendas con saldo neto de deuda pendiente (FoxPro: botón DEUDORES).
+   * @param {string} grupo - 'ALQUILER' | 'MANTENIMIENTO' | '' (ambos)
+   * @returns {Promise<Array<{puesto, piso, nombre, soles, dolares}>>}
+   */
+  getDeudores: async (grupo = '') => {
+    const response = await mantenimientoApi.get(
+      COBRANZAS_ENDPOINTS.GET_DEUDORES(grupo)
+    );
+    return response.data;
+  },
+
+  /**
+   * Datos para Impresión de Sobre: padron info + cobros ALQUILER para tienda+reg.
+   * @param {string} tienda
+   * @param {number} reg
+   * @param {boolean} incluirAnulados
+   */
+  getSobre: async (tienda, reg, incluirAnulados = false) => {
+    const response = await mantenimientoApi.get(
+      COBRANZAS_ENDPOINTS.GET_SOBRE(tienda, reg, incluirAnulados)
+    );
+    return response.data;
+  },
+
+  /**
+   * Historial de cobros registrados con filtros opcionales.
+   * @param {{ tienda?, piso?, busqueda?, grupo?, fechaDesde?, fechaHasta? }} params
+   */
+  getHistorial: async (params = {}) => {
+    const response = await mantenimientoApi.get(
+      COBRANZAS_ENDPOINTS.GET_HISTORIAL(params)
+    );
+    return response.data;
+  },
+
+  /**
+   * Anula un recibo: Estado=0 y revierte SituacionActual.
+   * @param {string} recibo - número de recibo a anular
+   * @returns {Promise<{recibo, tienda, grupo, monto, moneda, mensaje}>}
+   */
+  anularRecibo: async (recibo) => {
+    const response = await mantenimientoApi.delete(
+      COBRANZAS_ENDPOINTS.ANULAR_RECIBO(recibo)
+    );
+    return response.data;
+  },
+};
+
+export default cobranzasService;

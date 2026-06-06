@@ -1,0 +1,121 @@
+import React from 'react';
+
+export default function ControlCobranzaForm({
+  tienda, setTienda,
+  piso, setPiso,
+  busqueda, setBusqueda,
+  grupo, setGrupo,
+  fechaDesde, setFechaDesde,
+  fechaHasta, setFechaHasta,
+  cargando,
+  buscar,
+  limpiar,
+}) {
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    buscar();
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
+      <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">FILTROS DE BÚSQUEDA</h6>
+      <div className="row g-3 align-items-end">
+
+        <div className="col-md-3">
+          <label className="form-label fw-semibold small">Tienda:</label>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Código tienda"
+            value={tienda}
+            onChange={(e) => setTienda(e.target.value.toUpperCase())}
+            style={{ height: '38px' }}
+          />
+        </div>
+
+        <div className="col-md-2">
+          <label className="form-label fw-semibold small">Piso:</label>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Piso"
+            value={piso}
+            onChange={(e) => setPiso(e.target.value)}
+            style={{ height: '38px' }}
+          />
+        </div>
+
+        <div className="col-md-3">
+          <label className="form-label fw-semibold small">Cliente / DNI:</label>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Nombre o DNI"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            style={{ height: '38px' }}
+          />
+        </div>
+
+        <div className="col-md-2">
+          <label className="form-label fw-semibold small">Concepto:</label>
+          <select
+            className="form-select"
+            value={grupo}
+            onChange={(e) => setGrupo(e.target.value)}
+            style={{ height: '38px' }}
+          >
+            <option value="">Todos</option>
+            <option value="ALQUILER">Alquiler</option>
+            <option value="MANTENIMIENTO">Mantenimiento</option>
+          </select>
+        </div>
+
+        <div className="col-md-2">
+          <label className="form-label fw-semibold small">Fecha desde:</label>
+          <input
+            type="date"
+            className="form-control"
+            value={fechaDesde}
+            onChange={(e) => setFechaDesde(e.target.value)}
+            style={{ height: '38px' }}
+          />
+        </div>
+
+        <div className="col-md-2">
+          <label className="form-label fw-semibold small">Fecha hasta:</label>
+          <input
+            type="date"
+            className="form-control"
+            value={fechaHasta}
+            onChange={(e) => setFechaHasta(e.target.value)}
+            style={{ height: '38px' }}
+          />
+        </div>
+
+        <div className="col-md-3 d-flex gap-2">
+          <button
+            type="submit"
+            className="btn btn-primary fw-semibold flex-fill"
+            style={{ height: '38px' }}
+            disabled={cargando}
+          >
+            {cargando
+              ? <><span className="spinner-border spinner-border-sm me-2" />Buscando...</>
+              : <><i className="bi bi-search me-2" />Buscar</>}
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline-secondary fw-semibold"
+            style={{ height: '38px' }}
+            onClick={limpiar}
+            disabled={cargando}
+          >
+            <i className="bi bi-x-lg" />
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
+

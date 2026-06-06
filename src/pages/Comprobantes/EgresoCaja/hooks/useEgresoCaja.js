@@ -1,0 +1,441 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import egresoCajaService from '../../../../api/services/egresoCajaService';
+import mantenimientoService from '../../../../api/services/mantenimientoService';
+import { planCuentasMock } from '../../../../data/planCuentasMock';
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+const emptyForm = () => ({
+  recibo: '',
+  fecha: todayIso(),
+  nombre: '',
+  dni: '',
+  concepto: '',
+  ccodigo: '',
+  grupo: '',
+  monto: '0.00',
+  moneda: 'SOLES',
+  obs: '',
+  codigo: '',
+  reg: '',
+  cheque: '',
+  banco: '',
+  ctacte: '',
+  efectivo: false,
+});
+
+const normalizeDate = (value) => {
+  if (!value) return todayIso();
+  if (typeof value === 'string' && value.includes('T')) return value.split('T')[0];
+  return String(value).slice(0, 10);
+};
+
+const formatAmount = (value) => {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? amount.toFixed(2) : '0.00';
+};
+
+const normalizeMoneda = (value) => {
+  const upper = String(value ?? '').trim().toUpperCase();
+  return upper.includes('DOL') ? 'DOLARES' : 'SOLES';
+};
+
+const formatDateForReceipt = (value) => {
+  const date = normalizeDate(value);
+  const [year, month, day] = date.split('-');
+  if (!year || !month || !day) return date;
+  return `${day}/${month}/${year}`;
+};
+
+const capitaliseFirst = (value) => {
+  const text = String(value ?? '').trim();
+  if (!text) return '';
+  return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+};
+
+const convertIntegerToWords = (value) => {
+  const units = ['Cero', 'Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve'];
+  const specials = ['Diez', 'Once', 'Doce', 'Trece', 'Catorce', 'Quince', 'Dieciseis', 'Diecisiete', 'Dieciocho', 'Diecinueve'];
+  const twenties = ['Veinte', 'Veintiuno', 'Veintidos', 'Veintitres', 'Veinticuatro', 'Veinticinco', 'Veintiseis', 'Veintisiete', 'Veintiocho', 'Veintinueve'];
+  const tens = ['','', 'Treinta', 'Cuarenta', 'Cincuenta', 'Sesenta', 'Setenta', 'Ochenta', 'Noventa'];
+  const hundreds = ['','Ciento', 'Doscientos', 'Trescientos', 'Cuatrocientos', 'Quinientos', 'Seiscientos', 'Setecientos', 'Ochocientos', 'Novecientos'];
+
+  const number = Math.max(0, Math.trunc(Number(value) || 0));
+  if (number < 10) return units[number];
+  if (number < 20) return specials[number - 10];
+  if (number < 30) return twenties[number - 20];
+  if (number < 100) {
+    const ten = Math.trunc(number / 10);
+    const unit = number % 10;
+    return unit === 0 ? tens[ten] : `${tens[ten]} y ${units[unit]}`;
+  }
+  if (number === 100) return 'Cien';
+  if (number < 1000) {
+    const hundred = Math.trunc(number / 100);
+    const rest = number % 100;
+    return rest === 0 ? hundreds[hundred] : `${hundreds[hundred]} ${convertIntegerToWords(rest)}`;
+  }
+  if (number < 2000) {
+    const rest = number % 1000;
+    return rest === 0 ? 'Mil' : `Mil ${convertIntegerToWords(rest)}`;
+  }
+  if (number < 1000000) {
+    const thousands = Math.trunc(number / 1000);
+    const rest = number % 1000;
+    const thousandsText = thousands === 1 ? 'Mil' : `${convertIntegerToWords(thousands)} Mil`;
+    return rest === 0 ? thousandsText : `${thousandsText} ${convertIntegerToWords(rest)}`;
+  }
+  return String(number);
+};
+
+const amountToWords = (value, currency) => {
+  const amount = Number(value) || 0;
+  const integerPart = Math.trunc(amount);
+  const cents = Math.round((amount - integerPart) * 100);
+  const currencyLabel = String(currency ?? '').trim().toUpperCase() === 'DOLARES' ? 'Dólares Americanos' : 'Nuevos Soles';
+  return `${convertIntegerToWords(integerPart)} y ${String(cents).padStart(2, '0')}/100 ${currencyLabel}`;
+};
+
+export const useEgresoCaja = () => {
+  const reciboRef = useRef(null);
+  const [form, setForm] = useState(() => emptyForm());
+  const [padronList, setPadronList] = useState([]);
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const [reciboEditable, setReciboEditable] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
+
+  const conceptosEgresoMock = useMemo(() => (
+    [...planCuentasMock]
+      .filter((item) => item.tc === 'S')
+      .sort((a, b) => String(a.cuenta).localeCompare(String(b.cuenta), 'es', { sensitivity: 'base' }))
+  ), []);
+
+  const filteredUsers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return padronList;
+    return padronList.filter((item) => {
+      const values = [item.puesto, item.nombre, item.dni, item.reg, item.pisoNombre];
+      return values.some((value) => String(value ?? '').toLowerCase().includes(q));
+    });
+  }, [padronList, searchQuery]);
+
+  const showToast = useCallback((type, message) => {
+    setNotice({ type, message });
+  }, []);
+
+  useEffect(() => {
+    mantenimientoService.getPadron()
+      .then((items) => setPadronList(Array.isArray(items) ? items : []))
+      .catch(() => setPadronList([]));
+  }, []);
+
+  const fillFromPadron = useCallback((item) => {
+    if (!item) return;
+    setForm((current) => ({
+      ...current,
+      nombre: item.nombre ?? '',
+      dni: item.dni ?? item.Dni ?? '',
+      reg: String(item.reg ?? item.Reg ?? ''),
+      codigo: item.puesto ?? item.Puesto ?? '',
+    }));
+  }, []);
+
+  const findPadronByDni = useCallback((dni) => {
+    const target = String(dni ?? '').trim().toLowerCase();
+    if (!target) return null;
+    return padronList.find((item) => String(item.dni ?? item.Dni ?? '').trim().toLowerCase() === target) || null;
+  }, [padronList]);
+
+  const handleInputChange = useCallback((event) => {
+    const { name, value, type, checked } = event.target;
+    setForm((current) => ({
+      ...current,
+      [name]: type === 'checkbox' ? checked : (name === 'recibo' ? value.toUpperCase() : value),
+    }));
+  }, []);
+
+  const handleConceptoChange = useCallback((event) => {
+    const concept = conceptosEgresoMock.find((item) => item.cuenta === event.target.value) || null;
+    setForm((current) => ({
+      ...current,
+      concepto: concept?.cuenta ?? '',
+      ccodigo: concept?.codigo ?? '',
+      grupo: concept?.grupo ?? '',
+    }));
+  }, [conceptosEgresoMock]);
+
+  const handleReciboLookup = useCallback(async () => {
+    const recibo = form.recibo.trim();
+    if (!recibo) return;
+
+    setLoading(true);
+    try {
+      const egreso = await egresoCajaService.getByRecibo(recibo);
+      const monto = Number(egreso?.montoS ?? 0) > 0 ? egreso.montoS : (egreso?.montoD ?? 0);
+      setForm((current) => ({
+        ...current,
+        recibo: egreso.recibo || current.recibo,
+        fecha: normalizeDate(egreso?.fecha),
+        nombre: egreso?.afiliado ?? '',
+        dni: egreso?.dni ?? '',
+        concepto: egreso?.concepto ?? '',
+        ccodigo: egreso?.ccodigo ?? '',
+        grupo: egreso?.grupo ?? '',
+        monto: formatAmount(monto),
+        moneda: normalizeMoneda(egreso?.moneda),
+        obs: egreso?.obs ?? '',
+        codigo: egreso?.codigo ?? '',
+        reg: egreso?.reg ? String(egreso.reg) : '',
+        efectivo: false,
+      }));
+      setIsLocked(true);
+      setReciboEditable(false);
+      showToast('success', 'Registro cargado.');
+    } catch (error) {
+      if (error?.response?.status === 404) {
+        setForm((current) => ({
+          ...emptyForm(),
+          recibo: current.recibo,
+        }));
+        setIsLocked(false);
+        setReciboEditable(true);
+        showToast('warning', 'No se encontró el recibo.');
+      } else {
+        showToast('danger', 'Error al buscar el recibo.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [form.recibo, showToast]);
+
+  const handleReciboKeyDown = useCallback((event) => {
+    if (event.key === 'Enter' || event.key === 'Tab') {
+      handleReciboLookup();
+    }
+  }, [handleReciboLookup]);
+
+  const handleReciboButton = useCallback(() => {
+    setReciboEditable(true);
+    requestAnimationFrame(() => reciboRef.current?.focus());
+  }, []);
+
+  const handleDniLookup = useCallback(() => {
+    const found = findPadronByDni(form.dni);
+    if (found) fillFromPadron(found);
+  }, [fillFromPadron, findPadronByDni, form.dni]);
+
+  const handleDniKeyDown = useCallback((event) => {
+    if (event.key === 'Enter' || event.key === 'Tab') {
+      handleDniLookup();
+    }
+  }, [handleDniLookup]);
+
+  const handleNameKeyDown = useCallback((event) => {
+    if (event.key === 'F2') {
+      event.preventDefault();
+      setShowSearch(true);
+    }
+  }, []);
+
+  const handleUserSelect = useCallback((user) => {
+    fillFromPadron(user);
+    setSearchQuery('');
+    setShowSearch(false);
+  }, [fillFromPadron]);
+
+  const handleNuevo = useCallback(() => {
+    setForm(emptyForm());
+    setReciboEditable(false);
+    setIsLocked(false);
+    setNotice(null);
+    requestAnimationFrame(() => reciboRef.current?.focus());
+  }, []);
+
+  const handleModificar = useCallback(() => {
+    if (!form.recibo) return;
+    setIsLocked(false);
+  }, [form.recibo]);
+
+  const handleGrabar = useCallback(async () => {
+    const monto = Number.parseFloat(form.monto) || 0;
+    if (monto <= 0) {
+      showToast('danger', 'Ingrese un monto mayor a cero.');
+      return;
+    }
+    if (!form.concepto) {
+      showToast('danger', 'Seleccione un concepto.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const saved = await egresoCajaService.grabar({
+        recibo: form.recibo || null,
+        fecha: form.fecha,
+        codigo: form.codigo || null,
+        ccodigo: form.ccodigo || null,
+        dni: form.dni || null,
+        afiliado: form.nombre || null,
+        concepto: form.concepto || null,
+        grupo: form.grupo || null,
+        monto,
+        montoD: 0,
+        moneda: form.moneda,
+        reg: form.reg ? Number.parseInt(form.reg, 10) : null,
+        obs: form.obs || null,
+        efectivo: form.efectivo,
+        cheque: form.cheque || null,
+        banco: form.banco || null,
+        ctacte: form.ctacte || null,
+      });
+      setForm((current) => ({ ...current, recibo: saved.recibo }));
+      setIsLocked(true);
+      setReciboEditable(false);
+      showToast('success', 'Registro grabado correctamente.');
+    } catch (error) {
+      showToast('danger', error?.response?.data?.message ?? 'No se pudo grabar el registro.');
+    } finally {
+      setLoading(false);
+    }
+  }, [form, showToast]);
+
+  const handleEliminar = useCallback(async () => {
+    const recibo = form.recibo.trim();
+    if (!recibo) {
+      showToast('danger', 'Debe indicar un recibo.');
+      return;
+    }
+    if (!window.confirm('ESTA SEGURO DE ELIMINAR EL REGISTRO....')) return;
+
+    setLoading(true);
+    try {
+      await egresoCajaService.anular(recibo);
+      showToast('success', 'Registro anulado.');
+      await handleReciboLookup();
+    } catch (error) {
+      showToast('danger', error?.response?.data?.message ?? 'No se pudo eliminar el registro.');
+    } finally {
+      setLoading(false);
+    }
+  }, [form.recibo, handleReciboLookup, showToast]);
+
+  const handleImprimir = useCallback(() => {
+    if (!isLocked || !form.recibo) {
+      showToast('warning', 'Primero debe guardar el egreso para habilitar la impresión.');
+      return;
+    }
+
+    const printWindow = window.open('', '_blank', 'width=900,height=700');
+    if (!printWindow) {
+      showToast('danger', 'El navegador bloqueó la impresión.');
+      return;
+    }
+
+    const receiptDate = formatDateForReceipt(form.fecha);
+    const amount = Number.parseFloat(form.monto || 0) || 0;
+    const amountLabel = form.moneda === 'SOLES' ? 'S/.' : 'US$';
+    const amountWords = amountToWords(amount, form.moneda);
+    const printableName = capitaliseFirst(form.nombre);
+    printWindow.document.write(`
+      <html>
+        <head>
+          <meta charset="utf-8" />
+          <title>Recibo de Egreso</title>
+          <style>
+            @page { size: A4; margin: 12mm; }
+            body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 0; }
+            .sheet { width: 100%; border: 1px solid #222; min-height: 245px; box-sizing: border-box; padding: 12px 16px 16px; }
+            .header-title { text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 0.5px; margin: 0 0 8px; }
+            .top-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-bottom: 12px; }
+            .box { border: 1px solid #222; min-height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 4px 10px; font-size: 14px; font-weight: 700; }
+            .box.right { justify-content: space-between; max-width: 185px; margin-left: auto; }
+            .center-title { text-align: center; font-size: 18px; font-weight: 700; }
+            .line { display: flex; align-items: baseline; gap: 8px; font-size: 15px; margin: 6px 0; }
+            .line .label { min-width: 132px; text-align: right; font-weight: 700; }
+            .line .value { flex: 1; border-bottom: 1px solid transparent; padding-bottom: 1px; }
+            .signature-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 26px; align-items: end; }
+            .sig-block { text-align: center; }
+            .sig-line { border-top: 1px solid #222; height: 1px; margin: 0 18px 6px; }
+            .sig-name { font-size: 13px; margin-top: 6px; }
+            .sig-doc { font-size: 13px; font-weight: 700; }
+          </style>
+        </head>
+        <body>
+          <div class="sheet">
+            <div class="header-title">GALERIA EXPORTADORES</div>
+            <div class="top-row">
+              <div class="box"><span>Recibo N°:</span><span>${form.recibo || ''}</span></div>
+              <div class="center-title">RECIBO DE EGRESO</div>
+              <div class="box right"><span>${amountLabel}</span><span>${amount.toFixed(2)}</span></div>
+            </div>
+            <div class="line"><span class="label">Nombre y Apellido :</span><span class="value">${printableName}</span></div>
+            <div class="line"><span class="label">La suma de :</span><span class="value">${amountWords}</span></div>
+            <div class="line"><span class="label">Por Concepto :</span><span class="value">${form.concepto || ''}</span></div>
+            <div class="line"><span class="label">Obs. :</span><span class="value">${form.obs || ''}</span></div>
+            <div class="line"><span class="label">Fecha :</span><span class="value">Lima, ${receiptDate}</span></div>
+            <div class="signature-row">
+              <div class="sig-block">
+                <div style="text-align:left;font-weight:700;margin-left:34px;">V°B°</div>
+                <div class="sig-line"></div>
+              </div>
+              <div class="sig-block">
+                <div class="sig-line"></div>
+                <div class="sig-name">${printableName}</div>
+                <div class="sig-doc">DNI : ${form.dni || ''}</div>
+              </div>
+            </div>
+          </div>
+          <script>
+            window.onload = () => { window.focus(); window.print(); };
+          </script>
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+  }, [form, isLocked, showToast]);
+
+  const handleEfectivoChange = useCallback((event) => {
+    const checked = event.target.checked;
+    setForm((current) => ({
+      ...current,
+      efectivo: checked,
+      cheque: checked ? '' : current.cheque,
+      banco: checked ? '' : current.banco,
+      ctacte: checked ? '' : current.ctacte,
+    }));
+  }, []);
+
+  return {
+    form,
+    conceptosEgresoMock,
+    loading,
+    notice,
+    setNotice,
+    showSearch,
+    setShowSearch,
+    searchQuery,
+    setSearchQuery,
+    filteredUsers,
+    reciboEditable,
+    isLocked,
+    reciboRef,
+    handleInputChange,
+    handleConceptoChange,
+    handleNameKeyDown,
+    handleReciboLookup,
+    handleReciboKeyDown,
+    handleDniLookup,
+    handleDniKeyDown,
+    handleUserSelect,
+    handleNuevo,
+    handleModificar,
+    handleGrabar,
+    handleEliminar,
+    handleImprimir,
+    handleReciboButton,
+    handleEfectivoChange,
+  };
+};

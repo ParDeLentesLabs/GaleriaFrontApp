@@ -1,0 +1,444 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import gastosService from '../../../api/services/gastosService';
+import { planCuentasMock } from '../../../data/planCuentasMock';
+import './Gastos.css';
+
+const MESES = [
+  'ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
+  'JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE',
+];
+const MESES_CODIGO = MESES.map((_, index) => String(index + 1).padStart(2, '0'));
+const MES_POR_NOMBRE = Object.fromEntries(MESES.map((nombre, index) => [nombre, String(index + 1).padStart(2, '0')]));
+
+const planConceptos = planCuentasMock.filter(p => p.tc === 'S');
+
+const today = () => {
+  const d = new Date();
+  return d.toISOString().split('T')[0];
+};
+const currentMes = () => String(new Date().getMonth() + 1).padStart(2, '0');
+const currentAnno = () => new Date().getFullYear();
+const normalizeMes = (value) => {
+  const raw = String(value ?? '').trim();
+  if (!raw) return currentMes();
+  if (MES_POR_NOMBRE[raw.toUpperCase()]) return MES_POR_NOMBRE[raw.toUpperCase()];
+  if (/^\d{1,2}$/.test(raw)) return raw.padStart(2, '0');
+  return currentMes();
+};
+
+const emptyForm = () => ({
+  documento: '',
+  recibo: '',
+  fecha: today(),
+  dni: '',
+  afiliado: '',
+  concepto: '',
+  ccodigo: '',
+  grupo: '',
+  monto: '0.00',
+  moneda: 'Soles',
+  mes: currentMes(),
+  anno: currentAnno(),
+  obs: '',
+});
+
+export default function GastosView({ onBack }) {
+  const [form, setForm] = useState(emptyForm());
+  const [tiposDocumento, setTiposDocumento] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState(null); // { type: 'success'|'danger', msg }
+  const reciboRef = useRef(null);
+  const dniRef = useRef(null);
+
+  // ── Cargar tipos de documento al montar ────────────────────────────────────
+  useEffect(() => {
+    gastosService.getComprobantes()
+      .then(list => {
+        setTiposDocumento(list);
+        if (list.length > 0)
+          setForm(f => ({ ...f, documento: list[0] }));
+      })
+      .catch(() => setTiposDocumento([]));
+  }, []);
+
+  // ── Toast auto-dismiss ──────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const showToast = (type, msg) => setToast({ type, msg });
+
+  // ── Handlers ───────────────────────────────────────────────────────────────
+  const handleChange = e => {
+    const { name, value } = e.target;
+    setForm(f => ({ ...f, [name]: value }));
+  };
+
+  // Buscar gasto cuando se sale del campo Recibo
+  const handleReciboBuscar = useCallback(async () => {
+    const doc = form.documento?.trim();
+    const rec = form.recibo?.trim();
+    if (!doc || !rec) return;
+    try {
+      const gasto = await gastosService.getGasto(doc, rec);
+      setForm(f => ({
+        ...f,
+        fecha:    gasto.fecha ? gasto.fecha.split('T')[0] : today(),
+        dni:      gasto.dNI ?? gasto.dni ?? '',
+        afiliado: gasto.afiliado ?? '',
+        concepto: gasto.concepto ?? '',
+        ccodigo:  gasto.cCodigo ?? gasto.ccodigo ?? '',
+        grupo:    gasto.grupo ?? '',
+        monto:    (gasto.montoS ?? 0).toFixed(2),
+        moneda:   gasto.moneda ?? 'Soles',
+        mes:      normalizeMes(gasto.mes),
+        anno:     gasto.anno ?? currentAnno(),
+        obs:      gasto.obs ?? '',
+      }));
+    } catch {
+      // No encontrado — dejar campos en blanco (nuevo registro)
+    }
+  }, [form.documento, form.recibo]);
+
+  const handleReciboKeyDown = e => {
+    if (e.key === 'Enter' || e.key === 'Tab') handleReciboBuscar();
+  };
+
+  // Buscar afiliado por DNI
+  const handleDniBuscar = useCallback(async () => {
+    const dni = form.dni?.trim();
+    if (!dni) return;
+    try {
+      const res = await gastosService.getAfiliado(dni);
+      if (res.afiliado)
+        setForm(f => ({ ...f, afiliado: res.afiliado }));
+    } catch {
+      // DNI no encontrado — no hacer nada
+    }
+  }, [form.dni]);
+
+  const handleDniKeyDown = e => {
+    if (e.key === 'Enter' || e.key === 'Tab') handleDniBuscar();
+  };
+
+  // Selección de concepto → llenar código y grupo
+  const handleConceptoChange = e => {
+    const val = e.target.value;
+    const item = planConceptos.find(p => p.cuenta === val);
+    setForm(f => ({
+      ...f,
+      concepto: val,
+      ccodigo:  item?.codigo ?? '',
+      grupo:    item?.grupo ?? '',
+    }));
+  };
+
+  // ── Grabar ─────────────────────────────────────────────────────────────────
+  const handleGrabar = async () => {
+    if (!form.documento?.trim()) return showToast('danger', 'Seleccione el tipo de documento.');
+    if (!form.recibo?.trim())    return showToast('danger', 'Ingrese el número de recibo.');
+    const monto = parseFloat(form.monto) || 0;
+    if (monto <= 0)              return showToast('danger', 'El monto debe ser mayor a cero.');
+
+    setLoading(true);
+    try {
+      await gastosService.grabar({
+        documento: form.documento.trim(),
+        recibo:    form.recibo.trim(),
+        fecha:     form.fecha,
+        dNI:       form.dni || null,
+        afiliado:  form.afiliado || null,
+        concepto:  form.concepto || null,
+        cCodigo:   form.ccodigo || null,
+        grupo:     form.grupo || null,
+        montoS:    monto,
+        montoD:    0,
+        moneda:    form.moneda,
+        mes:       normalizeMes(form.mes),
+        anno:      form.anno ? parseInt(form.anno) : null,
+        obs:       form.obs || null,
+      });
+      showToast('success', 'Gasto grabado correctamente.');
+    } catch (err) {
+      showToast('danger', err?.response?.data?.message ?? 'Error al grabar el gasto.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ── Nuevo ──────────────────────────────────────────────────────────────────
+  const handleNuevo = () => {
+    setForm(f => ({
+      ...emptyForm(),
+      documento: f.documento,
+    }));
+  };
+
+  // ── Eliminar ───────────────────────────────────────────────────────────────
+  const handleEliminar = async () => {
+    if (!form.documento?.trim() || !form.recibo?.trim())
+      return showToast('danger', 'Debe especificar documento y recibo para eliminar.');
+    if (!window.confirm(`¿Eliminar el gasto ${form.documento} N° ${form.recibo}?`)) return;
+    setLoading(true);
+    try {
+      await gastosService.eliminar(form.documento.trim(), form.recibo.trim());
+      showToast('success', 'Gasto eliminado.');
+      handleNuevo();
+    } catch (err) {
+      showToast('danger', err?.response?.data?.message ?? 'Error al eliminar el gasto.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ── Render ─────────────────────────────────────────────────────────────────
+  return (
+    <div className="gastos-module container-fluid px-3 pt-2 position-relative">
+      {/* Encabezado */}
+      <div className="gastos-header d-flex align-items-center mb-3 gap-2">
+        {onBack && (
+          <button className="btn btn-sm btn-outline-secondary" onClick={onBack}>
+            <i className="bi bi-arrow-left" />
+          </button>
+        )}
+        <h5 className="mb-0 fw-semibold">
+          <i className="bi bi-cash-stack me-2 text-primary" />
+          Registro de Gastos
+        </h5>
+      </div>
+
+      {/* Toast */}
+      {toast && (
+        <div className={`alert alert-${toast.type} alert-dismissible py-2 mb-3`} role="alert">
+          {toast.msg}
+          <button type="button" className="btn-close" onClick={() => setToast(null)} />
+        </div>
+      )}
+
+      {/* Formulario */}
+      <div className="card shadow-sm gastos-card comprobantes-form-box">
+        <div className="card-body">
+          <div className="row g-2">
+
+            {/* Tipo documento + Nº Recibo */}
+            <div className="col-md-4">
+              <label className="form-label small mb-1">Tipo Documento</label>
+              <select
+                className="form-select form-select-sm"
+                name="documento"
+                value={form.documento}
+                onChange={handleChange}
+              >
+                {tiposDocumento.length === 0 && (
+                  <option value="">Cargando...</option>
+                )}
+                {tiposDocumento.map(d => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Nº Recibo</label>
+              <input
+                ref={reciboRef}
+                type="text"
+                className="form-control form-control-sm text-uppercase"
+                name="recibo"
+                value={form.recibo}
+                onChange={handleChange}
+                onBlur={handleReciboBuscar}
+                onKeyDown={handleReciboKeyDown}
+                placeholder="Ej: 001-0001"
+              />
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Fecha</label>
+              <input
+                type="date"
+                className="form-control form-control-sm"
+                name="fecha"
+                value={form.fecha}
+                onChange={handleChange}
+              />
+            </div>
+
+            {/* DNI + Proveedor/Afiliado */}
+            <div className="col-md-2">
+              <label className="form-label small mb-1">DNI</label>
+              <input
+                ref={dniRef}
+                type="text"
+                className="form-control form-control-sm"
+                name="dni"
+                value={form.dni}
+                onChange={handleChange}
+                onBlur={handleDniBuscar}
+                onKeyDown={handleDniKeyDown}
+                maxLength={15}
+              />
+            </div>
+
+            <div className="col-md-10">
+              <label className="form-label small mb-1">Proveedor / Afiliado</label>
+              <input
+                type="text"
+                className="form-control form-control-sm text-uppercase"
+                name="afiliado"
+                value={form.afiliado}
+                onChange={handleChange}
+              />
+            </div>
+
+            {/* Concepto */}
+            <div className="col-md-6">
+              <label className="form-label small mb-1">Concepto</label>
+              <select
+                className="form-select form-select-sm"
+                name="concepto"
+                value={form.concepto}
+                onChange={handleConceptoChange}
+              >
+                <option value="">-- Seleccione --</option>
+                {planConceptos.map(p => (
+                  <option key={p.codigo} value={p.cuenta}>{p.cuenta}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Código Concepto</label>
+              <input
+                type="text"
+                className="form-control form-control-sm"
+                name="ccodigo"
+                value={form.ccodigo}
+                onChange={handleChange}
+                readOnly
+              />
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Grupo</label>
+              <input
+                type="text"
+                className="form-control form-control-sm"
+                name="grupo"
+                value={form.grupo}
+                onChange={handleChange}
+                readOnly
+              />
+            </div>
+
+            {/* Monto + Moneda */}
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Monto</label>
+              <input
+                type="number"
+                className="form-control form-control-sm text-end"
+                name="monto"
+                value={form.monto}
+                onChange={handleChange}
+                onFocus={e => e.target.select()}
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Moneda</label>
+              <select
+                className="form-select form-select-sm"
+                name="moneda"
+                value={form.moneda}
+                onChange={handleChange}
+              >
+                <option value="Soles">Soles</option>
+                <option value="Dólares">Dólares</option>
+              </select>
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Mes</label>
+              <select
+                className="form-select form-select-sm"
+                name="mes"
+                value={form.mes}
+                onChange={handleChange}
+              >
+                {MESES.map((m, i) => (
+                  <option key={m} value={MESES_CODIGO[i]}>{m}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Año</label>
+              <input
+                type="number"
+                className="form-control form-control-sm"
+                name="anno"
+                value={form.anno}
+                onChange={handleChange}
+                min="2000"
+                max="2099"
+              />
+            </div>
+
+            {/* Observación */}
+            <div className="col-12">
+              <label className="form-label small mb-1">Observación</label>
+              <input
+                type="text"
+                className="form-control form-control-sm text-uppercase"
+                name="obs"
+                value={form.obs}
+                onChange={handleChange}
+                maxLength={200}
+              />
+            </div>
+
+          </div>
+
+          {/* Botones */}
+          <div className="gastos-actions d-flex gap-2 mt-3 flex-wrap">
+            <button
+              className="btn btn-primary px-4 fw-semibold border-2"
+              style={{ height: '40px' }}
+              onClick={handleGrabar}
+              disabled={loading}
+            >
+              {loading ? (
+                <><span className="spinner-border spinner-border-sm me-1" />Grabando...</>
+              ) : (
+                <><i className="bi bi-save me-1" />Grabar</>
+              )}
+            </button>
+
+            <button
+              className="btn btn-outline-secondary px-4 fw-semibold border-2"
+              style={{ height: '40px' }}
+              onClick={handleNuevo}
+              disabled={loading}
+            >
+              <i className="bi bi-file-earmark me-1" />Nuevo
+            </button>
+
+            <button
+              className="btn btn-outline-danger px-4 fw-semibold border-2"
+              style={{ height: '40px' }}
+              onClick={handleEliminar}
+              disabled={loading}
+            >
+              <i className="bi bi-trash me-1" />Eliminar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+

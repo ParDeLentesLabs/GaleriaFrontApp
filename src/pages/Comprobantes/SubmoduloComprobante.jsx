@@ -6,22 +6,21 @@ import { AuthContext } from '../../context/AuthContext';
 import { resolveEffectiveRole } from '../../utils/roleUtils';
 import useMenusByRole from '../../hooks/useMenusByRole';
 import '../../styles/pages/ComprobantesSubmodulos.css';
-import {
-  AnulacionRecibosView,
-  CobranzasView,
-  ControlCobranzaUsuariosView,
-  CuentaCorrienteView,
-  DeudaAlquilerView,
-  DeudaArbitriosView,
-  DeudaEnergiaView,
-  DeudasVariasView,
-  DescuentosView,
-  EgresoCajaView,
-  GastosMantenimientoView,
-  GastosView,
-  RecibosMantenimientoView,
-} from './submodules';
-import NotImplementedSubmoduleView from './submodules/NotImplementedSubmoduleView';
+
+import AnulacionRecibosView from './AnulacionRecibos';
+import ControlCobranzaUsuariosView from './ControlCobranza';
+import CuentaCorrienteView from './CuentaCorriente';
+import DeudaAlquilerView from './DeudaAlquiler';
+import DeudaArbitriosView from './DeudaArbitrios';
+import DeudaEnergiaView from './DeudaEnergia';
+import DeudasVariasView from './DeudasVarias';
+import DescuentosView from './Descuentos';
+import EgresoCajaView from './EgresoCaja';
+import GastosView from './Gastos';
+import GastosMantenimientoView from './GastosMantenimiento';
+import RecibosMantenimientoView from './RecibosMantenimiento';
+import NotImplementedSubmoduleView from './NotImplemented';
+import CobranzasView from './Cobranzas';
 
 const SUBMODULE_COMPONENTS = {
   'deuda-alquiler': DeudaAlquilerView,
@@ -35,7 +34,7 @@ const SUBMODULE_COMPONENTS = {
   'gastos': GastosView,
   'anulacion-recibos': AnulacionRecibosView,
   'recibos-mantenimiento': RecibosMantenimientoView,
-  'control-usuarios': ControlCobranzaUsuariosView,
+  'consulta-cobranzas': ControlCobranzaUsuariosView,
   'descuentos': DescuentosView,
 };
 
@@ -71,21 +70,23 @@ function SubmoduloComprobante() {
     <div className="container-fluid comprobantes-submodule-container">
       <Breadcrumb items={breadcrumbItems} />
 
-      <div className="card shadow-sm mb-4">
-        <div className="card-body">
-          <div className="comprobantes-submodule-toolbar">
-            <div>
-              <h1 className="h4 mb-1">{submenu.label}</h1>
-              <p className="text-muted mb-0">{submenu.description || 'Submodulo de comprobantes'}</p>
-            </div>
-            <div className="comprobantes-submodule-actions">
-              <button className="btn btn-outline-secondary" onClick={() => navigate('/comprobantes')}>
-                <i className="bi bi-arrow-left me-1" /> Volver
-              </button>
+      {submoduloId !== 'cobranzas' && (
+        <div className="card shadow-sm mb-4">
+          <div className="card-body">
+            <div className="comprobantes-submodule-toolbar">
+              <div>
+                <h1 className="h4 mb-1">{submenu.label}</h1>
+                <p className="text-muted mb-0">{submenu.description || 'Submodulo de comprobantes'}</p>
+              </div>
+              <div className="comprobantes-submodule-actions">
+                <button className="btn btn-outline-secondary" onClick={() => navigate('/comprobantes')}>
+                  <i className="bi bi-arrow-left me-1" /> Volver
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       <SubmoduleComponent onBack={() => navigate('/comprobantes')} />
     </div>
