@@ -52,33 +52,9 @@ jobs:
             echo "📦 Cargar imagen Docker"
             docker load < /tmp/frontend-release.tar.gz
 
-            echo "🛑 Detener y eliminar contenedor anterior"
-            docker rm -f galeriafrontend-release 2>/dev/null || true
-
-            echo "🔎 Liberar el puerto 3001 si quedó un proxy residual"
-            for intento in 1 2 3 4 5; do
-              if ! ss -tlnp | grep -q ':3001 '; then
-                break
-              fi
-
-              echo "Puerto 3001 aún ocupado, liberando intento ${intento}..."
-              ss -tlnp \
-                | awk '/:3001 / {print $NF}' \
-                | grep -o 'pid=[0-9]\+' \
-                | cut -d= -f2 \
-                | sort -u \
-                | while read -r pid; do
-                    kill -9 "$pid" 2>/dev/null || true
-                  done
-
-              sleep 1
-            done
-
-            if ss -tlnp | grep -q ':3001 '; then
-              echo "ERROR: el puerto 3001 sigue ocupado después de liberar el proxy" >&2
-              ss -tlnp | grep ':3001 ' || true
-              exit 1
-            fi
+            echo "🛑 Detener contenedor anterior"
+            docker stop galeriafrontend-release || true
+            docker rm   galeriafrontend-release || true
 
             echo "🚀 Iniciar nuevo contenedor (port 3001)"
             docker run -d \
