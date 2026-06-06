@@ -71,14 +71,9 @@ jobs:
             echo "📦 Cargar imagen Docker"
             docker load < /tmp/frontend-release.tar.gz
 
-            echo "🛑 Detener y eliminar contenedor anterior"
-            docker rm -f galeriafrontend-release 2>/dev/null || true
-
-            echo "🔎 Esperar a que el puerto 3001 quede libre"
-            while ss -tlnp | grep -q ':3001 '; do
-              echo "Puerto 3001 aún ocupado, esperando..."
-              sleep 1
-            done
+            echo "🛑 Detener contenedor anterior"
+            docker stop galeriafrontend-release || true
+            docker rm   galeriafrontend-release || true
 
             echo "🚀 Iniciar nuevo contenedor (port 3001)"
             docker run -d \
