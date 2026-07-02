@@ -56,11 +56,13 @@ function AnulacionRecibosView({ onBack }) {
           _raw: mov,
         }]);
       } else {
+        const esEgreso = grupo === 'EC';
         const data = await cobranzasService.getHistorial({
           tienda: tienda.trim() || undefined,
           piso: piso.trim() || undefined,
           busqueda: cliente.trim() || undefined,
-          grupo: grupo || undefined,
+          grupo: esEgreso ? undefined : (grupo || undefined),
+          tipoOp: esEgreso ? 'EC' : 'I',
         });
         setRows(data.map((i) => ({ ...i, _raw: null })));
       }
@@ -87,8 +89,8 @@ function AnulacionRecibosView({ onBack }) {
     try {
       const mov = await cobranzasService.getMovimientoByRecibo(row.recibo);
       setMovDetail(mov); setConfirmRow(row);
-    } catch {
-      setError(`No se pudo obtener el detalle del recibo ${row.recibo}.`);
+    } catch (e) {
+      setError(e?.response?.data?.message ?? e?.message ?? `No se pudo obtener el detalle del recibo ${row.recibo}.`);
     }
   }, []);
 
@@ -165,9 +167,10 @@ function AnulacionRecibosView({ onBack }) {
             <div className="col-md-2">
               <label className="form-label fw-semibold small mb-1">Grupo</label>
               <select className="form-select form-select-sm" value={filtros.grupo} onChange={setF('grupo')}>
-                <option value="">Todos</option>
+                <option value="">Todos (cobros)</option>
                 <option value="ALQUILER">Alquiler</option>
                 <option value="MANTENIMIENTO">Mantenimiento</option>
+                <option value="EC">Egreso Caja</option>
               </select>
             </div>
             <div className="col-md-1 d-flex gap-2">

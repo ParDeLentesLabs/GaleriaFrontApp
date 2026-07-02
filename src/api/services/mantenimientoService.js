@@ -22,6 +22,26 @@ const mantenimientoService = {
     }
   },
 
+  getPadronPaged: async (params = {}) => {
+    try {
+      const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_PADRON_PAGED, { params });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  getPadronPendiente: async (puesto, dni) => {
+    try {
+      const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_PADRON_PENDIENTE, {
+        params: { puesto, dni }
+      });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
   /**
    * Obtener un registro del padrón por ID
    * @param {number} id - ID del registro
@@ -87,6 +107,36 @@ const mantenimientoService = {
   renovarPadron: async (id) => {
     try {
       const response = await mantenimientoApi.post(MANTENIMIENTO_ENDPOINTS.RENOVAR_PADRON(id));
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  getPadronParaGestionar: async () => {
+    try {
+      const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.PADRON_PARA_GESTIONAR);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  updatePadronSituacion: async (id, situacion) => {
+    try {
+      const response = await mantenimientoApi.patch(MANTENIMIENTO_ENDPOINTS.PATCH_PADRON_SITUACION(id), { situacion });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  patchPagoMensual: async (padronId, pagoMensual, moneda) => {
+    try {
+      const response = await mantenimientoApi.patch(
+        MANTENIMIENTO_ENDPOINTS.PATCH_PADRON_PAGO_MENSUAL(padronId),
+        { pagoMensual, moneda }
+      );
       return response.data;
     } catch (error) {
       throw error;

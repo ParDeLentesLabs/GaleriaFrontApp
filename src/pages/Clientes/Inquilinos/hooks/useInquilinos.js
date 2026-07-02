@@ -22,7 +22,9 @@ export const useInquilinos = () => {
     try {
       const raw = localStorage.getItem('selectedGaleria');
       if (raw) selectedGaleria = JSON.parse(raw);
-    } catch (_) {}
+    } catch {
+      // ignore malformed stored value
+    }
   }
 
   const [inquilinos, setInquilinos] = useState([]);
@@ -44,6 +46,7 @@ export const useInquilinos = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   const [page, setPage] = useState(1);
+  const [syncing, setSyncing] = useState(false);
   const pageSize = 50;
 
   const loadInquilinos = useCallback(async () => {
@@ -52,29 +55,50 @@ export const useInquilinos = () => {
     try {
       const data = await inquilinosService.getInquilinos();
       setInquilinos(data || []);
-    } catch {
-      setError('No se pudieron cargar los inquilinos.');
+    } catch (e) {
+      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudieron cargar los inquilinos.');
     } finally {
       setLoading(false);
     }
   }, []);
 
+  const handleSyncFromPadron = useCallback(async () => {
+    setSyncing(true);
+    setError('');
+    setSuccessMessage('');
+    try {
+      const result = await inquilinosService.syncFromPadron();
+      await loadInquilinos();
+      setSuccessMessage(result?.created != null
+        ? `Se sincronizaron ${result.created} inquilinos desde padrón.`
+        : 'Sincronización completada.');
+    } catch (e) {
+      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo sincronizar los inquilinos desde padrón.');
+    } finally {
+      setSyncing(false);
+    }
+  }, [loadInquilinos]);
+
   useEffect(() => {
     if (selectedGaleria?.id) {
       loadInquilinos();
     }
-  }, [selectedGaleria?.id]);
+  }, [selectedGaleria?.id, loadInquilinos]);
 
   const filteredInquilinos = inquilinos.filter((c) => {
-    const nombre = (c.nombre || '').toLowerCase();
-    const ruc = (c.ruc || '').toLowerCase();
-    const term = busqueda.toLowerCase();
-
-    if (term && !nombre.includes(term) && !ruc.includes(term)) return false;
+    if ((c.nombre || '').toUpperCase() === 'LIBRE') return false;
     if (filtroSituacion && c.situacion !== filtroSituacion) return false;
     if (filtroActivo === 'activos' && String(c.activo).toUpperCase() === 'N') return false;
     if (filtroActivo === 'inactivos' && String(c.activo).toUpperCase() !== 'N') return false;
-    if ((c.nombre || '').toUpperCase() === 'LIBRE') return false;
+    if (busqueda.trim()) {
+      const q = busqueda.toLowerCase();
+      return (
+        (c.nombre || '').toLowerCase().includes(q) ||
+        (c.ruc || '').toLowerCase().includes(q) ||
+        (c.dni || '').toLowerCase().includes(q) ||
+        (c.representanteLegal || '').toLowerCase().includes(q)
+      );
+    }
     return true;
   });
 
@@ -86,18 +110,7 @@ export const useInquilinos = () => {
 
   const handleOpenCreate = () => {
     setEditingId(null);
-    setForm({
-      nombre: 'Inquilino de Prueba S.A.C.',
-      situacion: 'ACTUAL',
-      ruc: '20987654321',
-      dni: '87654321',
-      representanteLegal: 'María García Torres',
-      telefono: '014556677',
-      celular: '999888777',
-      fax: '',
-      direccion: 'Jr. Los Olivos 456, Lima',
-      observaciones: 'Inquilino de prueba para testing',
-    });
+    setForm({ ...EMPTY_FORM });
     setFormError('');
     setShowModal(true);
   };
@@ -158,8 +171,7 @@ export const useInquilinos = () => {
       await loadInquilinos();
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {
-      const msg = err?.response?.data?.message || 'Error al guardar el inquilino.';
-      setFormError(msg);
+      setFormError(err?.response?.data?.message ?? err?.message ?? 'Error al guardar el inquilino.');
     } finally {
       setSaving(false);
     }
@@ -179,9 +191,9 @@ export const useInquilinos = () => {
       setSuccessMessage('Inquilino eliminado.');
       await loadInquilinos();
       setTimeout(() => setSuccessMessage(''), 3000);
-    } catch {
+    } catch (e) {
       setShowDeleteModal(false);
-      setError('No se pudo eliminar el inquilino.');
+      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar el inquilino.');
     }
   };
 
@@ -219,5 +231,7 @@ export const useInquilinos = () => {
     handleSave,
     handleDeleteClick,
     handleDeleteConfirm,
+    handleSyncFromPadron,
+    syncing,
   };
 };

@@ -55,6 +55,8 @@
 }
 
 @media print {
+  @page { size: A4 portrait; margin: 12mm; }
+
   nav[aria-label='breadcrumb'],
   .lectura-luz-actions {
     display: none !important;
@@ -67,5 +69,19 @@
 
   .lectura-luz-wrapper .card-body {
     padding: 0 !important;
+  }
+
+  table {
+    page-break-inside: auto;
+    width: 100%;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  thead {
+    display: table-header-group;
   }
 }

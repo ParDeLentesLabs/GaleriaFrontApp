@@ -7,6 +7,7 @@ export default function ControlCobranzaForm({
   grupo, setGrupo,
   fechaDesde, setFechaDesde,
   fechaHasta, setFechaHasta,
+  usuario, setUsuario,
   cargando,
   buscar,
   limpiar,
@@ -89,6 +90,18 @@ export default function ControlCobranzaForm({
             className="form-control"
             value={fechaHasta}
             onChange={(e) => setFechaHasta(e.target.value)}
+            style={{ height: '38px' }}
+          />
+        </div>
+
+        <div className="col-md-2">
+          <label className="form-label fw-semibold small">Usuario:</label>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Cajero"
+            value={usuario}
+            onChange={(e) => setUsuario(e.target.value.toUpperCase())}
             style={{ height: '38px' }}
           />
         </div>

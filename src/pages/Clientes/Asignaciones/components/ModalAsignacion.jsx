@@ -1,0 +1,173 @@
+import React from 'react';
+
+const SITUACIONES = ['ACTUAL', 'VENCIDO', 'LIBRE'];
+const MONEDAS     = ['Soles', 'Dólares'];
+
+export default function ModalAsignacion({
+  show, onHide, onSave,
+  form, onChange, error, saving,
+  inquilinos, editRow,
+}) {
+  if (!show) return null;
+
+  const titulo = editRow ? `Editar — ${editRow.puesto}` : 'Nueva Asignación';
+
+  return (
+    <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.55)' }}>
+      <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div className="modal-content">
+
+          {/* header */}
+          <div className="modal-header bg-primary text-white py-2">
+            <h5 className="modal-title fw-semibold">
+              <i className="bi bi-link-45deg me-2" />
+              {titulo}
+            </h5>
+            <button type="button" className="btn-close btn-close-white" onClick={onHide} />
+          </div>
+
+          {/* body */}
+          <div className="modal-body">
+            {error && (
+              <div className="alert alert-danger py-2 small">{error}</div>
+            )}
+
+            {/* Tienda */}
+            <p className="fw-semibold text-secondary small text-uppercase mb-2">
+              <i className="bi bi-shop me-1" />Datos de la Tienda
+            </p>
+            <div className="row g-2 mb-3">
+              <div className="col-md-3">
+                <label className="form-label small mb-1">Código Tienda *</label>
+                <input
+                  name="puesto" className="form-control form-control-sm text-uppercase"
+                  value={form.puesto} onChange={onChange}
+                  disabled={!!editRow} maxLength={20}
+                />
+              </div>
+              <div className="col-md-5">
+                <label className="form-label small mb-1">Nombre / Razón Social *</label>
+                <input
+                  name="nombre" className="form-control form-control-sm text-uppercase"
+                  value={form.nombre} onChange={onChange} maxLength={100}
+                />
+              </div>
+              <div className="col-md-2">
+                <label className="form-label small mb-1">Situación</label>
+                <select name="situacion" className="form-select form-select-sm" value={form.situacion} onChange={onChange}>
+                  {SITUACIONES.map(s => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+              <div className="col-md-2">
+                <label className="form-label small mb-1">Piso</label>
+                <input
+                  name="pisoTexto" className="form-control form-control-sm"
+                  value={form.pisoTexto} onChange={onChange} maxLength={50}
+                />
+              </div>
+            </div>
+
+            <hr className="my-2" />
+
+            {/* Inquilino */}
+            <p className="fw-semibold text-secondary small text-uppercase mb-2">
+              <i className="bi bi-person me-1" />Asignación de Inquilino
+            </p>
+            <div className="row g-2 mb-3">
+              <div className="col-md-12">
+                <label className="form-label small mb-1">Inquilino</label>
+                <select name="inquilinoId" className="form-select form-select-sm" value={form.inquilinoId} onChange={onChange}>
+                  <option value="">— Sin asignar —</option>
+                  {inquilinos.map(i => (
+                    <option key={i.id} value={i.id}>
+                      {i.nombre}{i.ruc ? ` · RUC ${i.ruc}` : ''}{i.dni ? ` · DNI ${i.dni}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="col-md-4">
+                <label className="form-label small mb-1">DNI</label>
+                <input name="dni" className="form-control form-control-sm" value={form.dni} onChange={onChange} maxLength={15} />
+              </div>
+              <div className="col-md-4">
+                <label className="form-label small mb-1">RUC</label>
+                <input name="ruc" className="form-control form-control-sm" value={form.ruc} onChange={onChange} maxLength={11} />
+              </div>
+              <div className="col-md-4">
+                <label className="form-label small mb-1">Rep. Legal</label>
+                <input name="representanteLegal" className="form-control form-control-sm text-uppercase" value={form.representanteLegal} onChange={onChange} maxLength={50} />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label small mb-1">Teléfono</label>
+                <input name="telefono" className="form-control form-control-sm" value={form.telefono} onChange={onChange} maxLength={20} />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label small mb-1">Celular</label>
+                <input name="celular" className="form-control form-control-sm" value={form.celular} onChange={onChange} maxLength={20} />
+              </div>
+            </div>
+
+            <hr className="my-2" />
+
+            {/* Contrato */}
+            <p className="fw-semibold text-secondary small text-uppercase mb-2">
+              <i className="bi bi-file-text me-1" />Condiciones del Contrato
+            </p>
+            <div className="row g-2 mb-3">
+              <div className="col-md-3">
+                <label className="form-label small mb-1">Metraje (m²)</label>
+                <input
+                  name="metraje" type="number" className="form-control form-control-sm text-end"
+                  value={form.metraje} onChange={onChange} min="0" step="0.01"
+                />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label small mb-1">Pago Mensual</label>
+                <input
+                  name="pagoMensual" type="number" className="form-control form-control-sm text-end"
+                  value={form.pagoMensual} onChange={onChange} min="0" step="0.01"
+                />
+              </div>
+              <div className="col-md-2">
+                <label className="form-label small mb-1">Moneda</label>
+                <select name="moneda" className="form-select form-select-sm" value={form.moneda} onChange={onChange}>
+                  {MONEDAS.map(m => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </div>
+              <div className="col-md-2">
+                <label className="form-label small mb-1">N° Meses</label>
+                <input
+                  name="numeroMeses" type="number" className="form-control form-control-sm text-end"
+                  value={form.numeroMeses} onChange={onChange} min="0" step="1"
+                />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label small mb-1">Fecha Inicio</label>
+                <input name="fechaInicio" type="date" className="form-control form-control-sm" value={form.fechaInicio} onChange={onChange} />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label small mb-1">Fecha Fin</label>
+                <input name="fechaFin" type="date" className="form-control form-control-sm" value={form.fechaFin} onChange={onChange} />
+              </div>
+              <div className="col-12">
+                <label className="form-label small mb-1">Observaciones</label>
+                <input name="observaciones" className="form-control form-control-sm" value={form.observaciones} onChange={onChange} maxLength={200} />
+              </div>
+            </div>
+          </div>
+
+          {/* footer */}
+          <div className="modal-footer py-2">
+            <button className="btn btn-secondary btn-sm" onClick={onHide} disabled={saving}>Cancelar</button>
+            <button className="btn btn-primary btn-sm px-4" onClick={onSave} disabled={saving}>
+              {saving
+                ? <><span className="spinner-border spinner-border-sm me-1" />Guardando...</>
+                : <><i className="bi bi-save me-1" />Grabar</>}
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}

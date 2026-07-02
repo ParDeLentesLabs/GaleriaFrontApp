@@ -1,13 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import deudasService from '../../../api/services/deudasService';
 import ModalBuscarTienda from './components/ModalBuscarTienda';
+
+const getCurrentMonthStart = () => {
+  const d = new Date();
+  d.setDate(1);
+  return d.toISOString().split('T')[0];
+};
 
 function DeudaAlquilerView() {
   const [showBuscar, setShowBuscar] = useState(false);
   const [padron, setPadron]         = useState(null);
   const [lineas, setLineas]         = useState([]);
   const [meses, setMeses]           = useState('3');
-  const [desde, setDesde]           = useState('');
+  const [desde, setDesde]           = useState(getCurrentMonthStart());
   const [hasta, setHasta]           = useState('');
   const [saving, setSaving]         = useState(false);
   const [saveResult, setSaveResult] = useState(null);
@@ -16,10 +22,10 @@ function DeudaAlquilerView() {
   const handleSeleccionar = (item) => {
     setPadron(item);
     setLineas([]);
-    setDesde('');
-    setHasta('');
     setMeses('3');
     setSaveResult(null);
+    setDesde(getCurrentMonthStart());
+    setHasta('');
   };
 
   // ── Controles N° Meses / Desde / Hasta ───────────────────────────────────
@@ -31,6 +37,16 @@ function DeudaAlquilerView() {
       d.setMonth(d.getMonth() + parseInt(val, 10));
       setHasta(d.toISOString().slice(0, 10));
     }
+  };
+
+  const deriveMonthYear = (dateStr) => {
+    if (!dateStr) return { mes: '', año: '' };
+    const date = new Date(`${dateStr}T00:00:00`);
+    if (Number.isNaN(date.getTime())) return { mes: '', año: '' };
+    return {
+      mes: String(date.getMonth() + 1).padStart(2, '0'),
+      año: String(date.getFullYear()),
+    };
   };
 
   const handleDesdeChange = (e) => {
@@ -55,8 +71,19 @@ function DeudaAlquilerView() {
     }
   };
 
+  React.useEffect(() => {
+    if (!desde || !meses || isNaN(meses)) return;
+    const d = new Date(`${desde}T00:00:00`);
+    d.setMonth(d.getMonth() + parseInt(meses, 10));
+    setHasta(d.toISOString().slice(0, 10));
+  }, [desde, meses]);
+
   // ── Líneas ───────────────────────────────────────────────────────────────
   const generarDeuda = () => {
+    if (!padron) {
+      setSaveResult({ success: false, message: 'Debe seleccionar primero una tienda.' });
+      return;
+    }
     if (!desde || !meses || isNaN(meses) || parseInt(meses, 10) <= 0) {
       setSaveResult({ success: false, message: 'Debe ingresar la fecha DESDE y una cantidad de MESES válida.' });
       return;
@@ -84,6 +111,7 @@ function DeudaAlquilerView() {
   };
 
   const agregarLinea = () => {
+    const { mes: lineaMes, año: lineaAño } = deriveMonthYear(desde || '');
     setLineas([...lineas, {
       id:               Date.now(),
       tienda:           padron?.puesto || '',
@@ -91,8 +119,8 @@ function DeudaAlquilerView() {
       desde:            '',
       hasta:            '',
       importe:          padron?.pagoMensual ?? '0.00',
-      mes:              '',
-      año:              String(new Date().getFullYear()),
+      mes:              lineaMes,
+      año:              lineaAño || String(new Date().getFullYear()),
     }]);
   };
 
@@ -101,7 +129,16 @@ function DeudaAlquilerView() {
   };
 
   const actualizarLinea = (id, campo, valor) => {
-    setLineas(lineas.map(l => l.id === id ? { ...l, [campo]: valor } : l));
+    setLineas(lineas.map(l => {
+      if (l.id !== id) return l;
+      const updated = { ...l, [campo]: valor };
+      if (campo === 'desde' || campo === 'fechaVencimiento') {
+        const { mes: lineaMes, año: lineaAño } = deriveMonthYear(updated.desde || updated.fechaVencimiento || '');
+        updated.mes = lineaMes;
+        updated.año = lineaAño || updated.año;
+      }
+      return updated;
+    }));
   };
 
   // ── Guardar ──────────────────────────────────────────────────────────────
@@ -128,8 +165,9 @@ function DeudaAlquilerView() {
       const result = await deudasService.generarAlquiler(payload);
       setSaveResult({ success: true, message: result?.message || `${lineas.length} deuda(s) guardadas correctamente.` });
       setLineas([]);
+      setTimeout(() => setSaveResult(null), 6000);
     } catch (err) {
-      setSaveResult({ success: false, message: err?.response?.data?.message || 'Error al guardar las deudas.' });
+      setSaveResult({ success: false, message: err?.response?.data?.message ?? err?.message ?? 'Error al guardar las deudas.' });
     } finally {
       setSaving(false);
     }
@@ -207,6 +245,9 @@ function DeudaAlquilerView() {
 
         {padron && (
           <>
+            <div className="alert alert-primary py-2 mb-3 small">
+              Pasos: 1) Buscar tienda. 2) Ajustar fecha DESDE. 3) Ajustar meses. 4) Generar deuda. 5) Revisar líneas. 6) Guardar.
+            </div>
             {/* ── Sección 1: DATOS DE LA TIENDA ── */}
             <div className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">DATOS DE LA TIENDA</h6>
@@ -264,6 +305,7 @@ function DeudaAlquilerView() {
                       Meses
                     </span>
                   </div>
+                  <div className="form-text text-muted small">Desde define el inicio; Meses crea las líneas automáticas.</div>
                 </div>
                 <div className="col-md-3">
                   <label className="form-label fw-semibold small text-secondary">DESDE:</label>
@@ -345,10 +387,10 @@ function DeudaAlquilerView() {
                               <input type="number" className="form-control form-control-sm border-0 rounded-0 text-end" value={linea.importe} onChange={(e) => actualizarLinea(linea.id, 'importe', e.target.value)} />
                             </td>
                             <td className="p-0">
-                              <input type="text" className="form-control form-control-sm border-0 rounded-0" value={linea.mes} onChange={(e) => actualizarLinea(linea.id, 'mes', e.target.value)} />
+                              <input type="text" className="form-control form-control-sm border-0 rounded-0" value={linea.mes} readOnly />
                             </td>
                             <td className="p-0">
-                              <input type="text" className="form-control form-control-sm border-0 rounded-0" value={linea.año} onChange={(e) => actualizarLinea(linea.id, 'año', e.target.value)} />
+                              <input type="text" className="form-control form-control-sm border-0 rounded-0" value={linea.año} readOnly />
                             </td>
                           </tr>
                         ))}

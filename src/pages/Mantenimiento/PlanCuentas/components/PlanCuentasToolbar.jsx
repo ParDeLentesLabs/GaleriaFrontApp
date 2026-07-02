@@ -1,7 +1,7 @@
 import React from 'react';
 
 export default function PlanCuentasToolbar({
-  search, handleSearchChange, handleNuevo, handleRefresh, handleImprimir, handleSalir
+  search, handleSearchChange, handleNuevo, handleRefresh, handleImprimir, handleSalir, onAyuda
 }) {
   return (
     <div className="card shadow-sm mb-4">
@@ -19,6 +19,11 @@ export default function PlanCuentasToolbar({
             />
           </div>
           <div className="col d-flex justify-content-end gap-2 plan-cuentas-top-actions">
+            {onAyuda && (
+              <button className="btn btn-outline-info" onClick={onAyuda} title="Manual del módulo">
+                <i className="bi bi-question-circle me-1" />Ayuda
+              </button>
+            )}
             <button className="btn btn-primary px-4" onClick={handleNuevo}>
               <i className="bi bi-plus-square me-1" /> Nuevo
             </button>

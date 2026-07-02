@@ -6,6 +6,7 @@ const initialState = {
   tc: 'E',
   descripcion: '',
   grupo: 'ALQUILER',
+  activo: true,
 };
 
 const TIPO_CUENTA_OPTIONS = [

@@ -68,8 +68,8 @@ export const useClientes = () => {
     try {
       const data = await mantenimientoService.getPadron();
       setClientes(data || []);
-    } catch {
-      setError('No se pudieron cargar los clientes.');
+    } catch (e) {
+      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudieron cargar los clientes.');
     } finally {
       setLoading(false);
     }
@@ -224,7 +224,7 @@ export const useClientes = () => {
       await loadClientes();
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {
-      const msg = err?.response?.data?.message || 'Error al guardar el cliente.';
+      const msg = err?.response?.data?.message ?? err?.message ?? 'Error al guardar el cliente.';
       setFormError(msg);
     } finally {
       setSaving(false);
@@ -245,9 +245,9 @@ export const useClientes = () => {
       setSuccessMessage('Cliente eliminado.');
       await loadClientes();
       setTimeout(() => setSuccessMessage(''), 3000);
-    } catch {
+    } catch (e) {
       setShowDeleteModal(false);
-      setError('No se pudo eliminar el cliente.');
+      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar el cliente.');
     }
   };
 

@@ -161,7 +161,7 @@ export default function DetalleIngresos({ onBack }) {
 
       setRows(data);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Error al obtener los datos.');
+      setError(err?.response?.data?.message ?? err?.message ?? 'Error al obtener los datos.');
     } finally {
       setLoading(false);
     }

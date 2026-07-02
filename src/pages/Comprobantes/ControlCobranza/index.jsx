@@ -15,6 +15,7 @@ function ControlCobranzaUsuariosView({ onBack }) {
         grupo={hooks.grupo}           setGrupo={hooks.setGrupo}
         fechaDesde={hooks.fechaDesde} setFechaDesde={hooks.setFechaDesde}
         fechaHasta={hooks.fechaHasta} setFechaHasta={hooks.setFechaHasta}
+        usuario={hooks.usuario}       setUsuario={hooks.setUsuario}
         cargando={hooks.cargando}
         buscar={hooks.buscar}
         limpiar={hooks.limpiar}
@@ -30,7 +31,6 @@ function ControlCobranzaUsuariosView({ onBack }) {
         <button
           type="button"
           className="btn btn-outline-dark px-4 fw-semibold border-2"
-          style={{ height: '40px' }}
           onClick={onBack}
         >
           <i className="bi bi-arrow-left me-2" />Volver

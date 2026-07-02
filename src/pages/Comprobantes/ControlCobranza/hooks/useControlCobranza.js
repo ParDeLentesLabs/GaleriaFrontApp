@@ -9,6 +9,7 @@ export const useControlCobranza = () => {
   const [grupo,      setGrupo]      = useState('');
   const [fechaDesde, setFechaDesde] = useState('');
   const [fechaHasta, setFechaHasta] = useState('');
+  const [usuario,    setUsuario]    = useState('');
 
   // Estado
   const [rows,      setRows]      = useState([]);
@@ -27,16 +28,17 @@ export const useControlCobranza = () => {
         grupo:      grupo             || undefined,
         fechaDesde: fechaDesde        || undefined,
         fechaHasta: fechaHasta        || undefined,
+        usuario:    usuario.trim()    || undefined,
       });
       setRows(data ?? []);
-    } catch {
-      setError('Error al obtener el historial de cobranzas.');
+    } catch (e) {
+      setError(e?.response?.data?.message ?? e?.message ?? 'Error al obtener el historial de cobranzas.');
       setRows([]);
     } finally {
       setCargando(false);
       setBuscado(true);
     }
-  }, [tienda, piso, busqueda, grupo, fechaDesde, fechaHasta]);
+  }, [tienda, piso, busqueda, grupo, fechaDesde, fechaHasta, usuario]);
 
   const limpiar = useCallback(() => {
     setTienda('');
@@ -45,6 +47,7 @@ export const useControlCobranza = () => {
     setGrupo('');
     setFechaDesde('');
     setFechaHasta('');
+    setUsuario('');
     setRows([]);
     setBuscado(false);
     setError(null);
@@ -57,6 +60,7 @@ export const useControlCobranza = () => {
     grupo,      setGrupo,
     fechaDesde, setFechaDesde,
     fechaHasta, setFechaHasta,
+    usuario,    setUsuario,
     rows,
     cargando,
     buscado,

@@ -9,12 +9,23 @@ export default function ModalCreateUsuario({
 }) {
   if (!showCreateUsuarioModal) return null;
 
+  const passwordMismatch = createUsuarioForm.confirmPassword.length > 0 &&
+    createUsuarioForm.password !== createUsuarioForm.confirmPassword;
+
+  const isFormValid =
+    createUsuarioForm.nombre.trim() &&
+    createUsuarioForm.apellido.trim() &&
+    createUsuarioForm.email.trim() &&
+    createUsuarioForm.password.length >= 6 &&
+    !passwordMismatch &&
+    createUsuarioForm.rolId;
+
   return (
     <div className="modal-backdrop-accesos">
       <div className="modal-dialog-accesos">
         <div className="modal-content-accesos">
           <div className="modal-header-accesos">
-            <h5 className="modal-title">Crear usuario</h5>
+            <h5 className="modal-title"><i className="bi bi-person-plus me-2"></i>Crear usuario</h5>
             <button className="btn-close" onClick={closeCreateUsuarioModal} disabled={creatingUsuario}></button>
           </div>
 
@@ -26,15 +37,15 @@ export default function ModalCreateUsuario({
             ) : (
               <div className="row g-3">
                 <div className="col-md-6">
-                  <label className="form-label">Nombre</label>
+                  <label className="form-label">Nombre <span className="text-danger">*</span></label>
                   <input className="form-control" value={createUsuarioForm.nombre} onChange={(e) => handleCreateInputChange('nombre', e.target.value)} maxLength={100} />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Apellido</label>
+                  <label className="form-label">Apellido <span className="text-danger">*</span></label>
                   <input className="form-control" value={createUsuarioForm.apellido} onChange={(e) => handleCreateInputChange('apellido', e.target.value)} maxLength={100} />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Email</label>
+                  <label className="form-label">Email <span className="text-danger">*</span></label>
                   <input type="email" className="form-control" value={createUsuarioForm.email} onChange={(e) => handleCreateInputChange('email', e.target.value)} maxLength={250} />
                 </div>
                 <div className="col-md-6">
@@ -43,10 +54,10 @@ export default function ModalCreateUsuario({
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">Teléfono</label>
-                  <input className="form-control" value={createUsuarioForm.telefono} onChange={(e) => handleCreateInputChange('telefono', e.target.value)} maxLength={20} />
+                  <input className="form-control" value={createUsuarioForm.telefono} onChange={(e) => handleCreateInputChange('telefono', e.target.value)} maxLength={20} inputMode="tel" />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Rol inicial</label>
+                  <label className="form-label">Rol inicial <span className="text-danger">*</span></label>
                   <select className="form-select" value={createUsuarioForm.rolId} onChange={(e) => handleCreateRoleChange(e.target.value)}>
                     <option value="">Seleccione rol</option>
                     {assignableRoles.map((role) => (
@@ -55,17 +66,31 @@ export default function ModalCreateUsuario({
                   </select>
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Contraseña</label>
-                  <input type="password" className="form-control" value={createUsuarioForm.password} onChange={(e) => handleCreateInputChange('password', e.target.value)} />
+                  <label className="form-label">Contraseña <span className="text-danger">*</span></label>
+                  <input
+                    type="password"
+                    className="form-control"
+                    value={createUsuarioForm.password}
+                    onChange={(e) => handleCreateInputChange('password', e.target.value)}
+                    autoComplete="new-password"
+                  />
+                  <div className="form-text">Mínimo 6 caracteres</div>
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Confirmar contraseña</label>
-                  <input type="password" className="form-control" value={createUsuarioForm.confirmPassword} onChange={(e) => handleCreateInputChange('confirmPassword', e.target.value)} />
+                  <label className="form-label">Confirmar contraseña <span className="text-danger">*</span></label>
+                  <input
+                    type="password"
+                    className={`form-control${passwordMismatch ? ' is-invalid' : ''}`}
+                    value={createUsuarioForm.confirmPassword}
+                    onChange={(e) => handleCreateInputChange('confirmPassword', e.target.value)}
+                    autoComplete="new-password"
+                  />
+                  {passwordMismatch && <div className="invalid-feedback">Las contraseñas no coinciden</div>}
                 </div>
                 <div className="col-12">
                   <label className="form-label mb-1">Galerías</label>
                   {isCreateRoleSuperAdmin ? (
-                    <div className="alert alert-info mb-0">SuperAdmin tiene acceso global; no requiere asignación manual de galerías.</div>
+                    <div className="alert alert-info mb-0 py-2"><i className="bi bi-info-circle me-2"></i>SuperAdmin tiene acceso global; no requiere asignación manual de galerías.</div>
                   ) : (
                     <div className="roles-checkbox-container">
                       {catalogoGaleriasCrear.length === 0 ? (
@@ -87,13 +112,16 @@ export default function ModalCreateUsuario({
                     </div>
                   )}
                 </div>
+                <div className="col-12">
+                  <small className="text-muted"><span className="text-danger">*</span> Campo obligatorio</small>
+                </div>
               </div>
             )}
           </div>
           <div className="modal-footer-accesos">
             <button className="btn btn-secondary" onClick={closeCreateUsuarioModal} disabled={creatingUsuario}>Cancelar</button>
-            <button className="btn btn-success" onClick={handleCrearUsuario} disabled={loadingCreateUsuarioModal || creatingUsuario}>
-              {creatingUsuario ? 'Guardando...' : 'Crear usuario'}
+            <button className="btn btn-success" onClick={handleCrearUsuario} disabled={loadingCreateUsuarioModal || creatingUsuario || !isFormValid}>
+              {creatingUsuario ? <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Guardando...</> : 'Crear usuario'}
             </button>
           </div>
         </div>

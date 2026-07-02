@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import egresoCajaService from '../../../../api/services/egresoCajaService';
 import mantenimientoService from '../../../../api/services/mantenimientoService';
-import { planCuentasMock } from '../../../../data/planCuentasMock';
+import conceptoEgresoService from '../../../../api/services/conceptoEgresoService';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -96,6 +96,11 @@ const amountToWords = (value, currency) => {
   return `${convertIntegerToWords(integerPart)} y ${String(cents).padStart(2, '0')}/100 ${currencyLabel}`;
 };
 
+const escapeHtml = (value) => {
+  const text = String(value ?? '');
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+};
+
 export const useEgresoCaja = () => {
   const reciboRef = useRef(null);
   const [form, setForm] = useState(() => emptyForm());
@@ -107,11 +112,17 @@ export const useEgresoCaja = () => {
   const [reciboEditable, setReciboEditable] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
 
-  const conceptosEgresoMock = useMemo(() => (
-    [...planCuentasMock]
-      .filter((item) => item.tc === 'S')
-      .sort((a, b) => String(a.cuenta).localeCompare(String(b.cuenta), 'es', { sensitivity: 'base' }))
-  ), []);
+  const [conceptosEgreso, setConceptosEgreso] = useState([]);
+
+  useEffect(() => {
+    conceptoEgresoService.getAll()
+      .then((data) => setConceptosEgreso(
+        (data || [])
+          .filter((c) => c.activo)
+          .sort((a, b) => String(a.cuenta).localeCompare(String(b.cuenta), 'es', { sensitivity: 'base' }))
+      ))
+      .catch(() => setConceptosEgreso([]));
+  }, []);
 
   const filteredUsers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -158,14 +169,14 @@ export const useEgresoCaja = () => {
   }, []);
 
   const handleConceptoChange = useCallback((event) => {
-    const concept = conceptosEgresoMock.find((item) => item.cuenta === event.target.value) || null;
+    const concept = conceptosEgreso.find((item) => item.cuenta === event.target.value) || null;
     setForm((current) => ({
       ...current,
       concepto: concept?.cuenta ?? '',
       ccodigo: concept?.codigo ?? '',
       grupo: concept?.grupo ?? '',
     }));
-  }, [conceptosEgresoMock]);
+  }, [conceptosEgreso]);
 
   const handleReciboLookup = useCallback(async () => {
     const recibo = form.recibo.trim();
@@ -308,7 +319,7 @@ export const useEgresoCaja = () => {
       showToast('danger', 'Debe indicar un recibo.');
       return;
     }
-    if (!window.confirm('ESTA SEGURO DE ELIMINAR EL REGISTRO....')) return;
+    if (!window.confirm(`¿Eliminar el egreso de caja con recibo "${recibo}"? Esta acción no se puede deshacer.`)) return;
 
     setLoading(true);
     try {
@@ -339,6 +350,11 @@ export const useEgresoCaja = () => {
     const amountLabel = form.moneda === 'SOLES' ? 'S/.' : 'US$';
     const amountWords = amountToWords(amount, form.moneda);
     const printableName = capitaliseFirst(form.nombre);
+    const safeRecibo = escapeHtml(form.recibo || '');
+    const safeName = escapeHtml(printableName);
+    const safeConcepto = escapeHtml(form.concepto || '');
+    const safeObs = escapeHtml(form.obs || '');
+    const safeDni = escapeHtml(form.dni || '');
     printWindow.document.write(`
       <html>
         <head>
@@ -367,14 +383,14 @@ export const useEgresoCaja = () => {
           <div class="sheet">
             <div class="header-title">GALERIA EXPORTADORES</div>
             <div class="top-row">
-              <div class="box"><span>Recibo N°:</span><span>${form.recibo || ''}</span></div>
+              <div class="box"><span>Recibo N°:</span><span>${safeRecibo}</span></div>
               <div class="center-title">RECIBO DE EGRESO</div>
               <div class="box right"><span>${amountLabel}</span><span>${amount.toFixed(2)}</span></div>
             </div>
-            <div class="line"><span class="label">Nombre y Apellido :</span><span class="value">${printableName}</span></div>
+            <div class="line"><span class="label">Nombre y Apellido :</span><span class="value">${safeName}</span></div>
             <div class="line"><span class="label">La suma de :</span><span class="value">${amountWords}</span></div>
-            <div class="line"><span class="label">Por Concepto :</span><span class="value">${form.concepto || ''}</span></div>
-            <div class="line"><span class="label">Obs. :</span><span class="value">${form.obs || ''}</span></div>
+            <div class="line"><span class="label">Por Concepto :</span><span class="value">${safeConcepto}</span></div>
+            <div class="line"><span class="label">Obs. :</span><span class="value">${safeObs}</span></div>
             <div class="line"><span class="label">Fecha :</span><span class="value">Lima, ${receiptDate}</span></div>
             <div class="signature-row">
               <div class="sig-block">
@@ -383,8 +399,8 @@ export const useEgresoCaja = () => {
               </div>
               <div class="sig-block">
                 <div class="sig-line"></div>
-                <div class="sig-name">${printableName}</div>
-                <div class="sig-doc">DNI : ${form.dni || ''}</div>
+                <div class="sig-name">${safeName}</div>
+                <div class="sig-doc">DNI : ${safeDni}</div>
               </div>
             </div>
           </div>
@@ -410,7 +426,8 @@ export const useEgresoCaja = () => {
 
   return {
     form,
-    conceptosEgresoMock,
+    conceptosEgreso,
+    setConceptosEgreso,
     loading,
     notice,
     setNotice,

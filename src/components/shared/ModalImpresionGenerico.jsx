@@ -11,6 +11,7 @@ function ModalImpresionGenerico({
   extraHeaderLines = [],
   footerLeftContent = null,
   printChildren,
+  landscape = false,
   children,
 }) {
   const [currentDate, setCurrentDate] = useState('');
@@ -40,6 +41,8 @@ function ModalImpresionGenerico({
   return (
     <div className="modal fade show d-block print-modal-root" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
       <style>{`
+        @page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: 12mm; }
+
         @media print {
           body * {
             visibility: hidden;

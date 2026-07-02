@@ -8,3 +8,5 @@ export { default as deudasService } from './deudasService';
 export { default as coreService } from './coreService';
 export { default as inquilinosService } from './inquilinosService';
 export { default as cobranzasService } from './cobranzasService';
+export { default as tipoCambioService } from './tipoCambioService';
+export { default as conceptoEgresoService } from './conceptoEgresoService';

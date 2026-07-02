@@ -14,14 +14,22 @@ function ModalCobranzasDeudas({
 }) {
   if (!deudasModal) return null;
 
+  const orderedMovimientos = useMemo(() => {
+    return [...movimientos].sort((a, b) => {
+      const fa = new Date(a.fecha || 0).getTime();
+      const fb = new Date(b.fecha || 0).getTime();
+      return fb - fa;
+    });
+  }, [movimientos]);
+
   const { totalCargos, totalCobros } = useMemo(() => {
     let te = 0, ts = 0;
-    for (const l of movimientos) {
+    for (const l of orderedMovimientos) {
       if (l.op === 'E') te += Number(l.monto) || 0;
       else if (l.op === 'S') ts += Number(l.monto) || 0;
     }
     return { totalCargos: te, totalCobros: ts };
-  }, [movimientos]);
+  }, [orderedMovimientos]);
 
   const saldoFinal = totalCargos - totalCobros;
 
@@ -75,6 +83,9 @@ function ModalCobranzasDeudas({
               </div>
             </div>
 
+            <div className="alert alert-info py-2 mb-3 small">
+              Deudas ordenadas por fecha. Los cargos se muestran como E, los pagos como S.
+            </div>
             {/* Tabla de movimientos */}
             {cargandoMovimientos ? (
               <div className="text-center py-4 text-muted small">
@@ -99,7 +110,7 @@ function ModalCobranzasDeudas({
                     </tr>
                   </thead>
                   <tbody>
-                    {movimientos.map((l, idx) => (
+                    {orderedMovimientos.map((l, idx) => (
                       <tr key={idx} className={l.op === 'E' ? '' : 'table-success'}>
                         <td className="text-center fw-bold">
                           <span className={`badge ${l.op === 'E' ? 'bg-danger' : 'bg-success'}`}>

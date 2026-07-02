@@ -15,11 +15,12 @@ function ModalImpresionPadron({ show, onClose, rowsFiltradas, totals }) {
   };
 
   return (
-    <ModalImpresionGenerico 
-      show={show} 
+    <ModalImpresionGenerico
+      show={show}
       onClose={onClose}
       modalTitle="Vista Previa - Padrón de Tiendas"
       docTitle="SITUACION ACTUAL"
+      landscape={true}
     >
       <thead className="text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1, backgroundColor: '#f8f9fa' }}>
         <tr>

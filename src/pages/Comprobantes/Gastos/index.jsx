@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import gastosService from '../../../api/services/gastosService';
-import { planCuentasMock } from '../../../data/planCuentasMock';
+import planCuentasService from '../../../api/services/planCuentasService';
 import './Gastos.css';
 
 const MESES = [
@@ -9,8 +10,6 @@ const MESES = [
 ];
 const MESES_CODIGO = MESES.map((_, index) => String(index + 1).padStart(2, '0'));
 const MES_POR_NOMBRE = Object.fromEntries(MESES.map((nombre, index) => [nombre, String(index + 1).padStart(2, '0')]));
-
-const planConceptos = planCuentasMock.filter(p => p.tc === 'S');
 
 const today = () => {
   const d = new Date();
@@ -43,14 +42,22 @@ const emptyForm = () => ({
 });
 
 export default function GastosView({ onBack }) {
+  const navigate = useNavigate();
   const [form, setForm] = useState(emptyForm());
   const [tiposDocumento, setTiposDocumento] = useState([]);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null); // { type: 'success'|'danger', msg }
+  const [planConceptos, setPlanConceptos] = useState([]);
   const reciboRef = useRef(null);
   const dniRef = useRef(null);
 
-  // ── Cargar tipos de documento al montar ────────────────────────────────────
+  // ── Cargar tipos de documento y plan de cuentas al montar ──────────────────
+  useEffect(() => {
+    planCuentasService.listar()
+      .then(items => setPlanConceptos(items.filter(p => p.tc === 'S')))
+      .catch(() => setPlanConceptos([]));
+  }, []);
+
   useEffect(() => {
     gastosService.getComprobantes()
       .then(list => {
@@ -404,36 +411,46 @@ export default function GastosView({ onBack }) {
           </div>
 
           {/* Botones */}
-          <div className="gastos-actions d-flex gap-2 mt-3 flex-wrap">
-            <button
-              className="btn btn-primary px-4 fw-semibold border-2"
-              style={{ height: '40px' }}
-              onClick={handleGrabar}
-              disabled={loading}
-            >
-              {loading ? (
-                <><span className="spinner-border spinner-border-sm me-1" />Grabando...</>
-              ) : (
-                <><i className="bi bi-save me-1" />Grabar</>
-              )}
-            </button>
+          <div className="gastos-actions d-flex justify-content-between gap-2 mt-3 flex-wrap">
+            <div className="d-flex gap-2 flex-wrap">
+              <button
+                className="btn btn-primary px-4 fw-semibold border-2"
+                style={{ height: '40px' }}
+                onClick={handleGrabar}
+                disabled={loading}
+              >
+                {loading ? (
+                  <><span className="spinner-border spinner-border-sm me-1" />Grabando...</>
+                ) : (
+                  <><i className="bi bi-save me-1" />Grabar</>
+                )}
+              </button>
+
+              <button
+                className="btn btn-outline-secondary px-4 fw-semibold border-2"
+                style={{ height: '40px' }}
+                onClick={handleNuevo}
+                disabled={loading}
+              >
+                <i className="bi bi-file-earmark me-1" />Nuevo
+              </button>
+
+              <button
+                className="btn btn-outline-danger px-4 fw-semibold border-2"
+                style={{ height: '40px' }}
+                onClick={handleEliminar}
+                disabled={loading}
+              >
+                <i className="bi bi-trash me-1" />Eliminar
+              </button>
+            </div>
 
             <button
-              className="btn btn-outline-secondary px-4 fw-semibold border-2"
+              className="btn btn-outline-info px-4 fw-semibold border-2"
               style={{ height: '40px' }}
-              onClick={handleNuevo}
-              disabled={loading}
+              onClick={() => navigate('/reportes/detalle-gastos')}
             >
-              <i className="bi bi-file-earmark me-1" />Nuevo
-            </button>
-
-            <button
-              className="btn btn-outline-danger px-4 fw-semibold border-2"
-              style={{ height: '40px' }}
-              onClick={handleEliminar}
-              disabled={loading}
-            >
-              <i className="bi bi-trash me-1" />Eliminar
+              <i className="bi bi-bar-chart-line me-2" />Ver Reporte
             </button>
           </div>
         </div>

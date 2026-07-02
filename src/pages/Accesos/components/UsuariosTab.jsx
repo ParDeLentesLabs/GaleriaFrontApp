@@ -8,10 +8,19 @@ export default function UsuariosTab({
   filtroEstado, setFiltroEstado, usuariosFiltrados,
   usuariosPaginados, canRevocarRoleToUser, handleRevocarRol,
   selectedRoleByUser, canAssignRoleToUser, setSelectedRoleByUser,
-  assignableRoles, handleAsignarRol, handleReemplazarRol,
+  assignableRoles, handleReemplazarRol,
   openGaleriasModal, handleToggleEstado, canToggleEstadoUsuario,
   usuariosPage, usuariosTotalPages
 }) {
+  const hasActiveFilters = filtroTexto || filtroRol || filtroEstado;
+
+  const clearFilters = () => {
+    setFiltroTexto('');
+    setFiltroRol('');
+    setFiltroEstado('');
+    setUsuariosPage(1);
+  };
+
   return (
     <div className="tab-content-accesos">
       <div className="d-flex justify-content-between align-items-center mb-3">
@@ -32,26 +41,20 @@ export default function UsuariosTab({
         </div>
       </div>
 
-      <div className="row g-2 mb-3">
+      <div className="row g-2 mb-3 align-items-center">
         <div className="col-md-4">
           <input
             className="form-control form-control-sm"
             placeholder="Buscar por email o nombre"
             value={filtroTexto}
-            onChange={(e) => {
-              setFiltroTexto(e.target.value);
-              setUsuariosPage(1);
-            }}
+            onChange={(e) => { setFiltroTexto(e.target.value); setUsuariosPage(1); }}
           />
         </div>
         <div className="col-md-3">
           <select
             className="form-select form-select-sm"
             value={filtroRol}
-            onChange={(e) => {
-              setFiltroRol(e.target.value);
-              setUsuariosPage(1);
-            }}
+            onChange={(e) => { setFiltroRol(e.target.value); setUsuariosPage(1); }}
           >
             <option value="">Todos los roles</option>
             {nombresRoles.map((rol) => (
@@ -59,14 +62,11 @@ export default function UsuariosTab({
             ))}
           </select>
         </div>
-        <div className="col-md-3">
+        <div className="col-md-2">
           <select
             className="form-select form-select-sm"
             value={filtroEstado}
-            onChange={(e) => {
-              setFiltroEstado(e.target.value);
-              setUsuariosPage(1);
-            }}
+            onChange={(e) => { setFiltroEstado(e.target.value); setUsuariosPage(1); }}
           >
             <option value="">Todos los estados</option>
             <option value="Activo">Activo</option>
@@ -74,8 +74,13 @@ export default function UsuariosTab({
             <option value="Eliminado">Eliminado</option>
           </select>
         </div>
-        <div className="col-md-2 text-md-end">
-          <small className="text-muted">{usuariosFiltrados.length} resultado(s)</small>
+        <div className="col-md-3 d-flex gap-2 align-items-center justify-content-end">
+          {hasActiveFilters && (
+            <button className="btn btn-outline-secondary btn-sm" onClick={clearFilters} title="Limpiar filtros">
+              <i className="bi bi-x-circle me-1"></i>Limpiar
+            </button>
+          )}
+          <span className="badge bg-secondary rounded-pill">{usuariosFiltrados.length}</span>
         </div>
       </div>
 
@@ -85,9 +90,9 @@ export default function UsuariosTab({
             <tr>
               <th>Email</th>
               <th>Nombre</th>
-              <th>Roles actuales</th>
+              <th>Roles</th>
               <th>Estado</th>
-              <th>Asignar rol</th>
+              <th>Actualizar rol</th>
               <th className="text-center">Acciones</th>
             </tr>
           </thead>
@@ -98,77 +103,62 @@ export default function UsuariosTab({
                 <td>{`${usuario.nombre || ''} ${usuario.apellido || ''}`.trim() || '-'}</td>
                 <td>
                   {usuario.roles?.length ? (
-                    <div className="d-flex flex-wrap gap-2">
+                    <div className="d-flex flex-wrap gap-1">
                       {usuario.roles.map((roleName) => (
                         <span key={`${usuario.usuarioId}-${roleName}`} className="badge bg-light text-dark border">
                           {roleName}
                           <button
-                            className="btn btn-sm ms-2 p-0 border-0 bg-transparent"
+                            className="btn btn-sm ms-1 p-0 border-0 bg-transparent"
                             onClick={() => handleRevocarRol(usuario, roleName)}
-                            title={canRevocarRoleToUser(usuario, roleName) ? `Quitar rol ${roleName}` : 'Sin permisos para revocar este rol'}
+                            title={canRevocarRoleToUser(usuario, roleName) ? `Quitar ${roleName}` : 'Sin permisos'}
                             disabled={!canRevocarRoleToUser(usuario, roleName)}
                           >
-                            <i className="bi bi-x-circle"></i>
+                            <i className="bi bi-x"></i>
                           </button>
                         </span>
                       ))}
                     </div>
                   ) : (
-                    '-'
+                    <span className="text-muted small">Sin rol</span>
                   )}
                 </td>
                 <td>
                   <span className={`badge bg-${mapEstadoBadge(usuario.estado)}`}>{usuario.estado}</span>
-                  {isSuperAdminUser(usuario) && <span className="badge bg-dark ms-2">SuperAdmin</span>}
+                  {isSuperAdminUser(usuario) && <span className="badge bg-dark ms-1">SA</span>}
                 </td>
-                <td style={{ minWidth: 220 }}>
-                  <div className="asignar-rol-cell">
+                <td style={{ minWidth: 200 }}>
+                  <div className="d-flex gap-1">
                     <select
                       className="form-select form-select-sm"
                       value={selectedRoleByUser[usuario.usuarioId] || ''}
                       disabled={!canAssignRoleToUser(usuario)}
-                      onChange={(e) => {
-                        const roleId = e.target.value;
-                        setSelectedRoleByUser((prev) => ({ ...prev, [usuario.usuarioId]: roleId }));
-                      }}
+                      onChange={(e) => setSelectedRoleByUser((prev) => ({ ...prev, [usuario.usuarioId]: e.target.value }))}
                     >
-                      <option value="">Seleccionar rol</option>
+                      <option value="">Seleccionar</option>
                       {assignableRoles.map((rol) => (
-                        <option key={rol.roleId} value={rol.roleId}>
-                          {rol.name}
-                        </option>
+                        <option key={rol.roleId} value={rol.roleId}>{rol.name}</option>
                       ))}
                     </select>
-                    <div className="asignar-rol-actions">
-                      <button
-                        className="btn btn-sm btn-primary"
-                        onClick={() => handleAsignarRol(usuario.usuarioId)}
-                        disabled={!canAssignRoleToUser(usuario)}
-                        title={!canAssignRoleToUser(usuario) ? 'Sin permisos para asignar rol' : 'Agregar un nuevo rol sin quitar los actuales'}
-                      >
-                        Agregar
-                      </button>
-                      <button
-                        className="btn btn-sm btn-outline-primary"
-                        onClick={() => handleReemplazarRol(usuario.usuarioId)}
-                        disabled={!canAssignRoleToUser(usuario)}
-                        title={!canAssignRoleToUser(usuario) ? 'Sin permisos para reemplazar rol' : 'Dejar un unico rol para este usuario'}
-                      >
-                        Reemplazar
-                      </button>
-                    </div>
+                    <button
+                      className="btn btn-sm btn-primary"
+                      onClick={() => handleReemplazarRol(usuario.usuarioId)}
+                      disabled={!canAssignRoleToUser(usuario) || !selectedRoleByUser[usuario.usuarioId]}
+                      title="Reemplaza todos los roles actuales por el seleccionado"
+                    >
+                      <i className="bi bi-check2"></i>
+                    </button>
                   </div>
                 </td>
                 <td className="text-center accesos-actions-cell">
                   <div className="accesos-actions-grid">
                     <button className="btn btn-sm btn-outline-info" onClick={() => openGaleriasModal(usuario)}>
-                      Galerías
+                      <i className="bi bi-building me-1"></i>Galerías
                     </button>
                     <button
                       className={`btn btn-sm ${usuario.estado === 'Activo' ? 'btn-outline-warning' : 'btn-outline-success'}`}
                       onClick={() => handleToggleEstado(usuario)}
                       disabled={!canToggleEstadoUsuario(usuario)}
-                      title={!canToggleEstadoUsuario(usuario) ? 'Sin permisos o usuario protegido del sistema' : ''}
+                      title={!canToggleEstadoUsuario(usuario) ? 'Sin permisos o usuario protegido' : ''}
                     >
                       {usuario.estado === 'Activo' ? 'Desactivar' : 'Activar'}
                     </button>
@@ -184,13 +174,7 @@ export default function UsuariosTab({
         <nav aria-label="Paginacion Usuarios">
           <ul className="pagination pagination-sm mb-0">
             <li className={`page-item${usuariosPage === 1 ? ' disabled' : ''}`}>
-              <button
-                className="page-link"
-                onClick={() => setUsuariosPage((prev) => Math.max(1, prev - 1))}
-                disabled={usuariosPage === 1}
-              >
-                &laquo;
-              </button>
+              <button className="page-link" onClick={() => setUsuariosPage((prev) => Math.max(1, prev - 1))} disabled={usuariosPage === 1}>&laquo;</button>
             </li>
             {Array.from({ length: usuariosTotalPages }, (_, i) => i + 1).map((num) => (
               <li key={num} className={`page-item${usuariosPage === num ? ' active' : ''}`}>
@@ -198,13 +182,7 @@ export default function UsuariosTab({
               </li>
             ))}
             <li className={`page-item${usuariosPage === usuariosTotalPages ? ' disabled' : ''}`}>
-              <button
-                className="page-link"
-                onClick={() => setUsuariosPage((prev) => Math.min(usuariosTotalPages, prev + 1))}
-                disabled={usuariosPage === usuariosTotalPages}
-              >
-                &raquo;
-              </button>
+              <button className="page-link" onClick={() => setUsuariosPage((prev) => Math.min(usuariosTotalPages, prev + 1))} disabled={usuariosPage === usuariosTotalPages}>&raquo;</button>
             </li>
           </ul>
         </nav>

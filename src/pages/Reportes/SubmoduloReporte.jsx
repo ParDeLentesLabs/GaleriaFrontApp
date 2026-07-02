@@ -1,6 +1,8 @@
-import React, { useMemo, useContext } from 'react';
+import React, { useMemo, useContext, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
+import ModalAyuda from '../../components/ModalAyuda';
+import { AYUDA } from '../../data/ayudaContent';
 import { AuthContext } from '../../context/AuthContext';
 import { resolveEffectiveRole } from '../../utils/roleUtils';
 import useMenusByRole from '../../hooks/useMenusByRole';
@@ -9,12 +11,30 @@ import ReporteVentasView from './Ventas';
 import ReporteOcupacionView from './Ocupacion';
 import ReporteGananciasView from './Ganancias';
 import DetalleIngresosView from './DetalleIngresos';
+import MovimientoCajaView from './MovimientoCaja';
+import RecibosAnuladosView from './RecibosAnulados';
+import FechasVencimientoView from './FechasVencimiento';
+import DetalleGastosView from './DetalleGastos';
+import DeudasMantenimientoView from './DeudasMantenimiento';
+import AcumuladoIngresosView from './AcumuladoIngresos';
+import AcumuladoEgresosView from './AcumuladoEgresos';
+import ReporteDeudoresView from './Deudores';
+import ReportePorConceptoView from './PorConcepto';
 
 const SUBMODULE_COMPONENTS = {
-  'ventas':           ReporteVentasView,
-  'ocupacion':        ReporteOcupacionView,
-  'ganancias':        ReporteGananciasView,
-  'detalle-ingresos': DetalleIngresosView,
+  'ventas':                ReporteVentasView,
+  'ocupacion':             ReporteOcupacionView,
+  'ganancias':             ReporteGananciasView,
+  'detalle-ingresos':      DetalleIngresosView,
+  'movimiento-caja':       MovimientoCajaView,
+  'recibos-anulados':      RecibosAnuladosView,
+  'fechas-vencimiento':    FechasVencimientoView,
+  'detalle-gastos':        DetalleGastosView,
+  'deudas-mantenimiento':  DeudasMantenimientoView,
+  'acumulado-ingresos':    AcumuladoIngresosView,
+  'acumulado-egresos':     AcumuladoEgresosView,
+  'deudores':              ReporteDeudoresView,
+  'por-concepto':          ReportePorConceptoView,
 };
 
 function NotImplementedSubmoduleView() {
@@ -32,6 +52,7 @@ function NotImplementedSubmoduleView() {
 function SubmoduloReporte() {
   const { submoduloId } = useParams();
   const navigate = useNavigate();
+  const [showAyuda, setShowAyuda] = useState(false);
   const authContext = useContext(AuthContext);
   const user = authContext?.user;
   const userRole = resolveEffectiveRole(user);
@@ -68,7 +89,12 @@ function SubmoduloReporte() {
               <h1 className="h4 mb-1">{submenu.label}</h1>
               <p className="text-muted mb-0">{submenu.description || 'Submodulo de reportes'}</p>
             </div>
-            <div className="comprobantes-submodule-actions">
+            <div className="comprobantes-submodule-actions d-flex gap-2">
+              {AYUDA[submoduloId] && (
+                <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
+                  <i className="bi bi-question-circle me-1" />Ayuda
+                </button>
+              )}
               <button className="btn btn-outline-secondary" onClick={() => navigate('/reportes')}>
                 <i className="bi bi-arrow-left me-1" /> Volver
               </button>
@@ -78,6 +104,12 @@ function SubmoduloReporte() {
       </div>
 
       <SubmoduleComponent onBack={() => navigate('/reportes')} />
+
+      <ModalAyuda
+        show={showAyuda}
+        onClose={() => setShowAyuda(false)}
+        content={AYUDA[submoduloId]}
+      />
     </div>
   );
 }

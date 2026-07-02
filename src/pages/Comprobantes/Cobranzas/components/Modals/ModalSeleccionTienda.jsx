@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { mantenimientoService } from '../../../../../api/services';
-import gastosMantenimientoService from '../../../../../api/services/gastosMantenimientoService';
 
 function ModalSeleccionTienda({ open, onClose, onSelect }) {
   const [lista, setLista] = useState([]);
@@ -8,32 +7,45 @@ function ModalSeleccionTienda({ open, onClose, onSelect }) {
   const [filtro, setFiltro] = useState('');
   const filtroRef = useRef(null);
 
+  const normalizeStoreKey = (item) => String(item?.tienda ?? item?.puesto ?? '').trim().toLowerCase();
+
   // Cargar todas las tiendas al abrir el modal (SituacionActual + Padrón de mantenimiento)
   useEffect(() => {
     if (!open) return;
-    setFiltro('');
-    setCargando(true);
-    Promise.all([
-      mantenimientoService.getSituacionActual().catch(() => []),
-      gastosMantenimientoService.getPadron().catch(() => []),
-    ]).then(([situacion, padron]) => {
+    Promise.resolve().then(() => {
+      setFiltro('');
+      setCargando(true);
+      return Promise.all([
+        mantenimientoService.getSituacionActual().catch(() => []),
+        mantenimientoService.getPadron().catch(() => []),
+      ]).then(([situacion, padron]) => {
       const situacionList = Array.isArray(situacion) ? situacion : [];
       const padronList = Array.isArray(padron) ? padron : [];
-      // Agregar tiendas del padrón que no estén ya en SituacionActual
-      const tiendaSet = new Set(situacionList.map(s => String(s.tienda ?? '').trim().toLowerCase()));
-      const padronExtra = padronList
-        .filter(p => !tiendaSet.has(String(p.puesto ?? '').trim().toLowerCase()))
-        .map(p => ({
-          tienda: p.puesto,
-          nombre: p.nombre,
-          piso: p.pisoNombre ?? '',
-          reg: p.reg ?? 0,
-          situacion: 'ACTUAL',
-          totalDolares: null,
-          saldoDolares: null,
-        }));
-      setLista([...situacionList, ...padronExtra]);
+
+      const seenKeys = new Set();
+      const uniqueSituacion = situacionList.filter((item) => {
+        const key = normalizeStoreKey(item);
+        if (!key || seenKeys.has(key)) return false;
+        seenKeys.add(key);
+        return true;
+      });
+
+      const uniquePadron = padronList.filter((p) => {
+        const key = normalizeStoreKey(p);
+        return key && !seenKeys.has(key);
+      }).map((p) => ({
+        tienda: p.puesto,
+        nombre: p.nombre,
+        piso: p.pisoNombre ?? '',
+        reg: p.reg ?? 0,
+        situacion: 'ACTUAL',
+        totalDolares: null,
+        saldoDolares: null,
+      }));
+
+      setLista([...uniqueSituacion, ...uniquePadron]);
     }).finally(() => setCargando(false));
+  });
   }, [open]);
 
   // Enfocar el buscador cuando se abre
@@ -121,7 +133,7 @@ function ModalSeleccionTienda({ open, onClose, onSelect }) {
                   <tbody>
                     {listaFiltrada.map((item, idx) => (
                       <tr
-                        key={item.id ?? idx}
+                        key={`${item.tienda ?? item.puesto ?? 'tienda'}-${item.reg ?? idx}-${idx}`}
                         style={{ cursor: 'pointer' }}
                         onClick={() => { onSelect(item); onClose(); }}
                         className="align-middle"

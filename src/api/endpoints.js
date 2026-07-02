@@ -40,11 +40,16 @@ export const PISOS_ENDPOINTS = {
 export const MANTENIMIENTO_ENDPOINTS = {
   // Padrón de tiendas
   GET_PADRON: '/api/padron',
+  GET_PADRON_PAGED: '/api/padron/paged',
+  GET_PADRON_PENDIENTE: '/api/padron/buscar-pendiente',
   GET_PADRON_BY_ID: (id) => `/api/padron/${id}`,
   CREATE_PADRON: '/api/padron',
   UPDATE_PADRON: (id) => `/api/padron/${id}`,
   DELETE_PADRON: (id) => `/api/padron/${id}`,
   RENOVAR_PADRON: (id) => `/api/padron/${id}/renovar`,
+  PADRON_PARA_GESTIONAR: '/api/padron/para-gestionar',
+  PATCH_PADRON_SITUACION: (id) => `/api/padron/${id}/situacion`,
+  PATCH_PADRON_PAGO_MENSUAL: (id) => `/api/padron/${id}/pago-mensual`,
 
   // Situación actual
   GET_SITUACION_ACTUAL: '/api/situacion-actual',
@@ -88,7 +93,11 @@ export const LOCALES_COMERCIALES_ENDPOINTS = {
 
 // Endpoints de la API de Deudas
 export const DEUDAS_ENDPOINTS = {
-  GENERAR_ALQUILER: '/api/deudas/alquiler',
+  GENERAR_ALQUILER:  '/api/deudas/alquiler',
+  GENERAR_VARIAS:    '/api/deudas/varias',
+  GENERAR_ARBITRIOS: '/api/deudas/arbitrios',
+  CTACTE_BUSCAR:     (desde, hasta) => `/api/deudas/ctacte/buscar?reciboDesde=${encodeURIComponent(desde)}&reciboHasta=${encodeURIComponent(hasta)}`,
+  CTACTE_ELIMINAR:   '/api/deudas/ctacte',
 };
 
 // Endpoints de Cobranzas
@@ -115,6 +124,8 @@ export const COBRANZAS_ENDPOINTS = {
     if (params.grupo)      q.set('grupo',      params.grupo);
     if (params.fechaDesde) q.set('fechaDesde', params.fechaDesde);
     if (params.fechaHasta) q.set('fechaHasta', params.fechaHasta);
+    if (params.tipoOp)     q.set('tipoOp',     params.tipoOp);
+    if (params.usuario)    q.set('usuario',    params.usuario);
     return `/api/cobranzas/historial?${q.toString()}`;
   },
   ANULAR_RECIBO: (recibo) => `/api/cobranzas/recibo/${encodeURIComponent(recibo)}`,
@@ -128,6 +139,18 @@ export const GASTOS_MANT_ENDPOINTS = {
   GET_MES_ANTERIOR:  (mes, anno, cconcepto) =>
     `/api/gastos-mantenimiento/mes-anterior?mes=${mes}&anno=${anno}&cconcepto=${encodeURIComponent(cconcepto)}`,
   GENERAR:           '/api/gastos-mantenimiento/generar',
+  GET_PADRON_LUZ:    '/api/gastos-mantenimiento/padron-luz',
+  PUT_LECTURAS:      '/api/gastos-mantenimiento/lecturas',
+};
+
+// Endpoints de Descuentos
+export const DESCUENTO_ENDPOINTS = {
+  GET_ALL:    '/api/descuentos',
+  CREATE:     '/api/descuentos',
+  UPDATE:     (id) => `/api/descuentos/${id}`,
+  DELETE:     (id) => `/api/descuentos/${id}`,
+  CALCULAR:   (mes, anno) => `/api/descuentos/calcular?mes=${mes}&anno=${anno}`,
+  GRABAR:     '/api/descuentos/grabar',
 };
 
 // Endpoints de Gastos (Egresos)
@@ -148,6 +171,90 @@ export const EGRESO_CAJA_ENDPOINTS = {
   ANULAR: (recibo) => `/api/egreso-caja/recibo/${encodeURIComponent(recibo)}`,
 };
 
+// Endpoints de Constantes del Sistema
+export const CONSTANTES_ENDPOINTS = {
+  GET_ALL:      '/api/constantes',
+  UPDATE:       (clave) => `/api/constantes/${encodeURIComponent(clave)}`,
+  CREATE:       '/api/constantes',
+  DELETE:       (id) => `/api/constantes/${id}`,
+};
+
+// Endpoints de Conceptos de Egreso
+export const CONCEPTO_EGRESO_ENDPOINTS = {
+  GET_ALL: '/api/conceptos-egreso',
+  CREATE:  '/api/conceptos-egreso',
+  UPDATE:  (id) => `/api/conceptos-egreso/${id}`,
+  DELETE:  (id) => `/api/conceptos-egreso/${id}`,
+};
+
+// Endpoints de Series de Recibos
+export const SERIES_ENDPOINTS = {
+  GET_ALL:    '/api/series',
+  CREATE:     '/api/series',
+  UPDATE:     (id) => `/api/series/${id}`,
+  DELETE:     (id) => `/api/series/${id}`,
+};
+
+// Endpoints de Reportes
+export const REPORTES_ENDPOINTS = {
+  ACUMULADO_INGRESOS: (anio) => `/api/reportes/acumulado-ingresos?anio=${anio}`,
+  ACUMULADO_EGRESOS:  (anio) => `/api/reportes/acumulado-egresos?anio=${anio}`,
+  EGRESO_CAJA_REPORTE: (params = {}) => {
+    const q = new URLSearchParams();
+    if (params.fechaDesde) q.set('fechaDesde', params.fechaDesde);
+    if (params.fechaHasta) q.set('fechaHasta', params.fechaHasta);
+    if (params.concepto)   q.set('concepto',   params.concepto);
+    return `/api/reportes/egreso-caja?${q.toString()}`;
+  },
+  MOVIMIENTO_CAJA: (params = {}) => {
+    const q = new URLSearchParams();
+    if (params.fechaDesde) q.set('fechaDesde', params.fechaDesde);
+    if (params.fechaHasta) q.set('fechaHasta', params.fechaHasta);
+    if (params.grupo)      q.set('grupo',      params.grupo);
+    return `/api/reportes/movimiento-caja?${q.toString()}`;
+  },
+  RECIBOS_ANULADOS: (params = {}) => {
+    const q = new URLSearchParams();
+    if (params.fechaDesde) q.set('fechaDesde', params.fechaDesde);
+    if (params.fechaHasta) q.set('fechaHasta', params.fechaHasta);
+    return `/api/reportes/recibos-anulados?${q.toString()}`;
+  },
+  FECHAS_VENCIMIENTO: (params = {}) => {
+    const q = new URLSearchParams();
+    if (params.diasAnticipacion) q.set('diasAnticipacion', params.diasAnticipacion);
+    if (params.soloProximos !== undefined) q.set('soloProximos', params.soloProximos);
+    return `/api/reportes/fechas-vencimiento?${q.toString()}`;
+  },
+  DETALLE_GASTOS: (params = {}) => {
+    const q = new URLSearchParams();
+    if (params.fechaDesde) q.set('fechaDesde', params.fechaDesde);
+    if (params.fechaHasta) q.set('fechaHasta', params.fechaHasta);
+    return `/api/reportes/detalle-gastos?${q.toString()}`;
+  },
+  DEUDAS_MANTENIMIENTO: (params = {}) => {
+    const q = new URLSearchParams();
+    if (params.piso) q.set('piso', params.piso);
+    return `/api/reportes/deudas-mantenimiento?${q.toString()}`;
+  },
+};
+
+// Endpoints de Impuestos
+export const IMPUESTOS_ENDPOINTS = {
+  GET_CONSTANTES:      '/api/impuestos/constantes',
+  PUT_CONSTANTES:      '/api/impuestos/constantes',
+  GET_PERIODOS:        '/api/impuestos/periodos',
+  POST_PERIODO:        '/api/impuestos/periodos',
+  CERRAR_PERIODO:      (id) => `/api/impuestos/periodos/${id}/cerrar`,
+  GENERAR:             (id) => `/api/impuestos/periodos/${id}/generar`,
+  GET_RESUMEN:         (id) => `/api/impuestos/periodos/${id}/resumen`,
+};
+
+// Endpoints de Utilidades
+export const UTIL_ENDPOINTS = {
+  NUMERO_A_LETRAS: (numero, moneda = 'S/.') =>
+    `/api/util/numero-a-letras?numero=${numero}&moneda=${encodeURIComponent(moneda)}`,
+};
+
 // Endpoints de la API Core
 export const CORE_ENDPOINTS = {
   // Comprobantes
@@ -162,6 +269,13 @@ export const CORE_ENDPOINTS = {
   // Impuestos
   GET_IMPUESTOS: '/api/impuestos',
   CALCULATE_IMPUESTOS: '/api/impuestos/calculate',
+};
+
+// Endpoints de Tipo de Cambio SUNAT
+export const TIPO_CAMBIO_ENDPOINTS = {
+  GET_HOY:        '/api/tipo-cambio/hoy',
+  SINCRONIZAR:    '/api/tipo-cambio/sincronizar',
+  GET_PAGED:      '/api/tipo-cambio',
 };
 
 // Endpoints de la API de Accesos (RBAC)
@@ -184,6 +298,9 @@ export const ACCESOS_ENDPOINTS = {
   REEMPLAZAR_GALERIAS_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/galerias`,
   ASIGNAR_GALERIA_USUARIO: (usuarioId, empresaId) => `/api/accesos/usuarios/${usuarioId}/galerias/${empresaId}`,
   REVOCAR_GALERIA_USUARIO: (usuarioId, empresaId) => `/api/accesos/usuarios/${usuarioId}/galerias/${empresaId}`,
+
+  // Catálogo de empresas/galerías activas
+  GET_EMPRESAS_CATALOGO: '/api/accesos/empresas',
 
   // Auditoría
   GET_AUDITORIA: '/api/accesos/auditoria',

@@ -10,10 +10,22 @@ const parseApiError = (error) => {
 };
 
 const accesosService = {
+  // Devuelve todas las empresas/galerías activas para usarlas como catálogo
+  // en creación/edición de usuarios.
+  getEmpresasCatalogo: async () => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_EMPRESAS_CATALOGO);
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  /** @deprecated Usa getEmpresasCatalogo — este alias se mantiene por compatibilidad transitoria */
   getGaleriasCatalogo: async () => {
     try {
-      const response = await accesosApi.get('/api/tiendas');
-      return Array.isArray(response?.data) ? response.data : [];
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_EMPRESAS_CATALOGO);
+      return getApiData(response);
     } catch (error) {
       throw new Error(parseApiError(error));
     }

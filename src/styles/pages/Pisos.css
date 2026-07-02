@@ -22,19 +22,19 @@
 }
 
 /* Badges */
-.badge {
+.pisos-container .badge {
   font-size: 0.85rem;
   padding: 0.5rem 0.75rem;
 }
 
 /* Inputs en modo edición */
-.form-control-sm {
+.pisos-container .form-control-sm {
   font-size: 0.875rem;
   padding: 0.25rem 0.5rem;
 }
 
 /* Botones */
-.btn-sm {
+.pisos-container .btn-sm {
   padding: 0.25rem 0.5rem;
   font-size: 0.875rem;
 }
@@ -74,7 +74,7 @@
 }
 
 /* Animación de carga */
-.spinner-border {
+.pisos-container .spinner-border {
   width: 2rem;
   height: 2rem;
 }
@@ -84,49 +84,21 @@
   display: inline-block;
 }
 
-/* Modal de eliminación */
-.modal.show {
-  display: block;
-}
-
-.modal-dialog-centered {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: calc(100% - 1rem);
-}
-
-.modal-content {
+/* Modal de eliminación — solo afecta al modal de pisos */
+.pisos-container + .modal .modal-content,
+.pisos-delete-modal .modal-content {
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
   border-radius: 0.5rem;
 }
 
-.modal-header {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.125);
-  padding: 1.25rem;
-}
-
-.modal-body {
-  padding: 1.5rem;
-}
-
-.modal-footer {
-  padding: 1rem;
-  border-top: 1px solid rgba(0, 0, 0, 0.125);
-  justify-content: flex-end;
-}
-
-.modal-footer .btn {
-  margin-left: 0.5rem;
-}
-
-.form-control-lg {
+/* Input de confirmación de borrado */
+.pisos-delete-input.form-control-lg {
   font-size: 1.15rem !important;
   padding: 0.75rem 1rem !important;
   border: 2px solid #dc3545;
 }
 
-.form-control-lg:focus {
+.pisos-delete-input.form-control-lg:focus {
   border-color: #dc3545;
   box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
 }

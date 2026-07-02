@@ -72,12 +72,12 @@ function ModalGenerarDeudaMantenimiento({ show, onClose, onGenerate }) {
           <div className="modal-footer border-0 bg-white pt-3 pb-3 px-4">
             <div className="row g-2 w-100 justify-content-end m-0">
               <div className="col-12 col-sm-auto p-0">
-                <button type="button" className="btn btn-primary w-100 d-flex align-items-center justify-content-center fw-medium px-4" style={{ height: '40px' }} onClick={() => { if(onGenerate) onGenerate(); onClose(); }}>
+                <button type="button" className="btn btn-primary w-100 d-flex align-items-center justify-content-center fw-medium px-4" onClick={() => { if(onGenerate) onGenerate(); onClose(); }}>
                   <i className="bi bi-gear-fill me-2 fs-6"></i>Generar Deuda
                 </button>
               </div>
               <div className="col-12 col-sm-auto p-0 ps-sm-2">
-                <button type="button" className="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center fw-medium px-4" style={{ height: '40px' }} onClick={onClose}>
+                <button type="button" className="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center fw-medium px-4" onClick={onClose}>
                   <i className="bi bi-door-open me-2 fs-6"></i>Cancelar
                 </button>
               </div>

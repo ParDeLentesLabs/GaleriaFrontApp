@@ -2,10 +2,15 @@
 import * as XLSX from 'xlsx';
 import { mantenimientoService } from '../../../../api/services';
 import cobranzasService from '../../../../api/services/cobranzasService';
-import gastosMantenimientoService from '../../../../api/services/gastosMantenimientoService';
 
 const TODAY = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const TODAY_ISO = new Date().toISOString().split('T')[0];
+
+const parseNumber = (val) => {
+  const raw = val === null || val === undefined ? '' : String(val).trim().replace(',', '.');
+  const parsed = parseFloat(raw);
+  return Number.isNaN(parsed) ? 0 : parsed;
+};
 
 const EMPTY_ROWS = () => [
   { grupo: 'Alquileres', total: '', aCta: '', saldo: '', pagos: '0.00', moneda: 'DOLARES', tipoCambio: '0.00', soles: '0.00' },
@@ -42,21 +47,18 @@ function calcRatios(nMeses, total, aCta, fInicio) {
 export const useCobranzas = (tiendaData) => {
   const [recibo, setRecibo] = useState('');
   const [fecha] = useState(TODAY_ISO);
-  const [tienda, setTienda] = useState('MU-0241');
-  const [dni, setDni] = useState('12345678');
-  const [nMeses, setNMeses] = useState('6');
-  const [pagoMensual, setPagoMensual] = useState('340');
-  const [inquilino, setInquilino] = useState('MOISES PADILLA LIZANA');
-  const [reg, setReg] = useState('3427');
-  const [piso, setPiso] = useState('1');
-  const [fInicio, setFInicio] = useState('2023-04-03');
-  const [fFinal, setFFinal] = useState('2023-10-03');
+  const [tienda, setTienda] = useState('');
+  const [dni, setDni] = useState('');
+  const [nMeses, setNMeses] = useState('');
+  const [pagoMensual, setPagoMensual] = useState('');
+  const [inquilino, setInquilino] = useState('');
+  const [reg, setReg] = useState('');
+  const [piso, setPiso] = useState('');
+  const [fInicio, setFInicio] = useState('');
+  const [fFinal, setFFinal] = useState('');
   const [hasta, setHasta] = useState('');
   const [fechaVencMant, setFechaVencMant] = useState(TODAY_ISO);
-  const [rows, setRows] = useState(() => [
-    { grupo: 'Alquileres',   total: '2040', aCta: '0', saldo: '500', pagos: '100.00', moneda: 'DOLARES', tipoCambio: '0.00', soles: '0.00' },
-    { grupo: 'Mantenimiento', total: '',    aCta: '',  saldo: '',    pagos: '0.00',   moneda: '',        tipoCambio: '',     soles: '' },
-  ]);
+  const [rows, setRows] = useState(EMPTY_ROWS);
   const [obs, setObs] = useState('');
   const [nota, setNota] = useState('');
   const [chkAceptar, setChkAceptar] = useState(true);
@@ -72,6 +74,9 @@ export const useCobranzas = (tiendaData) => {
   const [buscando, setBuscando] = useState(false);
   const [grabando, setGrabando] = useState(false);
 
+  // ── Modal de recibo (impresión) ──────────────────────────────────────────────
+  const [reciboModal, setReciboModal] = useState({ show: false, data: null });
+
   // ── Toast notification ──────────────────────────────────────────────────────
   const [toast, setToast] = useState({ show: false, type: 'success', message: '', recibo: null });
   const showToast = useCallback((type, message, recibo = null) => {
@@ -85,13 +90,13 @@ export const useCobranzas = (tiendaData) => {
   const pedirConfirmacion = useCallback((tipo) => {
     if (!tienda.trim()) { showToast('error', 'Debe seleccionar una tienda.'); return; }
     if (tipo === 'alquiler') {
-      const pagos = parseFloat(rows[0].pagos) || 0;
-      const saldo = parseFloat(rows[0].saldo) || 0;
+      const pagos = parseNumber(rows[0].pagos);
+      const saldo = parseNumber(rows[0].saldo);
       if (!chkAceptar && pagos > saldo) { showToast('error', 'El monto ingresado es mayor al SALDO.'); return; }
       if (pagos === 0 || !rows[0].moneda)  { showToast('error', 'Ingrese un monto en Pagos y seleccione la Moneda.'); return; }
     } else {
-      const pagos = parseFloat(rows[1].pagos) || 0;
-      const saldo = parseFloat(rows[1].saldo) || 0;
+      const pagos = parseNumber(rows[1].pagos);
+      const saldo = parseNumber(rows[1].saldo);
       if (!chkAceptar && pagos > saldo) { showToast('error', 'El monto ingresado es mayor al SALDO.'); return; }
       if (pagos === 0) { showToast('error', 'Ingrese un monto en Pagos.'); return; }
     }
@@ -138,30 +143,49 @@ export const useCobranzas = (tiendaData) => {
     setTienda(found.tienda ?? found.puesto ?? '');
     setInquilino(found.inquilino ?? found.nombre ?? '');
     setReg(String(found.reg ?? ''));
-    setPiso(found.piso ?? found.Piso ?? '');
+    setPiso(found.piso ?? found.Piso ?? found.nivel ?? found.Nivel ?? found.pisoNombre ?? '');
     setDni(found.dni ?? found.DNI ?? '');
     setNMeses(String(found.meses ?? found.N_MESES ?? ''));
-    setPagoMensual(String(found.mensual ?? found.pagoMes ?? found.PAGO_M ?? ''));
+
+    // Backend sends unused numeric fields as 0, not null — use || (skips 0) not ?? (only skips null)
+    const pago = parseFloat(found.mensual) || parseFloat(found.pagoMes) || parseFloat(found.PAGO_M) || parseFloat(found.pagoMensual) || 0;
+    setPagoMensual(pago > 0 ? String(pago) : '');
 
     const fiInicio = parseFecha(found.fechaInicio ?? found.feInicio ?? found.f_inicio ?? '');
-    const fiFinal  = parseFecha(found.fechaFin   ?? found.feFinal  ?? found.f_final  ?? '');
+    const fiFinal  = parseFecha(found.fechaFin   ?? found.feFinal  ?? found.f_final  ?? found.fechaFinal ?? '');
     const fiHasta  = parseFecha(found.vencimiento ?? found.hasta ?? '');
     setFInicio(fiInicio);
     setFFinal(fiFinal);
     setHasta(fiHasta);
 
-    const moneda   = found.moneda ?? 'DOLARES';
-    const totalAlq = String(found.totalDolares ?? found.dolares ?? found.soles ?? '');
-    const aCtaAlq  = String(found.aCuenta ?? '');
-    const saldoAlq = String(found.saldoDolares ?? found.saldosSoles ?? found.saldosDolares ?? '');
+    const moneda = found.moneda || 'DOLARES';
+
+    // Pick saldo/total by moneda — backend sends both fields but only one is populated
+    const saldoDol = parseFloat(found.saldoDolares) || 0;
+    const saldoSol = parseFloat(found.saldoSoles) || 0;   // was incorrectly "saldosSoles" (typo)
+    const saldoAlq = moneda === 'SOLES'
+      ? (saldoSol > 0 ? String(saldoSol) : saldoDol > 0 ? String(saldoDol) : '')
+      : (saldoDol > 0 ? String(saldoDol) : saldoSol > 0 ? String(saldoSol) : '');
+
+    const totalDol = parseFloat(found.totalDolares) || parseFloat(found.dolares) || 0;
+    const totalSol = parseFloat(found.totalSoles) || parseFloat(found.soles) || 0;
+    const totalAlq = moneda === 'SOLES'
+      ? (totalSol > 0 ? String(totalSol) : totalDol > 0 ? String(totalDol) : '')
+      : (totalDol > 0 ? String(totalDol) : totalSol > 0 ? String(totalSol) : '');
+
+    const aCta = parseFloat(found.aCuenta) || 0;
+    const aCtaAlq = aCta > 0 ? String(aCta) : '';
+
+    const saldoMant = parseFloat(found.saldoSoles) || 0;
+    const totalMant = parseFloat(found.totalSoles) || 0;
 
     setRows([
       { grupo: 'Alquileres', total: totalAlq, aCta: aCtaAlq, saldo: saldoAlq, pagos: '0.00', moneda, tipoCambio: '0.00', soles: '0.00' },
       {
         grupo: 'Mantenimiento',
-        total: String(found.totalSoles ?? ''),
+        total: totalMant > 0 ? String(totalMant) : '',
         aCta: '',
-        saldo: String(found.saldoSoles ?? ''),
+        saldo: saldoMant > 0 ? String(saldoMant) : '',
         pagos: '0.00', moneda: '', tipoCambio: '', soles: '',
       },
     ]);
@@ -172,8 +196,80 @@ export const useCobranzas = (tiendaData) => {
     setR3(found.r3 !== undefined ? String(found.r3) : ratios.r3);
   }, []);
 
+  const hasDebtInfo = (data) => {
+    if (!data) return false;
+    return Boolean(
+      data.saldoSoles ||
+      data.saldoDolares ||
+      data.totalSoles ||
+      data.totalDolares ||
+      data.saldosSoles ||
+      data.saldosDolares ||
+      data.dolares ||
+      data.soles
+    );
+  };
+
   useEffect(() => {
-    if (tiendaData) cargarDatosTienda(tiendaData);
+    if (!tiendaData) return;
+    if (hasDebtInfo(tiendaData)) {
+      cargarDatosTienda(tiendaData);
+      return;
+    }
+
+    let active = true;
+    const loadSituacion = async () => {
+      setBuscando(true);
+      try {
+        const tiendaKey = String(tiendaData.tienda || tiendaData.puesto || '').trim();
+        let situacion = null;
+        if (tiendaKey) {
+          const data = await mantenimientoService.getSituacionActualByTienda(tiendaKey);
+          const lista = Array.isArray(data) ? data : (data?.data ?? []);
+          if (lista.length) situacion = lista[0];
+        }
+
+        if (!situacion && tiendaData.reg != null) {
+          const regNum = Number(tiendaData.reg || tiendaData.registro || 0);
+          if (regNum) {
+            const data = await mantenimientoService.getSituacionActualByReg(regNum);
+            const lista = Array.isArray(data) ? data : (data?.data ?? []);
+            if (lista.length) situacion = lista[0];
+          }
+        }
+
+        if (!situacion) {
+          const fallbackData = await mantenimientoService.getSituacionActualPadron().catch(() => []);
+          const padronList = Array.isArray(fallbackData) ? fallbackData : (fallbackData?.data ?? []);
+          const normalize = (value) => String(value ?? '').trim().toUpperCase();
+          const tiendaNormalized = normalize(tiendaData.tienda || tiendaData.puesto || '');
+          const regNormalized = Number(tiendaData.reg || tiendaData.registro || 0);
+
+          situacion = padronList.find((item) => {
+            const itemTienda = normalize(item.tienda || item.puesto || '');
+            const itemReg = Number(item.reg ?? item.Reg ?? 0);
+            return (tiendaNormalized && itemTienda === tiendaNormalized) || (regNormalized && itemReg && itemReg === regNormalized);
+          });
+        }
+
+        if (active) {
+          if (situacion) {
+            // Financial fields from SituacionActual take priority, but reg/tienda from the
+            // selected padron row must win — SA may belong to a different contract (different reg).
+            cargarDatosTienda({ ...tiendaData, ...situacion, reg: tiendaData.reg ?? situacion.reg });
+          } else {
+            cargarDatosTienda(tiendaData);
+          }
+        }
+      } catch {
+        if (active) cargarDatosTienda(tiendaData);
+      } finally {
+        if (active) setBuscando(false);
+      }
+    };
+
+    loadSituacion();
+    return () => { active = false; };
   }, [tiendaData, cargarDatosTienda]);
 
   // Cargar estado de cuenta (cargos + cobros) cuando se abre el modal de detalle
@@ -237,8 +333,8 @@ export const useCobranzas = (tiendaData) => {
       const data = await mantenimientoService.getSituacionActualByTienda(busq);
       const lista = Array.isArray(data) ? data : (data?.data ?? []);
       if (!lista.length) {
-        // Fallback: buscar en padrón de mantenimiento (tiendas sin contrato de alquiler)
-        const padron = await gastosMantenimientoService.getPadron().catch(() => []);
+        // Fallback: buscar en padrón completo de tiendas (tiendas sin contrato de alquiler también)
+        const padron = await mantenimientoService.getPadron().catch(() => []);
         const padronList = Array.isArray(padron) ? padron : [];
         const found = padronList.find(
           p => String(p.puesto ?? '').trim().toLowerCase() === busq.toLowerCase()
@@ -251,8 +347,8 @@ export const useCobranzas = (tiendaData) => {
         return;
       }
       cargarDatosTienda(lista[0]);
-    } catch {
-      showToast('error', 'Error al buscar la tienda.');
+    } catch (e) {
+      showToast('error', e?.response?.data?.message ?? e?.message ?? 'Error al buscar la tienda.');
     } finally {
       setBuscando(false);
     }
@@ -276,8 +372,8 @@ export const useCobranzas = (tiendaData) => {
         if (lista.length) cargarDatosTienda(lista[0]);
       }
       if (mov.obs) setObs(mov.obs);
-    } catch {
-      showToast('error', 'No se encontró el recibo: ' + nroRecibo);
+    } catch (e) {
+      showToast('error', e?.response?.data?.message ?? e?.message ?? 'No se encontró el recibo: ' + nroRecibo);
     } finally {
       setBuscando(false);
     }
@@ -285,7 +381,7 @@ export const useCobranzas = (tiendaData) => {
 
   // FoxPro "..." button: buscar tienda por número de REG (LOCATE FOR REG=XXXXXXREG en Padron)
   const handleBuscarPorReg = useCallback(async () => {
-    const regNum = parseInt(reg) || 0;
+    const regNum = parseNumber(reg);
     if (!regNum) {
       showToast('error', 'Ingrese un número de REG válido.');
       return;
@@ -299,8 +395,8 @@ export const useCobranzas = (tiendaData) => {
         return;
       }
       cargarDatosTienda(lista[0]);
-    } catch {
-      showToast('error', 'Error al buscar por REG.');
+    } catch (e) {
+      showToast('error', e?.response?.data?.message ?? e?.message ?? 'Error al buscar por REG.');
     } finally {
       setBuscando(false);
     }
@@ -503,8 +599,8 @@ export const useCobranzas = (tiendaData) => {
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'SALDOS');
       XLSX.writeFile(wb, 'reporte_sistema_saldos.xlsx');
-    } catch {
-      showToast('error', 'Error al exportar a Excel.');
+    } catch (e) {
+      showToast('error', e?.response?.data?.message ?? e?.message ?? 'Error al exportar a Excel.');
     } finally {
       setCargandoSaldos(false);
     }
@@ -528,7 +624,8 @@ export const useCobranzas = (tiendaData) => {
       const filtered = await buildConsolidadoData();
       setConsolidadoData(filtered);
       setConsolidadoModal(true);
-    } catch {
+    } catch (e) {
+      showToast('error', e?.response?.data?.message ?? e?.message ?? 'Error al cargar el consolidado.');
       setConsolidadoData([]);
     } finally {
       setCargandoConsolidado(false);
@@ -563,8 +660,8 @@ export const useCobranzas = (tiendaData) => {
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'CONSOLIDADO');
       XLSX.writeFile(wb, 'reporte_consolidado_sistema_xx.xlsx');
-    } catch {
-      showToast('error', 'Error al exportar a Excel.');
+    } catch (e) {
+      showToast('error', e?.response?.data?.message ?? e?.message ?? 'Error al exportar a Excel.');
     } finally {
       setCargandoConsolidado(false);
     }
@@ -579,16 +676,16 @@ export const useCobranzas = (tiendaData) => {
   };
 
   const handleGrabarAlquileres = useCallback(async () => {
-    const pagos  = parseFloat(rows[0].pagos) || 0;
-    const saldo  = parseFloat(rows[0].saldo) || 0;
+    const pagos  = parseNumber(rows[0].pagos);
+    const saldo  = parseNumber(rows[0].saldo);
     const moneda = rows[0].moneda;
 
     if (!chkAceptar && pagos > saldo) {
       showToast('error', 'El monto ingresado es mayor al SALDO.');
       return;
     }
-    if (pagos === 0 || !moneda) {
-      showToast('error', 'Ingrese un monto en Pagos y seleccione la Moneda.');
+    if (pagos < 0 || !moneda) {
+      showToast('error', 'Ingrese un monto válido en Pagos y seleccione la Moneda.');
       return;
     }
     if (!tienda.trim()) {
@@ -600,12 +697,12 @@ export const useCobranzas = (tiendaData) => {
     try {
       const result = await cobranzasService.registrarPago({
         tienda:      tienda.trim(),
-        reg:         parseInt(reg) || 0,
+        reg:         parseNumber(reg),
         grupo:       'ALQUILER',
         monto:       pagos,
         moneda,
-        tipoCambio:  parseFloat(rows[0].tipoCambio) || 0,
-        montoSoles:  parseFloat(rows[0].soles) || 0,
+        tipoCambio:  parseNumber(rows[0].tipoCambio),
+        montoSoles:  parseNumber(rows[0].soles),
         obs:         obs || null,
         dni:         dni || null,
         inquilino:   inquilino || null,
@@ -616,9 +713,26 @@ export const useCobranzas = (tiendaData) => {
 
       showToast('success', 'Pago ALQUILERES grabado.', result.recibo);
 
+      // Abrir modal de impresión de recibo
+      setReciboModal({
+        show: true,
+        data: {
+          numero:    result.recibo,
+          fecha:     new Date().toISOString(),
+          tienda:    tienda.trim(),
+          inquilino: inquilino || null,
+          piso:      piso || null,
+          grupo:     'ALQUILER',
+          monto:     pagos,
+          moneda:    rows[0].moneda,
+          obs:       obs || null,
+        },
+      });
+
       // Recargar SituacionActual para reflejar el nuevo saldo
       const updData = await mantenimientoService.getSituacionActualByTienda(tienda.trim());
       const lista = Array.isArray(updData) ? updData : (updData?.data ?? []);
+      let debtCleared = false;
       if (lista.length) {
         const sa = lista[0];
         setRows(prev => prev.map((r, i) => i === 0
@@ -626,24 +740,30 @@ export const useCobranzas = (tiendaData) => {
           : r
         ));
         setR1(String(sa.r1 ?? '')); setR2(String(sa.r2 ?? '')); setR3(String(sa.r3 ?? ''));
+        debtCleared = parseFloat(sa.saldoDolares ?? 0) <= 0;
+      } else {
+        // No SA record — backend sets CANCELADO via null→0 logic when there's no outstanding balance
+        debtCleared = true;
       }
+      return { cleared: debtCleared };
     } catch (err) {
       showToast('error', 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido'));
+      return { cleared: false };
     } finally {
       setGrabando(false);
     }
   }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal]);
 
   const handleGrabarMantenimiento = useCallback(async () => {
-    const pagos = parseFloat(rows[1].pagos) || 0;
-    const saldo = parseFloat(rows[1].saldo) || 0;
+    const pagos = parseNumber(rows[1].pagos);
+    const saldo = parseNumber(rows[1].saldo);
 
     if (!chkAceptar && pagos > saldo) {
       showToast('error', 'El monto ingresado es mayor al SALDO.');
       return;
     }
-    if (pagos === 0) {
-      showToast('error', 'Ingrese un monto en Pagos.');
+    if (pagos < 0) {
+      showToast('error', 'Ingrese un monto válido en Pagos.');
       return;
     }
     if (!tienda.trim()) {
@@ -655,7 +775,7 @@ export const useCobranzas = (tiendaData) => {
     try {
       const result = await cobranzasService.registrarPago({
         tienda:     tienda.trim(),
-        reg:        parseInt(reg) || 0,
+        reg:        parseNumber(reg),
         grupo:      'MANTENIMIENTO',
         monto:      pagos,
         moneda:     'SOLES',
@@ -672,18 +792,40 @@ export const useCobranzas = (tiendaData) => {
 
       showToast('success', 'Pago MANTENIMIENTO grabado.', result.recibo);
 
+      // Abrir modal de impresión de recibo
+      setReciboModal({
+        show: true,
+        data: {
+          numero:    result.recibo,
+          fecha:     new Date().toISOString(),
+          tienda:    tienda.trim(),
+          inquilino: inquilino || null,
+          piso:      piso || null,
+          grupo:     'MANTENIMIENTO',
+          monto:     pagos,
+          moneda:    'SOLES',
+          obs:       obs || null,
+        },
+      });
+
       // Recargar para reflejar el nuevo saldo de soles
       const updData = await mantenimientoService.getSituacionActualByTienda(tienda.trim());
       const lista = Array.isArray(updData) ? updData : (updData?.data ?? []);
+      let debtCleared = false;
       if (lista.length) {
         const sa = lista[0];
         setRows(prev => prev.map((r, i) => i === 1
           ? { ...r, saldo: String(sa.saldoSoles ?? ''), pagos: '0.00' }
           : r
         ));
+        debtCleared = parseFloat(sa.saldoSoles ?? 0) <= 0;
+      } else {
+        debtCleared = true;
       }
+      return { cleared: debtCleared };
     } catch (err) {
       showToast('error', 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido'));
+      return { cleared: false };
     } finally {
       setGrabando(false);
     }
@@ -760,5 +902,6 @@ export const useCobranzas = (tiendaData) => {
     confirmarModal, setConfirmarModal,
     pedirConfirmacion,
     handleGrabarFooter,
+    reciboModal, setReciboModal,
   };
 };

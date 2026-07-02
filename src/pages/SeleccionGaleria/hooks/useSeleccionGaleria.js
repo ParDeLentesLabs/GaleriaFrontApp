@@ -52,8 +52,8 @@ export const useSeleccionGaleria = () => {
           setUserEmail(response.email);
           localStorage.setItem('preAuthEmail', response.email);
         }
-      } catch {
-        setError('No se pudo cargar la lista de galerías. Inicia sesión nuevamente.');
+      } catch (e) {
+        setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo cargar la lista de galerías. Inicia sesión nuevamente.');
       } finally {
         setIsLoading(false);
       }
@@ -82,8 +82,8 @@ export const useSeleccionGaleria = () => {
         authContext.updateUser(profileResponse.data);
       }
       navigate('/inicio');
-    } catch {
-      setError('No se pudo confirmar la galería seleccionada.');
+    } catch (e) {
+      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo confirmar la galería seleccionada.');
     } finally {
       setIsNavigating(false);
     }

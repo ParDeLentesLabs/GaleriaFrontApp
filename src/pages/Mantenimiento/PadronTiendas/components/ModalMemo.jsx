@@ -656,18 +656,18 @@ const ModalMemo = ({ show, onClose }) => {
                 <div className="modal-footer bg-light d-block border-top-0" style={{ flexShrink: 0 }}>
                   <div className="row g-2 justify-content-end">
                     <div className="col-12 col-sm-auto">
-                      <button type="button" className="btn btn-outline-primary w-100 px-4 fw-medium d-flex align-items-center justify-content-center" style={{ height: '40px' }} onClick={handlePrevisualizar} disabled={loadingPreview}>
-                        <i className="bi bi-search me-2 fs-6"></i>Previsualizar
+                      <button type="button" className="btn btn-outline-primary w-100 px-4 fw-medium d-flex align-items-center justify-content-center toolbar-btn" onClick={handlePrevisualizar} disabled={loadingPreview}>
+                        <i className="bi bi-search me-2"></i>Previsualizar
                       </button>
                     </div>
                     <div className="col-12 col-sm-auto">
-                      <button type="button" className="btn btn-primary w-100 px-4 fw-medium d-flex align-items-center justify-content-center" style={{ height: '40px' }} onClick={handleImprimir} disabled={loadingPreview}>
-                        <i className="bi bi-printer me-2 fs-6"></i>Imprimir
+                      <button type="button" className="btn btn-primary w-100 px-4 fw-medium d-flex align-items-center justify-content-center toolbar-btn" onClick={handleImprimir} disabled={loadingPreview}>
+                        <i className="bi bi-printer me-2"></i>Imprimir
                       </button>
                     </div>
                     <div className="col-12 col-sm-auto">
-                      <button type="button" className="btn btn-outline-dark w-100 px-4 fw-medium d-flex align-items-center justify-content-center" style={{ height: '40px' }} onClick={onClose}>
-                        <i className="bi bi-door-open me-2 fs-6"></i>Salir
+                      <button type="button" className="btn btn-outline-dark w-100 px-4 fw-medium d-flex align-items-center justify-content-center toolbar-btn" onClick={onClose}>
+                        <i className="bi bi-door-open me-2"></i>Salir
                       </button>
                     </div>
                   </div>
