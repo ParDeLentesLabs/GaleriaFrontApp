@@ -10,7 +10,7 @@
 .login-card {
   max-width: 980px;
   width: 100%;
-  height: 520px;
+  min-height: 520px;
   border-radius: 15px;
   display: flex;
   overflow: hidden;
@@ -247,6 +247,40 @@
 .google-login {
   display: flex;
   justify-content: center;
+}
+
+.google-login-btn {
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: #fff;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #3c4043;
+  cursor: pointer;
+  padding: 0 1rem;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.google-login-btn:hover:not(:disabled) {
+  background: #f8f9fa;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.google-login-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.google-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .login-button:hover {

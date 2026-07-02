@@ -4,10 +4,10 @@ import axios from 'axios';
 const DEFAULT_API_BASE_URL = 'http://localhost:5094';
 
 // Configuración base de Axios
-const createApiInstance = (baseURL) => {
+const createApiInstance = (baseURL, timeout = 20000) => {
   const instance = axios.create({
     baseURL,
-    timeout: 10000,
+    timeout,
     headers: {
       'Content-Type': 'application/json',
     },
@@ -33,12 +33,9 @@ const createApiInstance = (baseURL) => {
       return response;
     },
     (error) => {
-      // Manejo de errores globales
       if (error.response) {
-        // El servidor respondió con un código de estado fuera del rango 2xx
         switch (error.response.status) {
           case 401:
-            // Token expirado o no autorizado
             localStorage.removeItem('authToken');
             localStorage.removeItem('user');
             window.location.href = '/';
@@ -53,10 +50,8 @@ const createApiInstance = (baseURL) => {
             console.error('Error en la petición:', error.response.status);
         }
       } else if (error.request) {
-        // La petición fue hecha pero no hubo respuesta
         console.error('No se recibió respuesta del servidor');
       } else {
-        // Algo sucedió al configurar la petición
         console.error('Error al configurar la petición:', error.message);
       }
       return Promise.reject(error);
@@ -67,10 +62,16 @@ const createApiInstance = (baseURL) => {
 };
 
 // Instancias de axios para cada API
-export const authApi = createApiInstance(import.meta.env.VITE_API_AUTH_URL || DEFAULT_API_BASE_URL);
-export const pisosApi = createApiInstance(import.meta.env.VITE_API_PISOS_URL || DEFAULT_API_BASE_URL);
-export const mantenimientoApi = createApiInstance(import.meta.env.VITE_API_MANTENIMIENTO_URL || DEFAULT_API_BASE_URL);
-export const coreApi = createApiInstance(import.meta.env.VITE_API_CORE_URL || DEFAULT_API_BASE_URL);
-export const accesosApi = createApiInstance(import.meta.env.VITE_API_ACCESOS_URL || import.meta.env.VITE_API_AUTH_URL || DEFAULT_API_BASE_URL);
+export const authApi         = createApiInstance(import.meta.env.VITE_API_AUTH_URL         || DEFAULT_API_BASE_URL);
+export const pisosApi        = createApiInstance(import.meta.env.VITE_API_PISOS_URL        || DEFAULT_API_BASE_URL);
+export const coreApi         = createApiInstance(import.meta.env.VITE_API_CORE_URL         || DEFAULT_API_BASE_URL);
+export const accesosApi      = createApiInstance(import.meta.env.VITE_API_ACCESOS_URL      || import.meta.env.VITE_API_AUTH_URL || DEFAULT_API_BASE_URL);
+
+// mantenimientoApi usa timeout extendido porque maneja operaciones pesadas:
+// carga completa del padrón y generación de deudas en lote.
+export const mantenimientoApi = createApiInstance(
+  import.meta.env.VITE_API_MANTENIMIENTO_URL || DEFAULT_API_BASE_URL,
+  60000
+);
 
 export default createApiInstance;

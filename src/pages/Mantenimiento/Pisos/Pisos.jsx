@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { usePisos } from './hooks/usePisos';
+import ModalAyuda from '../../../components/ModalAyuda';
+import { AYUDA } from '../../../data/ayudaContent';
 import PisosActionPanel from './components/PisosActionPanel';
 import PanelRangoPisos from './components/PanelRangoPisos';
 import PisosTable from './components/PisosTable';
@@ -11,6 +13,7 @@ import '../../../styles/pages/Pisos.css';
 
 function Pisos() {
   const hooks = usePisos();
+  const [showAyuda, setShowAyuda] = useState(false);
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -63,10 +66,13 @@ function Pisos() {
       )}
 
       <div className="card shadow-sm mb-4">
-        <div className="card-body">
+        <div className="card-body d-flex align-items-center justify-content-between">
           <h5 className="card-title mb-0">
             <i className="bi bi-building me-2"></i>Galeria: <strong>{hooks.selectedGaleria.nombre || hooks.selectedGaleria.name}</strong>
           </h5>
+          <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
+            <i className="bi bi-question-circle me-1" />Ayuda
+          </button>
         </div>
       </div>
 
@@ -91,6 +97,7 @@ function Pisos() {
       <ModalDeletePiso {...hooks} show={hooks.showDeleteModal} />
       <ModalAddPiso {...hooks} show={hooks.showAddPisoModal} />
       <ModalViewPiso {...hooks} show={hooks.showViewModal} />
+      <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['pisos']} />
     </div>
   );
 }

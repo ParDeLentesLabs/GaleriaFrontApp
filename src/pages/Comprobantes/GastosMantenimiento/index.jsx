@@ -36,20 +36,27 @@ export default function GastosMantenimientoView() {
   /* Carga inicial */
   useEffect(() => {
     setLoading(true);
-    Promise.all([
+    Promise.allSettled([
       gastosMantenimientoService.getPadron(),
       gastosMantenimientoService.getConceptos(),
       gastosMantenimientoService.getProximoRecibo(),
-    ]).then(([padron, conc, recibo]) => {
-      setRows(padron.map(p => ({ ...p, marcado: true, monto: 0 })));
-      if (conc.length > 0) {
-        setConceptos(conc);
-        setCConcepto(conc[0].cconcepto);
-        setConcepto(conc[0].concepto);
+    ]).then(([padronR, concR, reciboR]) => {
+      if (padronR.status === 'fulfilled') {
+        setRows(padronR.value.map(p => ({ ...p, marcado: true, monto: 0 })));
+      } else {
+        showToast('danger', 'Error al cargar el padrón.');
       }
-      setProximoRecibo(recibo.numero ?? 1);
-    }).catch(() => showToast('danger', 'Error al cargar datos del servidor.'))
-      .finally(() => setLoading(false));
+      if (concR.status === 'fulfilled' && concR.value.length > 0) {
+        const normalized = concR.value.map(c => ({ cconcepto: c.cConcepto ?? c.cconcepto, concepto: c.concepto }));
+        setConceptos(normalized);
+        setCConcepto(normalized[0].cconcepto);
+        setConcepto(normalized[0].concepto);
+      }
+      if (reciboR.status === 'fulfilled') {
+        setProximoRecibo(reciboR.value.numero ?? 1);
+      }
+      // proximo-recibo fallo no es bloqueante — el usuario puede editar el N° INICIAL
+    }).finally(() => setLoading(false));
   }, []);
 
   function showToast(type, msg) {
@@ -85,13 +92,14 @@ export default function GastosMantenimientoView() {
   const handleCalcular = () => {
     const xmonto = parseFloat(monto) || 0;
     setRows(prev => prev.map(r => {
-      if (!r.marcado || r.tieneLibre) return r;
+      if (!r.marcado) return r;
       return { ...r, monto: calcTipo === 'monto' ? xmonto : Math.ceil(xmonto * r.metraje) };
     }));
   };
 
   const handleMesAnterior = async () => {
     if (!concepto) { showToast('danger', 'Seleccione un concepto primero.'); return; }
+    const mesPrev  = mes === 1 ? 12 : mes - 1;
     const annoPrev = mes === 1 ? anno - 1 : anno;
     setLoadingMes(true);
     try {
@@ -100,12 +108,13 @@ export default function GastosMantenimientoView() {
         ...r, monto: montos[r.puesto] !== undefined ? Number(montos[r.puesto]) : r.monto,
       })));
       showToast('success', `Montos de ${MESES_NOMBRE[mesPrev-1]} ${annoPrev} cargados.`);
-    } catch { showToast('danger', 'Error al cargar datos del mes anterior.'); }
+    } catch (e) { showToast('danger', e?.response?.data?.message ?? e?.message ?? 'Error al cargar datos del mes anterior.'); }
     finally  { setLoadingMes(false); }
   };
 
   const handleBuscar = async () => {
     if (!concepto) { showToast('danger', 'Seleccione un concepto primero.'); return; }
+    setLoadingBuscar(true);
     try {
       const [padron, montos] = await Promise.all([
         gastosMantenimientoService.getPadron(),
@@ -117,13 +126,13 @@ export default function GastosMantenimientoView() {
         monto: montos[p.puesto] !== undefined ? Number(montos[p.puesto]) : 0,
       })));
       showToast('success', `Padrón actualizado para ${MESES_NOMBRE[mes-1]} ${anno}.`);
-    } catch { showToast('danger', 'Error al buscar datos.'); }
+    } catch (e) { showToast('danger', e?.response?.data?.message ?? e?.message ?? 'Error al buscar datos.'); }
     finally  { setLoadingBuscar(false); }
   };
 
   const handleGenerarDeuda = async () => {
     const lineas = rows
-      .filter(r => r.marcado && !r.tieneLibre && r.monto > 0)
+      .filter(r => r.marcado && r.monto > 0)
       .map(r => ({ puesto: r.puesto, reg: r.reg, piso: r.pisoNombre, monto: r.monto }));
     if (lineas.length === 0) {
       showToast('danger', 'Ninguna fila tiene monto asignado. Ingrese un monto y haga clic en «Calcular», o use «Cargar Mes Anterior».');
@@ -145,15 +154,15 @@ export default function GastosMantenimientoView() {
       setProximoRecibo(rec.numero ?? 1);
       setRows(prev => prev.map(r => ({ ...r, marcado: false, monto: 0 })));
     } catch (err) {
-      showToast('danger', err?.response?.data?.message || 'Error al generar deuda.');
+      showToast('danger', err?.response?.data?.message ?? err?.message ?? 'Error al generar deuda.');
     } finally { setLoadingGen(false); }
   };
 
   if (loading) return <div className="p-4"><Spinner /></div>;
 
-  const marcados   = rows.filter(r => r.marcado && !r.tieneLibre).length;
-  const totalMonto = rows.filter(r => r.marcado && !r.tieneLibre).reduce((s, r) => s + r.monto, 0);
-  const listos     = rows.filter(r => r.marcado && !r.tieneLibre && r.monto > 0).length;
+  const marcados   = rows.filter(r => r.marcado).length;
+  const totalMonto = rows.filter(r => r.marcado).reduce((s, r) => s + r.monto, 0);
+  const listos     = rows.filter(r => r.marcado && r.monto > 0).length;
 
   return (
     <div className="container-fluid px-0">
@@ -232,14 +241,10 @@ export default function GastosMantenimientoView() {
               <div className="row g-2">
                 <div className="col-7">
                   <label className="form-label small fw-semibold text-secondary mb-1">MES:</label>
-                  <div className="d-flex gap-2">
-                    <select className="form-select form-select-sm" style={{ fontSize: '0.82rem' }}
-                            value={mes} onChange={handleMesChange}>
-                      {MESES_NOMBRE.map((m, i) => <option key={i} value={i+1}>{m}</option>)}
-                    </select>
-                    <input type="number" className="form-control form-control-sm text-center"
-                           style={{ width: 55, fontSize: '0.82rem' }} value={mes} readOnly />
-                  </div>
+                  <select className="form-select form-select-sm" style={{ fontSize: '0.82rem' }}
+                          value={mes} onChange={handleMesChange}>
+                    {MESES_NOMBRE.map((m, i) => <option key={i} value={i+1}>{m}</option>)}
+                  </select>
                 </div>
                 <div className="col-5">
                   <label className="form-label small fw-semibold text-secondary mb-1">AÑO:</label>

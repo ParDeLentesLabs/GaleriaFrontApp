@@ -45,6 +45,9 @@ export const useTiendas = () => {
   const [pisos, setPisos] = useState([]);
   const [selectedPisoId, setSelectedPisoId] = useState('');
   const [locales, setLocales] = useState([]);
+  const [busqueda, setBusqueda] = useState('');
+  const [filtroSituacion, setFiltroSituacion] = useState('');
+  const [filtroActivo, setFiltroActivo] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -58,7 +61,7 @@ export const useTiendas = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  // Propietarios
+  // Propietarios (tienda existente — respaldados por API)
   const [propietarios, setPropietarios] = useState([]);
   const [loadingProps, setLoadingProps] = useState(false);
   const [propForm, setPropForm] = useState(EMPTY_PROP_FORM);
@@ -66,6 +69,9 @@ export const useTiendas = () => {
   const [showPropForm, setShowPropForm] = useState(false);
   const [savingProp, setSavingProp] = useState(false);
   const [propError, setPropError] = useState('');
+
+  // Propietarios pendientes (tienda nueva — en cola hasta que se grabe)
+  const [pendingPropietarios, setPendingPropietarios] = useState([]);
 
   useEffect(() => {
     if (selectedGaleria?.id) {
@@ -133,6 +139,7 @@ export const useTiendas = () => {
     setEditingId(null);
     setForm({ ...EMPTY_FORM, pisoId: selectedPisoId || '' });
     setPropietarios([]);
+    setPendingPropietarios([]);
     setPropForm(EMPTY_PROP_FORM);
     setEditingPropId(null);
     setShowPropForm(false);
@@ -159,6 +166,7 @@ export const useTiendas = () => {
       orden: local.orden ?? '',
       upe: local.upe || '',
     });
+    setPendingPropietarios([]);
     cargarPropietarios(local.tiendaId);
     setPropForm(EMPTY_PROP_FORM);
     setEditingPropId(null);
@@ -203,6 +211,23 @@ export const useTiendas = () => {
   };
 
   const handleEditPropClick = (prop) => {
+    if (!editingId) {
+      // Propietario pendiente — identificado por _tempId
+      setEditingPropId(prop._tempId);
+      setPropForm({
+        ruc: prop.ruc || '',
+        dni: prop.dni || '',
+        representanteLegal: prop.representanteLegal || '',
+        telefono: prop.telefono || '',
+        celular: prop.celular || '',
+        direccion: prop.direccion || '',
+        orden: prop.orden ?? 1,
+      });
+      setPropError('');
+      setShowPropForm(true);
+      return;
+    }
+    // Propietario real (comportamiento existente)
     setEditingPropId(prop.propietarioId);
     setPropForm({
       ruc: prop.ruc || '',
@@ -218,19 +243,39 @@ export const useTiendas = () => {
   };
 
   const handleSaveProp = async () => {
-    if (!editingId) return;
     setSavingProp(true);
     setPropError('');
+    const payload = {
+      ruc: propForm.ruc.trim() || null,
+      dni: propForm.dni.trim() || null,
+      representanteLegal: propForm.representanteLegal.trim() || null,
+      telefono: propForm.telefono.trim() || null,
+      celular: propForm.celular.trim() || null,
+      direccion: propForm.direccion.trim() || null,
+      orden: Number(propForm.orden) || 1,
+    };
+
+    if (!editingId) {
+      // Flujo pendiente — sin llamada API, se grabará al crear la tienda
+      if (editingPropId) {
+        setPendingPropietarios((prev) =>
+          prev.map((p) => p._tempId === editingPropId ? { ...payload, _tempId: editingPropId } : p)
+        );
+      } else {
+        setPendingPropietarios((prev) => [
+          ...prev,
+          { ...payload, _tempId: `_pending_${Date.now()}_${Math.random().toString(36).slice(2)}` },
+        ]);
+      }
+      setShowPropForm(false);
+      setEditingPropId(null);
+      setPropForm(EMPTY_PROP_FORM);
+      setSavingProp(false);
+      return;
+    }
+
+    // Flujo real — llamada API
     try {
-      const payload = {
-        ruc: propForm.ruc.trim() || null,
-        dni: propForm.dni.trim() || null,
-        representanteLegal: propForm.representanteLegal.trim() || null,
-        telefono: propForm.telefono.trim() || null,
-        celular: propForm.celular.trim() || null,
-        direccion: propForm.direccion.trim() || null,
-        orden: Number(propForm.orden) || 1,
-      };
       if (editingPropId) {
         await localesService.updatePropietario(editingId, editingPropId, payload);
       } else {
@@ -241,17 +286,21 @@ export const useTiendas = () => {
       setEditingPropId(null);
       setPropForm(EMPTY_PROP_FORM);
     } catch (err) {
-      setPropError(err?.response?.data?.message || 'Error al guardar el propietario.');
+      setPropError(err?.response?.data?.message ?? err?.message ?? 'Error al guardar el propietario.');
     } finally {
       setSavingProp(false);
     }
   };
 
-  const handleDeleteProp = async (propietarioId) => {
-    if (!editingId) return;
+  const handleDeleteProp = async (propId) => {
+    if (!editingId) {
+      // Quitar de la lista pendiente
+      setPendingPropietarios((prev) => prev.filter((p) => p._tempId !== propId));
+      return;
+    }
     try {
-      await localesService.deletePropietario(editingId, propietarioId);
-      setPropietarios((prev) => prev.filter((p) => p.propietarioId !== propietarioId));
+      await localesService.deletePropietario(editingId, propId);
+      setPropietarios((prev) => prev.filter((p) => p.propietarioId !== propId));
     } catch {
       setPropError('No se pudo eliminar el propietario.');
     }
@@ -270,7 +319,18 @@ export const useTiendas = () => {
         await localesService.updateLocal(editingId, payload);
         setSuccessMessage('Local actualizado correctamente.');
       } else {
-        await localesService.createLocal(payload);
+        const created = await localesService.createLocal(payload);
+        // Grabar propietarios pendientes con el nuevo ID
+        const newTiendaId = created?.tiendaId ?? created?.id;
+        if (newTiendaId && pendingPropietarios.length > 0) {
+          for (const { _tempId, ...propPayload } of pendingPropietarios) {
+            try {
+              await localesService.addPropietario(newTiendaId, propPayload);
+            } catch {
+              // La tienda se creó; los propietarios fallidos se ignoran silenciosamente
+            }
+          }
+        }
         setSuccessMessage('Local creado correctamente.');
       }
       setShowModal(false);
@@ -281,7 +341,7 @@ export const useTiendas = () => {
       }
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {
-      const msg = err?.response?.data?.message || 'Error al guardar el local.';
+      const msg = err?.response?.data?.message ?? err?.message ?? 'Error al guardar el local.';
       setFormError(msg);
     } finally {
       setSaving(false);
@@ -324,18 +384,39 @@ export const useTiendas = () => {
       ) ?? null
     : null;
 
+  // Locales filtrados por búsqueda de texto y selectores
+  const filteredLocales = locales.filter((l) => {
+    if (filtroSituacion && l.situacion !== filtroSituacion) return false;
+    if (filtroActivo && l.activo !== filtroActivo) return false;
+    if (busqueda.trim()) {
+      const q = busqueda.toLowerCase();
+      return (
+        (l.codigo || '').toLowerCase().includes(q) ||
+        (l.nombre || '').toLowerCase().includes(q) ||
+        (l.pisoTexto || '').toLowerCase().includes(q) ||
+        (l.upe || '').toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
   return {
     selectedGaleria,
-    pisos, selectedPisoId, setSelectedPisoId, locales,
+    pisos, selectedPisoId, setSelectedPisoId,
+    locales, filteredLocales, busqueda, setBusqueda,
     loading, error, successMessage,
     showModal, setShowModal, editingId, form, formError, saving,
     showDeleteModal, setShowDeleteModal, deleteTarget,
     handleOpenCreate, handleOpenEdit, handleChange, handleSave,
     handleDeleteClick, handleDeleteConfirm, pisoNombre,
     upeConflict,
-    // Propietarios
+    filtroSituacion, setFiltroSituacion,
+    filtroActivo, setFiltroActivo,
+    // Propietarios reales
     propietarios, loadingProps, propForm, editingPropId, showPropForm, setShowPropForm,
     savingProp, propError,
     handlePropChange, handleAddPropClick, handleEditPropClick, handleSaveProp, handleDeleteProp,
+    // Propietarios pendientes (tienda nueva)
+    pendingPropietarios,
   };
 };

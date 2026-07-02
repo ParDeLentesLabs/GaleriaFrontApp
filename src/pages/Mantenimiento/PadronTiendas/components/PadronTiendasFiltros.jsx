@@ -16,18 +16,16 @@ function PadronTiendasFiltros({
       <div className="col-12 col-md-3">
         <input
           type="text"
-          className="form-control form-control-sm w-100"
+          className="form-control form-control-sm"
           placeholder="Buscar..."
           value={busqueda}
           onChange={onSearchChange}
-          style={{ height: '40px', fontSize: '0.85rem' }}
         />
       </div>
 
       <div className="col-12 col-md-3">
         <select
-          className="form-select form-select-sm w-100"
-          style={{ height: '40px', fontSize: '0.85rem' }}
+          className="form-select form-select-sm"
           value={filtro}
           onChange={onFiltroChange}
         >
@@ -38,7 +36,7 @@ function PadronTiendasFiltros({
         </select>
       </div>
 
-      <div className="col-12 col-md-6 d-flex justify-content-end align-items-center gap-3">
+      <div className="col-12 col-md-6 d-flex flex-wrap align-items-center gap-3">
         <div className="form-check mb-0">
           <input
             className="form-check-input"
@@ -47,7 +45,7 @@ function PadronTiendasFiltros({
             checked={tiendasConRegistro}
             onChange={(e) => setTiendasConRegistro(e.target.checked)}
           />
-          <label className="form-check-label" htmlFor="tiendasRegistro" style={{ fontSize: '0.85rem' }}>
+          <label className="form-check-label small" htmlFor="tiendasRegistro">
             Tiendas con registro
           </label>
         </div>
@@ -60,7 +58,7 @@ function PadronTiendasFiltros({
             checked={soloCancelados}
             onChange={(e) => setSoloCancelados(e.target.checked)}
           />
-          <label className="form-check-label" htmlFor="soloCancelados" style={{ fontSize: '0.85rem' }}>
+          <label className="form-check-label small" htmlFor="soloCancelados">
             Solo Cancelados
           </label>
         </div>

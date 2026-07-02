@@ -7,10 +7,17 @@ function InquilinosPagination({
   filteredInquilinosLength,
   setPage
 }) {
+  if (filteredInquilinosLength === 0) {
+    return <small className="pagination-info">Sin resultados.</small>;
+  }
+
+  const from = (currentPage - 1) * pageSize + 1;
+  const to = Math.min(currentPage * pageSize, filteredInquilinosLength);
+
   return (
-    <div className="d-flex align-items-center justify-content-between">
-      <small className="text-muted">
-        Mostrando {Math.min((currentPage - 1) * pageSize + 1, filteredInquilinosLength)}–{Math.min(currentPage * pageSize, filteredInquilinosLength)} de {filteredInquilinosLength} inquilino(s)
+    <div className="d-flex align-items-center justify-content-between mt-2">
+      <small className="pagination-info">
+        Mostrando {from}–{to} de {filteredInquilinosLength} inquilino(s)
       </small>
       {totalPages > 1 && (
         <nav>

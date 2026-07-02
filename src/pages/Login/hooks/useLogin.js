@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../../../api/services';
 
@@ -10,7 +10,7 @@ export const useLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const googleButtonRef = useRef(null);
+  const [googleReady, setGoogleReady] = useState(false);
 
   const handleGoogleCredential = async (response) => {
     const credential = response?.credential;
@@ -41,14 +41,10 @@ export const useLogin = () => {
 
   useEffect(() => {
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    if (!clientId || !googleButtonRef.current) {
-      return;
-    }
+    if (!clientId) return;
 
     const initializeGoogle = () => {
-      if (!window.google?.accounts?.id || !googleButtonRef.current) {
-        return;
-      }
+      if (!window.google?.accounts?.id) return;
 
       window.google.accounts.id.initialize({
         client_id: clientId,
@@ -56,16 +52,16 @@ export const useLogin = () => {
         ux_mode: 'popup',
       });
 
-      window.google.accounts.id.renderButton(googleButtonRef.current, {
-        theme: 'outline',
-        size: 'large',
-        width: '100%',
-      });
+      setGoogleReady(true);
     };
 
     const existingScript = document.getElementById('google-identity');
     if (existingScript) {
-      initializeGoogle();
+      if (window.google?.accounts?.id) {
+        initializeGoogle();
+      } else {
+        existingScript.addEventListener('load', initializeGoogle);
+      }
       return;
     }
 
@@ -78,10 +74,14 @@ export const useLogin = () => {
     document.body.appendChild(script);
   }, []);
 
+  const handleGoogleButtonClick = () => {
+    if (!window.google?.accounts?.id) return;
+    window.google.accounts.id.prompt();
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
-
     setIsLoading(true);
 
     try {
@@ -118,7 +118,8 @@ export const useLogin = () => {
     setShowPassword,
     isLoading,
     errorMessage,
-    googleButtonRef,
+    googleReady,
+    handleGoogleButtonClick,
     handleSubmit
   };
 };

@@ -1,28 +1,286 @@
+import React, { useState } from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
+import ModalAsignacion from './components/ModalAsignacion';
+import { useAsignaciones } from './hooks/useAsignaciones';
+import ModalAyuda from '../../../components/ModalAyuda';
+import { AYUDA } from '../../../data/ayudaContent';
 
-const breadcrumbItems = [
+const BREADCRUMB = [
   { label: 'Clientes', path: '/clientes' },
   { label: 'Asignaciones', path: '/clientes/asignaciones' },
 ];
 
-function AsignacionesPage() {
+const SIT_OPTS = [
+  { value: '',        label: 'Todas' },
+  { value: 'ACTUAL',  label: 'Actuales' },
+  { value: 'VENCIDO', label: 'Vencidas' },
+  { value: 'LIBRE',   label: 'Libres' },
+];
+
+function sitBadge(sit) {
+  const s = (sit ?? '').toUpperCase();
+  if (s === 'ACTUAL')  return <span className="badge bg-success">ACTUAL</span>;
+  if (s === 'VENCIDO') return <span className="badge bg-danger">VENCIDO</span>;
+  if (s === 'LIBRE')   return <span className="badge bg-info text-dark">LIBRE</span>;
+  return <span className="badge bg-secondary">{sit || '—'}</span>;
+}
+
+function fmtFecha(iso) {
+  if (!iso) return '—';
+  return iso.split('T')[0];
+}
+
+function fmtNum(v, dec = 2) {
+  if (v == null || v === '') return '—';
+  return Number(v).toLocaleString('es-PE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+export default function AsignacionesPage() {
+  const h = useAsignaciones();
+  const [showAyuda, setShowAyuda] = useState(false);
+
   return (
-    <div className="container-fluid p-4">
-      <Breadcrumb items={breadcrumbItems} />
+    <div className="container-fluid px-3 pt-2">
+      <Breadcrumb items={BREADCRUMB} />
 
-      <div className="d-flex align-items-center mb-3">
-        <h4 className="mb-0">
-          <i className="bi bi-link-45deg me-2"></i>
+      {/* ── Encabezado ── */}
+      <div className="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+        <h5 className="mb-0 fw-semibold">
+          <i className="bi bi-link-45deg me-2 text-primary" />
           Asignaciones de Tienda
-        </h4>
+        </h5>
+        <div className="d-flex gap-2">
+          <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
+            <i className="bi bi-question-circle me-1" />Ayuda
+          </button>
+          <button className="btn btn-primary btn-sm" onClick={h.openNuevo}>
+            <i className="bi bi-plus-lg me-1" />Nueva Asignación
+          </button>
+        </div>
       </div>
 
-      <div className="alert alert-info">
-        <i className="bi bi-info-circle me-2"></i>
-        Módulo en desarrollo. Aquí se gestionará la asignación de inquilinos a tiendas, incluyendo datos de contrato, piso, metraje y condiciones de pago.
+      {/* ── Toast ── */}
+      {h.toast && (
+        <div className={`alert alert-${h.toast.type} alert-dismissible py-2 mb-3`} role="alert">
+          {h.toast.msg}
+          <button type="button" className="btn-close" onClick={() => h.setToast(null)} />
+        </div>
+      )}
+
+      {/* ── KPIs ── */}
+      <div className="row g-2 mb-3">
+        {[
+          { label: 'Total en DB', val: h.total, sub: 'registros en base de datos', icon: 'bi-building', color: 'primary' },
+          { label: 'Actuales',    val: h.kpi.actuales, sub: 'en esta página', icon: 'bi-check-circle', color: 'success' },
+          { label: 'Vencidas',    val: h.kpi.vencidos, sub: 'en esta página', icon: 'bi-exclamation-circle', color: 'danger' },
+          { label: 'Libres',      val: h.kpi.libres,   sub: 'en esta página', icon: 'bi-door-open', color: 'info' },
+        ].map(k => (
+          <div className="col-6 col-md-3" key={k.label}>
+            <div className={`card border-${k.color} shadow-sm h-100`}>
+              <div className="card-body py-2 px-3 d-flex align-items-center gap-3">
+                <i className={`bi ${k.icon} fs-4 text-${k.color}`} />
+                <div>
+                  <div className={`fw-bold fs-5 text-${k.color}`}>{k.val}</div>
+                  <div className="text-muted small">{k.label}</div>
+                  <div className="text-muted" style={{ fontSize: '0.7rem' }}>{k.sub}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
+
+      {/* ── Filtros ── */}
+      <div className="card shadow-sm mb-3">
+        <div className="card-body py-2 px-3">
+          <div className="row g-2 align-items-end">
+            <div className="col-md-4">
+              <label className="form-label small mb-1">Buscar</label>
+              <div className="input-group input-group-sm">
+                <span className="input-group-text"><i className="bi bi-search" /></span>
+                <input
+                  type="text" className="form-control"
+                  placeholder="Nombre, tienda, DNI, RUC..."
+                  value={h.busqueda} onChange={h.handleBusquedaChange}
+                />
+              </div>
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Piso</label>
+              <select className="form-select form-select-sm" value={h.filtroPiso} onChange={e => h.handleFiltroPiso(e.target.value)}>
+                <option value="">Todos los pisos</option>
+                {h.pisos.map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small mb-1">Situación</label>
+              <div className="btn-group btn-group-sm w-100" role="group">
+                {SIT_OPTS.map(o => (
+                  <button
+                    key={o.value}
+                    type="button"
+                    className={`btn ${h.filtroSit === o.value ? 'btn-primary' : 'btn-outline-secondary'}`}
+                    onClick={() => h.handleFiltroSit(o.value)}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="col-md-2 text-end">
+              <span className="text-muted small">
+                {h.loading ? <><span className="spinner-border spinner-border-sm me-1" />Cargando...</> : `${h.total} registros`}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Tabla ── */}
+      <div className="card shadow-sm">
+        <div className="card-body p-0">
+          <div className="table-responsive">
+            <table className="table table-hover table-bordered table-sm mb-0">
+              <thead className="table-light">
+                <tr>
+                  <th style={{ width: 90 }}>Tienda</th>
+                  <th style={{ width: 110 }}>Piso</th>
+                  <th>Nombre / Inquilino</th>
+                  <th style={{ width: 80 }} className="text-end">Metraje</th>
+                  <th style={{ width: 110 }} className="text-end">Pago Mensual</th>
+                  <th style={{ width: 100 }}>F. Inicio</th>
+                  <th style={{ width: 100 }}>F. Fin</th>
+                  <th style={{ width: 90 }} className="text-center">Situación</th>
+                  <th style={{ width: 80 }} className="text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {h.loading && h.items.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className="text-center py-4 text-muted">
+                      <span className="spinner-border spinner-border-sm me-2" />Cargando...
+                    </td>
+                  </tr>
+                ) : h.items.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className="text-center py-5 text-muted">
+                      <i className="bi bi-inbox fs-3 d-block mb-2" />
+                      No hay registros con los filtros aplicados.
+                    </td>
+                  </tr>
+                ) : (
+                  h.items.map(row => (
+                    <tr key={row.id}>
+                      <td className="fw-semibold text-primary">{row.puesto}</td>
+                      <td className="text-muted small">{row.pisoTexto || '—'}</td>
+                      <td>
+                        <div className="fw-semibold small">{row.nombre}</div>
+                        {row.inquilinoId && (
+                          <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+                            <i className="bi bi-person me-1" />Inquilino #{row.inquilinoId}
+                          </div>
+                        )}
+                        {row.ruc && <div className="text-muted" style={{ fontSize: '0.72rem' }}>RUC: {row.ruc}</div>}
+                        {row.dni && !row.ruc && <div className="text-muted" style={{ fontSize: '0.72rem' }}>DNI: {row.dni}</div>}
+                      </td>
+                      <td className="text-end small">{row.metraje ? `${fmtNum(row.metraje, 2)} m²` : '—'}</td>
+                      <td className="text-end small">
+                        {row.pagoMensual ? `${row.moneda === 'Dólares' ? '$' : 'S/'} ${fmtNum(row.pagoMensual)}` : '—'}
+                      </td>
+                      <td className="small">{fmtFecha(row.fechaInicio)}</td>
+                      <td className="small">{fmtFecha(row.fechaFin)}</td>
+                      <td className="text-center">{sitBadge(row.situacion)}</td>
+                      <td className="text-center">
+                        <button
+                          className="btn btn-sm btn-outline-primary py-0 px-1 me-1"
+                          title="Editar asignación"
+                          onClick={() => h.openEdit(row)}
+                        >
+                          <i className="bi bi-pencil" />
+                        </button>
+                        <button
+                          className="btn btn-sm btn-outline-danger py-0 px-1"
+                          title="Eliminar"
+                          onClick={() => h.openDel(row)}
+                        >
+                          <i className="bi bi-trash" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Paginación */}
+          {h.totalPages > 1 && (
+            <div className="d-flex justify-content-between align-items-center px-3 py-2 border-top bg-light">
+              <span className="small text-muted">Página {h.page} de {h.totalPages}</span>
+              <nav>
+                <ul className="pagination pagination-sm mb-0">
+                  <li className={`page-item ${h.page === 1 ? 'disabled' : ''}`}>
+                    <button className="page-link" onClick={() => h.setPage(p => Math.max(1, p - 1))}>‹</button>
+                  </li>
+                  {Array.from({ length: Math.min(h.totalPages, 8) }, (_, i) => {
+                    const num = h.totalPages <= 8 ? i + 1
+                      : h.page <= 4 ? i + 1
+                      : h.page >= h.totalPages - 3 ? h.totalPages - 7 + i
+                      : h.page - 3 + i;
+                    return (
+                      <li key={num} className={`page-item ${h.page === num ? 'active' : ''}`}>
+                        <button className="page-link" onClick={() => h.setPage(num)}>{num}</button>
+                      </li>
+                    );
+                  })}
+                  <li className={`page-item ${h.page === h.totalPages ? 'disabled' : ''}`}>
+                    <button className="page-link" onClick={() => h.setPage(p => Math.min(h.totalPages, p + 1))}>›</button>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── Modal editar/crear ── */}
+      <ModalAsignacion
+        show={h.showModal}
+        onHide={() => h.setShowModal(false)}
+        onSave={h.handleSave}
+        form={h.form}
+        onChange={h.handleFormChange}
+        error={h.formErr}
+        saving={h.saving}
+        inquilinos={h.inquilinos}
+        editRow={h.editRow}
+      />
+
+      {/* ── Modal confirmar eliminar ── */}
+      {h.showDel && h.delTarget && (
+        <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header bg-danger text-white py-2">
+                <h6 className="modal-title">Confirmar eliminación</h6>
+                <button className="btn-close btn-close-white" onClick={() => h.setShowDel(false)} />
+              </div>
+              <div className="modal-body">
+                <p className="mb-1">¿Eliminar la asignación de la tienda <strong>{h.delTarget.puesto}</strong>?</p>
+                <p className="text-muted small mb-0">{h.delTarget.nombre}</p>
+              </div>
+              <div className="modal-footer py-2">
+                <button className="btn btn-secondary btn-sm" onClick={() => h.setShowDel(false)}>Cancelar</button>
+                <button className="btn btn-danger btn-sm" onClick={h.handleDelConfirm}>
+                  <i className="bi bi-trash me-1" />Eliminar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['asignaciones']} />
     </div>
   );
 }
-
-export default AsignacionesPage;

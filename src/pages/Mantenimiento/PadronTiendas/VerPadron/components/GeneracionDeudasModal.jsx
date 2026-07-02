@@ -1,15 +1,57 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './ModalCobranza.css'; // Reuse existing styles for consistency
-import { deudasService } from '../../../../../api/services';
+import { deudasService, mantenimientoService, localesService } from '../../../../../api/services';
 
-function GeneracionDeudasModal({ show, onClose, tiendaData }) {
+function GeneracionDeudasModal({ show, onClose, onSaved, tiendaData }) {
   const [lineas, setLineas] = useState([]);
   const [saving, setSaving] = useState(false);
   const [saveResult, setSaveResult] = useState(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [pagoMensual, setPagoMensual] = useState('0.00');
+  const [loadingPagoMensual, setLoadingPagoMensual] = useState(false);
   
   const [meses, setMeses] = useState('3');
   const [desde, setDesde] = useState('');
   const [hasta, setHasta] = useState('');
+  const totalImporte = lineas.reduce((total, linea) => total + (parseFloat(linea.importe) || 0), 0).toFixed(2);
+
+  const handleReset = () => {
+    setLineas([]);
+    setSaveResult(null);
+    setPagoMensual(tiendaData?.pagoMensual != null ? String(tiendaData.pagoMensual) : '0.00');
+  };
+
+  useEffect(() => {
+    if (!show) return;
+    const defaultPago = tiendaData?.pagoMensual != null ? String(tiendaData.pagoMensual) : '0.00';
+    setPagoMensual(defaultPago);
+    setSaveResult(null);
+
+    const refreshPagoMensual = async () => {
+      if (!tiendaData) return;
+      setLoadingPagoMensual(true);
+      try {
+        const padronPromise = tiendaData.id ? mantenimientoService.getPadronById(tiendaData.id) : Promise.resolve(null);
+        const localPromise = tiendaData.tiendaId ? localesService.getLocal(tiendaData.tiendaId) : Promise.resolve(null);
+        const [padronData, localData] = await Promise.all([padronPromise, localPromise]);
+        const candidates = [
+          localData?.pagoMensual,
+          padronData?.pagoMensual,
+          tiendaData?.pagoMensual,
+        ];
+        const found = candidates.find((value) => value != null && Number(value) > 0);
+        if (found != null) {
+          setPagoMensual(String(found));
+        }
+      } catch {
+        // No action, keep the existing pago mensual value.
+      } finally {
+        setLoadingPagoMensual(false);
+      }
+    };
+
+    refreshPagoMensual();
+  }, [show, tiendaData?.id, tiendaData?.tiendaId, tiendaData?.pagoMensual]);
 
   if (!show) return null;
 
@@ -68,10 +110,21 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
         moneda: tiendaData?.moneda || 'SOLES',
       }));
       const result = await deudasService.generarAlquiler(payload);
+
+      // Persist the pagoMensual back to the padron so Cobranza2 reflects the new value
+      if (tiendaData?.id && pagoMensual && Number(pagoMensual) > 0) {
+        await mantenimientoService.patchPagoMensual(
+          tiendaData.id,
+          parseFloat(pagoMensual),
+          tiendaData?.moneda || 'DOLARES'
+        ).catch(() => {}); // non-fatal: debt lines are already saved
+      }
+
       setSaveResult({ success: true, message: result?.message || `${lineas.length} deuda(s) guardadas correctamente.` });
       setLineas([]);
+      onSaved?.();
     } catch (err) {
-      const msg = err?.response?.data?.message || 'Error al guardar las deudas.';
+      const msg = err?.response?.data?.message ?? err?.message ?? 'Error al guardar las deudas.';
       setSaveResult({ success: false, message: msg });
     } finally {
       setSaving(false);
@@ -86,6 +139,7 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
     
     const numMeses = parseInt(meses, 10);
     const nuevasLineas = [];
+    const importeBase = pagoMensual && !isNaN(Number(pagoMensual)) ? Number(pagoMensual).toFixed(2) : '0.00';
     
     for (let i = 0; i < numMeses; i++) {
       const dDesde = new Date(`${desde}T00:00:00`);
@@ -100,7 +154,7 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
         fechaVencimiento: dDesde.toISOString().slice(0, 10),
         desde: dDesde.toISOString().slice(0, 10),
         hasta: dHasta.toISOString().slice(0, 10),
-        importe: tiendaData?.pagoMensual ?? '0.00',
+        importe: importeBase,
         mes: String(dDesde.getMonth() + 1).padStart(2, '0'),
         año: String(dDesde.getFullYear())
       });
@@ -109,6 +163,7 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
   };
 
   const agregarLinea = () => {
+    const importeBase = pagoMensual && !isNaN(Number(pagoMensual)) ? Number(pagoMensual).toFixed(2) : '0.00';
     setLineas([
       ...lineas,
       {
@@ -117,7 +172,7 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
         fechaVencimiento: '',
         desde: '',
         hasta: '',
-        importe: tiendaData?.pagoMensual ?? '0.00',
+        importe: importeBase,
         mes: '',
         año: new Date().getFullYear()
       }
@@ -227,7 +282,17 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
                   </div>
                   <div className="col-md-3">
                     <label className="form-label fw-semibold small text-secondary">PAGO MENSUAL:</label>
-                    <input type="text" className="form-control text-primary fw-bold text-end" value={tiendaData?.pagoMensual ?? '0.00'} readOnly />
+                    <input
+                      type="number"
+                      className="form-control text-primary fw-bold text-end"
+                      value={pagoMensual}
+                      onChange={(e) => setPagoMensual(e.target.value)}
+                      step="0.01"
+                      min="0"
+                    />
+                    {loadingPagoMensual && (
+                      <div className="form-text small text-muted">Obteniendo pago mensual actualizado...</div>
+                    )}
                   </div>
                   <div className="col-md-3">
                     <label className="form-label fw-semibold small text-secondary">MONEDA:</label>
@@ -268,85 +333,194 @@ function GeneracionDeudasModal({ show, onClose, tiendaData }) {
               <div className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
                 <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">DETALLE DE DEUDA</h6>
                 <div className="row">
-                  <div className="col-md-10">
-                    <div className="table-responsive border" style={{ height: '280px', overflowY: 'auto' }}>
-                      <table className="table table-bordered table-sm mb-0">
-                        <thead className="table-light text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
-                          <tr>
-                            <th style={{ width: '10%' }}>Tienda</th>
-                            <th style={{ width: '15%' }}>Fecha Vencmto.</th>
-                            <th style={{ width: '15%' }}>Desde</th>
-                            <th style={{ width: '15%' }}>Hasta</th>
-                            <th style={{ width: '15%' }}>Importe</th>
-                            <th style={{ width: '15%' }}>Mes</th>
-                            <th style={{ width: '15%' }}>Año</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {lineas.map((linea) => (
-                            <tr key={linea.id}>
-                              <td className="p-0"><input type="text" className="form-control form-control-sm border-0 rounded-0" value={linea.tienda} readOnly /></td>
-                              <td className="p-0"><input type="date" className="form-control form-control-sm border-0 rounded-0" value={linea.fechaVencimiento} onChange={(e) => actualizarLinea(linea.id, 'fechaVencimiento', e.target.value)} /></td>
-                              <td className="p-0"><input type="date" className="form-control form-control-sm border-0 rounded-0" value={linea.desde} onChange={(e) => actualizarLinea(linea.id, 'desde', e.target.value)} /></td>
-                              <td className="p-0"><input type="date" className="form-control form-control-sm border-0 rounded-0" value={linea.hasta} onChange={(e) => actualizarLinea(linea.id, 'hasta', e.target.value)} /></td>
-                              <td className="p-0"><input type="number" className="form-control form-control-sm border-0 rounded-0 text-end" value={linea.importe} onChange={(e) => actualizarLinea(linea.id, 'importe', e.target.value)} /></td>
-                              <td className="p-0"><input type="text" className="form-control form-control-sm border-0 rounded-0" value={linea.mes} onChange={(e) => actualizarLinea(linea.id, 'mes', e.target.value)} /></td>
-                              <td className="p-0"><input type="text" className="form-control form-control-sm border-0 rounded-0" value={linea.año} onChange={(e) => actualizarLinea(linea.id, 'año', e.target.value)} /></td>
-                            </tr>
-                          ))}
-                          {Array.from({ length: Math.max(0, 8 - lineas.length) }).map((_, i) => (
-                            <tr key={`empty-${i}`}>
-                              <td style={{ height: '30px' }}>&nbsp;</td>
-                              <td></td>
-                              <td></td>
-                              <td></td>
-                              <td></td>
-                              <td></td>
-                              <td></td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                <div className="col-12">
+                  <div className="row g-3 align-items-end mb-3">
+                    <div className="col-12 col-md-4">
+                      <label className="form-label fw-semibold small">Meses a generar</label>
+                      <input
+                        type="number"
+                        className="form-control form-control-sm"
+                        value={meses}
+                        onChange={handleMesesChange}
+                        min="1"
+                        placeholder="Cantidad de meses"
+                      />
+                    </div>
+                    <div className="col-12 col-md-4">
+                      <label className="form-label fw-semibold small">Desde</label>
+                      <input
+                        type="date"
+                        className="form-control form-control-sm"
+                        value={desde}
+                        onChange={handleDesdeChange}
+                      />
+                    </div>
+                    <div className="col-12 col-md-4">
+                      <label className="form-label fw-semibold small">Hasta</label>
+                      <input
+                        type="date"
+                        className="form-control form-control-sm"
+                        value={hasta}
+                        onChange={handleHastaChange}
+                      />
                     </div>
                   </div>
 
-                  {/* Botones laterales */}
-                  <div className="col-md-2 d-flex flex-column gap-3 justify-content-start px-3">
-                    <button className="btn btn-side-action" onClick={generarDeuda}>
-                      <i className="bi bi-check-square-fill text-success"></i>
-                      <span>Generar Deuda</span>
+                  <div className="d-flex flex-column flex-md-row gap-2 mb-3">
+                    <button className="btn btn-primary" onClick={generarDeuda}>
+                      <i className="bi bi-check-circle me-2"></i>Generar líneas
                     </button>
-                    <button className="btn btn-side-action" onClick={agregarLinea}>
-                      <i className="bi bi-file-earmark-plus text-dark"></i>
-                      <span>Agregar Linea</span>
-                    </button>
-                    <button className="btn btn-side-action" onClick={eliminarLinea}>
-                      <i className="bi bi-file-earmark-x text-danger"></i>
-                      <span>Eliminar Linea</span>
+                    <button className="btn btn-outline-secondary" onClick={handleReset} disabled={lineas.length === 0}>
+                      <i className="bi bi-arrow-clockwise me-2"></i>Reiniciar
                     </button>
                     <button
-                      className="btn btn-side-action"
-                      onClick={handleGuardar}
-                      disabled={saving || lineas.length === 0 || !tiendaData}
+                      type="button"
+                      className="btn btn-link text-decoration-none ms-md-auto"
+                      onClick={() => setShowAdvanced((v) => !v)}
                     >
-                      <i className={`bi ${saving ? 'bi-hourglass-split text-secondary' : 'bi-floppy-fill text-primary'}`}></i>
-                      <span>{saving ? 'Guardando...' : 'Guardar Deudas'}</span>
+                      {showAdvanced ? 'Ocultar edición avanzada' : 'Mostrar edición avanzada'}
                     </button>
-                    <button className="btn btn-side-action mt-4" onClick={onClose}>
-                      <i className="bi bi-box-arrow-right text-success"></i>
-                      <span>Salir</span>
-                    </button>
+                  </div>
+
+                  <div className="d-flex flex-wrap gap-2 mb-3">
+                    <span className="badge bg-info text-dark">Líneas: {lineas.length}</span>
+                    <span className="badge bg-secondary">Total estimado: S/ {totalImporte}</span>
+                    <span className="badge bg-light text-muted">Moneda: {tiendaData?.moneda || 'SOLES'}</span>
+                  </div>
+                </div>
+
+                <div className="col-12">
+                  <div className="table-responsive border" style={{ minHeight: '220px', maxHeight: '320px', overflowY: 'auto' }}>
+                    <table className="table table-bordered table-sm mb-0">
+                      <thead className="table-light text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
+                        <tr>
+                          <th style={{ width: '15%' }}>Fecha venc.</th>
+                          <th style={{ width: '15%' }}>Desde</th>
+                          <th style={{ width: '15%' }}>Hasta</th>
+                          <th style={{ width: '15%' }}>Importe</th>
+                          <th style={{ width: '15%' }}>Mes</th>
+                          <th style={{ width: '15%' }}>Año</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {lineas.length > 0 ? (
+                          lineas.map((linea) => (
+                            <tr key={linea.id}>
+                              <td className="p-0">
+                                <input
+                                  type="date"
+                                  className="form-control form-control-sm border-0 rounded-0"
+                                  value={linea.fechaVencimiento}
+                                  onChange={(e) => actualizarLinea(linea.id, 'fechaVencimiento', e.target.value)}
+                                />
+                              </td>
+                              <td className="p-0">
+                                <input
+                                  type="date"
+                                  className="form-control form-control-sm border-0 rounded-0"
+                                  value={linea.desde}
+                                  onChange={(e) => actualizarLinea(linea.id, 'desde', e.target.value)}
+                                />
+                              </td>
+                              <td className="p-0">
+                                <input
+                                  type="date"
+                                  className="form-control form-control-sm border-0 rounded-0"
+                                  value={linea.hasta}
+                                  onChange={(e) => actualizarLinea(linea.id, 'hasta', e.target.value)}
+                                />
+                              </td>
+                              <td className="p-0">
+                                <input
+                                  type="number"
+                                  className="form-control form-control-sm border-0 rounded-0 text-end"
+                                  value={linea.importe}
+                                  onChange={(e) => actualizarLinea(linea.id, 'importe', e.target.value)}
+                                />
+                              </td>
+                              <td className="p-0">
+                                <input
+                                  type="text"
+                                  className="form-control form-control-sm border-0 rounded-0"
+                                  value={linea.mes}
+                                  onChange={(e) => actualizarLinea(linea.id, 'mes', e.target.value)}
+                                />
+                              </td>
+                              <td className="p-0">
+                                <input
+                                  type="text"
+                                  className="form-control form-control-sm border-0 rounded-0"
+                                  value={linea.año}
+                                  onChange={(e) => actualizarLinea(linea.id, 'año', e.target.value)}
+                                />
+                              </td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan="6" className="text-center text-muted py-4">
+                              Complete <strong>Desde</strong> y <strong>Meses a generar</strong>, luego presione <strong>Generar líneas</strong> para ver el detalle.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </div>
 
+              {showAdvanced && (
+                <div className="bg-white p-3 rounded mt-3 shadow-sm border border-light">
+                  <div className="d-flex flex-column flex-md-row gap-2 align-items-center mb-3">
+                    <h6 className="fw-semibold mb-0">Edición avanzada</h6>
+                    <p className="text-muted small mb-0">Añade o quita líneas manualmente si necesitas ajustar la generación.</p>
+                  </div>
+                  <div className="d-flex flex-wrap gap-2">
+                    <button className="btn btn-outline-primary" onClick={agregarLinea}>
+                      <i className="bi bi-file-earmark-plus me-1"></i>Agregar línea
+                    </button>
+                    <button className="btn btn-outline-danger" onClick={eliminarLinea} disabled={lineas.length === 0}>
+                      <i className="bi bi-file-earmark-x me-1"></i>Eliminar línea
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
             </div>
 
             {saveResult && (
-              <div className={`alert ${saveResult.success ? 'alert-success' : 'alert-danger'} py-2 mx-3 mb-3`} role="alert">
+              <div className={`alert ${saveResult.success ? 'alert-success' : 'alert-danger'} py-2 mx-3 mb-0`} role="alert">
+                <i className={`bi me-2 ${saveResult.success ? 'bi-check-circle-fill' : 'bi-x-circle-fill'}`} />
                 {saveResult.message}
               </div>
             )}
+
+            {/* Footer con el botón de guardar */}
+            <div className="modal-footer" style={{ flexShrink: 0 }}>
+              <span className="me-auto text-muted small">
+                {lineas.length > 0
+                  ? <><i className="bi bi-info-circle me-1" />{lineas.length} línea(s) listas para guardar — Total: S/ {totalImporte}</>
+                  : <><i className="bi bi-info-circle me-1" />Genera las líneas primero, luego guarda.</>}
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline-secondary"
+                onClick={onClose}
+              >
+                <i className="bi bi-x me-1" />Cerrar
+              </button>
+              <button
+                type="button"
+                className="btn btn-success fw-semibold"
+                onClick={handleGuardar}
+                disabled={saving || lineas.length === 0}
+              >
+                {saving
+                  ? <><span className="spinner-border spinner-border-sm me-2" />Guardando...</>
+                  : <><i className="bi bi-floppy me-2" />Guardar deudas</>}
+              </button>
+            </div>
           </div>
         </div>
       </div>

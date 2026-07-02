@@ -18,7 +18,7 @@ export default function LecturaLuzTable({ data }) {
               <td>{row.puesto}</td>
               <td>{row.nombreApellido}</td>
               <td className="text-end">{Number(row.lecturaAnterior || 0).toFixed(2)}</td>
-              <td className="text-end">{row.lecturaActual}</td>
+              <td className="text-end">{Number(row.lecturaActual || 0).toFixed(2)}</td>
             </tr>
           ))}
         </tbody>

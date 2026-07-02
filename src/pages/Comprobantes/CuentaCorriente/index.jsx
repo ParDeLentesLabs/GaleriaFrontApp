@@ -221,6 +221,18 @@ function CuentaCorrienteView({ onBack }) {
           </div>
         </div>
 
+        {/* ── Hint para usuario nuevo ── */}
+        {!tienda && !consultado && !vistaDeudores && (
+          <div className="alert alert-info py-2 px-3 mb-3 d-flex align-items-center gap-2" style={{ fontSize: '0.83rem' }}>
+            <i className="bi bi-info-circle-fill text-info" />
+            <span>
+              <strong>¿Cómo usar?</strong> Haz clic en <i className="bi bi-search mx-1" /> para seleccionar una tienda,
+              luego presiona <strong>Ver Cta. Cte.</strong> para ver el historial de cargos y pagos,
+              o <strong>Deudores</strong> para ver todas las tiendas con saldo pendiente.
+            </span>
+          </div>
+        )}
+
         {/* ── Error ── */}
         {errorCta && (
           <div className="alert alert-danger py-2 px-3 mb-3" style={{ fontSize: '0.85rem' }}>

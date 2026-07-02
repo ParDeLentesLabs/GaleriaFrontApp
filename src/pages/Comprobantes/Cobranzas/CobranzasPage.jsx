@@ -11,6 +11,7 @@ import ModalCobranzasSaldos from './components/Modals/ModalCobranzasSaldos';
 import ModalCobranzasConsolidado from './components/Modals/ModalCobranzasConsolidado';
 import ModalSeleccionTienda from './components/Modals/ModalSeleccionTienda';
 import ModalSeleccionDNI from './components/Modals/ModalSeleccionDNI';
+import ModalReciboCobranza from './components/Modals/ModalReciboCobranza';
 import './Cobranzas.css';
 
 function CobranzasPage({ onBack, tiendaData }) {
@@ -27,7 +28,7 @@ function CobranzasPage({ onBack, tiendaData }) {
         </div>
       </div>
 
-      <div className="card-footer bg-transparent d-flex justify-content-between py-3 border-0 mt-2">
+      <div className="cobranzas-footer-sticky d-flex gap-2 justify-content-between mt-2">
         <button type="button" className="btn btn-outline-secondary px-4 fw-semibold border-2" onClick={hooks.handleNuevo}>
           <i className="bi bi-file-earmark me-2"></i>NUEVO
         </button>
@@ -210,6 +211,12 @@ function CobranzasPage({ onBack, tiendaData }) {
           </div>
         </div>
       )}
+
+      <ModalReciboCobranza
+        show={hooks.reciboModal?.show}
+        recibo={hooks.reciboModal?.data}
+        onClose={() => hooks.setReciboModal({ show: false, data: null })}
+      />
     </div>
   );
 }

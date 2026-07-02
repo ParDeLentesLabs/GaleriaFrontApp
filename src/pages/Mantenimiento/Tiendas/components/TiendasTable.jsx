@@ -1,7 +1,7 @@
 import React from 'react';
 
 export default function TiendasTable({
-  locales, loading, selectedPisoId, handleOpenEdit, handleDeleteClick, pisoNombre
+  locales, loading, selectedPisoId, busqueda, handleOpenEdit, handleDeleteClick, pisoNombre
 }) {
   if (loading) {
     return (
@@ -31,9 +31,11 @@ export default function TiendasTable({
           {locales.length === 0 ? (
             <tr>
               <td colSpan={9} className="text-center text-muted py-4">
-                {selectedPisoId
-                  ? 'No hay locales registrados en este piso.'
-                  : 'No hay locales registrados para esta galería.'}
+                {busqueda
+                  ? `Sin resultados para "${busqueda}".`
+                  : selectedPisoId
+                    ? 'No hay locales registrados en este piso.'
+                    : 'No hay locales registrados para esta galería.'}
               </td>
             </tr>
           ) : (
@@ -76,7 +78,10 @@ export default function TiendasTable({
           )}
         </tbody>
       </table>
-      <small className="text-muted">{locales.length} local(es) encontrado(s)</small>
+      <small className="pagination-info">
+        {locales.length} local(es) encontrado(s)
+        {busqueda && <span className="ms-1">— filtrando por "{busqueda}"</span>}
+      </small>
     </div>
   );
 }

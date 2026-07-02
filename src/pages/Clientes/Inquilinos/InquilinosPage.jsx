@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useInquilinos } from './hooks/useInquilinos';
+import ModalAyuda from '../../../components/ModalAyuda';
+import { AYUDA } from '../../../data/ayudaContent';
 
 import InquilinosToolbar from './components/InquilinosToolbar';
 import InquilinosTable from './components/InquilinosTable';
@@ -9,9 +11,9 @@ import ModalInquilinoForm from './components/Modals/ModalInquilinoForm';
 import ModalEliminarInquilino from './components/Modals/ModalEliminarInquilino';
 
 function InquilinosPage() {
+  const [showAyuda, setShowAyuda] = useState(false);
   const {
     selectedGaleria,
-    loading,
     error,
     successMessage,
     busqueda,
@@ -29,7 +31,6 @@ function InquilinosPage() {
     showDeleteModal,
     setShowDeleteModal,
     deleteTarget,
-    page,
     setPage,
     pageSize,
     filteredInquilinos,
@@ -42,6 +43,8 @@ function InquilinosPage() {
     handleSave,
     handleDeleteClick,
     handleDeleteConfirm,
+    handleSyncFromPadron,
+    syncing,
   } = useInquilinos();
 
   const breadcrumbItems = [
@@ -61,7 +64,10 @@ function InquilinosPage() {
     <div className="container-fluid p-4">
       <Breadcrumb items={breadcrumbItems} />
 
-      <InquilinosToolbar 
+      {error && <div className="alert alert-danger py-2">{error}</div>}
+      {successMessage && <div className="alert alert-success py-2">{successMessage}</div>}
+
+      <InquilinosToolbar
         busqueda={busqueda}
         setBusqueda={setBusqueda}
         filtroSituacion={filtroSituacion}
@@ -69,34 +75,26 @@ function InquilinosPage() {
         filtroActivo={filtroActivo}
         setFiltroActivo={setFiltroActivo}
         handleOpenCreate={handleOpenCreate}
+        handleSyncFromPadron={handleSyncFromPadron}
+        syncing={syncing}
+        onAyuda={() => setShowAyuda(true)}
       />
 
-      {error && <div className="alert alert-danger py-2">{error}</div>}
-      {successMessage && <div className="alert alert-success py-2">{successMessage}</div>}
+      <InquilinosTable
+        pagedInquilinos={pagedInquilinos}
+        handleOpenEdit={handleOpenEdit}
+        handleDeleteClick={handleDeleteClick}
+      />
 
-      {loading ? (
-        <div className="text-center py-5">
-          <div className="spinner-border text-primary" role="status" />
-        </div>
-      ) : (
-        <>
-          <InquilinosTable 
-            pagedInquilinos={pagedInquilinos}
-            handleOpenEdit={handleOpenEdit}
-            handleDeleteClick={handleDeleteClick}
-          />
+      <InquilinosPagination
+        currentPage={currentPage}
+        pageSize={pageSize}
+        totalPages={totalPages}
+        filteredInquilinosLength={filteredInquilinos.length}
+        setPage={setPage}
+      />
 
-          <InquilinosPagination 
-            currentPage={currentPage}
-            pageSize={pageSize}
-            totalPages={totalPages}
-            filteredInquilinosLength={filteredInquilinos.length}
-            setPage={setPage}
-          />
-        </>
-      )}
-
-      <ModalInquilinoForm 
+      <ModalInquilinoForm
         show={showModal}
         editingId={editingId}
         form={form}
@@ -107,12 +105,14 @@ function InquilinosPage() {
         onSave={handleSave}
       />
 
-      <ModalEliminarInquilino 
+      <ModalEliminarInquilino
         show={showDeleteModal}
         deleteTarget={deleteTarget}
         onClose={() => setShowDeleteModal(false)}
         onConfirm={handleDeleteConfirm}
       />
+
+      <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['inquilinos']} />
     </div>
   );
 }

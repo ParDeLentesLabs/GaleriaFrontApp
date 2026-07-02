@@ -1,8 +1,9 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export default function EgresoCajaForm({
   form,
-  conceptosEgresoMock,
+  conceptosEgreso,
   handleInputChange,
   handleReciboLookup,
   handleReciboKeyDown,
@@ -23,7 +24,9 @@ export default function EgresoCajaForm({
   reciboEditable,
   reciboRef,
   handleEfectivoChange,
+  onOpenMantenimientoConcepto,
 }) {
+  const navigate = useNavigate();
   const currencySymbol = String(form.moneda || '').trim().toUpperCase() === 'SOLES' ? 'S/.' : 'US$';
 
   return (
@@ -101,19 +104,30 @@ export default function EgresoCajaForm({
 
           <div className="col-md-6">
             <label className="form-label fw-semibold small">Concepto:</label>
-            <select
-              className="form-select"
-              style={{ height: '40px' }}
-              name="concepto"
-              value={form.concepto}
-              onChange={handleConceptoChange}
-              disabled={isLocked}
-            >
-              <option value="">-- Seleccione --</option>
-              {conceptosEgresoMock.map((c) => (
-                <option key={c.codigo} value={c.cuenta}>{c.cuenta}{c.descripcion ? ` - ${c.descripcion}` : ''}</option>
-              ))}
-            </select>
+            <div className="input-group">
+              <select
+                className="form-select"
+                style={{ height: '40px' }}
+                name="concepto"
+                value={form.concepto}
+                onChange={handleConceptoChange}
+                disabled={isLocked}
+              >
+                <option value="">-- Seleccione --</option>
+                {conceptosEgreso.map((c) => (
+                  <option key={c.id ?? c.codigo} value={c.cuenta}>{c.cuenta}{c.descripcion ? ` - ${c.descripcion}` : ''}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="btn btn-outline-secondary"
+                style={{ height: '40px' }}
+                title="Mantenimiento de conceptos"
+                onClick={onOpenMantenimientoConcepto}
+              >
+                <i className="bi bi-gear" />
+              </button>
+            </div>
           </div>
 
           <div className="col-md-2">
@@ -167,7 +181,7 @@ export default function EgresoCajaForm({
         </div>
       </div>
 
-      <div className="card-footer bg-transparent d-flex justify-content-between py-3 border-0 mt-2 px-0">
+      <div className="card-footer bg-transparent d-flex justify-content-between flex-wrap gap-2 py-3 border-0 mt-2 px-0">
         <div className="d-flex gap-2">
           <button type="button" className="btn btn-outline-secondary px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={handleNuevo} disabled={loading}>
             <i className="bi bi-file-earmark me-2"></i>Nuevo
@@ -187,6 +201,9 @@ export default function EgresoCajaForm({
         </div>
         
         <div className="d-flex gap-2">
+          <button type="button" className="btn btn-outline-info px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={() => navigate('/comprobantes/egreso-caja/reporte')}>
+            <i className="bi bi-bar-chart-line me-2"></i>Ver Reporte
+          </button>
           <button type="button" className="btn btn-outline-dark px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={onBack}>
             <i className="bi bi-box-arrow-left me-2"></i>Salir
           </button>

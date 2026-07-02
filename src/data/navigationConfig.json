@@ -229,6 +229,32 @@
       ]
     },
     {
+      "id": "clientes",
+      "label": "Clientes",
+      "icon": "bi-people",
+      "path": "/clientes",
+      "description": "Gestión de clientes e inquilinos",
+      "roles": ["Admin", "Manager", "AdministradorGaleria", "AdministradorTiendas", "EncargadoAlquiler", "SuperAdmin"],
+      "submenus": [
+        {
+          "id": "inquilinos",
+          "label": "Inquilinos",
+          "path": "/clientes/inquilinos",
+          "icon": "bi-person-badge",
+          "roles": ["Admin", "Manager", "AdministradorGaleria", "AdministradorTiendas", "EncargadoAlquiler", "SuperAdmin"],
+          "description": "Registrar y gestionar clientes inquilinos"
+        },
+        {
+          "id": "asignaciones",
+          "label": "Asignaciones de Tienda",
+          "path": "/clientes/asignaciones",
+          "icon": "bi-link-45deg",
+          "roles": ["Admin", "Manager", "AdministradorGaleria", "AdministradorTiendas", "EncargadoAlquiler", "SuperAdmin"],
+          "description": "Vincular inquilinos a tiendas y gestionar contratos"
+        }
+      ]
+    },
+    {
       "id": "reportes",
       "label": "Reportes",
       "icon": "bi-graph-up",
@@ -267,6 +293,22 @@
           "icon": "bi-cash-coin",
           "roles": ["Admin", "Manager", "Support", "Owner", "AdministradorGaleria"],
           "description": "Análisis de ingresos netos"
+        },
+        {
+          "id": "acumulado-ingresos",
+          "label": "Acumulado de Ingresos",
+          "path": "/reportes/acumulado-ingresos",
+          "icon": "bi-graph-up-arrow",
+          "roles": ["Admin", "Manager", "Support", "Owner", "AdministradorGaleria"],
+          "description": "Resumen mensual de ingresos agrupado por concepto"
+        },
+        {
+          "id": "acumulado-egresos",
+          "label": "Acumulado de Egresos",
+          "path": "/reportes/acumulado-egresos",
+          "icon": "bi-graph-down-arrow",
+          "roles": ["Admin", "Manager", "Support", "Owner", "AdministradorGaleria"],
+          "description": "Resumen mensual de egresos agrupado por concepto"
         }
       ]
     },

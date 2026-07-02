@@ -1,16 +1,25 @@
-import React from 'react';
+import { useState } from 'react';
 import { useEgresoCaja } from './hooks/useEgresoCaja';
 import EgresoCajaForm from './components/EgresoCajaForm';
 import UserSearchModal from './components/UserSearchModal';
+import ModalMantenimientoConcepto from './components/ModalMantenimientoConcepto';
 
 function EgresoCajaView({ onBack }) {
   const hooks = useEgresoCaja();
+  const [showConceptoModal, setShowConceptoModal] = useState(false);
+
+  const handleConceptosChange = (updated) => {
+    const activos = (updated || [])
+      .filter((c) => c.activo)
+      .sort((a, b) => String(a.cuenta).localeCompare(String(b.cuenta), 'es', { sensitivity: 'base' }));
+    hooks.setConceptosEgreso(activos);
+  };
 
   return (
     <div className="egreso-module position-relative">
       <EgresoCajaForm
         form={hooks.form}
-        conceptosEgresoMock={hooks.conceptosEgresoMock}
+        conceptosEgreso={hooks.conceptosEgreso}
         handleInputChange={hooks.handleInputChange}
         handleReciboLookup={hooks.handleReciboLookup}
         handleReciboKeyDown={hooks.handleReciboKeyDown}
@@ -31,6 +40,7 @@ function EgresoCajaView({ onBack }) {
         reciboEditable={hooks.reciboEditable}
         reciboRef={hooks.reciboRef}
         handleEfectivoChange={hooks.handleEfectivoChange}
+        onOpenMantenimientoConcepto={() => setShowConceptoModal(true)}
       />
 
       {hooks.notice && (
@@ -47,6 +57,12 @@ function EgresoCajaView({ onBack }) {
         searchQuery={hooks.searchQuery}
         setSearchQuery={hooks.setSearchQuery}
         filteredUsers={hooks.filteredUsers}
+      />
+
+      <ModalMantenimientoConcepto
+        show={showConceptoModal}
+        onClose={() => setShowConceptoModal(false)}
+        onConceptosChange={handleConceptosChange}
       />
     </div>
   );

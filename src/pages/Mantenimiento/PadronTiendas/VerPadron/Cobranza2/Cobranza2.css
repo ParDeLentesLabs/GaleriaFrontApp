@@ -1,0 +1,172 @@
+/* ── Página base ─────────────────────────────────────────────────────────── */
+.cobranza2-page {
+  min-height: 100%;
+}
+
+/* ── Banner de tienda seleccionada ───────────────────────────────────────── */
+.c2-tienda-banner {
+  border: 1.5px solid transparent;
+  transition: background 0.2s;
+}
+.c2-banner-ok {
+  background: linear-gradient(135deg, #1a6e3a 0%, #2d8f52 100%);
+  border-color: #1a6e3a;
+  color: #fff;
+}
+.c2-banner-warn {
+  background: linear-gradient(135deg, #92600d 0%, #b87a1a 100%);
+  border-color: #92600d;
+  color: #fff;
+}
+.c2-tienda-banner .btn-outline-light {
+  border-color: rgba(255,255,255,0.5);
+  color: #fff;
+}
+.c2-tienda-banner .btn-outline-light:hover {
+  background: rgba(255,255,255,0.15);
+  border-color: #fff;
+}
+
+/* ── Guía de pasos ────────────────────────────────────────────────────────── */
+.c2-steps-guide {
+  border: 1px solid #e6e9ee;
+}
+.c2-step {
+  background: #f8fafc;
+  position: relative;
+  min-width: 0;
+}
+.c2-step-done {
+  background: #edfaf2;
+}
+.c2-step-active {
+  background: #eef4ff;
+}
+.c2-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #dee2e6;
+  color: #495057;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.4rem;
+}
+.c2-step-done .c2-step-num  { background: #198754; color: #fff; }
+.c2-step-active .c2-step-num { background: #0d6efd; color: #fff; }
+.c2-step-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #343a40;
+}
+.c2-step-desc {
+  font-size: 0.78rem;
+  color: #6c757d;
+  margin-top: 0.15rem;
+}
+.c2-step-sep {
+  width: 1px;
+  background: #dee2e6;
+  flex-shrink: 0;
+}
+
+/* ── Banner "Aceptar saldos" ─────────────────────────────────────────────── */
+.c2-aceptar-banner {
+  border: 2px solid transparent;
+  cursor: default;
+  transition: background 0.2s, border-color 0.2s;
+}
+.c2-aceptar-pending {
+  background: #fffbf0;
+  border-color: #ffc107;
+  color: #664d03;
+}
+.c2-aceptar-ok {
+  background: #f0faf4;
+  border-color: #198754;
+  color: #0a3622;
+}
+.c2-check-big {
+  width: 1.4rem !important;
+  height: 1.4rem !important;
+  cursor: pointer;
+}
+.c2-aceptar-banner label {
+  font-size: 0.97rem;
+}
+
+/* ── Datos de la tienda ───────────────────────────────────────────────────── */
+.c2-dato {
+  background: #f8fafc;
+  font-size: 0.88rem;
+}
+.c2-dato .ms-auto {
+  max-width: 55%;
+  text-align: right;
+  word-break: break-word;
+}
+
+/* ── Cabeceras de formulario ─────────────────────────────────────────────── */
+.c2-card-header-blue {
+  background: linear-gradient(135deg, #0a58ca 0%, #0d6efd 100%);
+}
+.c2-card-header-green {
+  background: linear-gradient(135deg, #146c43 0%, #198754 100%);
+}
+
+/* ── Campo informativo (solo lectura) ────────────────────────────────────── */
+.c2-info-field {
+  background: #f1f3f5;
+  border: 1px dashed #ced4da;
+  min-height: 44px;
+  color: #495057;
+}
+.c2-info-field .fw-bold {
+  color: #212529;
+}
+
+/* ── Input principal (monto a pagar) ─────────────────────────────────────── */
+.c2-input-main {
+  border: 2px solid #0d6efd;
+  border-radius: 0.5rem;
+  font-size: 1.4rem !important;
+  font-weight: 700;
+  background: #fff;
+}
+.c2-input-main:focus {
+  border-color: #0a58ca;
+  box-shadow: 0 0 0 0.2rem rgba(13,110,253,.2);
+}
+
+/* ── Sección tipo de cambio ───────────────────────────────────────────────── */
+.c2-tc-section {
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+}
+
+/* ── Observaciones colapsable ────────────────────────────────────────────── */
+.c2-notes-summary {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  border: 1px solid #e6e9ee !important;
+}
+.c2-notes-summary::-webkit-details-marker { display: none; }
+.c2-notes-summary::marker { display: none; }
+.c2-notes-body {
+  border: 1px solid #e6e9ee;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .c2-steps-guide {
+    flex-direction: column !important;
+  }
+  .c2-step-sep {
+    width: 100%;
+    height: 1px;
+  }
+}

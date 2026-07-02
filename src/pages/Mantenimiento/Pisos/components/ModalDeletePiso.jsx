@@ -37,7 +37,7 @@ export default function ModalDeletePiso({
             </p>
             <input
               type="text"
-              className="form-control form-control-lg"
+              className="form-control form-control-lg pisos-delete-input"
               placeholder="Escribe 'Eliminar'"
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}

@@ -29,6 +29,138 @@ const buildIdFromPath = (path, fallbackId) => {
   return '';
 };
 
+const SUBMODULE_PRIORITY_BY_MENU = {
+  comprobantes: [
+    'cobranzas',
+    'consulta-cobranzas',
+    'deuda-alquiler',
+    'deudas-varias',
+    'deuda-energia-electrica',
+    'deuda-arbitrios',
+    'gastos-mantenimiento',
+    'gastos',
+    'cta-cte',
+    'egreso-caja',
+    'recibos-mantenimiento',
+    'anulacion-recibos',
+    'descuentos',
+  ],
+  reportes: [
+    'detalle-ingresos',
+    'reportes-ventas',
+    'reportes-ocupacion',
+    'reportes-ganancias',
+    'movimiento-caja',
+    'detalle-gastos',
+    'deudas-mantenimiento',
+    'recibos-anulados',
+    'fechas-vencimiento',
+    'reportes-movimiento-caja',
+    'reportes-detalle-gastos',
+    'reportes-deudas-mantenimiento',
+    'reportes-recibos-anulados',
+    'reportes-fechas-vencimiento',
+  ],
+  mantenimiento: [
+    'padron-tiendas',
+    'tiendas',
+    'pisos',
+    'clientes',
+    'plan-cuentas',
+    'accesos',
+    'constantes',
+    'lectura-luz',
+    'tipo-cambio',
+    'series',
+    'backup',
+    'restore',
+    'mantenimiento-constantes',
+    'mantenimiento-series',
+  ],
+  impuestos: [
+    'constantes',
+    'periodos',
+    'generar',
+    'sunat',
+    'por-periodo',
+    'reporte',
+    'impuestos-constantes',
+    'impuestos-periodos',
+    'impuestos-generar',
+    'impuestos-sunat',
+    'impuestos-por-periodo',
+    'impuestos-reporte',
+  ],
+  formato: ['formato-recibos', 'formato-reportes'],
+};
+
+const FUNCTIONAL_SUBMODULES = new Set([
+  'cobranzas',
+  'consulta-cobranzas',
+  'deuda-alquiler',
+  'deudas-varias',
+  'deuda-energia-electrica',
+  'deuda-arbitrios',
+  'gastos-mantenimiento',
+  'gastos',
+  'cta-cte',
+  'egreso-caja',
+  'recibos-mantenimiento',
+  'anulacion-recibos',
+  'descuentos',
+  'detalle-ingresos',
+  'reportes-ventas',
+  'reportes-ocupacion',
+  'reportes-ganancias',
+  'movimiento-caja',
+  'detalle-gastos',
+  'deudas-mantenimiento',
+  'recibos-anulados',
+  'fechas-vencimiento',
+  'reportes-movimiento-caja',
+  'reportes-detalle-gastos',
+  'reportes-deudas-mantenimiento',
+  'reportes-recibos-anulados',
+  'reportes-fechas-vencimiento',
+  'impuestos-constantes',
+  'impuestos-periodos',
+  'impuestos-generar',
+  'impuestos-sunat',
+  'impuestos-por-periodo',
+  'impuestos-reporte',
+  'padron-tiendas',
+  'tiendas',
+  'pisos',
+  'clientes',
+  'plan-cuentas',
+  'accesos',
+  'constantes',
+  'lectura-luz',
+  'tipo-cambio',
+  'series',
+  'backup',
+  'restore',
+]);
+
+const getSubmenuSortKey = (menuId, submenuId, index) => {
+  const order = SUBMODULE_PRIORITY_BY_MENU[menuId] || [];
+  const position = order.indexOf(submenuId);
+  const isFunctional = FUNCTIONAL_SUBMODULES.has(submenuId) ? 0 : 1;
+  return [isFunctional, position >= 0 ? position : order.length + index];
+};
+
+const sortSubmenus = (menuId, submenus = []) => {
+  return [...submenus].map((submenu, index) => ({ submenu, index }))
+    .sort((a, b) => {
+      const [aFunctional, aOrder] = getSubmenuSortKey(menuId, a.submenu.id, a.index);
+      const [bFunctional, bOrder] = getSubmenuSortKey(menuId, b.submenu.id, b.index);
+      if (aFunctional !== bFunctional) return aFunctional - bFunctional;
+      if (aOrder !== bOrder) return aOrder - bOrder;
+      return a.index - b.index;
+    })
+    .map((item) => item.submenu);
+};
+
 const mapBackendMenu = (node) => {
   if (!node) {
     return null;
@@ -41,7 +173,7 @@ const mapBackendMenu = (node) => {
     : Array.isArray(node.submenus)
       ? node.submenus
       : [];
-  const submenus = subNodes.map(mapBackendMenu).filter(Boolean);
+  const submenus = sortSubmenus(node.id, subNodes.map(mapBackendMenu).filter(Boolean));
   const isClickable = node.isClickable !== false;
   const resolvedPath = path || (submenus[0]?.path ?? '');
 

@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
+import ModalAyuda from '../../../components/ModalAyuda';
+import { AYUDA } from '../../../data/ayudaContent';
 import { usePlanCuentas } from './hooks/usePlanCuentas';
 import PlanCuentasToolbar from './components/PlanCuentasToolbar';
 import PlanCuentasTable from './components/PlanCuentasTable';
@@ -18,6 +20,7 @@ export const columns = [
 
 function PlanCuentas() {
   const hooks = usePlanCuentas();
+  const [showAyuda, setShowAyuda] = useState(false);
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -28,6 +31,14 @@ function PlanCuentas() {
     <div className="container-fluid">
       <Breadcrumb items={breadcrumbItems} />
 
+      {hooks.toast && (
+        <div className={`alert alert-${hooks.toast.type} alert-dismissible position-fixed top-0 end-0 m-3`}
+          style={{ zIndex: 1090 }} role="alert">
+          {hooks.toast.msg}
+          <button type="button" className="btn-close" onClick={() => hooks.setToast(null)} />
+        </div>
+      )}
+
       <PlanCuentasToolbar
         search={hooks.search}
         handleSearchChange={hooks.handleSearchChange}
@@ -35,6 +46,7 @@ function PlanCuentas() {
         handleRefresh={hooks.handleRefresh}
         handleImprimir={hooks.handleImprimir}
         handleSalir={hooks.handleSalir}
+        onAyuda={() => setShowAyuda(true)}
       />
 
       <PlanCuentasTable
@@ -86,6 +98,8 @@ function PlanCuentas() {
           )}
         </tbody>
       </ModalImpresionGenerico>
+
+      <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['plan-cuentas']} />
     </div>
   );
 }

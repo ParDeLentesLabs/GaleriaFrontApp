@@ -38,13 +38,17 @@ function GraficoPagos({ cargos, aCuenta, inquilino, tienda, moneda, nMeses, pago
   });
 
   // FoxPro: "go botto ... skip -1" — asigna el pagado de más reciente a más antiguo
-  let remaining = Number(aCuenta) || 0;
-  const withPay = [...sorted].reverse().map(c => {
-    const monto = Number(c.monto) || 0;
-    const paid  = Math.max(0, Math.min(remaining, monto));
-    remaining   = Math.max(0, remaining - monto);
-    return { ...c, monto, paid, pct: monto > 0 ? Math.round((paid / monto) * 100) : 0 };
-  }).reverse(); // volver a orden cronológico
+  const withPay = (() => {
+    const { rows } = [...sorted].reverse().reduce((acc, c) => {
+      const monto = Number(c.monto) || 0;
+      const paid  = Math.max(0, Math.min(acc.remaining, monto));
+      return {
+        remaining: Math.max(0, acc.remaining - monto),
+        rows: [...acc.rows, { ...c, monto, paid, pct: monto > 0 ? Math.round((paid / monto) * 100) : 0 }],
+      };
+    }, { remaining: Number(aCuenta) || 0, rows: [] });
+    return rows.reverse();
+  })(); // volver a orden cronológico
 
   if (!withPay.length)
     return <div className="text-muted small text-center py-3">No hay cargos para mostrar en el gráfico.</div>;
@@ -101,7 +105,7 @@ function GraficoPagos({ cargos, aCuenta, inquilino, tienda, moneda, nMeses, pago
             <td style={{ border: '1px solid #999', padding: '3px 6px' }}>{inquilino || '—'}</td>
             <td style={{ border: '1px solid #999', padding: '3px 6px', textAlign: 'center' }}>{tienda || '—'}</td>
             <td style={{ border: '1px solid #999', padding: '3px 6px', textAlign: 'center' }}>{monedaDisplay}</td>
-            <td style={{ border: '1px solid #999', padding: '3px 6px', textAlign: 'center' }}>{withPay.length}</td>
+            <td style={{ border: '1px solid #999', padding: '3px 6px', textAlign: 'center' }}>{nMeses || withPay.length}</td>
             <td style={{ border: '1px solid #999', padding: '3px 6px', textAlign: 'right' }}>{FMT_MONTO(pagoMensual)}</td>
             <td style={{ border: '1px solid #999', padding: '3px 6px', textAlign: 'right', fontWeight: 'bold' }}>{FMT_MONTO(totalContrato)}</td>
           </tr>
@@ -126,7 +130,6 @@ function GraficoPagos({ cargos, aCuenta, inquilino, tienda, moneda, nMeses, pago
           const barPct      = maxMonto > 0 ? (c.monto / maxMonto) * 100 : 0;
           const isPaid      = c.pct >= 99;
           const isPartial   = c.pct > 0 && !isPaid;
-          const showTotalPagos = i === (lastPaidDisplayIdx === -1 ? 0 : lastPaidDisplayIdx);
 
           const barBg = isPaid
             ? 'repeating-linear-gradient(135deg,#1d4ed8 0px,#1d4ed8 4px,#93c5fd 4px,#93c5fd 12px)'
@@ -217,24 +220,32 @@ function GraficoPagos({ cargos, aCuenta, inquilino, tienda, moneda, nMeses, pago
 // ─────────────────────────────────────────────────────────────────────────────
 
 function ModalCobranzasDetalle({ detalleModal, setDetalleModal, tienda, inquilino, reg, rows, movimientos = [], cargandoMovimientos = false, nMeses, pagoMensual, fInicio, fFinal }) {
-  if (!detalleModal) return null;
-
   const isMantenimiento = detalleModal === 'mantenimiento';
   const isGrafico       = detalleModal === 'grafico';
-  const monedaLabel = isMantenimiento ? 'S/' : (rows[0].moneda === 'DOLARES' ? 'US$' : 'S/');
+  const monedaLabel = isMantenimiento ? 'S/' : (rows?.[0]?.moneda === 'DOLARES' ? 'US$' : 'S/');
 
   // Totales (FoxPro: XTE y XTS)
+  const orderedMovimientos = useMemo(() => {
+    return [...movimientos].sort((a, b) => {
+      const fa = new Date(a.fecha || a.fInicio || 0).getTime();
+      const fb = new Date(b.fecha || b.fInicio || 0).getTime();
+      return fb - fa;
+    });
+  }, [movimientos]);
+
   const { totalCargos, totalCobros, cargos } = useMemo(() => {
     let te = 0, ts = 0;
     const cargs = [];
-    for (const l of movimientos) {
+    for (const l of orderedMovimientos) {
       if (l.op === 'E') { te += Number(l.monto) || 0; cargs.push(l); }
       else if (l.op === 'S') ts += Number(l.monto) || 0;
     }
     return { totalCargos: te, totalCobros: ts, cargos: cargs };
-  }, [movimientos]);
+  }, [orderedMovimientos]);
 
   const saldoFinal = totalCargos - totalCobros;
+
+  if (!detalleModal) return null;
 
   return (
     <div
@@ -263,51 +274,52 @@ function ModalCobranzasDetalle({ detalleModal, setDetalleModal, tienda, inquilin
               <span><strong>Inquilino:</strong> {inquilino || '—'}</span>
               <span><strong>Reg:</strong> {reg || '—'}</span>
             </div>
-
-            {/* Resumen de saldos */}
-            <div className="row g-2 mb-3">
-              {!isMantenimiento ? (
-                <>
-                  <div className="col-md-3">
-                    <div className="card card-body py-2 text-center bg-light border-0">
-                      <div className="text-muted small">Total Alquileres</div>
-                      <div className="fw-bold">{monedaLabel} {FMT_MONTO(rows[0].total)}</div>
-                    </div>
-                  </div>
-                  <div className="col-md-3">
-                    <div className="card card-body py-2 text-center bg-light border-0">
-                      <div className="text-muted small">A Cuenta</div>
-                      <div className="fw-bold text-success">{monedaLabel} {FMT_MONTO(rows[0].aCta)}</div>
-                    </div>
-                  </div>
-                  <div className="col-md-3">
-                    <div className="card card-body py-2 text-center bg-light border-0">
-                      <div className="text-muted small">Saldo</div>
-                      <div className={`fw-bold ${Number(rows[0].saldo) > 0 ? 'text-danger' : 'text-success'}`}>
-                        {monedaLabel} {FMT_MONTO(rows[0].saldo)}
+              <div className="alert alert-info py-2 mb-3 small">
+                Movimientos ordenados por fecha, más recientes primero. Usa los botones de detalle para ver estado o gráfico.
+              </div>
+              <div className="row g-3 mb-3">
+                {isMantenimiento ? (
+                  <>
+                    <div className="col-md-3">
+                      <div className="card card-body py-2 text-center bg-light border-0">
+                        <div className="text-muted small">Total Alquileres</div>
+                        <div className="fw-bold">{monedaLabel} {FMT_MONTO(rows[0].total)}</div>
                       </div>
                     </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="col-md-4">
-                    <div className="card card-body py-2 text-center bg-light border-0">
-                      <div className="text-muted small">Total Mantenimiento</div>
-                      <div className="fw-bold">S/ {FMT_MONTO(rows[1].total)}</div>
-                    </div>
-                  </div>
-                  <div className="col-md-4">
-                    <div className="card card-body py-2 text-center bg-light border-0">
-                      <div className="text-muted small">Saldo</div>
-                      <div className={`fw-bold ${Number(rows[1].saldo) > 0 ? 'text-danger' : 'text-success'}`}>
-                        S/ {FMT_MONTO(rows[1].saldo)}
+                    <div className="col-md-3">
+                      <div className="card card-body py-2 text-center bg-light border-0">
+                        <div className="text-muted small">A Cuenta</div>
+                        <div className="fw-bold text-success">{monedaLabel} {FMT_MONTO(rows[0].aCta)}</div>
                       </div>
                     </div>
-                  </div>
-                </>
-              )}
-            </div>
+                    <div className="col-md-3">
+                      <div className="card card-body py-2 text-center bg-light border-0">
+                        <div className="text-muted small">Saldo</div>
+                        <div className={`fw-bold ${Number(rows[0].saldo) > 0 ? 'text-danger' : 'text-success'}`}>
+                          {monedaLabel} {FMT_MONTO(rows[0].saldo)}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="col-md-4">
+                      <div className="card card-body py-2 text-center bg-light border-0">
+                        <div className="text-muted small">Total Mantenimiento</div>
+                        <div className="fw-bold">S/ {FMT_MONTO(rows[1].total)}</div>
+                      </div>
+                    </div>
+                    <div className="col-md-4">
+                      <div className="card card-body py-2 text-center bg-light border-0">
+                        <div className="text-muted small">Saldo</div>
+                        <div className={`fw-bold ${Number(rows[1].saldo) > 0 ? 'text-danger' : 'text-success'}`}>
+                          S/ {FMT_MONTO(rows[1].saldo)}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
 
             {/* Tabla estado de cuenta */}
             {cargandoMovimientos ? (
@@ -333,7 +345,7 @@ function ModalCobranzasDetalle({ detalleModal, setDetalleModal, tienda, inquilin
                       </tr>
                     </thead>
                     <tbody>
-                      {movimientos.map((l, idx) => (
+                      {orderedMovimientos.map((l, idx) => (
                         <tr key={idx} className={l.op === 'E' ? '' : 'table-success'}>
                           <td className="text-center fw-bold">
                             <span className={`badge ${l.op === 'E' ? 'bg-danger' : 'bg-success'}`}>
