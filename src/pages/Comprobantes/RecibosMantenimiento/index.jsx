@@ -10,6 +10,7 @@ function RecibosMantenimientoView({ onBack }) {
   const [buscado, setBuscado] = useState(false);
   const [soloConDeuda, setSoloConDeuda]   = useState(false);
   const [ocultarCancelados, setOcultarCancelados] = useState(false);
+  const [busqueda, setBusqueda] = useState('');
 
   const cargar = useCallback(async () => {
     setLoading(true);
@@ -65,8 +66,13 @@ function RecibosMantenimientoView({ onBack }) {
     let f = rows;
     if (soloConDeuda)      f = f.filter(r => r.porCobrar > 0);
     if (ocultarCancelados) f = f.filter(r => r.porCobrar > 0 || r.totalMes > 0);
+    const q = busqueda.trim().toLowerCase();
+    if (q) f = f.filter(r =>
+      r.tienda?.toLowerCase().includes(q) ||
+      r.nombre?.toLowerCase().includes(q)
+    );
     return f;
-  }, [rows, soloConDeuda, ocultarCancelados]);
+  }, [rows, soloConDeuda, ocultarCancelados, busqueda]);
 
   return (
     <div className="card shadow-sm">
@@ -74,13 +80,37 @@ function RecibosMantenimientoView({ onBack }) {
         <div className="p-3 border-bottom">
           <CardHeader title="Cuadro de Vencimiento" description="Recibos de Mantenimiento — lecturas de medidor y saldos" />
           <div className="row g-2 align-items-center">
-            <div className="col-md-9 d-flex justify-content-start gap-2 flex-wrap">
+            <div className="col-md-auto">
               <button className="btn btn-primary btn-sm" onClick={cargar} disabled={loading}>
                 {loading
                   ? <><span className="spinner-border spinner-border-sm me-1" />Cargando...</>
                   : <><i className="bi bi-eye me-1" />Mostrar</>}
               </button>
             </div>
+            {buscado && (
+              <div className="col-md-4">
+                <div className="input-group input-group-sm">
+                  <span className="input-group-text bg-white"><i className="bi bi-search text-secondary" /></span>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Tienda o nombre…"
+                    value={busqueda}
+                    onChange={e => setBusqueda(e.target.value)}
+                  />
+                  {busqueda && (
+                    <button className="btn btn-outline-secondary" type="button" onClick={() => setBusqueda('')}>
+                      <i className="bi bi-x" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+            {buscado && (
+              <div className="col-md-auto ms-auto text-muted small">
+                {filas.length}{busqueda ? ` de ${rows.length}` : ''} tienda(s)
+              </div>
+            )}
           </div>
           {error && <div className="alert alert-danger py-1 mt-2 small">{error}</div>}
         </div>
@@ -114,7 +144,10 @@ function RecibosMantenimientoView({ onBack }) {
               <tbody>
                 {filas.length === 0 ? (
                   <tr>
-                    <td colSpan={12} className="text-center text-muted py-4">No hay registros.</td>
+                    <td colSpan={12} className="text-center text-muted py-4">
+                      <i className="bi bi-inbox me-2" />
+                      {busqueda ? `Sin resultados para "${busqueda}"` : 'No hay registros con los filtros actuales.'}
+                    </td>
                   </tr>
                 ) : filas.map((row, i) => (
                   <tr key={`${row.tienda}-${i}`} className={row.porCobrar > 0 ? '' : 'text-muted'}>
