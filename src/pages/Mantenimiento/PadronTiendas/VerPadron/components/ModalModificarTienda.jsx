@@ -37,6 +37,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
     fechaFinal: '',
     meses: '',
     metraje: '',
+    pagoMensual: '',
     moneda: '',
     celular: '',
     fax: '',
@@ -125,6 +126,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
         fechaFinal: toDateInputValue(tiendaData.fechaFinal || tiendaData.fechaFin),
         meses: tiendaData.meses || '',
         metraje: tiendaData.metraje || '',
+        pagoMensual: tiendaData.pagoMensual != null && tiendaData.pagoMensual > 0 ? String(tiendaData.pagoMensual) : '',
         moneda: tiendaData.moneda || '',
         celular: tiendaData.celular || '',
         fax: tiendaData.fax || '',
@@ -475,6 +477,19 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     onChange={handleChange}
                     min="0"
                     step="0.01"
+                  />
+                </div>
+                <div className="col-12 col-md-6 col-lg-4">
+                  <label className="form-label fw-semibold small">PAGO MENSUAL:</label>
+                  <input
+                    type="number"
+                    className="form-control form-control-sm"
+                    name="pagoMensual"
+                    value={form.pagoMensual || ''}
+                    onChange={handleChange}
+                    min="0"
+                    step="0.01"
+                    placeholder="Monto a cobrar en este contrato"
                   />
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">

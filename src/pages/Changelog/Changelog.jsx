@@ -2,7 +2,154 @@ import { useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
 
 const RELEASES = [
-  // ── Comprobantes Mayores ──────────────────────────────────────────────────
+  // ── Jul 2026 ───────────────────────────────────────────────────────────────
+  {
+    id: 'infra-backup-jul',
+    fecha: '6 Jul 2026',
+    titulo: 'Infraestructura — Scripts de backup Dev → QA automatizados',
+    subtitulo: 'Flujo completo de descarga de GaleriaDev y restore en GaleriaQA con SSH/SCP',
+    tags: ['Infra', 'Base de datos'],
+    color: '#6c757d',
+    icon: 'bi-hdd-fill',
+    items: [
+      { cat: 'Infra', icon: 'bi-server', text: 'db-backup-dev.ps1 — SSH a Dev VPS, detecta contenedor SQL Server, extrae credenciales SA desde env vars, genera .bak con COMPRESSION y lo descarga via SCP a .\\backups\\' },
+      { cat: 'Infra', icon: 'bi-server', text: 'db-restore-qa.ps1 — registro automático de llave SSH en primer uso, sube .bak via SCP a QA VPS, detecta nombres lógicos con FILELISTONLY y restaura GaleriaQA' },
+      { cat: 'Infra', icon: 'bi-server', text: 'dev-tools.ps1 — comandos de shell: down db (backup Dev→local) y up db (restore local→QA); se auto-carga en el terminal de VS Code' },
+      { cat: 'Infra', icon: 'bi-server', text: 'db-backup-dev.bat / db-restore-qa.bat — wrappers de doble clic para usuarios sin PowerShell abierto' },
+      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Validación post-restore QA: tabla Movimiento con FechaCreacion del mismo día confirma que el backup es el más reciente de Dev' },
+    ],
+  },
+  {
+    id: 'deudores-jul',
+    fecha: '2 Jul 2026',
+    titulo: 'Reporte Deudores — Auto-carga, paginación y filtro de búsqueda',
+    subtitulo: 'Los datos cargan al seleccionar grupo sin necesitar el botón Consultar',
+    tags: ['Frontend'],
+    color: '#dc3545',
+    icon: 'bi-exclamation-circle-fill',
+    items: [
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'useEffect sobre "grupo" — al cambiar entre Todos / Alquiler / Mantenimiento los datos se recargan automáticamente sin necesidad de botón "Consultar"' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Paginación client-side PAGE_SIZE=50 con componente Paginacion reutilizable: elipsis, primera/última, "Mostrando X–Y de N"' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Filtro de búsqueda en tiempo real por tienda, nombre de inquilino y piso; badge muestra "N de M con deuda" al filtrar' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Spinner indicador de carga visible en el botón del grupo activo durante la petición' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Botón Actualizar (↻) sin requerir cambio de grupo; botón Exportar CSV sobre el resultado filtrado' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Totales de Deuda S/. y $ calculados sobre deudoresFiltrados (respetan el filtro de búsqueda, no el total bruto)' },
+    ],
+  },
+
+  // ── Jun 2026 ───────────────────────────────────────────────────────────────
+  {
+    id: 'tipo-cambio-jun',
+    fecha: '26 Jun 2026',
+    titulo: 'Módulo Tipo de Cambio — Integración Peru API',
+    subtitulo: 'Consulta diaria del tipo de cambio oficial desde apilista.pe',
+    tags: ['Backend', 'Frontend'],
+    color: '#fd7e14',
+    icon: 'bi-currency-exchange',
+    items: [
+      { cat: 'Backend', icon: 'bi-braces', text: 'TipoCambioController — GET /tipo-cambio/hoy: consulta apilista.pe con API key; devuelve compra, venta y fecha vigente' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'API key e270b71e57201d182cc681aedab369f5 almacenada únicamente en appsettings.Development.json (nunca en el repositorio)' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'TipoCambioPage.jsx — muestra compra/venta con indicadores visuales de actualización; botón de recarga manual' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'tipoCambioService.js — getTipoCambioHoy() con manejo de error y fallback al estado anterior si la API externa falla' },
+    ],
+  },
+  {
+    id: 'padron-tiendas-jun',
+    fecha: '22 Jun 2026',
+    titulo: 'Padrón de Tiendas + Locales — Mejoras en modales y protección de datos',
+    subtitulo: 'Vinculación tienda↔local mejorada y fix de sobreescritura de pago mensual',
+    tags: ['Backend', 'Frontend'],
+    color: '#0dcaf0',
+    icon: 'bi-shop',
+    items: [
+      { cat: 'Backend', icon: 'bi-braces', text: 'PadronRepository.ActualizarPagoMensualPorTienda — protección: solo actualiza filas donde PagoMensual IS NULL o = 0 para no sobreescribir precios por asignación ya establecidos' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalAgregarTienda / ModalModificarTienda — selector "VINCULAR A TIENDA" con auto-relleno de código, piso, metraje y UPE desde el catálogo de locales' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'VerPadronTable — columnas Alquileres/Mantenimiento con fondo rojo PENDIENTE / blanco CANCELADO para fidelidad visual FoxPro' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'GeneracionDeudasModal — genera deuda de alquiler (N meses, Desde/Hasta) directamente desde VerPadron' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalCreateEditTienda — sección "Propietarios / Dueños": tabla inline con alta, edición y eliminación de propietarios por fila en modo edición' },
+    ],
+  },
+  {
+    id: 'lectura-luz-jun',
+    fecha: '18 Jun 2026',
+    titulo: 'Módulo Lectura de Luz — Implementación completa',
+    subtitulo: 'Tabla editable con lectura actual, consumo calculado e importe por factor',
+    tags: ['Backend', 'Frontend', 'Base de datos'],
+    color: '#ffc107',
+    icon: 'bi-lightning-charge-fill',
+    items: [
+      { cat: 'Backend', icon: 'bi-braces', text: 'GastoMantenimientoRepository.ObtenerPadronConLecturasAsync — SELECT con LecturaAnterior, LecturaActual, Consumo, Luz, MarcaLuz desde dbo.Padron' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'GastoMantenimientoRepository.ActualizarLecturasAsync — UPDATE masivo en transacción: shift L.Actual → L.Anterior, calcula Consumo y Luz × Factor' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'LecturaLuzController — GET /lectura-luz/padron y POST /lectura-luz/actualizar; validación de factor > 0 y empresa activa' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'LecturaLuz.jsx — tabla con Tienda, Piso, Nombre, L.Anterior, L.Actual (editable), Consumo (calculado), Importe (Consumo × Factor)' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Factor configurable en input numérico con preview instantáneo de importes al escribir' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Botón Guardar — actualiza dbo.Padron en bloque; confirma con toast y recarga la tabla con los nuevos valores' },
+      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'dbo.Padron: columnas LecturaAnterior, LecturaActual, Consumo, Luz, MarcaLuz usadas como estado persistente de lecturas' },
+    ],
+  },
+  {
+    id: 'asignaciones-jun',
+    fecha: '14 Jun 2026',
+    titulo: 'Clientes / Asignaciones — Auto-relleno al seleccionar inquilino',
+    subtitulo: 'Labels clarificados y auto-fill de campos vacíos al elegir un inquilino del catálogo',
+    tags: ['Frontend'],
+    color: '#6f42c1',
+    icon: 'bi-person-check-fill',
+    items: [
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'handleFormChange — detecta name === "inquilinoId" y rellena DNI, RUC, Rep. Legal, Teléfono, Celular solo si esos campos están vacíos (no sobreescribe datos ya ingresados)' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalAsignacion — labels renombrados: "DNI del inquilino", "RUC del inquilino", "Rep. Legal del inquilino" para distinguirlos de datos de la tienda' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Subtítulo en selector de inquilino: "— al seleccionar se auto-completan los campos vacíos" para orientar al usuario' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Campo "Nombre del Ocupante / Razón Social" separado visualmente de la sección del inquilino para evitar confusión' },
+    ],
+  },
+  {
+    id: 'gastos-mant-jun',
+    fecha: '10 Jun 2026',
+    titulo: 'Gastos de Mantenimiento — Filtro, fix teclado y conceptos duplicados',
+    subtitulo: 'Filtro de búsqueda, navegación estable y corrección de duplicados en el dropdown',
+    tags: ['Backend', 'Frontend'],
+    color: '#6c757d',
+    icon: 'bi-kanban-fill',
+    items: [
+      { cat: 'Backend', icon: 'bi-braces', text: 'ObtenerConceptosAsync — reemplazado SELECT DISTINCT por GROUP BY Concepto + MIN(CConcepto) para eliminar duplicados cuando un mismo concepto tiene múltiples CConcepto' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'GastosMantenimiento/index.jsx — filtro de búsqueda por puesto, nombre e inquilino con counter "X de N tiendas" y botón de limpiar' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'selectedIdx migrado de índice numérico a puesto (string) como identificador estable; fix de navegación con flechas arriba/abajo al filtrar' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'rowsFiltrados como useMemo calculado antes del early return para evitar error "hook condicional"' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Columna "Situación" renombrada a "Obs." para mayor claridad' },
+    ],
+  },
+  {
+    id: 'fix-cobranza-jun',
+    fecha: '6 Jun 2026',
+    titulo: 'Fix crítico — Estado de pagos y Deudores SQL',
+    subtitulo: 'Corrección del bug que marcaba todos los pagos como Anulados y deudores de mantenimiento vacíos',
+    tags: ['Backend', 'Base de datos'],
+    color: '#842029',
+    icon: 'bi-bug-fill',
+    items: [
+      { cat: 'Backend', icon: 'bi-braces', text: 'CobranzaRepository.RegistrarPagoAsync — INSERT dbo.Movimiento: Estado cambiado de 0 → 1 (el campo bool indica 1=activo/pagado, 0=anulado; todos los pagos nuevos entraban como Anulados)' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'ObtenerDeudoresAsync — filtro cc.FFinal < GETDATE() reemplazado por ISNULL(cc.FFinal, cc.FechaVen) < GETDATE() para incluir registros de mantenimiento web (FFinal IS NULL)' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'ObtenerDeudoresAsync — Payments CTE: agregado filtro de Grupo cuando se consulta Alquiler o Mantenimiento específicamente; evita que cobros de un grupo cancelen deudas del otro' },
+      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'dbo.Movimiento.Estado: campo bool — 1 = activo/pagado, 0 = anulado; los registros de FoxPro usaban esta convención; la capa web no la respetaba en INSERT' },
+    ],
+  },
+  {
+    id: 'control-cobranza-jun',
+    fecha: '3 Jun 2026',
+    titulo: 'Consulta Cobranzas — Columna Estado y paginación',
+    subtitulo: 'Badge Pagado/Anulado por fila y paginación client-side de 50 registros por página',
+    tags: ['Backend', 'Frontend'],
+    color: '#1e3a5f',
+    icon: 'bi-table',
+    items: [
+      { cat: 'Backend', icon: 'bi-braces', text: 'HistorialCobranzaItem / Dto / CobranzaService — propiedad bool Estado expuesta en la respuesta del endpoint de historial de cobranzas' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ControlCobranzaTable — columna "Estado" con badge verde "Pagado" (Estado=true) o rojo "Anulado" (Estado=false)' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Paginación client-side PAGE_SIZE=50: useMemo para rowsPagina, reseteo a página 1 al cambiar filtros, componente Paginacion con elipsis' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'colSpan actualizado de 12 → 13 para incluir la columna Estado sin romper la fila de "Sin resultados"' },
+    ],
+  },
+
+  // ── May 2026 (existentes) ──────────────────────────────────────────────────
   {
     id: 'comprobantes-may',
     fecha: '31 May 2026',
@@ -16,16 +163,13 @@ const RELEASES = [
       { cat: 'Backend', icon: 'bi-braces', text: 'Egreso de Caja: correlativo automático si no se envía recibo; reutiliza el recibo existente cuando se guarda el mismo registro' },
       { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Egreso de Caja: formulario FoxPro-like con búsqueda F2, modal de padrón, impresión habilitada solo después de guardar y recibo formateado para impresión' },
       { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Egreso de Caja: modal de búsqueda con keys únicas para evitar warnings de React al listar padrón repetido' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Egreso de Caja: impresión estilo recibo con encabezado, monto en letras, fecha, observación y firmas, similar a la captura compartida' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Gastos: estilo visual alineado con Egreso de Caja, manteniendo la lógica existente y los colores azul/blanco del módulo' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Egreso de Caja: impresión estilo recibo con encabezado, monto en letras, fecha, observación y firmas' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Gastos: estilo visual alineado con Egreso de Caja, manteniendo la lógica existente' },
       { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Gastos: fix del guardado para enviar Mes en formato numérico de dos dígitos y evitar truncamiento en dbo.Movimiento' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Gastos: manejo de 404 esperado al buscar recibo y silenciamiento del mensaje de consola en Axios para no ensuciar el flujo normal' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Validación directa en SQL Server: los registros de gastos quedan en dbo.Movimiento con Op = E; el último guardado se verificó manualmente en la base' },
-      { cat: 'UX', icon: 'bi-palette', text: 'Egreso de Caja + Gastos: refuerzo de jerarquía visual con encabezados, cards limpias, inputs con foco azul y botones más consistentes' },
+      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Validación directa en SQL Server: los registros de gastos quedan en dbo.Movimiento con Op = E' },
+      { cat: 'UX', icon: 'bi-palette', text: 'Egreso de Caja + Gastos: jerarquía visual con encabezados, cards limpias, inputs con foco azul y botones consistentes' },
     ],
   },
-
-  // ── HU-4 ───────────────────────────────────────────────────────────────────
   {
     id: 'hu4',
     fecha: '29 May 2026',
@@ -37,18 +181,13 @@ const RELEASES = [
     items: [
       { cat: 'Base de datos', icon: 'bi-database-fill', text: 'ALTER TABLE dbo.Padron ADD TiendaId INT NULL — FK → dbo.Tienda(TiendaId) ON DELETE SET NULL + índice IX_Padron_TiendaId' },
       { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Script de migración: auto-vincula registros existentes por Codigo = Puesto AND EmpresaId' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'Padron.cs, PadronDto.cs, PadronSaveDto.cs, PadronSaveModel.cs → propiedad int? TiendaId añadida' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'PadronService.cs → TiendaId en MapToDto y MapToModel' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'PadronRepository.cs → TiendaId en SELECT, INSERT, UPDATE, Renovar, Map() y AddUpsertParameters()' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'Padron.cs, PadronDto.cs, PadronSaveDto.cs → propiedad int? TiendaId añadida y mapeada en Service y Repository' },
       { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalAgregarTienda — selector "VINCULAR A TIENDA" que carga locales del API y auto-rellena código, piso, metraje, UPE y N°Orden' },
       { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalModificarTienda — mismo selector con pre-selección de la tienda ya vinculada' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'VerPadron — buildPadronPayload incluye tiendaId en el payload enviado a la API' },
-      { cat: 'UX', icon: 'bi-palette', text: 'Columnas Alquileres/Mantenimiento: fondo rojo #a40404 (PENDIENTE) y blanco (CANCELADO) — fidelidad visual exacta a FoxPro RGB(164,4,4)' },
-      { cat: 'UX', icon: 'bi-palette', text: 'Botón COBRANZA: lógica FoxPro — busca primer registro PENDIENTE activo con mismo puesto+DNI antes de navegar; alerta si no existe' },
+      { cat: 'UX', icon: 'bi-palette', text: 'Columnas Alquileres/Mantenimiento: fondo rojo #a40404 (PENDIENTE) y blanco (CANCELADO) — fidelidad visual exacta a FoxPro' },
+      { cat: 'UX', icon: 'bi-palette', text: 'Botón COBRANZA: lógica FoxPro — busca primer registro PENDIENTE activo con mismo puesto+DNI antes de navegar' },
     ],
   },
-
-  // ── HU-3B ──────────────────────────────────────────────────────────────────
   {
     id: 'hu3b',
     fecha: '28–29 May 2026',
@@ -60,20 +199,11 @@ const RELEASES = [
     items: [
       { cat: 'Base de datos', icon: 'bi-database-fill', text: 'CREATE TABLE dbo.TiendaPropietarios (TiendaPropietarioId, TiendaId FK, Ruc, Dni, RepresentanteLegal, Telefono, Celular, Direccion, Orden, FechaCreacion)' },
       { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Migración de 1 propietario existente desde T-TEST-01 a la nueva tabla normalizada' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'ModuloId 1013 renombrado de "Agregar Tiendas" → "Tiendas"' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'LocalComercialPropietario.cs — entidad de dominio de propietarios' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'LocalComercialPropietarioDto.cs, LocalComercialPropietarioSaveDto.cs — DTOs' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'LocalComercialRepository.cs — CRUD completo de propietarios (Listar, Agregar, Actualizar, Eliminar) con ADO.NET' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'LocalComercialService.cs + ILocalComercialService — métodos GetPropietarios, AddPropietario, UpdatePropietario, DeletePropietario' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'LocalComercialPropietario.cs — entidad, DTOs, Repository CRUD y Service completo' },
       { cat: 'Backend', icon: 'bi-braces', text: 'LocalesComercialesController — 4 endpoints: GET/POST /locales-comerciales/{id}/propietarios, PUT/DELETE /{id}/propietarios/{propId}' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'endpoints.js — 4 endpoints CRUD de propietarios en LOCALES_COMERCIALES_ENDPOINTS' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'localesService.js — getPropietarios, addPropietario, updatePropietario, deletePropietario' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'useTiendas.js — estado y handlers de propietarios integrados en el hook de tiendas' },
       { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalCreateEditTienda — sección "Propietarios / Dueños" en modo edición: tabla inline con formulario de alta, edición y eliminación por fila' },
     ],
   },
-
-  // ── Módulo Cobranzas ───────────────────────────────────────────────────────
   {
     id: 'cobranzas',
     fecha: 'May 2026',
@@ -83,27 +213,14 @@ const RELEASES = [
     color: '#6f42c1',
     icon: 'bi-cash-coin',
     items: [
-      { cat: 'Backend', icon: 'bi-braces', text: 'CobranzaService.cs — RegistrarPagoAsync: valida grupo (ALQUILER/MANTENIMIENTO), monto > 0 y empresa; genera número de recibo' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'CobranzaService.cs — ListarMovimientosAsync, ObtenerPorReciboAsync para reimpresión de recibos' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'CobranzaService.cs — ObtenerDnisTiendaAsync: combina DNI del Padron + DNIs históricos de cobros previos' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'CobranzaService.cs — ObtenerEstadoCuentaAsync: combina cargos CtaCte + cobros (Movimiento) en una sola línea por período' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'CobranzasController — 5 endpoints: POST /cobranzas, GET movimientos, GET recibo/{recibo}, GET dnis-tienda, GET estado-cuenta' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'CobranzaRepository.cs — queries ADO.NET directas contra dbo.CtaCte y dbo.Movimiento' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'DeudaService.cs + DeudasController — POST /deudas/alquiler: genera N líneas de deuda con rango de fechas' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'SituacionActualController — 4 endpoints: GET por empresa, por tienda, por padron, por reg' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'DTOs: CobranzaResultDto, RegistrarCobranzaDto, MovimientoDto, EstadoCuentaLineaDto, DniTiendaDto, GenerarDeudasDto, HistorialCobranzaItemDto, AnulacionResultDto, SobreDto' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'CobranzaPage — puerta de entrada desde VerPadron → navega con state {tiendaData: pendiente}; redirige si no tiene contexto' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'CobranzasPage — vista central con CobranzasSearch, CobranzasPagos, CobranzasRatios + NUEVO / GRABAR-IMPRIMIR' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'useCobranzas.js — gestión completa de estado: búsqueda, pagos, ratios, saldos, consolidado, grabando' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: '8 modales: ModalCobranzasDetalle, Deudas, Sobre, Ratios, Saldos, Consolidado, SeleccionTienda, SeleccionDNI' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'AnulacionRecibos — búsqueda por recibo/tienda/piso/grupo; confirmación con detalle completo del movimiento antes de anular' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ControlCobranza — formulario de búsqueda con filtros (tienda, piso, grupo, fechas) + tabla de historial de cobros' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'CobranzaService.cs — RegistrarPagoAsync, ListarMovimientosAsync, ObtenerPorReciboAsync, ObtenerDnisTiendaAsync, ObtenerEstadoCuentaAsync' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'CobranzasController — 5 endpoints; DeudaService + DeudasController — generación de líneas de deuda por rango de fechas' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'SituacionActualController — 4 endpoints: GET por empresa, tienda, padrón y reg' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'CobranzasPage — vista central con CobranzasSearch, CobranzasPagos, CobranzasRatios + 8 modales' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'AnulacionRecibos — búsqueda y confirmación de anulación; ControlCobranza — historial con filtros' },
       { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'DeudaAlquiler — generación de líneas de deuda con N meses, Desde/Hasta calculados automáticamente' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'cobranzasService.js — getMovimientos, getHistorial, getMovimientoByRecibo, registrarPago, getEstadoCuenta, getDnisTienda, anularRecibo' },
     ],
   },
-
-  // ── Módulo Padrón de Tiendas ───────────────────────────────────────────────
   {
     id: 'padron',
     fecha: 'May 2026',
@@ -114,22 +231,12 @@ const RELEASES = [
     icon: 'bi-shop',
     items: [
       { cat: 'Backend', icon: 'bi-braces', text: 'PadronController — 5 endpoints: GET listar, POST crear, PUT actualizar, DELETE eliminar, POST {id}/renovar' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'PadronRepository.cs — ListarPorEmpresaAsync, CrearAsync, ActualizarAsync, EliminarAsync, RenovarAsync (INSERT nuevo reg copiando datos)' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'PadronService.cs — validación de acceso + mapeo bidireccional Dto↔Model↔Entity' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'MemorandumController — GET /memorandum/next-number + POST /memorandum/preview (calcula siguiente correlativo, devuelve preview completo)' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'PadronTiendas — lista paginada con toolbar, filtros por tienda/piso/situación, tabla con columnas ordenables y paginación' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'VerPadron — detalle de un inquilino: VerPadronFilters, VerPadronTable, VerPadronActions, VerPadronPaginacion' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalAgregarTienda + ModalModificarTienda — formularios completos con todos los campos del padrón' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'GeneracionDeudasModal — genera líneas de deuda de alquiler directamente desde VerPadron (N meses, Desde/Hasta)' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ConfirmRenovationModal — confirmación previa antes de ejecutar renovación de contrato' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalCtaCte — modal de cuenta corriente de la tienda con selector de concepto (Alquiler/Mantenimiento/Ambos)' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalMemo — configuración de memorándum: fecha, correlativo, R3 desde/hasta, agrupar saldos, incluir estado de cuenta, nota libre' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalImpresionPadron — impresión del padrón con filtros de estado' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'usePadron.js + usePadronTiendas.js — hooks con toda la lógica de negocio separada del componente' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'PadronRepository.cs — ListarPorEmpresaAsync, CrearAsync, ActualizarAsync, EliminarAsync, RenovarAsync' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'MemorandumController — GET next-number + POST preview (correlativo y vista previa completa)' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'PadronTiendas — lista paginada; VerPadron — detalle con VerPadronFilters, VerPadronTable, VerPadronActions' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalCtaCte — cuenta corriente con selector Alquiler/Mantenimiento/Ambos; ModalMemo — configuración de memorándum' },
     ],
   },
-
-  // ── Módulo Pisos ───────────────────────────────────────────────────────────
   {
     id: 'pisos',
     fecha: 'May 2026',
@@ -139,49 +246,25 @@ const RELEASES = [
     color: '#20c997',
     icon: 'bi-building',
     items: [
-      { cat: 'Backend', icon: 'bi-braces', text: 'PisosEdificioController — 7 endpoints: GET empresa, GET galería, GET {id}, POST, PUT, DELETE, POST batch (creación masiva por rango)' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'PisoRepository.cs — queries ADO.NET con parámetro empresaId para aislamiento de datos por galería' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'PisoService.cs — CrearBatchAsync: valida que pisoDesde ≤ pisoHasta, crea N pisos en un solo bloque' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'DTOs: PisoDto, PisoCreateRequestDto, PisoUpdateRequestDto, PisoBatchCreateRequestDto' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Pisos.jsx — página con validación de galería seleccionada, alertas de error y mensajes de éxito' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'PisosActionPanel — botones Nuevo, Editar, Eliminar con estado deshabilitado según selección' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'PanelRangoPisos — creación masiva de pisos por rango (número desde → hasta)' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'PisosTable — tabla con selección de fila, columnas: nombre, descripción, orden, activo' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalAddPiso, ModalDeletePiso, ModalViewPiso — modales de alta, confirmación de baja y vista detalle' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'PisosEdificioController — 7 endpoints incluyendo POST batch para creación masiva por rango' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Pisos.jsx — PanelRangoPisos (creación masiva), PisosTable (selección), modales alta/baja/vista' },
       { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'usePisos.js — hook centralizado con estado loading, error, successMessage, pisos, selectedPiso' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'pisosEdificioService.js — getPisos, getPisoById, createPiso, updatePiso, deletePiso, createBatch' },
     ],
   },
-
-  // ── Panel de Accesos (HU-2 Frontend) ──────────────────────────────────────
   {
     id: 'accesos-panel',
     fecha: 'Apr–May 2026',
-    titulo: 'Panel de Accesos y Seguridad — Administración de roles, usuarios y auditoría',
+    titulo: 'Panel de Accesos y Seguridad — Roles, usuarios y auditoría',
     subtitulo: 'Frontend completo del módulo de seguridad (HU-2 backend)',
     tags: ['Backend', 'Frontend'],
     color: '#dc3545',
     icon: 'bi-key-fill',
     items: [
-      { cat: 'Backend', icon: 'bi-braces', text: 'AccesosController — GET roles, GET módulos catálogo, GET/PUT módulos-por-rol (reemplazar asignaciones)' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'AccesosController — GET/POST usuarios, POST/DELETE usuario-rol, PUT estado-usuario' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'AuthController — GET /auth/empresas (lista las galerías del usuario autenticado)' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'AccesosService.cs — lógica de negocio con pattern ApiResponse<T> para respuestas estandarizadas' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'DTOs: RolAccesoDto, ModuloAccesoDto, UsuarioDto, CrearUsuarioAccesoRequestDto, ActualizarModulosRolRequestDto, ActualizarEstadoUsuarioRequestDto' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Accesos.jsx — página principal con 3 pestañas: Roles, Usuarios, Auditoría' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'AccesosMetrics — tarjetas de métricas: total usuarios, activos, superadmins' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'RolesTab — tabla de roles con botón "Módulos" por fila para gestionar permisos de acceso' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'UsuariosTab — tabla de usuarios con columnas: email, rol, estado, superadmin; acciones de activar/desactivar y asignar rol' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'AuditoriaTab — log de eventos de seguridad paginado (login, logout, cambio contraseña, acceso denegado)' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalCreateUsuario — formulario de alta de usuario con email, password, rol inicial y empresa' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalModulosRol — checklist de módulos disponibles para asignar/quitar al rol seleccionado' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalGalerias — lista de galerías disponibles para el usuario (proviene de /auth/empresas)' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'useAccesos.js — hook con carga de roles, usuarios, auditoría y manejo de modales' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'accesosService.js — getRoles, getModulosCatalogo, getModulosByRol, updateModulosPorRol, getUsuarios, crearUsuario, asignarRol, revocarRol, actualizarEstado' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'AccesosController — GET roles, módulos catálogo, módulos-por-rol; GET/POST usuarios, POST/DELETE usuario-rol, PUT estado-usuario' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Accesos.jsx — 3 pestañas: Roles, Usuarios, Auditoría; AccesosMetrics, RolesTab, UsuariosTab, AuditoriaTab' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalCreateUsuario, ModalModulosRol, ModalGalerias — flujo completo de gestión de accesos' },
     ],
   },
-
-  // ── Módulo Inquilinos / Clientes ───────────────────────────────────────────
   {
     id: 'inquilinos',
     fecha: 'May 2026',
@@ -191,21 +274,11 @@ const RELEASES = [
     color: '#fd7e14',
     icon: 'bi-person-badge-fill',
     items: [
-      { cat: 'Backend', icon: 'bi-braces', text: 'InquilinosController — 5 endpoints: GET listar, GET {id}, POST crear, PUT actualizar, DELETE eliminar' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'InquilinoRepository.cs — queries ADO.NET con aislamiento por empresaId; columnas: Nombre, Apellido, Dni, Ruc, Telefono, Email, Activo' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'InquilinoService.cs — validación de unicidad DNI/RUC por empresa antes de crear/actualizar' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'DTOs: InquilinoDto, InquilinoSaveDto' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'InquilinosPage.jsx — lista con InquilinosToolbar (búsqueda + "Nuevo"), InquilinosTable, InquilinosPagination' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalInquilinoForm — formulario de alta/edición con validación de campos requeridos' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalEliminarInquilino — confirmación de baja lógica (Activo = false)' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'useInquilinos.js — hook con estado, paginación, filtros y handlers CRUD' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'inquilinosService.js — getInquilinos, getInquilinoById, createInquilino, updateInquilino, deleteInquilino' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Clientes/index.jsx (Mantenimiento) — módulo alternativo con ClientesTable, ClientesToolbar, paginación, ModalClienteForm, ModalEliminarCliente' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Asignaciones — página de asignación de inquilino a tienda (en desarrollo)' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'InquilinosController — 5 endpoints CRUD; validación de unicidad DNI/RUC por empresa' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'InquilinosPage — lista con búsqueda y paginación; ModalInquilinoForm, ModalEliminarInquilino' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Asignaciones — vinculación de inquilino a tienda del padrón con formulario completo' },
     ],
   },
-
-  // ── Locales Comerciales (pre-HU3B) ────────────────────────────────────────
   {
     id: 'tiendas-base',
     fecha: 'Apr–May 2026',
@@ -215,19 +288,10 @@ const RELEASES = [
     color: '#0d6efd',
     icon: 'bi-shop-window',
     items: [
-      { cat: 'Backend', icon: 'bi-braces', text: 'TiendasController — GET listar, GET {id}, POST crear, PUT actualizar, DELETE eliminar' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'LocalComercial.cs — entidad: TiendaId, Codigo, Nombre, PisoId, Metraje, Upe, NOrden, Activo, EmpresaId' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'LocalComercialRepository.cs — queries ADO.NET; ListarPorEmpresaAsync con JOIN a Piso para devolver nombre del piso' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'LocalComercialSaveDto, LocalComercialDto — DTOs con validación de campos requeridos' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Tiendas.jsx — lista con TiendasTable (columnas: código, nombre, piso, metraje, UPE, N°Orden, activo)' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalCreateEditTienda — formulario con selector de piso (carga pisos del API), validación inline' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalDeleteTienda — confirmación de eliminación con nombre del local' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'useTiendas.js — hook con carga lazy de tiendas y pisos en paralelo' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'localesService.js — getLocales, getLocalById, createLocal, updateLocal, deleteLocal' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'TiendasController — GET listar, GET {id}, POST, PUT, DELETE; LocalComercialRepository con JOIN a Piso' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Tiendas.jsx — TiendasTable, ModalCreateEditTienda (selector de piso), ModalDeleteTienda' },
     ],
   },
-
-  // ── HU-3A ──────────────────────────────────────────────────────────────────
   {
     id: 'hu3a',
     fecha: '24 Apr – 05 May 2026',
@@ -237,18 +301,12 @@ const RELEASES = [
     color: '#fd7e14',
     icon: 'bi-shield-lock-fill',
     items: [
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: '24 Apr — Correlativo de memorándums: secuencia automática por año y empresa (formato AAAA-NNNNN)' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: '04 May — Seed QA: inquilino de prueba, datos de tienda de prueba con contrato base' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: '04 May — Permisos RolModulos QA: asignación mínima de módulos para pruebas funcionales' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: '05 May — Administradores: FachoQueCota y Ollaraya — cuentas de admin creadas con acceso completo' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: '05 May — Fix íconos SuperAdmin en el sidebar (columna IconoCss en dbo.Modulo)' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: '05 May — RolModulos admin completo — acceso a todos los módulos del sistema para rol admin' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: '05 May — Usuarios Google seed — cuentas vinculadas a identidad Google Auth (sin contraseña local)' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: '05 May — SuperAdmin ParDelEntes — cuenta SuperAdmin adicional configurada' },
+      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Correlativo de memorándums: secuencia automática por año y empresa (formato AAAA-NNNNN)' },
+      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Seed QA: inquilino y tienda de prueba, permisos RolModulos QA mínimos' },
+      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Administradores FachoQueCota y Ollaraya — cuentas de admin con acceso completo' },
+      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Fix íconos SuperAdmin en sidebar (columna IconoCss en dbo.Modulo); usuarios Google seed' },
     ],
   },
-
-  // ── HU-2 ───────────────────────────────────────────────────────────────────
   {
     id: 'hu2',
     fecha: '25 Mar 2026',
@@ -258,24 +316,13 @@ const RELEASES = [
     color: '#842029',
     icon: 'bi-shield-fill-check',
     items: [
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Fase A: Constraints FK de integridad referencial en tablas principales (Usuario, Empresa, Rol, Modulo, RolModulo)' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Fase B: Columnas is_superadmin y is_protected en dbo.Usuario + reglas de protección de cuentas críticas' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Fase B: Asignación del primer SuperAdmin — script idempotente (no duplica si ya existe)' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Fase C: Columnas de flags por rol + seed de roles y permisos base del sistema' },
-      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'dbo.AuditoriaSeguridad — tabla de log de eventos (login OK, login fallido, logout, cambio contraseña, acceso denegado)' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'JWT Bearer Authentication — política "AccessToken"; claims: NameIdentifier (usuarioId) + empresa_id (galeriaId)' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'JwtTokenGenerator — genera access token firmado con clave secreta; expiración configurable' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'PasswordHasher — BCrypt con cost factor 12; resistente a ataques de fuerza bruta' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'AuthController — POST /auth/login (por empresa), GET /auth/empresas (galerías del usuario)' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'Clean Architecture respetada: Domain → Application → Infrastructure → API, sin referencias cruzadas prohibidas' },
-      { cat: 'Tests', icon: 'bi-check2-square', text: 'JwtTokenGeneratorTests — verifica claims, expiración y firma del token' },
-      { cat: 'Tests', icon: 'bi-check2-square', text: 'PasswordHasherTests — verifica hash correcto, hash incorrecto y salt único por ejecución' },
-      { cat: 'Tests', icon: 'bi-check2-square', text: 'AccesosServiceTests — login exitoso, usuario inexistente, contraseña incorrecta, empresa no autorizada' },
-      { cat: 'Tests', icon: 'bi-check2-square', text: 'AccesosEndpointIntegrationTests — tests de integración contra WebApplicationFactory con DB real' },
+      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'Fase A: Constraints FK de integridad referencial; Fase B: is_superadmin + is_protected en dbo.Usuario' },
+      { cat: 'Base de datos', icon: 'bi-database-fill', text: 'dbo.AuditoriaSeguridad — log de login OK, login fallido, logout, cambio contraseña, acceso denegado' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'JWT Bearer Authentication; JwtTokenGenerator; PasswordHasher BCrypt cost factor 12' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'AuthController — POST /auth/login, GET /auth/empresas' },
+      { cat: 'Tests', icon: 'bi-check2-square', text: 'JwtTokenGeneratorTests, PasswordHasherTests, AccesosServiceTests, AccesosEndpointIntegrationTests' },
     ],
   },
-
-  // ── Foundation ─────────────────────────────────────────────────────────────
   {
     id: 'foundation',
     fecha: 'Mar 2026',
@@ -285,20 +332,11 @@ const RELEASES = [
     color: '#6c757d',
     icon: 'bi-layers-fill',
     items: [
-      { cat: 'Backend', icon: 'bi-braces', text: 'Clean Architecture con 4 capas: GaleriaApi.Domain, Application, Infrastructure, Api' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'ASP.NET Core .NET 10 — sin ORM; todas las queries usan ADO.NET con SqlCommand parametrizado' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'SQL Server 2022 en VPS (38.250.161.89,1433); base de datos: GaleriaDev' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'Patrón Repository + Service para cada entidad; inyección de dependencias en DependencyInjection.cs' },
-      { cat: 'Backend', icon: 'bi-braces', text: 'IEmpresaRepository — aislamiento multi-tenancy: cada query filtra por empresaId del JWT' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'React 19 + Vite 7 + Bootstrap 5.3 + Bootstrap Icons — SPA con routing client-side' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'React Router v6 — RouteGuards: RequireToken (verifica JWT) + RequireSelectedGaleria (verifica galería activa)' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'AuthContext — estado global de autenticación: token, usuarioId, email, logout' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'AppContext — estado global de galería seleccionada: selectedGaleria, galeriaNombre' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'DashboardLayout — navbar con selector de galería, avatar, dropdown usuario + sidebar de navegación dinámica' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Sidebar — menús generados dinámicamente desde navigationConfig.json con control de acceso por rol' },
-      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'axios.config.js — interceptor que inyecta Authorization: Bearer <token> en todas las peticiones' },
-      { cat: 'Infra', icon: 'bi-server', text: 'Dockerfile backend: build multi-stage con .NET 10 SDK → runtime; expone puerto 8080' },
-      { cat: 'Infra', icon: 'bi-server', text: 'Dockerfile frontend: build Vite → nginx:alpine; nginx.conf con SPA fallback (try_files → index.html)' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'Clean Architecture 4 capas; ADO.NET sin ORM; SQL Server 2022 en VPS' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'Patrón Repository + Service; multi-tenancy por empresaId en JWT' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'React 19 + Vite 7 + Bootstrap 5.3; RouteGuards RequireToken + RequireSelectedGaleria' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'AuthContext + AppContext; DashboardLayout con sidebar dinámico; axios interceptor JWT' },
+      { cat: 'Infra', icon: 'bi-server', text: 'Dockerfile backend multi-stage .NET 10; Dockerfile frontend Vite → nginx:alpine con SPA fallback' },
     ],
   },
 ];
@@ -329,6 +367,8 @@ function Changelog() {
     { label: 'Historial de cambios', path: '/changelog' },
   ];
 
+  const totalCambios = RELEASES.reduce((s, r) => s + r.items.length, 0);
+
   return (
     <div className="container-fluid" style={{ maxWidth: '900px', margin: '0 auto', paddingBottom: '3rem' }}>
       <Breadcrumb items={breadcrumbItems} />
@@ -336,25 +376,24 @@ function Changelog() {
       {/* Header */}
       <div className="mb-4 p-4 rounded-3 text-white" style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #0d6efd 100%)' }}>
         <div className="d-flex align-items-center gap-3">
-          <i className="bi bi-clock-history" style={{ fontSize: '2.5rem', opacity: 0.9 }}></i>
+          <i className="bi bi-clock-history" style={{ fontSize: '2.5rem', opacity: 0.9 }} />
           <div>
             <h2 className="fw-bold mb-1" style={{ fontSize: '1.4rem', letterSpacing: '0.02em' }}>
               Historial de Implementaciones
             </h2>
             <p className="mb-0 opacity-75" style={{ fontSize: '0.88rem' }}>
-              Galería API — Registro de cambios Mar–May 2026
+              Galería API — Registro de cambios Mar–Jul 2026 · {totalCambios} cambios en {RELEASES.length} releases
             </p>
           </div>
           <div className="ms-auto text-end d-none d-md-block">
             <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>Última actualización</div>
-            <div className="fw-bold" style={{ fontSize: '0.95rem' }}>31 May 2026</div>
+            <div className="fw-bold" style={{ fontSize: '0.95rem' }}>6 Jul 2026</div>
           </div>
         </div>
       </div>
 
       {/* Timeline */}
       <div style={{ position: 'relative' }}>
-        {/* Línea vertical */}
         <div style={{
           position: 'absolute', left: '22px', top: '28px', bottom: '28px',
           width: '2px', background: '#dee2e6', zIndex: 0,
@@ -362,7 +401,7 @@ function Changelog() {
 
         {RELEASES.map((release) => (
           <div key={release.id} style={{ position: 'relative', marginBottom: '2rem', paddingLeft: '60px' }}>
-            {/* Círculo en timeline */}
+            {/* Círculo timeline */}
             <div style={{
               position: 'absolute', left: '0', top: '20px',
               width: '46px', height: '46px', borderRadius: '50%',
@@ -375,43 +414,34 @@ function Changelog() {
             </div>
 
             {/* Card */}
-            <div className="card border-0 shadow-sm" style={{ borderLeft: `4px solid ${release.color} !important` }}>
+            <div className="card border-0 shadow-sm">
               <div className="card-header d-flex align-items-start justify-content-between flex-wrap gap-2 py-3"
                 style={{ background: `${release.color}0d`, borderBottom: `1px solid ${release.color}22` }}>
                 <div>
                   <div className="d-flex align-items-center gap-2 flex-wrap mb-1">
-                    <span className="fw-bold" style={{ fontSize: '1rem', color: release.color }}>
-                      {release.titulo}
-                    </span>
+                    <span className="fw-bold" style={{ fontSize: '1rem', color: release.color }}>{release.titulo}</span>
                     {release.tags.map((t) => (
                       <span key={t} className="badge rounded-pill" style={{
                         fontSize: '0.7rem', fontWeight: 600,
                         backgroundColor: TAG_COLORS[t]?.bg, color: TAG_COLORS[t]?.color,
                         border: `1px solid ${TAG_COLORS[t]?.color}44`,
-                      }}>
-                        {t}
-                      </span>
+                      }}>{t}</span>
                     ))}
                   </div>
                   <div className="text-muted" style={{ fontSize: '0.82rem' }}>{release.subtitulo}</div>
                 </div>
                 <span className="badge text-white rounded-pill px-3 py-2"
                   style={{ backgroundColor: release.color, fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
-                  <i className="bi bi-calendar3 me-1" />
-                  {release.fecha}
+                  <i className="bi bi-calendar3 me-1" />{release.fecha}
                 </span>
               </div>
 
               <div className="card-body p-0">
                 {release.items.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="d-flex align-items-start gap-3 px-3 py-2"
-                    style={{
-                      borderBottom: idx < release.items.length - 1 ? '1px solid #f0f0f0' : 'none',
-                      fontSize: '0.83rem',
-                    }}
-                  >
+                  <div key={idx} className="d-flex align-items-start gap-3 px-3 py-2" style={{
+                    borderBottom: idx < release.items.length - 1 ? '1px solid #f0f0f0' : 'none',
+                    fontSize: '0.83rem',
+                  }}>
                     <span className="mt-1 flex-shrink-0" style={{
                       width: '20px', height: '20px', borderRadius: '50%', display: 'flex',
                       alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem',
@@ -425,9 +455,7 @@ function Changelog() {
                         backgroundColor: `${CAT_COLORS[item.cat]}18`,
                         color: CAT_COLORS[item.cat],
                         border: `1px solid ${CAT_COLORS[item.cat]}33`,
-                      }}>
-                        {item.cat}
-                      </span>
+                      }}>{item.cat}</span>
                       <span className="text-secondary">{item.text}</span>
                     </div>
                   </div>
@@ -443,19 +471,16 @@ function Changelog() {
           </div>
         ))}
 
-        {/* Punto de inicio en el timeline */}
         <div style={{
           position: 'absolute', left: '10px', bottom: '0',
           width: '24px', height: '24px', borderRadius: '50%',
           backgroundColor: '#dee2e6', border: '3px solid #fff',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          zIndex: 1,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1,
         }}>
           <i className="bi bi-circle-fill" style={{ fontSize: '6px', color: '#adb5bd' }} />
         </div>
       </div>
 
-      {/* Footer */}
       <div className="text-center mt-4 text-muted" style={{ fontSize: '0.78rem' }}>
         <i className="bi bi-code-slash me-1" />
         Galería API · Backend ASP.NET Core .NET 10 · Frontend React 19 + Vite 7

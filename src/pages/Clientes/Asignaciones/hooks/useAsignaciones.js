@@ -151,7 +151,24 @@ export function useAsignaciones() {
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
-    setForm(p => ({ ...p, [name]: value }));
+    if (name === 'inquilinoId') {
+      const inq = inquilinos.find(i => String(i.id) === String(value));
+      setForm(p => ({
+        ...p,
+        inquilinoId: value,
+        // Auto-rellena solo campos vacíos con datos del inquilino seleccionado
+        ...(inq ? {
+          nombre:             p.nombre             || inq.nombre             || '',
+          ruc:                p.ruc                || inq.ruc                || '',
+          dni:                p.dni                || inq.dni                || '',
+          representanteLegal: p.representanteLegal || inq.representanteLegal || '',
+          telefono:           p.telefono           || inq.telefono           || '',
+          celular:            p.celular            || inq.celular            || '',
+        } : {}),
+      }));
+    } else {
+      setForm(p => ({ ...p, [name]: value }));
+    }
   };
 
   const handleSave = async () => {

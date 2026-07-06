@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import gastosMantenimientoService from '../../../api/services/gastosMantenimientoService';
 import Spinner from '../../../components/Spinner';
 
@@ -13,7 +13,19 @@ export default function GastosMantenimientoView() {
   const mesActual  = today.getMonth() + 1;
   const annoActual = today.getFullYear();
 
+  const [filtro,          setFiltro]          = useState('');
   const [rows,            setRows]            = useState([]);
+
+  const rowsFiltrados = useMemo(() => {
+    const q = filtro.trim().toLowerCase();
+    return q
+      ? rows.filter(r =>
+          r.puesto?.toLowerCase().includes(q) ||
+          r.nombre?.toLowerCase().includes(q) ||
+          r.pisoNombre?.toLowerCase().includes(q)
+        )
+      : rows;
+  }, [rows, filtro]);
   const [conceptos,       setConceptos]       = useState([]);
   const [cconcepto,       setCConcepto]       = useState('');
   const [concepto,        setConcepto]        = useState('');
@@ -30,7 +42,7 @@ export default function GastosMantenimientoView() {
   const [loadingGen,      setLoadingGen]      = useState(false);
   const [loadingBuscar,   setLoadingBuscar]   = useState(false);
   const [toast,           setToast]           = useState(null);
-  const [selectedIdx,     setSelectedIdx]     = useState(null);
+  const [selectedIdx,     setSelectedIdx]     = useState(null); // stores puesto string
   const tableRef = useRef(null);
 
   /* Carga inicial */
@@ -76,17 +88,27 @@ export default function GastosMantenimientoView() {
     setLecturaHasta(day28ISO(m, anno));
   };
 
-  const toggleMarca = useCallback((idx) => {
-    setRows(prev => prev.map((r, i) => i === idx ? { ...r, marcado: !r.marcado } : r));
+  const toggleMarca = useCallback((puesto) => {
+    setRows(prev => prev.map(r => r.puesto === puesto ? { ...r, marcado: !r.marcado } : r));
   }, []);
 
   const handleTableKeyDown = (e) => {
+    if (!rowsFiltrados.length) return;
+    const curIdx = selectedIdx !== null ? rowsFiltrados.findIndex(r => r.puesto === selectedIdx) : -1;
     if (e.code === 'Space' && selectedIdx !== null) {
       e.preventDefault();
       toggleMarca(selectedIdx);
     }
-    if (e.code === 'ArrowDown') { e.preventDefault(); setSelectedIdx(p => Math.min((p ?? 0) + 1, rows.length - 1)); }
-    if (e.code === 'ArrowUp')   { e.preventDefault(); setSelectedIdx(p => Math.max((p ?? 0) - 1, 0)); }
+    if (e.code === 'ArrowDown') {
+      e.preventDefault();
+      const next = rowsFiltrados[Math.min(curIdx + 1, rowsFiltrados.length - 1)];
+      if (next) setSelectedIdx(next.puesto);
+    }
+    if (e.code === 'ArrowUp') {
+      e.preventDefault();
+      const prev = rowsFiltrados[Math.max(curIdx - 1, 0)];
+      if (prev) setSelectedIdx(prev.puesto);
+    }
   };
 
   const handleCalcular = () => {
@@ -327,6 +349,29 @@ export default function GastosMantenimientoView() {
         </div>
       )}
 
+      {/* Filtro */}
+      <div className="mb-2 d-flex align-items-center gap-2">
+        <div className="input-group input-group-sm" style={{ maxWidth: 320 }}>
+          <span className="input-group-text bg-white"><i className="bi bi-search text-secondary" /></span>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Filtrar por tienda, nombre o piso…"
+            value={filtro}
+            onChange={e => setFiltro(e.target.value)}
+            style={{ fontSize: '0.82rem' }}
+          />
+          {filtro && (
+            <button className="btn btn-outline-secondary" type="button" onClick={() => setFiltro('')}>
+              <i className="bi bi-x" />
+            </button>
+          )}
+        </div>
+        {filtro && (
+          <span className="text-muted small">{rowsFiltrados.length} de {rows.length} tiendas</span>
+        )}
+      </div>
+
       {/* Tabla */}
       <div className="table-responsive bg-white rounded shadow-sm border"
            style={{ maxHeight: '55vh', overflowY: 'auto' }}
@@ -341,19 +386,21 @@ export default function GastosMantenimientoView() {
               <th style={{ width: 80 }}>Metraje</th>
               <th style={{ width: 90 }}>Monto S/.</th>
               <th style={{ width: 60 }}>Marca</th>
-              <th style={{ width: 90 }}>Situación</th>
+              <th style={{ width: 90 }}>Obs.</th>
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 ? (
-              <tr><td colSpan={7} className="text-center text-secondary py-3">No hay registros disponibles.</td></tr>
-            ) : rows.map((row, idx) => (
-              <tr key={idx}
-                  onClick={() => setSelectedIdx(idx)}
-                  onDoubleClick={() => toggleMarca(idx)}
+            {rowsFiltrados.length === 0 ? (
+              <tr><td colSpan={7} className="text-center text-secondary py-3">
+                {rows.length === 0 ? 'No hay registros disponibles.' : 'Sin resultados para el filtro.'}
+              </td></tr>
+            ) : rowsFiltrados.map((row) => (
+              <tr key={row.puesto}
+                  onClick={() => setSelectedIdx(row.puesto)}
+                  onDoubleClick={() => toggleMarca(row.puesto)}
                   style={{
                     cursor: 'pointer',
-                    background: idx === selectedIdx ? '#cfe2ff' : (row.marcado ? '#fff' : '#f8f9fa'),
+                    background: row.puesto === selectedIdx ? '#cfe2ff' : (row.marcado ? '#fff' : '#f8f9fa'),
                   }}>
                 <td className="text-center fw-medium">{row.puesto}</td>
                 <td>{row.pisoNombre}</td>
@@ -368,7 +415,7 @@ export default function GastosMantenimientoView() {
                     placeholder="0.00"
                     onChange={e => {
                       const val = parseFloat(e.target.value) || 0;
-                      setRows(prev => prev.map((r, i) => i === idx ? { ...r, monto: val } : r));
+                      setRows(prev => prev.map(r => r.puesto === row.puesto ? { ...r, monto: val } : r));
                     }}
                     onClick={e => e.stopPropagation()}
                   />
@@ -376,7 +423,7 @@ export default function GastosMantenimientoView() {
                 <td className="text-center fw-bold text-danger" style={{ fontSize: '1rem' }}>
                   {row.marcado ? 'X' : ''}
                 </td>
-                <td className="text-center">{row.situacion}</td>
+                <td className="text-muted small">{row.libre || ''}</td>
               </tr>
             ))}
           </tbody>

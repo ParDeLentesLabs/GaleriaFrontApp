@@ -46,7 +46,7 @@ export default function ModalAsignacion({
                 />
               </div>
               <div className="col-md-5">
-                <label className="form-label small mb-1">Nombre / Razón Social *</label>
+                <label className="form-label small mb-1">Nombre del Ocupante / Razón Social *</label>
                 <input
                   name="nombre" className="form-control form-control-sm text-uppercase"
                   value={form.nombre} onChange={onChange} maxLength={100}
@@ -75,7 +75,12 @@ export default function ModalAsignacion({
             </p>
             <div className="row g-2 mb-3">
               <div className="col-md-12">
-                <label className="form-label small mb-1">Inquilino</label>
+                <label className="form-label small mb-1">
+                  Inquilino
+                  <span className="text-muted ms-1" style={{ fontSize: '0.72rem', fontWeight: 'normal' }}>
+                    — al seleccionar se auto-completan los campos vacíos
+                  </span>
+                </label>
                 <select name="inquilinoId" className="form-select form-select-sm" value={form.inquilinoId} onChange={onChange}>
                   <option value="">— Sin asignar —</option>
                   {inquilinos.map(i => (
@@ -86,15 +91,15 @@ export default function ModalAsignacion({
                 </select>
               </div>
               <div className="col-md-4">
-                <label className="form-label small mb-1">DNI</label>
+                <label className="form-label small mb-1">DNI del inquilino</label>
                 <input name="dni" className="form-control form-control-sm" value={form.dni} onChange={onChange} maxLength={15} />
               </div>
               <div className="col-md-4">
-                <label className="form-label small mb-1">RUC</label>
+                <label className="form-label small mb-1">RUC del inquilino</label>
                 <input name="ruc" className="form-control form-control-sm" value={form.ruc} onChange={onChange} maxLength={11} />
               </div>
               <div className="col-md-4">
-                <label className="form-label small mb-1">Rep. Legal</label>
+                <label className="form-label small mb-1">Rep. Legal del inquilino</label>
                 <input name="representanteLegal" className="form-control form-control-sm text-uppercase" value={form.representanteLegal} onChange={onChange} maxLength={50} />
               </div>
               <div className="col-md-3">

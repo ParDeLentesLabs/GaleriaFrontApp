@@ -9,6 +9,19 @@ function diasParaVencer(fechaFin) {
   return Math.ceil((fin - hoy()) / (1000 * 60 * 60 * 24));
 }
 
+function fmtFecha(fecha) {
+  if (!fecha) return '';
+  const d = new Date(fecha);
+  if (isNaN(d)) return '';
+  return d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function fmtPago(monto, moneda) {
+  if (!monto || Number(monto) === 0) return '';
+  const simbolo = (moneda || '').toUpperCase() === 'DOLARES' ? '$' : 'S/';
+  return `${simbolo} ${Number(monto).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 const truncStyle = { maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
 const nowrap = { whiteSpace: 'nowrap' };
 
@@ -38,25 +51,27 @@ const VerPadronTable = ({
             <th style={nowrap}>Alquileres</th>
             <th style={nowrap}>Mantenimiento</th>
             <th style={nowrap}>U.P.E</th>
+            <th style={nowrap}>Pago Mens.</th>
+            <th style={nowrap}>F. Cobro</th>
             <th className="text-center" style={nowrap}>Acción</th>
           </tr>
         </thead>
         <tbody>
           {isLoading ? (
             <tr>
-              <td colSpan="13" className="text-center py-3 text-muted">
+              <td colSpan="15" className="text-center py-3 text-muted">
                 <span className="spinner-border spinner-border-sm me-2" />Cargando registros...
               </td>
             </tr>
           ) : loadError ? (
             <tr>
-              <td colSpan="13" className="text-center py-3 text-danger">
+              <td colSpan="15" className="text-center py-3 text-danger">
                 <i className="bi bi-exclamation-triangle me-1" />{loadError}
               </td>
             </tr>
           ) : filteredRows.length === 0 ? (
             <tr>
-              <td colSpan="13" className="text-center py-3 text-muted">
+              <td colSpan="15" className="text-center py-3 text-muted">
                 No hay registros para mostrar.
               </td>
             </tr>
@@ -107,6 +122,12 @@ const VerPadronTable = ({
                     {item.mantenimiento}
                   </td>
                   <td style={nowrap}>{item.upe}</td>
+                  <td style={{ ...nowrap, fontWeight: item.pagoMensual ? 600 : 'normal', color: item.pagoMensual ? '#0a3d62' : '#aaa' }}>
+                    {fmtPago(item.pagoMensual, item.moneda)}
+                  </td>
+                  <td style={nowrap} title={item.fechaInicio ? `Desde: ${fmtFecha(item.fechaInicio)}` : ''}>
+                    {fmtFecha(item.fechaInicio)}
+                  </td>
                   <td className="text-center" style={nowrap}>
                     <button
                       className="btn btn-sm btn-outline-primary me-1"

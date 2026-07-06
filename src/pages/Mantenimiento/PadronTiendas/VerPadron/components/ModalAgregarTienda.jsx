@@ -26,6 +26,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     fechaFinal: '2027-04-24',
     meses: '12',
     metraje: '18.50',
+    pagoMensual: '',
     pisoId: '',
     pisoTexto: '',
     moneda: 'SOLES',
@@ -55,6 +56,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     fechaFinal: '',
     meses: '',
     metraje: '',
+    pagoMensual: '',
     pisoId: '',
     pisoTexto: '',
     moneda: '',
@@ -306,6 +308,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
       pisoId: selected.pisoId ? String(selected.pisoId) : prev.pisoId,
       pisoTexto: selected.pisoTexto || prev.pisoTexto,
       metraje: selected.metraje != null ? String(selected.metraje) : prev.metraje,
+      pagoMensual: selected.pagoMensual != null && Number(selected.pagoMensual) > 0 ? String(selected.pagoMensual) : prev.pagoMensual,
       upe: selected.upe || prev.upe,
       nOrden: selected.orden != null ? String(selected.orden) : prev.nOrden,
       fechaInicio: toDateInputValue(selected.fechaInicio) || prev.fechaInicio,
@@ -616,6 +619,19 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                     onChange={handleChange}
                     min="0"
                     step="0.01"
+                  />
+                </div>
+                <div className="col-md-4">
+                  <label className="form-label fw-semibold small">PAGO MENSUAL:</label>
+                  <input
+                    type="number"
+                    className="form-control form-control-sm"
+                    name="pagoMensual"
+                    value={form.pagoMensual || ''}
+                    onChange={handleChange}
+                    min="0"
+                    step="0.01"
+                    placeholder="Monto a cobrar en este contrato"
                   />
                 </div>
                 <div className="col-md-4">
