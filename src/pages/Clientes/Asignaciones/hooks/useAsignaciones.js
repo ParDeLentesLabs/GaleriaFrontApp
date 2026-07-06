@@ -1,0 +1,258 @@
+import { useState, useEffect, useCallback, useRef } from 'react';
+import padronService from '../../../../api/services/padronService';
+import inquilinosService from '../../../../api/services/inquilinosService';
+
+const PAGE_SIZE = 20;
+
+const EMPTY_FORM = {
+  puesto:        '',
+  nombre:        '',
+  situacion:     'ACTUAL',
+  inquilinoId:   '',
+  pisoTexto:     '',
+  metraje:       '',
+  pagoMensual:   '',
+  moneda:        'Soles',
+  fechaInicio:   '',
+  fechaFin:      '',
+  numeroMeses:   '',
+  ruc:           '',
+  dni:           '',
+  telefono:      '',
+  celular:       '',
+  representanteLegal: '',
+  observaciones: '',
+};
+
+export function useAsignaciones() {
+  // --- datos ---
+  const [items,      setItems]      = useState([]);
+  const [pisos,      setPisos]      = useState([]);
+  const [inquilinos, setInquilinos] = useState([]);
+  const [total,      setTotal]      = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+
+  // --- filtros ---
+  const [busqueda,   setBusqueda]   = useState('');
+  const [filtroPiso, setFiltroPiso] = useState('');
+  const [filtroSit,  setFiltroSit]  = useState('ACTUAL');
+  const [page,       setPage]       = useState(1);
+
+  // --- estado UI ---
+  const [loading,  setLoading]  = useState(false);
+  const [saving,   setSaving]   = useState(false);
+  const [toast,    setToast]    = useState(null);
+  const [showModal,setShowModal]= useState(false);
+  const [editRow,  setEditRow]  = useState(null);   // null = nuevo
+  const [form,     setForm]     = useState(EMPTY_FORM);
+  const [formErr,  setFormErr]  = useState('');
+  const [showDel,  setShowDel]  = useState(false);
+  const [delTarget,setDelTarget]= useState(null);
+
+  const searchTimer = useRef(null);
+
+  // ── helpers ─────────────────────────────────────────────────────────────────
+  const showToast = (type, msg) => {
+    setToast({ type, msg });
+    setTimeout(() => setToast(null), 4000);
+  };
+
+  const fmtDate = (iso) => iso ? iso.split('T')[0] : '';
+
+  // ── carga datos ──────────────────────────────────────────────────────────────
+  const cargar = useCallback(async (overrides = {}) => {
+    setLoading(true);
+    try {
+      const params = {
+        busqueda:          busqueda || undefined,
+        piso:              filtroPiso || undefined,
+        incluirInactivas:  true,
+        soloMostrarActuales: filtroSit === 'ACTUAL',
+        page,
+        pageSize:          PAGE_SIZE,
+        orderMode:         'TIENDA',
+        ...overrides,
+      };
+      // Si hay filtro de situacion que no sea ACTUAL, no usar soloMostrarActuales
+      // y filtrar client-side (el backend solo tiene flag bool para ACTUAL)
+      const data = await padronService.getPaged(params);
+      let filas = data.items ?? [];
+
+      // Filtro de situacion client-side para VENCIDO / LIBRE / (todos)
+      if (filtroSit && filtroSit !== 'ACTUAL') {
+        filas = filas.filter(r => (r.situacion ?? '').toUpperCase() === filtroSit);
+      } else if (!filtroSit) {
+        // todos: no filtrar
+      }
+
+      setItems(filas);
+      setTotal(data.totalCount ?? filas.length);
+      setTotalPages(data.totalPages ?? 1);
+      if (data.pisos?.length) setPisos(data.pisos);
+    } catch (e) {
+      showToast('danger', e?.response?.data?.message ?? e?.message ?? 'Error al cargar las asignaciones.');
+    } finally {
+      setLoading(false);
+    }
+  }, [busqueda, filtroPiso, filtroSit, page]);
+
+  useEffect(() => { cargar(); }, [cargar]);
+
+  // Carga inquilinos una sola vez
+  useEffect(() => {
+    inquilinosService.getInquilinos()
+      .then(list => setInquilinos((list || []).filter(i => i.activo !== 'N')))
+      .catch(() => {});
+  }, []);
+
+  // Debounce búsqueda
+  const handleBusquedaChange = (e) => {
+    const val = e.target.value;
+    setBusqueda(val);
+    clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => setPage(1), 400);
+  };
+
+  const handleFiltroPiso = (v) => { setFiltroPiso(v); setPage(1); };
+  const handleFiltroSit  = (v) => { setFiltroSit(v);  setPage(1); };
+
+  // ── modal ────────────────────────────────────────────────────────────────────
+  const openNuevo = () => {
+    setEditRow(null);
+    setForm(EMPTY_FORM);
+    setFormErr('');
+    setShowModal(true);
+  };
+
+  const openEdit = (row) => {
+    setEditRow(row);
+    setForm({
+      puesto:        row.puesto        ?? '',
+      nombre:        row.nombre        ?? '',
+      situacion:     row.situacion     ?? 'ACTUAL',
+      inquilinoId:   row.inquilinoId   ?? '',
+      pisoTexto:     row.pisoTexto     ?? '',
+      metraje:       row.metraje       ?? '',
+      pagoMensual:   row.pagoMensual   ?? '',
+      moneda:        row.moneda        ?? 'Soles',
+      fechaInicio:   fmtDate(row.fechaInicio),
+      fechaFin:      fmtDate(row.fechaFin),
+      numeroMeses:   row.numeroMeses   ?? '',
+      ruc:           row.ruc           ?? '',
+      dni:           row.dni           ?? '',
+      telefono:      row.telefono      ?? '',
+      celular:       row.celular       ?? '',
+      representanteLegal: row.representanteLegal ?? '',
+      observaciones: row.observaciones ?? '',
+    });
+    setFormErr('');
+    setShowModal(true);
+  };
+
+  const handleFormChange = (e) => {
+    const { name, value } = e.target;
+    if (name === 'inquilinoId') {
+      const inq = inquilinos.find(i => String(i.id) === String(value));
+      setForm(p => ({
+        ...p,
+        inquilinoId: value,
+        // Auto-rellena solo campos vacíos con datos del inquilino seleccionado
+        ...(inq ? {
+          nombre:             p.nombre             || inq.nombre             || '',
+          ruc:                p.ruc                || inq.ruc                || '',
+          dni:                p.dni                || inq.dni                || '',
+          representanteLegal: p.representanteLegal || inq.representanteLegal || '',
+          telefono:           p.telefono           || inq.telefono           || '',
+          celular:            p.celular            || inq.celular            || '',
+        } : {}),
+      }));
+    } else {
+      setForm(p => ({ ...p, [name]: value }));
+    }
+  };
+
+  const handleSave = async () => {
+    if (!form.puesto.trim()) { setFormErr('El código de tienda es obligatorio.'); return; }
+    if (!form.nombre.trim()) { setFormErr('El nombre es obligatorio.'); return; }
+
+    setSaving(true);
+    setFormErr('');
+    try {
+      const payload = {
+        puesto:        form.puesto.trim().toUpperCase(),
+        nombre:        form.nombre.trim().toUpperCase(),
+        situacion:     form.situacion || null,
+        inquilinoId:   form.inquilinoId ? Number(form.inquilinoId) : null,
+        pisoTexto:     form.pisoTexto   || null,
+        metraje:       form.metraje     ? parseFloat(form.metraje) : null,
+        pagoMensual:   form.pagoMensual ? parseFloat(form.pagoMensual) : null,
+        moneda:        form.moneda      || null,
+        fechaInicio:   form.fechaInicio || null,
+        fechaFin:      form.fechaFin    || null,
+        numeroMeses:   form.numeroMeses ? parseFloat(form.numeroMeses) : null,
+        ruc:           form.ruc         || null,
+        dni:           form.dni         || null,
+        telefono:      form.telefono    || null,
+        celular:       form.celular     || null,
+        representanteLegal: form.representanteLegal || null,
+        observaciones: form.observaciones || null,
+      };
+
+      if (editRow) {
+        await padronService.update(editRow.id, payload);
+        showToast('success', 'Asignación actualizada correctamente.');
+      } else {
+        await padronService.create(payload);
+        showToast('success', 'Asignación creada correctamente.');
+      }
+      setShowModal(false);
+      cargar();
+    } catch (err) {
+      setFormErr(err?.response?.data?.message ?? err?.message ?? 'Error al guardar.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ── eliminar ─────────────────────────────────────────────────────────────────
+  const openDel = (row) => { setDelTarget(row); setShowDel(true); };
+
+  const handleDelConfirm = async () => {
+    if (!delTarget) return;
+    try {
+      await padronService.delete(delTarget.id);
+      showToast('success', 'Asignación eliminada.');
+      setShowDel(false);
+      setDelTarget(null);
+      cargar();
+    } catch (e) {
+      showToast('danger', e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar la asignación.');
+      setShowDel(false);
+    }
+  };
+
+  // ── KPIs (sobre los items cargados en la página actual, aproximados) ─────────
+  const kpi = {
+    total:    total,
+    actuales: items.filter(r => (r.situacion ?? '').toUpperCase() === 'ACTUAL').length,
+    libres:   items.filter(r => (r.nombre ?? '').toUpperCase() === 'LIBRE').length,
+    vencidos: items.filter(r => (r.situacion ?? '').toUpperCase() === 'VENCIDO').length,
+  };
+
+  return {
+    // datos
+    items, pisos, inquilinos, total, totalPages,
+    // filtros
+    busqueda, filtroPiso, filtroSit, page, setPage,
+    handleBusquedaChange, handleFiltroPiso, handleFiltroSit,
+    // estado UI
+    loading, saving, toast, setToast,
+    showModal, setShowModal, editRow, form, formErr,
+    showDel,  setShowDel,  delTarget,
+    // handlers
+    openNuevo, openEdit, handleFormChange, handleSave,
+    openDel, handleDelConfirm,
+    // kpis
+    kpi,
+  };
+}

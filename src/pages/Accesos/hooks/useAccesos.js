@@ -147,11 +147,24 @@ export const useAccesos = () => {
     try {
       clearAlerts();
       setLoading(true);
-      const [rolesData, usuariosData, auditoriaData] = await Promise.all([
+      const [rolesResult, usuariosResult, auditoriaResult, empresasResult] = await Promise.allSettled([
         accesosService.getRoles(),
         accesosService.getUsuarios(),
         accesosService.getAuditoria({ take: 100 }),
+        accesosService.getEmpresasCatalogo(),
       ]);
+
+      const rolesData = rolesResult.status === 'fulfilled' ? rolesResult.value : [];
+      const usuariosData = usuariosResult.status === 'fulfilled' ? usuariosResult.value : [];
+      const auditoriaData = auditoriaResult.status === 'fulfilled' ? auditoriaResult.value : [];
+      const empresasData = empresasResult.status === 'fulfilled' ? empresasResult.value : [];
+
+      const failures = [rolesResult, usuariosResult, auditoriaResult, empresasResult]
+        .filter((r) => r.status === 'rejected');
+      if (failures.length > 0) {
+        showError(failures[0].reason?.message ?? 'Algunos datos no pudieron cargarse');
+      }
+
       const rolesCanonicos = rolesData.filter((role) => CANONICAL_ROLE_SET.has(role.name));
       const usuariosNormalizados = usuariosData.map((usuario) => ({
         ...usuario,
@@ -160,6 +173,8 @@ export const useAccesos = () => {
       setRoles(rolesCanonicos);
       setUsuarios(usuariosNormalizados);
       setAuditoria(auditoriaData);
+      // Precarga el catálogo de empresas para "Crear Usuario" y "Galerías"
+      setCatalogoGaleriasCrear(Array.isArray(empresasData) ? empresasData : []);
       const nextSelection = {};
       usuariosNormalizados.forEach((usuario) => {
         const currentRoleName = usuario.roles?.[0];
@@ -168,7 +183,7 @@ export const useAccesos = () => {
       });
       setSelectedRoleByUser(nextSelection);
     } catch (e) {
-      showError(e?.message || 'No se pudo cargar el módulo de accesos');
+      showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo cargar el módulo de accesos');
     } finally {
       setLoading(false);
     }
@@ -182,7 +197,7 @@ export const useAccesos = () => {
       setAuditoria(auditoriaData);
       setAuditoriaPage(1);
     } catch (e) {
-      showError(e?.message || 'No se pudo refrescar auditoría');
+      showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo refrescar auditoría');
     }
   };
 

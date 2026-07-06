@@ -12,17 +12,25 @@ import SubmoduloComprobante from './pages/Comprobantes/SubmoduloComprobante';
 import Reportes from './pages/Reportes';
 import SubmoduloReporte from './pages/Reportes/SubmoduloReporte';
 import Impuestos from './pages/Impuestos';
+import SubmoduloImpuesto from './pages/Impuestos/SubmoduloImpuesto';
+import ConstantesPage from './pages/Mantenimiento/Constantes/ConstantesPage';
+import SeriesPage from './pages/Mantenimiento/Series/SeriesPage';
 import Formato from './pages/Formato';
+import SubmoduloFormato from './pages/Formato/SubmoduloFormato';
 import NotFound from './pages/NotFound';
 import DashboardLayout from './layouts/DashboardLayout';
 import PlanCuentas from './pages/Mantenimiento/PlanCuentas/PlanCuentas';
 import EliminarRecibos from './pages/Mantenimiento/EliminarRecibos/EliminarRecibos';
 import LecturaLuz from './pages/Mantenimiento/LecturaLuz/LecturaLuz';
 import Tiendas from './pages/Mantenimiento/Tiendas/Tiendas';
+import TipoCambioPage from './pages/Mantenimiento/TipoCambio/TipoCambioPage';
+import MantenimientoClientes from './pages/Mantenimiento/Clientes';
 import ClientesIndex from './pages/Clientes';
 import Inquilinos from './pages/Clientes/Inquilinos';
 import Asignaciones from './pages/Clientes/Asignaciones';
 import CobranzaPage from './pages/Mantenimiento/PadronTiendas/VerPadron/Cobranza/CobranzaPage';
+import Cobranza2Page from './pages/Mantenimiento/PadronTiendas/VerPadron/Cobranza2/Cobranza2Page';
+import ReporteEgresoCajaView from './pages/Reportes/EgresoCaja';
 import Changelog from './pages/Changelog/Changelog';
 import Tutoriales from './pages/Tutoriales/Tutoriales';
 import { RequireSelectedGaleria, RequireToken } from './components/RouteGuards';
@@ -47,18 +55,26 @@ function App() {
             <Route path="/mantenimiento/padron-tiendas" element={<PadronTiendas />} />
             <Route path="/mantenimiento/padron-tiendas/ver-padron" element={<VerPadron />} />
             <Route path="/mantenimiento/padron-tiendas/ver-padron/cobranza" element={<CobranzaPage />} />
+            <Route path="/mantenimiento/padron-tiendas/ver-padron/cobranza2" element={<Cobranza2Page />} />
             <Route path="/mantenimiento/pisos" element={<Pisos />} />
             <Route path="/accesos" element={<Accesos />} />
             <Route path="/comprobantes" element={<Comprobantes />} />
+            <Route path="/comprobantes/egreso-caja/reporte" element={<ReporteEgresoCajaView />} />
             <Route path="/comprobantes/:submoduloId" element={<SubmoduloComprobante />} />
             <Route path="/reportes" element={<Reportes />} />
             <Route path="/reportes/:submoduloId" element={<SubmoduloReporte />} />
             <Route path="/impuestos" element={<Impuestos />} />
+            <Route path="/impuestos/:submoduloId" element={<SubmoduloImpuesto />} />
             <Route path="/formato" element={<Formato />} />
+            <Route path="/formato/:submoduloId" element={<SubmoduloFormato />} />
             <Route path="/mantenimiento/plan-cuentas" element={<PlanCuentas />} />
             <Route path="/mantenimiento/eliminar-recibos" element={<EliminarRecibos />} />
             <Route path="/mantenimiento/lectura-luz" element={<LecturaLuz />} />
             <Route path="/mantenimiento/tiendas" element={<Tiendas />} />
+            <Route path="/mantenimiento/tipo-cambio" element={<TipoCambioPage />} />
+            <Route path="/mantenimiento/constantes" element={<ConstantesPage />} />
+            <Route path="/mantenimiento/series" element={<SeriesPage />} />
+            <Route path="/mantenimiento/clientes" element={<MantenimientoClientes />} />
             <Route path="/clientes" element={<ClientesIndex />} />
             <Route path="/clientes/inquilinos" element={<Inquilinos />} />
             <Route path="/clientes/asignaciones" element={<Asignaciones />} />
@@ -69,6 +85,9 @@ function App() {
 
         {/* Redirección temporal para enlaces anteriores */}
         <Route path="/dashboard/*" element={<Navigate to="/inicio" replace />} />
+
+        {/* Redirección de rutas legadas del backend (MVC) */}
+        <Route path="/Roles/Index" element={<Navigate to="/accesos" replace />} />
 
         {/* Página no encontrada */}
         <Route path="*" element={<NotFound />} />

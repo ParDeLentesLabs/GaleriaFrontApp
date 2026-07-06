@@ -26,6 +26,11 @@ const inquilinosService = {
     const response = await mantenimientoApi.delete(INQUILINOS_ENDPOINTS.DELETE_INQUILINO(id));
     return response.data;
   },
+
+  syncFromPadron: async () => {
+    const response = await mantenimientoApi.post(`${INQUILINOS_ENDPOINTS.GET_INQUILINOS}/sync-from-padron`);
+    return response.data;
+  },
 };
 
 export default inquilinosService;

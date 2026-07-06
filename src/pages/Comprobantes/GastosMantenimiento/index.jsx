@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import gastosMantenimientoService from '../../../api/services/gastosMantenimientoService';
 import Spinner from '../../../components/Spinner';
 
@@ -13,7 +13,19 @@ export default function GastosMantenimientoView() {
   const mesActual  = today.getMonth() + 1;
   const annoActual = today.getFullYear();
 
+  const [filtro,          setFiltro]          = useState('');
   const [rows,            setRows]            = useState([]);
+
+  const rowsFiltrados = useMemo(() => {
+    const q = filtro.trim().toLowerCase();
+    return q
+      ? rows.filter(r =>
+          r.puesto?.toLowerCase().includes(q) ||
+          r.nombre?.toLowerCase().includes(q) ||
+          r.pisoNombre?.toLowerCase().includes(q)
+        )
+      : rows;
+  }, [rows, filtro]);
   const [conceptos,       setConceptos]       = useState([]);
   const [cconcepto,       setCConcepto]       = useState('');
   const [concepto,        setConcepto]        = useState('');
@@ -30,26 +42,33 @@ export default function GastosMantenimientoView() {
   const [loadingGen,      setLoadingGen]      = useState(false);
   const [loadingBuscar,   setLoadingBuscar]   = useState(false);
   const [toast,           setToast]           = useState(null);
-  const [selectedIdx,     setSelectedIdx]     = useState(null);
+  const [selectedIdx,     setSelectedIdx]     = useState(null); // stores puesto string
   const tableRef = useRef(null);
 
   /* Carga inicial */
   useEffect(() => {
     setLoading(true);
-    Promise.all([
+    Promise.allSettled([
       gastosMantenimientoService.getPadron(),
       gastosMantenimientoService.getConceptos(),
       gastosMantenimientoService.getProximoRecibo(),
-    ]).then(([padron, conc, recibo]) => {
-      setRows(padron.map(p => ({ ...p, marcado: true, monto: 0 })));
-      if (conc.length > 0) {
-        setConceptos(conc);
-        setCConcepto(conc[0].cconcepto);
-        setConcepto(conc[0].concepto);
+    ]).then(([padronR, concR, reciboR]) => {
+      if (padronR.status === 'fulfilled') {
+        setRows(padronR.value.map(p => ({ ...p, marcado: true, monto: 0 })));
+      } else {
+        showToast('danger', 'Error al cargar el padrón.');
       }
-      setProximoRecibo(recibo.numero ?? 1);
-    }).catch(() => showToast('danger', 'Error al cargar datos del servidor.'))
-      .finally(() => setLoading(false));
+      if (concR.status === 'fulfilled' && concR.value.length > 0) {
+        const normalized = concR.value.map(c => ({ cconcepto: c.cConcepto ?? c.cconcepto, concepto: c.concepto }));
+        setConceptos(normalized);
+        setCConcepto(normalized[0].cconcepto);
+        setConcepto(normalized[0].concepto);
+      }
+      if (reciboR.status === 'fulfilled') {
+        setProximoRecibo(reciboR.value.numero ?? 1);
+      }
+      // proximo-recibo fallo no es bloqueante — el usuario puede editar el N° INICIAL
+    }).finally(() => setLoading(false));
   }, []);
 
   function showToast(type, msg) {
@@ -69,29 +88,40 @@ export default function GastosMantenimientoView() {
     setLecturaHasta(day28ISO(m, anno));
   };
 
-  const toggleMarca = useCallback((idx) => {
-    setRows(prev => prev.map((r, i) => i === idx ? { ...r, marcado: !r.marcado } : r));
+  const toggleMarca = useCallback((puesto) => {
+    setRows(prev => prev.map(r => r.puesto === puesto ? { ...r, marcado: !r.marcado } : r));
   }, []);
 
   const handleTableKeyDown = (e) => {
+    if (!rowsFiltrados.length) return;
+    const curIdx = selectedIdx !== null ? rowsFiltrados.findIndex(r => r.puesto === selectedIdx) : -1;
     if (e.code === 'Space' && selectedIdx !== null) {
       e.preventDefault();
       toggleMarca(selectedIdx);
     }
-    if (e.code === 'ArrowDown') { e.preventDefault(); setSelectedIdx(p => Math.min((p ?? 0) + 1, rows.length - 1)); }
-    if (e.code === 'ArrowUp')   { e.preventDefault(); setSelectedIdx(p => Math.max((p ?? 0) - 1, 0)); }
+    if (e.code === 'ArrowDown') {
+      e.preventDefault();
+      const next = rowsFiltrados[Math.min(curIdx + 1, rowsFiltrados.length - 1)];
+      if (next) setSelectedIdx(next.puesto);
+    }
+    if (e.code === 'ArrowUp') {
+      e.preventDefault();
+      const prev = rowsFiltrados[Math.max(curIdx - 1, 0)];
+      if (prev) setSelectedIdx(prev.puesto);
+    }
   };
 
   const handleCalcular = () => {
     const xmonto = parseFloat(monto) || 0;
     setRows(prev => prev.map(r => {
-      if (!r.marcado || r.tieneLibre) return r;
+      if (!r.marcado) return r;
       return { ...r, monto: calcTipo === 'monto' ? xmonto : Math.ceil(xmonto * r.metraje) };
     }));
   };
 
   const handleMesAnterior = async () => {
     if (!concepto) { showToast('danger', 'Seleccione un concepto primero.'); return; }
+    const mesPrev  = mes === 1 ? 12 : mes - 1;
     const annoPrev = mes === 1 ? anno - 1 : anno;
     setLoadingMes(true);
     try {
@@ -100,12 +130,13 @@ export default function GastosMantenimientoView() {
         ...r, monto: montos[r.puesto] !== undefined ? Number(montos[r.puesto]) : r.monto,
       })));
       showToast('success', `Montos de ${MESES_NOMBRE[mesPrev-1]} ${annoPrev} cargados.`);
-    } catch { showToast('danger', 'Error al cargar datos del mes anterior.'); }
+    } catch (e) { showToast('danger', e?.response?.data?.message ?? e?.message ?? 'Error al cargar datos del mes anterior.'); }
     finally  { setLoadingMes(false); }
   };
 
   const handleBuscar = async () => {
     if (!concepto) { showToast('danger', 'Seleccione un concepto primero.'); return; }
+    setLoadingBuscar(true);
     try {
       const [padron, montos] = await Promise.all([
         gastosMantenimientoService.getPadron(),
@@ -117,13 +148,13 @@ export default function GastosMantenimientoView() {
         monto: montos[p.puesto] !== undefined ? Number(montos[p.puesto]) : 0,
       })));
       showToast('success', `Padrón actualizado para ${MESES_NOMBRE[mes-1]} ${anno}.`);
-    } catch { showToast('danger', 'Error al buscar datos.'); }
+    } catch (e) { showToast('danger', e?.response?.data?.message ?? e?.message ?? 'Error al buscar datos.'); }
     finally  { setLoadingBuscar(false); }
   };
 
   const handleGenerarDeuda = async () => {
     const lineas = rows
-      .filter(r => r.marcado && !r.tieneLibre && r.monto > 0)
+      .filter(r => r.marcado && r.monto > 0)
       .map(r => ({ puesto: r.puesto, reg: r.reg, piso: r.pisoNombre, monto: r.monto }));
     if (lineas.length === 0) {
       showToast('danger', 'Ninguna fila tiene monto asignado. Ingrese un monto y haga clic en «Calcular», o use «Cargar Mes Anterior».');
@@ -145,15 +176,15 @@ export default function GastosMantenimientoView() {
       setProximoRecibo(rec.numero ?? 1);
       setRows(prev => prev.map(r => ({ ...r, marcado: false, monto: 0 })));
     } catch (err) {
-      showToast('danger', err?.response?.data?.message || 'Error al generar deuda.');
+      showToast('danger', err?.response?.data?.message ?? err?.message ?? 'Error al generar deuda.');
     } finally { setLoadingGen(false); }
   };
 
   if (loading) return <div className="p-4"><Spinner /></div>;
 
-  const marcados   = rows.filter(r => r.marcado && !r.tieneLibre).length;
-  const totalMonto = rows.filter(r => r.marcado && !r.tieneLibre).reduce((s, r) => s + r.monto, 0);
-  const listos     = rows.filter(r => r.marcado && !r.tieneLibre && r.monto > 0).length;
+  const marcados   = rows.filter(r => r.marcado).length;
+  const totalMonto = rows.filter(r => r.marcado).reduce((s, r) => s + r.monto, 0);
+  const listos     = rows.filter(r => r.marcado && r.monto > 0).length;
 
   return (
     <div className="container-fluid px-0">
@@ -232,14 +263,10 @@ export default function GastosMantenimientoView() {
               <div className="row g-2">
                 <div className="col-7">
                   <label className="form-label small fw-semibold text-secondary mb-1">MES:</label>
-                  <div className="d-flex gap-2">
-                    <select className="form-select form-select-sm" style={{ fontSize: '0.82rem' }}
-                            value={mes} onChange={handleMesChange}>
-                      {MESES_NOMBRE.map((m, i) => <option key={i} value={i+1}>{m}</option>)}
-                    </select>
-                    <input type="number" className="form-control form-control-sm text-center"
-                           style={{ width: 55, fontSize: '0.82rem' }} value={mes} readOnly />
-                  </div>
+                  <select className="form-select form-select-sm" style={{ fontSize: '0.82rem' }}
+                          value={mes} onChange={handleMesChange}>
+                    {MESES_NOMBRE.map((m, i) => <option key={i} value={i+1}>{m}</option>)}
+                  </select>
                 </div>
                 <div className="col-5">
                   <label className="form-label small fw-semibold text-secondary mb-1">AÑO:</label>
@@ -322,6 +349,29 @@ export default function GastosMantenimientoView() {
         </div>
       )}
 
+      {/* Filtro */}
+      <div className="mb-2 d-flex align-items-center gap-2">
+        <div className="input-group input-group-sm" style={{ maxWidth: 320 }}>
+          <span className="input-group-text bg-white"><i className="bi bi-search text-secondary" /></span>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Filtrar por tienda, nombre o piso…"
+            value={filtro}
+            onChange={e => setFiltro(e.target.value)}
+            style={{ fontSize: '0.82rem' }}
+          />
+          {filtro && (
+            <button className="btn btn-outline-secondary" type="button" onClick={() => setFiltro('')}>
+              <i className="bi bi-x" />
+            </button>
+          )}
+        </div>
+        {filtro && (
+          <span className="text-muted small">{rowsFiltrados.length} de {rows.length} tiendas</span>
+        )}
+      </div>
+
       {/* Tabla */}
       <div className="table-responsive bg-white rounded shadow-sm border"
            style={{ maxHeight: '55vh', overflowY: 'auto' }}
@@ -336,19 +386,21 @@ export default function GastosMantenimientoView() {
               <th style={{ width: 80 }}>Metraje</th>
               <th style={{ width: 90 }}>Monto S/.</th>
               <th style={{ width: 60 }}>Marca</th>
-              <th style={{ width: 90 }}>Situación</th>
+              <th style={{ width: 90 }}>Obs.</th>
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 ? (
-              <tr><td colSpan={7} className="text-center text-secondary py-3">No hay registros disponibles.</td></tr>
-            ) : rows.map((row, idx) => (
-              <tr key={idx}
-                  onClick={() => setSelectedIdx(idx)}
-                  onDoubleClick={() => toggleMarca(idx)}
+            {rowsFiltrados.length === 0 ? (
+              <tr><td colSpan={7} className="text-center text-secondary py-3">
+                {rows.length === 0 ? 'No hay registros disponibles.' : 'Sin resultados para el filtro.'}
+              </td></tr>
+            ) : rowsFiltrados.map((row) => (
+              <tr key={row.puesto}
+                  onClick={() => setSelectedIdx(row.puesto)}
+                  onDoubleClick={() => toggleMarca(row.puesto)}
                   style={{
                     cursor: 'pointer',
-                    background: idx === selectedIdx ? '#cfe2ff' : (row.marcado ? '#fff' : '#f8f9fa'),
+                    background: row.puesto === selectedIdx ? '#cfe2ff' : (row.marcado ? '#fff' : '#f8f9fa'),
                   }}>
                 <td className="text-center fw-medium">{row.puesto}</td>
                 <td>{row.pisoNombre}</td>
@@ -363,7 +415,7 @@ export default function GastosMantenimientoView() {
                     placeholder="0.00"
                     onChange={e => {
                       const val = parseFloat(e.target.value) || 0;
-                      setRows(prev => prev.map((r, i) => i === idx ? { ...r, monto: val } : r));
+                      setRows(prev => prev.map(r => r.puesto === row.puesto ? { ...r, monto: val } : r));
                     }}
                     onClick={e => e.stopPropagation()}
                   />
@@ -371,7 +423,7 @@ export default function GastosMantenimientoView() {
                 <td className="text-center fw-bold text-danger" style={{ fontSize: '1rem' }}>
                   {row.marcado ? 'X' : ''}
                 </td>
-                <td className="text-center">{row.situacion}</td>
+                <td className="text-muted small">{row.libre || ''}</td>
               </tr>
             ))}
           </tbody>

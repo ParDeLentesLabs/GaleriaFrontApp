@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../../../../context/AuthContext';
-import { localesService, pisosEdificioService } from '../../../../../api/services';
+import { localesService, pisosEdificioService, inquilinosService } from '../../../../../api/services';
 
 function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
   const authContext = useContext(AuthContext);
@@ -30,13 +30,14 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
     alquileres: '',
     mantenimiento: '',
     upe: '',
-    activo: '',
-    tiendaLibre: '',
+    activo: 'S',
+    tiendaLibre: 'N',
     nOrden: '',
     fechaInicio: '',
     fechaFinal: '',
     meses: '',
     metraje: '',
+    pagoMensual: '',
     moneda: '',
     celular: '',
     fax: '',
@@ -44,10 +45,12 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
     partidaElectronica: '',
     carnetExtra: '',
     referencia: '',
-    tiendaId: ''
+    tiendaId: '',
+    inquilinoId: ''
   });
   const [pisosOptions, setPisosOptions] = useState([]);
   const [tiendas, setTiendas] = useState([]);
+  const [inquilinos, setInquilinos] = useState([]);
 
   const toDateInputValue = (value) => {
     if (!value) {
@@ -116,13 +119,14 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
         alquileres: tiendaData.alquileres || '',
         mantenimiento: tiendaData.mantenimiento || '',
         upe: tiendaData.upe || '',
-        activo: tiendaData.activo ? 'S' : '',
-        tiendaLibre: tiendaData.tiendaLibre || '',
+        activo: tiendaData.activo === 'N' ? 'N' : 'S',
+        tiendaLibre: tiendaData.tiendaLibre === 'S' ? 'S' : 'N',
         nOrden: tiendaData.nOrden || tiendaData.orden || '',
         fechaInicio: toDateInputValue(tiendaData.fechaInicio),
         fechaFinal: toDateInputValue(tiendaData.fechaFinal || tiendaData.fechaFin),
         meses: tiendaData.meses || '',
         metraje: tiendaData.metraje || '',
+        pagoMensual: tiendaData.pagoMensual != null && tiendaData.pagoMensual > 0 ? String(tiendaData.pagoMensual) : '',
         moneda: tiendaData.moneda || '',
         celular: tiendaData.celular || '',
         fax: tiendaData.fax || '',
@@ -130,7 +134,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
         partidaElectronica: tiendaData.partidaElectronica || '',
         carnetExtra: tiendaData.carnetExtra || '',
         referencia: tiendaData.referencia || '',
-        tiendaId: tiendaData.tiendaId ? String(tiendaData.tiendaId) : ''
+        tiendaId: tiendaData.tiendaId ? String(tiendaData.tiendaId) : '',
+        inquilinoId: tiendaData.inquilinoId ? String(tiendaData.inquilinoId) : ''
       });
     }
   }, [show, tiendaData]);
@@ -142,6 +147,35 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
         .catch(() => setTiendas([]));
     }
   }, [show]);
+
+  useEffect(() => {
+    if (show) {
+      inquilinosService.getInquilinos()
+        .then((data) => setInquilinos(data || []))
+        .catch(() => setInquilinos([]));
+    }
+  }, [show]);
+
+  const handleInquilinoSelect = (e) => {
+    const id = e.target.value;
+    const selected = inquilinos.find((inq) => String(inq.id) === id);
+    if (!selected) {
+      setForm((prev) => ({ ...prev, inquilinoId: '' }));
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      inquilinoId: id,
+      inquilino: selected.nombre || prev.inquilino,
+      dni: selected.dni || prev.dni,
+      ruc: selected.ruc || prev.ruc,
+      representante: selected.representanteLegal || prev.representante,
+      telefono: selected.telefono || prev.telefono,
+      celular: selected.celular || prev.celular,
+      fax: selected.fax || prev.fax,
+      direccion: selected.direccion || prev.direccion,
+    }));
+  };
 
   useEffect(() => {
     const fetchPisos = async () => {
@@ -206,13 +240,22 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
     }));
   };
 
-  if (!show) return null;
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     const sanitized = sanitizeValueByField(name, value);
     setForm((prev) => ({ ...prev, [name]: sanitized }));
   };
+
+  useEffect(() => {
+    if (form.tiendaLibre === 'S' && form.situacion) {
+      setForm((prev) => ({ ...prev, situacion: '' }));
+    }
+    if (form.tiendaLibre === 'N' && !form.situacion) {
+      setForm((prev) => ({ ...prev, situacion: 'ACTUAL' }));
+    }
+  }, [form.tiendaLibre]);
+
+  if (!show) return null;
 
   const handleSave = () => {
     const dni = String(form.dni || '').trim();
@@ -231,11 +274,11 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
       return;
     }
     if (!/^\d{8}$/.test(dni)) {
-      alert('El DNI debe tener 8 digitos numericos.');
+      alert('El DNI debe tener 8 dígitos numéricos.');
       return;
     }
     if (ruc && !/^\d{11}$/.test(ruc)) {
-      alert('El RUC debe tener 11 digitos numericos.');
+      alert('El RUC debe tener 11 dígitos numéricos.');
       return;
     }
     if (form.fechaInicio && form.fechaFinal && new Date(form.fechaInicio) > new Date(form.fechaFinal)) {
@@ -248,8 +291,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
 
   return (
     <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-      <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '800px' }}>
-        <div className="modal-content" style={{ width: '800px', height: '860px', display: 'flex', flexDirection: 'column' }}>
+      <div className="modal-dialog modal-xl modal-dialog-scrollable">
+        <div className="modal-content d-flex flex-column">
           {/* Header */}
           <div className="modal-header text-white" style={{ backgroundColor: '#0d6efd', flexShrink: 0 }}>
             <h5 className="modal-title fw-bold">MODIFICAR TIENDA</h5>
@@ -262,7 +305,23 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
             <div className="bg-white p-3 rounded mb-3 shadow-sm">
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">INFORMACIÓN GENERAL</h6>
               <div className="row g-3">
-                <div className="col-12">
+                <div className="col-12 col-md-6">
+                  <label className="form-label fw-semibold small">INQUILINO (fuente de datos):</label>
+                  <select
+                    className="form-select form-select-sm"
+                    value={form.inquilinoId}
+                    onChange={handleInquilinoSelect}
+                  >
+                    <option value="">Seleccionar inquilino...</option>
+                    {inquilinos.map((inq) => (
+                      <option key={inq.id} value={String(inq.id)}>
+                        {inq.nombre}{inq.dni ? ` — DNI: ${inq.dni}` : ''}{inq.ruc ? ` / RUC: ${inq.ruc}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <small className="text-muted">Al seleccionar un inquilino se autocompletan sus datos.</small>
+                </div>
+                <div className="col-12 col-md-6">
                   <label className="form-label fw-semibold small">VINCULAR A TIENDA:</label>
                   <select
                     className="form-select form-select-sm"
@@ -277,31 +336,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     ))}
                   </select>
                 </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">R.U.C:</label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="ruc"
-                    value={form.ruc}
-                    onChange={handleChange}
-                    inputMode="numeric"
-                    maxLength={11}
-                    placeholder="11 digitos"
-                  />
-                </div>
-                <div className="col-md-8">
-                  <label className="form-label fw-semibold small">INQUILINO:</label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="inquilino"
-                    value={form.inquilino}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">TIENDA:</label>
+                <div className="col-12 col-md-6 col-lg-4">
+                  <label className="form-label fw-semibold small">TIENDA: <span className="text-danger">*</span></label>
                   <input
                     type="text"
                     className="form-control form-control-sm"
@@ -310,21 +346,20 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     onChange={handleChange}
                   />
                 </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">DNI:</label>
+                <div className="col-6 col-md-3 col-lg-2">
+                  <label className="form-label fw-semibold small">REG:</label>
                   <input
                     type="text"
                     className="form-control form-control-sm"
-                    name="dni"
-                    value={form.dni}
+                    name="reg"
+                    value={form.reg}
                     onChange={handleChange}
                     inputMode="numeric"
-                    maxLength={8}
-                    placeholder="8 digitos"
+                    maxLength={6}
                   />
                 </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">N°ORDEN:</label>
+                <div className="col-6 col-md-3 col-lg-2">
+                  <label className="form-label fw-semibold small">N° ORDEN:</label>
                   <input
                     type="number"
                     className="form-control form-control-sm"
@@ -334,62 +369,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     min="0"
                     step="1"
                   />
-                  <small className="d-block mt-1" style={{ color: '#dc2626', fontWeight: 600 }}>
-                    3er.Sot=01,2do.Sot=02,1er.Sot=03,1er.Piso=04,2do.Piso=05...
-                  </small>
                 </div>
-              </div>
-            </div>
-
-            {/* Sección 2: Fechas y Medidas */}
-            <div className="bg-white p-3 rounded mb-3 shadow-sm">
-              <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">FECHAS Y MEDIDAS</h6>
-              <div className="row g-3">
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">FECHA INICIO:</label>
-                  <input
-                    type="date"
-                    className="form-control form-control-sm"
-                    name="fechaInicio"
-                    value={form.fechaInicio || ''}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">FECHA FINAL:</label>
-                  <input
-                    type="date"
-                    className="form-control form-control-sm"
-                    name="fechaFinal"
-                    value={form.fechaFinal || ''}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">N° DE MESES:</label>
-                  <input
-                    type="number"
-                    className="form-control form-control-sm"
-                    name="meses"
-                    value={form.meses || ''}
-                    onChange={handleChange}
-                    min="0"
-                    step="1"
-                  />
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">METRAJE:</label>
-                  <input
-                    type="number"
-                    className="form-control form-control-sm"
-                    name="metraje"
-                    value={form.metraje || ''}
-                    onChange={handleChange}
-                    min="0"
-                    step="0.01"
-                  />
-                </div>
-                <div className="col-md-4">
+                <div className="col-12 col-md-6 col-lg-4">
                   <label className="form-label fw-semibold small">PISO:</label>
                   <select className="form-select form-select-sm" name="pisoId" value={form.pisoId} onChange={handlePisoChange}>
                     <option value="">Seleccionar...</option>
@@ -401,12 +382,134 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     )}
                   </select>
                 </div>
-                <div className="col-md-4">
+                <div className="col-12 col-md-6 col-lg-8">
+                  <label className="form-label fw-semibold small">INQUILINO: <span className="text-danger">*</span></label>
+                  <input
+                    type="text"
+                    className="form-control form-control-sm"
+                    name="inquilino"
+                    value={form.inquilino}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="col-6 col-md-4 col-lg-3">
+                  <label className="form-label fw-semibold small">DNI: <span className="text-danger">*</span></label>
+                  <input
+                    type="text"
+                    className="form-control form-control-sm"
+                    name="dni"
+                    value={form.dni}
+                    onChange={handleChange}
+                    inputMode="numeric"
+                    maxLength={8}
+                    placeholder="8 dígitos"
+                  />
+                </div>
+                <div className="col-6 col-md-4 col-lg-3">
+                  <label className="form-label fw-semibold small">R.U.C:</label>
+                  <input
+                    type="text"
+                    className="form-control form-control-sm"
+                    name="ruc"
+                    value={form.ruc}
+                    onChange={handleChange}
+                    inputMode="numeric"
+                    maxLength={11}
+                    placeholder="11 dígitos"
+                  />
+                </div>
+                <div className="col-12 col-md-4 col-lg-6">
+                  <label className="form-label fw-semibold small">U.P.E:</label>
+                  <input
+                    type="text"
+                    className="form-control form-control-sm"
+                    name="upe"
+                    value={form.upe}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Sección 2: Fechas y Medidas */}
+            <div className="bg-white p-3 rounded mb-3 shadow-sm">
+              <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">FECHAS Y MEDIDAS</h6>
+              <div className="row g-3">
+                <div className="col-12 col-md-6 col-lg-4">
+                  <label className="form-label fw-semibold small">FECHA INICIO:</label>
+                  <input
+                    type="date"
+                    className="form-control form-control-sm"
+                    name="fechaInicio"
+                    value={form.fechaInicio || ''}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="col-12 col-md-6 col-lg-4">
+                  <label className="form-label fw-semibold small">FECHA FINAL:</label>
+                  <input
+                    type="date"
+                    className="form-control form-control-sm"
+                    name="fechaFinal"
+                    value={form.fechaFinal || ''}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="col-12 col-md-6 col-lg-4">
+                  <label className="form-label fw-semibold small">N° DE MESES:</label>
+                  <input
+                    type="number"
+                    className="form-control form-control-sm"
+                    name="meses"
+                    value={form.meses || ''}
+                    onChange={handleChange}
+                    min="0"
+                    step="1"
+                  />
+                </div>
+                <div className="col-12 col-md-6 col-lg-4">
+                  <label className="form-label fw-semibold small">METRAJE:</label>
+                  <input
+                    type="number"
+                    className="form-control form-control-sm"
+                    name="metraje"
+                    value={form.metraje || ''}
+                    onChange={handleChange}
+                    min="0"
+                    step="0.01"
+                  />
+                </div>
+                <div className="col-12 col-md-6 col-lg-4">
+                  <label className="form-label fw-semibold small">PAGO MENSUAL:</label>
+                  <input
+                    type="number"
+                    className="form-control form-control-sm"
+                    name="pagoMensual"
+                    value={form.pagoMensual || ''}
+                    onChange={handleChange}
+                    min="0"
+                    step="0.01"
+                    placeholder="Monto a cobrar en este contrato"
+                  />
+                </div>
+                <div className="col-12 col-md-6 col-lg-4">
+                  <label className="form-label fw-semibold small">PISO:</label>
+                  <select className="form-select form-select-sm" name="pisoId" value={form.pisoId} onChange={handlePisoChange}>
+                    <option value="">Seleccionar...</option>
+                    {pisosOptions.map((piso) => (
+                      <option key={piso.value} value={piso.value}>{piso.label}</option>
+                    ))}
+                    {form.pisoId && !pisosOptions.some((piso) => piso.value === form.pisoId) && (
+                      <option value={form.pisoId}>{form.pisoTexto || form.pisoId}</option>
+                    )}
+                  </select>
+                </div>
+                <div className="col-12 col-md-6 col-lg-4">
                   <label className="form-label fw-semibold small">MONEDA:</label>
                   <select className="form-select form-select-sm" name="moneda" value={form.moneda || ''} onChange={handleChange}>
                     <option value="">Seleccionar...</option>
                     <option value="SOLES">SOLES</option>
-                    <option value="DOLARES">DOLARES</option>
+                    <option value="DOLARES">DÓLARES</option>
                   </select>
                 </div>
               </div>
@@ -416,8 +519,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
             <div className="bg-white p-3 rounded mb-3 shadow-sm">
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">DATOS DE CONTACTO</h6>
               <div className="row g-3">
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">TELEFONO:</label>
+                <div className="col-12 col-md-6 col-lg-4">
+                  <label className="form-label fw-semibold small">TELÉFONO:</label>
                   <input
                     type="text"
                     className="form-control form-control-sm"
@@ -428,7 +531,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     maxLength={15}
                   />
                 </div>
-                <div className="col-md-4">
+                <div className="col-12 col-md-6 col-lg-4">
                   <label className="form-label fw-semibold small">CELULAR:</label>
                   <input
                     type="text"
@@ -440,7 +543,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     maxLength={15}
                   />
                 </div>
-                <div className="col-md-4">
+                <div className="col-12 col-md-6 col-lg-4">
                   <label className="form-label fw-semibold small">FAX:</label>
                   <input
                     type="text"
@@ -453,7 +556,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12">
-                  <label className="form-label fw-semibold small">DIRECCION:</label>
+                  <label className="form-label fw-semibold small">DIRECCIÓN:</label>
                   <input
                     type="text"
                     className="form-control form-control-sm"
@@ -469,8 +572,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
             <div className="bg-white p-3 rounded mb-3 shadow-sm">
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">INFORMACIÓN ADMINISTRATIVA</h6>
               <div className="row g-3">
-                <div className="col-md-6">
-                  <label className="form-label fw-semibold small">N°PARTIDA ELECTRONICA:</label>
+                <div className="col-12 col-md-6 col-lg-4">
+                  <label className="form-label fw-semibold small">N° PARTIDA ELECTRÓNICA:</label>
                   <input
                     type="text"
                     className="form-control form-control-sm"
@@ -479,8 +582,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     onChange={handleChange}
                   />
                 </div>
-                <div className="col-md-6">
-                  <label className="form-label fw-semibold small">N°CARNET EXTRA:</label>
+                <div className="col-12 col-md-6 col-lg-4">
+                  <label className="form-label fw-semibold small">N° CARNET EXTRA:</label>
                   <input
                     type="text"
                     className="form-control form-control-sm"
@@ -489,7 +592,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     onChange={handleChange}
                   />
                 </div>
-                <div className="col-md-6">
+                <div className="col-12 col-md-6 col-lg-4">
                   <label className="form-label fw-semibold small">U.P.E:</label>
                   <input
                     type="text"
@@ -499,7 +602,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     onChange={handleChange}
                   />
                 </div>
-                <div className="col-md-6">
+                <div className="col-12 col-md-6 col-lg-4">
                   <label className="form-label fw-semibold small">REPRESENTANTE LEGAL:</label>
                   <input
                     type="text"
@@ -526,39 +629,35 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
             <div className="bg-white p-3 rounded mb-3 shadow-sm">
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">ESTADO Y CONFIGURACIÓN</h6>
               <div className="row g-3">
-                <div className="col-md-4">
+                <div className="col-12 col-md-4">
                   <label className="form-label fw-semibold small">TIENDA LIBRE:</label>
-                  <select className="form-select form-select-sm" name="tiendaLibre" value={form.tiendaLibre || ''} onChange={handleChange}>
-                    <option value="">Seleccionar...</option>
-                    <option value="S">S</option>
-                    <option value="N">N</option>
+                  <select className="form-select form-select-sm" name="tiendaLibre" value={form.tiendaLibre} onChange={handleChange}>
+                    <option value="N">No</option>
+                    <option value="S">Sí</option>
                   </select>
-                  <small className="d-block mt-1" style={{ color: '#dc2626', fontWeight: 600 }}>
-                    Seleccione "S" cuando la tienda esta libre.
+                  <small className="d-block mt-1 text-muted">
+                    Marca la tienda como libre cuando no hay contrato activo. Esto limpiará automáticamente la situación de contrato.
                   </small>
                 </div>
-                <div className="col-md-4">
+                <div className="col-12 col-md-4">
                   <label className="form-label fw-semibold small">ACTIVO:</label>
-                  <select className="form-select form-select-sm" name="activo" value={form.activo || ''} onChange={handleChange}>
-                    <option value="">Seleccionar...</option>
-                    <option value="N">Inactivo</option>
+                  <select className="form-select form-select-sm" name="activo" value={form.activo} onChange={handleChange}>
+                    <option value="S">S — Activo</option>
+                    <option value="N">N — Inactivo</option>
                   </select>
-                  <small className="d-block mt-1" style={{ color: '#dc2626', fontWeight: 600 }}>
-                    Seleccionar "N" cuando la tienda este inactiva / dejar el cuadro vacio cuando este activo.
+                  <small className="d-block mt-1 text-muted">
+                    Selecciona Inactivo cuando la tienda no debe aparecer como activa en el padrón.
                   </small>
                 </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">SITUACION DE CONTRATO:</label>
-                  <select className="form-select form-select-sm" name="situacion" value={form.situacion || ''} onChange={handleChange}>
-                    <option value="">Seleccionar...</option>
+                <div className="col-12 col-md-4">
+                  <label className="form-label fw-semibold small">SITUACIÓN DE CONTRATO:</label>
+                  <select className="form-select form-select-sm" name="situacion" value={form.situacion} onChange={handleChange}>
+                    <option value="">N/A</option>
                     <option value="ACTUAL">ACTUAL</option>
                     <option value="VENCIDO">VENCIDO</option>
                   </select>
-                  <small className="d-block mt-1" style={{ color: '#dc2626', fontWeight: 600 }}>
-                    Seleccione ACTUAL cuando el contrato esta vigente.
-                  </small>
-                  <small className="d-block" style={{ color: '#dc2626', fontWeight: 600 }}>
-                    Seleccione VENCIDO cuando el contrato no esta vigente.
+                  <small className="d-block mt-1 text-muted">
+                    Si la tienda está libre, deja la situación en vacío. Si no, usa ACTUAL o VENCIDO según corresponda.
                   </small>
                 </div>
               </div>

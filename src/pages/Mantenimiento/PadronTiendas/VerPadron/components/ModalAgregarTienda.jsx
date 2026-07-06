@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../../../../../context/AuthContext';
-import { localesService, mantenimientoService, pisosEdificioService } from '../../../../../api/services';
+import { inquilinosService, localesService, mantenimientoService, pisosEdificioService } from '../../../../../api/services';
 
 function ModalAgregarTienda({ show, onClose, onSave }) {
   const authContext = useContext(AuthContext);
@@ -26,6 +26,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     fechaFinal: '2027-04-24',
     meses: '12',
     metraje: '18.50',
+    pagoMensual: '',
     pisoId: '',
     pisoTexto: '',
     moneda: 'SOLES',
@@ -41,7 +42,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     tiendaLibre: 'N',
     activo: '',
     situacion: 'ACTUAL',
-    tiendaId: ''
+    tiendaId: '',
+    inquilinoId: ''
   }), []);
 
   const emptyForm = useMemo(() => ({
@@ -54,6 +56,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     fechaFinal: '',
     meses: '',
     metraje: '',
+    pagoMensual: '',
     pisoId: '',
     pisoTexto: '',
     moneda: '',
@@ -69,12 +72,17 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     tiendaLibre: '',
     activo: '',
     situacion: '',
-    tiendaId: ''
+    tiendaId: '',
+    inquilinoId: ''
   }), []);
   const [form, setForm] = useState(emptyForm);
   const [searching, setSearching] = useState(false);
   const [pisosOptions, setPisosOptions] = useState([]);
   const [tiendas, setTiendas] = useState([]);
+  const [inquilinos, setInquilinos] = useState([]);
+  const [tiendaFilter, setTiendaFilter] = useState('');
+  const [filteredTiendas, setFilteredTiendas] = useState([]);
+  const [isInquilinoReadOnly, setIsInquilinoReadOnly] = useState(false);
 
   const toDateInputValue = (value) => {
     if (!value) {
@@ -136,6 +144,22 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
         .catch(() => setTiendas([]));
     }
   }, [show, emptyForm, testSeedForm]);
+
+  useEffect(() => {
+    const normalizedFilter = tiendaFilter.trim().toLowerCase();
+    const mapped = (tiendas || []).filter((item) => {
+      if (!normalizedFilter) return true;
+      const values = [
+        item.codigo,
+        item.nombre,
+        item.ruc,
+        item.dni,
+        item.pisoTexto
+      ].map((value) => String(value || '').trim().toLowerCase());
+      return values.some((value) => value.includes(normalizedFilter));
+    });
+    setFilteredTiendas(mapped);
+  }, [tiendas, tiendaFilter]);
 
   useEffect(() => {
     const fetchPisos = async () => {
@@ -205,6 +229,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
   const applyPadronMatch = (match) => {
     setForm((prev) => ({
       ...prev,
+      tiendaId: match.tiendaId ? String(match.tiendaId) : prev.tiendaId,
+      tienda: match.puesto || prev.tienda,
       ruc: match.ruc || prev.ruc,
       dni: match.dni || prev.dni,
       inquilino: match.nombre || prev.inquilino,
@@ -217,6 +243,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
       representante: match.representanteLegal || prev.representante,
       referencia: match.observaciones || prev.referencia,
     }));
+    setIsInquilinoReadOnly(Boolean(match.nombre));
   };
 
   const applyPuestoMatch = (match) => {
@@ -224,6 +251,11 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     const pisoTexto = match.pisoTexto || match.piso || '';
     setForm((prev) => ({
       ...prev,
+      tiendaId: match.tiendaId ? String(match.tiendaId) : prev.tiendaId,
+      tienda: match.puesto || prev.tienda,
+      inquilino: match.nombre || prev.inquilino,
+      ruc: match.ruc || prev.ruc,
+      dni: match.dni || prev.dni,
       metraje: match.metraje ?? prev.metraje,
       pisoId: pisoId ? String(pisoId) : prev.pisoId,
       pisoTexto: pisoTexto || prev.pisoTexto,
@@ -237,6 +269,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
       fechaFinal: toDateInputValue(match.fechaFin) || prev.fechaFinal,
       meses: match.numeroMeses ?? prev.meses,
     }));
+    setIsInquilinoReadOnly(Boolean(match.nombre));
   };
 
   const handlePisoChange = (e) => {
@@ -247,6 +280,85 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
       pisoId: value,
       pisoTexto: selected?.label || prev.pisoTexto
     }));
+  };
+
+  const handleTiendaFilterChange = (e) => {
+    setTiendaFilter(e.target.value);
+  };
+
+  const handleTiendaSelect = (e) => {
+    const id = e.target.value;
+    const selected = tiendas.find((t) => String(t.tiendaId) === id);
+    if (!selected) {
+      setForm((prev) => ({
+        ...prev,
+        tiendaId: '',
+      }));
+      setIsInquilinoReadOnly(false);
+      return;
+    }
+
+    setForm((prev) => ({
+      ...prev,
+      tiendaId: id,
+      tienda: selected.codigo || prev.tienda,
+      inquilino: selected.nombre || prev.inquilino,
+      ruc: selected.ruc || prev.ruc,
+      dni: selected.dni || prev.dni,
+      pisoId: selected.pisoId ? String(selected.pisoId) : prev.pisoId,
+      pisoTexto: selected.pisoTexto || prev.pisoTexto,
+      metraje: selected.metraje != null ? String(selected.metraje) : prev.metraje,
+      pagoMensual: selected.pagoMensual != null && Number(selected.pagoMensual) > 0 ? String(selected.pagoMensual) : prev.pagoMensual,
+      upe: selected.upe || prev.upe,
+      nOrden: selected.orden != null ? String(selected.orden) : prev.nOrden,
+      fechaInicio: toDateInputValue(selected.fechaInicio) || prev.fechaInicio,
+      fechaFinal: toDateInputValue(selected.fechaFin) || prev.fechaFinal,
+      meses: selected.numeroMeses ?? prev.meses,
+      moneda: selected.moneda || prev.moneda,
+      telefono: selected.telefono || prev.telefono,
+      celular: selected.celular || prev.celular,
+      fax: selected.fax || prev.fax,
+      direccion: selected.direccion || prev.direccion,
+      representante: selected.representanteLegal || prev.representante,
+      partidaElectronica: selected.numeroPartida || prev.partidaElectronica,
+      carnetExtra: selected.numeroCarnet || prev.carnetExtra,
+      referencia: selected.observaciones || prev.referencia,
+      situacion: selected.situacion || prev.situacion,
+      tiendaLibre: selected.tiendaLibre || prev.tiendaLibre,
+      activo: selected.activo ?? prev.activo,
+    }));
+    setIsInquilinoReadOnly(true);
+  };
+
+  useEffect(() => {
+    if (show) {
+      inquilinosService.getInquilinos()
+        .then((data) => setInquilinos(data || []))
+        .catch(() => setInquilinos([]));
+    }
+  }, [show]);
+
+  const handleInquilinoSelect = (e) => {
+    const id = e.target.value;
+    const selected = inquilinos.find((inq) => String(inq.id) === id);
+    if (!selected) {
+      setForm((prev) => ({ ...prev, inquilinoId: '' }));
+      setIsInquilinoReadOnly(false);
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      inquilinoId: id,
+      inquilino: selected.nombre || prev.inquilino,
+      dni: selected.dni || prev.dni,
+      ruc: selected.ruc || prev.ruc,
+      representante: selected.representanteLegal || prev.representante,
+      telefono: selected.telefono || prev.telefono,
+      celular: selected.celular || prev.celular,
+      fax: selected.fax || prev.fax,
+      direccion: selected.direccion || prev.direccion,
+    }));
+    setIsInquilinoReadOnly(true);
   };
 
   const handleBuscar = async (mode) => {
@@ -273,25 +385,6 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     }
   };
 
-  const handleTiendaSelect = (e) => {
-    const id = e.target.value;
-    const selected = tiendas.find((t) => String(t.tiendaId) === id);
-    if (!selected) {
-      setForm((prev) => ({ ...prev, tiendaId: '' }));
-      return;
-    }
-    setForm((prev) => ({
-      ...prev,
-      tiendaId: id,
-      tienda: selected.codigo || '',
-      pisoId: selected.pisoId ? String(selected.pisoId) : prev.pisoId,
-      pisoTexto: selected.pisoTexto || prev.pisoTexto,
-      metraje: selected.metraje != null ? String(selected.metraje) : prev.metraje,
-      upe: selected.upe || prev.upe,
-      nOrden: selected.orden != null ? String(selected.orden) : prev.nOrden,
-    }));
-  };
-
   const handleBuscarTienda = async () => {
     if (!form.tienda.trim()) {
       return;
@@ -301,9 +394,13 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     try {
       const data = await mantenimientoService.getPadron();
       const target = normalizeValue(form.tienda);
-      const match = (data || []).find((item) => normalizeValue(item.puesto) === target);
+      const match = (data || []).find((item) => {
+        const values = [item.puesto, item.nombre, item.ruc, item.dni].map(normalizeValue);
+        return values.some((value) => value === target || value.includes(target));
+      });
       if (match) {
         applyPuestoMatch(match);
+        setIsInquilinoReadOnly(Boolean(match.nombre));
       }
     } catch (error) {
       // Silent on blur to avoid noisy alerts
@@ -348,15 +445,38 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
             <div className="bg-white p-3 rounded mb-3 shadow-sm">
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">INFORMACIÓN GENERAL</h6>
               <div className="row g-3">
-                <div className="col-12">
+                <div className="col-12 col-md-6">
+                  <label className="form-label fw-semibold small">INQUILINO (fuente de datos):</label>
+                  <select
+                    className="form-select form-select-sm"
+                    value={form.inquilinoId}
+                    onChange={handleInquilinoSelect}
+                  >
+                    <option value="">Seleccionar inquilino...</option>
+                    {inquilinos.map((inq) => (
+                      <option key={inq.id} value={String(inq.id)}>
+                        {inq.nombre}{inq.dni ? ` — DNI: ${inq.dni}` : ''}{inq.ruc ? ` / RUC: ${inq.ruc}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <small className="text-muted">Al seleccionar un inquilino se autocompletan sus datos.</small>
+                </div>
+                <div className="col-12 col-md-6">
                   <label className="form-label fw-semibold small">VINCULAR A TIENDA:</label>
+                  <input
+                    type="search"
+                    className="form-control form-control-sm mb-2"
+                    placeholder="Filtrar por tienda, nombre, RUC, DNI o piso"
+                    value={tiendaFilter}
+                    onChange={handleTiendaFilterChange}
+                  />
                   <select
                     className="form-select form-select-sm"
                     value={form.tiendaId}
                     onChange={handleTiendaSelect}
                   >
                     <option value="">Seleccionar tienda (opcional)...</option>
-                    {tiendas.map((t) => (
+                    {filteredTiendas.map((t) => (
                       <option key={t.tiendaId} value={String(t.tiendaId)}>
                         {t.codigo} — {t.nombre || t.codigo}{t.pisoTexto ? ` (Piso: ${t.pisoTexto})` : ''}
                       </option>
@@ -387,17 +507,18 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                   </div>
                 </div>
                 <div className="col-md-8">
-                  <label className="form-label fw-semibold small">INQUILINO:</label>
+                  <label className="form-label fw-semibold small">INQUILINO: <span className="text-danger">*</span></label>
                   <input
                     type="text"
                     className="form-control form-control-sm"
                     name="inquilino"
                     value={form.inquilino}
                     onChange={handleChange}
+                    readOnly={isInquilinoReadOnly}
                   />
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label fw-semibold small">TIENDA:</label>
+                  <label className="form-label fw-semibold small">TIENDA: <span className="text-danger">*</span></label>
                   <input
                     type="text"
                     className="form-control form-control-sm"
@@ -406,7 +527,12 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                     onChange={handleChange}
                     onBlur={handleBuscarTienda}
                     autoComplete="off"
+                    readOnly={Boolean(form.tiendaId)}
+                    placeholder="Seleccione o escriba para buscar"
                   />
+                  {form.tiendaId && (
+                    <small className="text-muted">Tienda seleccionada desde el catálogo no editable.</small>
+                  )}
                 </div>
                 <div className="col-md-4">
                   <label className="form-label fw-semibold small">DNI:</label>
@@ -432,18 +558,16 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                   </div>
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label fw-semibold small">N°ORDEN:</label>
+                  <label className="form-label fw-semibold small">PISO:</label>
                   <input
-                    type="number"
+                    type="text"
                     className="form-control form-control-sm"
                     name="nOrden"
-                    value={form.nOrden}
-                    onChange={handleChange}
-                    min="0"
-                    step="1"
+                    value={form.pisoTexto || form.nOrden}
+                    readOnly
                   />
-                  <small className="d-block mt-1" style={{ color: '#dc2626', fontWeight: 600 }}>
-                    3er.Sot=01,2do.Sot=02,1er.Sot=03,1er.Piso=04,2do.Piso=05...
+                  <small className="d-block mt-1" style={{ color: '#6c757d' }}>
+                    Piso asignado desde la tienda seleccionada o el padrón.
                   </small>
                 </div>
               </div>
@@ -495,6 +619,19 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                     onChange={handleChange}
                     min="0"
                     step="0.01"
+                  />
+                </div>
+                <div className="col-md-4">
+                  <label className="form-label fw-semibold small">PAGO MENSUAL:</label>
+                  <input
+                    type="number"
+                    className="form-control form-control-sm"
+                    name="pagoMensual"
+                    value={form.pagoMensual || ''}
+                    onChange={handleChange}
+                    min="0"
+                    step="0.01"
+                    placeholder="Monto a cobrar en este contrato"
                   />
                 </div>
                 <div className="col-md-4">

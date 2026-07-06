@@ -1,7 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useContext } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
+import ModalAyuda from '../../components/ModalAyuda';
+import { AYUDA } from '../../data/ayudaContent';
 import { AuthContext } from '../../context/AuthContext';
 import { resolveEffectiveRole } from '../../utils/roleUtils';
 import useMenusByRole from '../../hooks/useMenusByRole';
@@ -41,6 +43,7 @@ const SUBMODULE_COMPONENTS = {
 function SubmoduloComprobante() {
   const { submoduloId } = useParams();
   const navigate = useNavigate();
+  const [showAyuda, setShowAyuda] = useState(false);
   const authContext = useContext(AuthContext);
   const user = authContext?.user;
   const userRole = resolveEffectiveRole(user);
@@ -78,7 +81,12 @@ function SubmoduloComprobante() {
                 <h1 className="h4 mb-1">{submenu.label}</h1>
                 <p className="text-muted mb-0">{submenu.description || 'Submodulo de comprobantes'}</p>
               </div>
-              <div className="comprobantes-submodule-actions">
+              <div className="comprobantes-submodule-actions d-flex gap-2">
+                {AYUDA[submoduloId] && (
+                  <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
+                    <i className="bi bi-question-circle me-1" />Ayuda
+                  </button>
+                )}
                 <button className="btn btn-outline-secondary" onClick={() => navigate('/comprobantes')}>
                   <i className="bi bi-arrow-left me-1" /> Volver
                 </button>
@@ -89,6 +97,12 @@ function SubmoduloComprobante() {
       )}
 
       <SubmoduleComponent onBack={() => navigate('/comprobantes')} />
+
+      <ModalAyuda
+        show={showAyuda}
+        onClose={() => setShowAyuda(false)}
+        content={AYUDA[submoduloId]}
+      />
     </div>
   );
 }

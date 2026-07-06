@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Breadcrumb from '../../../../components/Breadcrumb';
+import ModalAyuda from '../../../../components/ModalAyuda';
+import { AYUDA } from '../../../../data/ayudaContent';
 import ModalAgregarTienda from './components/ModalAgregarTienda';
 import ModalModificarTienda from './components/ModalModificarTienda';
 import GeneracionDeudasModal from './components/GeneracionDeudasModal';
 import ConfirmRenovationModal from './components/ConfirmRenovationModal';
 import ModalImpresionGenerico from '../../../../components/shared/ModalImpresionGenerico';
 import ModalCtaCte from './components/ModalCtaCte';
+import ModalGestionarSituacion from './components/ModalGestionarSituacion';
 import ModalAlerta from '../../../../components/ModalAlerta';
 import ModalConfirmar from '../../../../components/ModalConfirmar';
 import { mantenimientoService } from '../../../../api/services';
@@ -19,8 +23,56 @@ import VerPadronPaginacion from './components/VerPadronPaginacion';
 
 import '../../../../styles/pages/VerPadron.css';
 
+const mapPadronItem = (item) => ({
+  id: item.id,
+  reg: item.reg,
+  tienda: item.puesto,
+  pisoId: item.pisoId ?? item.piso_id ?? null,
+  piso: item.piso || '',
+  pisoTexto: item.pisoTexto || item.piso || '',
+  inquilino: item.nombre,
+  situacion: item.situacion || '',
+  ruc: item.ruc || '',
+  dni: item.dni || '',
+  representante: item.representanteLegal || '',
+  telefono: item.telefono || '',
+  celular: item.celular || '',
+  fax: item.fax || '',
+  direccion: item.direccion || '',
+  partidaElectronica: item.numeroPartida || '',
+  carnetExtra: item.numeroCarnet || '',
+  referencia: item.observaciones || '',
+  nOrden: item.orden ?? '',
+  fechaInicio: item.fechaInicio || '',
+  fechaFinal: item.fechaFin || '',
+  meses: item.numeroMeses ?? '',
+  metraje: item.metraje ?? '',
+  pagoMensual: item.pagoMensual ?? 0,
+  moneda: item.moneda || '',
+  tiendaLibre: item.libre || '',
+  alquileres: item.cancelaAlquiler || '',
+  mantenimiento: item.cancelaMantenimiento || '',
+  upe: item.upe || '',
+  activo: item.activo,
+  tiendaId: item.tiendaId ?? null,
+  inquilinoId: item.inquilinoId ?? null,
+});
+
 function VerPadron() {
-  const { rows, filteredRows, isLoading, loadError, filtros, reload } = usePadron();
+  const {
+    filteredRows,
+    isLoading,
+    loadError,
+    totalCount,
+    totalPages,
+    pisoTabs,
+    page,
+    setPage,
+    filtros,
+    reload,
+  } = usePadron();
+
+  const location = useLocation();
 
   const [selectedRow, setSelectedRow] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -30,33 +82,47 @@ function VerPadron() {
   const [showImprimirModal, setShowImprimirModal] = useState(false);
   const [showCtaCteModal, setShowCtaCteModal] = useState(false);
   const [alertaConfig, setAlertaConfig] = useState({ show: false, mensaje: '' });
-  const [confirmarEliminar, setConfirmarEliminar] = useState({ show: false, item: null });
-  const [verBaseData, setVerBaseData] = useState(null);
-
-  const [page, setPage] = useState(1);
-  const pageSize = filtros.pageSize ?? 25;
-
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
-  const currentPage = Math.min(page, totalPages);
-  const pagedRows = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredRows.slice(start, start + pageSize);
-  }, [filteredRows, currentPage]);
 
   useEffect(() => {
-    setPage(1);
-  }, [filteredRows.length]);
+    if (location.state?.successMessage) {
+      setAlertaConfig({ show: true, mensaje: location.state.successMessage });
+      window.history.replaceState({}, '', window.location.pathname + window.location.search);
+    }
+  }, []);
+  const [confirmarEliminar, setConfirmarEliminar] = useState({ show: false, item: null });
+  const [verBaseData, setVerBaseData] = useState(null);
+  const [printRows, setPrintRows] = useState([]);
+  const [showGestionarModal, setShowGestionarModal] = useState(false);
+  const [showAyuda, setShowAyuda] = useState(false);
 
-  const pisoTabs = useMemo(() => {
-    const unique = new Set();
-    rows.forEach((item) => {
-      const piso = String(item.piso || '').trim();
-      if (piso) {
-        unique.add(piso);
+  const currentPage = page;
+
+  useEffect(() => {
+    if (!showImprimirModal) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadPrintRows = async () => {
+      try {
+        const data = await mantenimientoService.getPadron();
+        if (!cancelled) {
+          setPrintRows((data || []).map(mapPadronItem));
+        }
+      } catch {
+        if (!cancelled) {
+          setPrintRows(filteredRows);
+        }
       }
-    });
-    return Array.from(unique).sort((a, b) => a.localeCompare(b));
-  }, [rows]);
+    };
+
+    loadPrintRows();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [showImprimirModal, filteredRows]);
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -92,6 +158,7 @@ function VerPadron() {
       fechaFin: data?.fechaFinal || data?.fechaFin || null,
       numeroMeses: Number.isNaN(parsedMeses) ? null : parsedMeses,
       metraje: Number.isNaN(parsedMetraje) ? null : parsedMetraje,
+      pagoMensual: data?.pagoMensual ? Number(data.pagoMensual) : null,
       moneda: data?.moneda || null,
       celular: data?.celular || null,
       fax: data?.fax || null,
@@ -101,6 +168,7 @@ function VerPadron() {
       observaciones: data?.referencia || null,
       libre: data?.tiendaLibre || null,
       tiendaId: data?.tiendaId ? Number(data.tiendaId) : null,
+      inquilinoId: data?.inquilinoId ? Number(data.inquilinoId) : null,
     };
   };
 
@@ -119,7 +187,7 @@ function VerPadron() {
       await mantenimientoService.renovarPadron(selectedRow.id);
       await reload();
       setShowGeneracionDeudas(true);
-    } catch (error) {
+    } catch {
       alert('No se pudo renovar el contrato.');
     }
   };
@@ -200,18 +268,43 @@ function VerPadron() {
     }
   };
 
+  const handleCobranzaClick = async () => {
+    if (!selectedRow) {
+      setAlertaConfig({ show: true, mensaje: 'Seleccione una fila primero para ir a Cobranza.' });
+      return false;
+    }
+
+    if (!selectedRow.dni?.trim()) {
+      setAlertaConfig({ show: true, mensaje: 'La tienda seleccionada no tiene DNI registrado. Actualice el registro antes de continuar.' });
+      return false;
+    }
+
+    try {
+      const pendiente = await mantenimientoService.getPadronPendiente(selectedRow.tienda, selectedRow.dni);
+      if (!pendiente) {
+        setAlertaConfig({ show: true, mensaje: 'No hay registros PENDIENTES activos para esta tienda/inquilino.' });
+        return false;
+      }
+
+      return mapPadronItem(pendiente);
+    } catch {
+      setAlertaConfig({ show: true, mensaje: 'No se pudo consultar la cobranza pendiente.' });
+      return false;
+    }
+  };
+
 
 
   const printHeaderLines = useMemo(() => {
     const lines = [];
-    lines.push(`Registros impresos: ${filteredRows.length}`);
+    lines.push(`Registros impresos: ${totalCount}`);
     lines.push(`Busqueda: ${filtros.busqueda?.trim() ? filtros.busqueda : 'TODOS'}`);
     lines.push(`Piso: ${filtros.selectedPiso?.trim() ? filtros.selectedPiso : 'TODOS'}`);
     lines.push(`Orden: ${filtros.orderMode || 'TIENDA'}`);
     lines.push(`Solo actuales: ${filtros.soloMostrarActuales ? 'SI' : 'NO'}`);
     lines.push(`Incluir inactivas: ${filtros.tiendasInactivas ? 'SI' : 'NO'}`);
     return lines;
-  }, [filteredRows.length, filtros.busqueda, filtros.selectedPiso, filtros.orderMode, filtros.soloMostrarActuales, filtros.tiendasInactivas]);
+  }, [totalCount, filtros.busqueda, filtros.selectedPiso, filtros.orderMode, filtros.soloMostrarActuales, filtros.tiendasInactivas]);
 
   return (
     <div className="container-fluid ver-padron-page">
@@ -225,28 +318,19 @@ function VerPadron() {
             setShowImprimirModal={setShowImprimirModal}
             handleCtaCteClick={handleCtaCteClick}
             onVerBase={handleVerBase}
-            handleCobranzaClick={() => {
+            handleCobranzaClick={handleCobranzaClick}
+            handleCobranza2Click={() => {
               if (!selectedRow) {
-                setAlertaConfig({ show: true, mensaje: 'Seleccione una fila primero para ir a Cobranza.' });
+                setAlertaConfig({ show: true, mensaje: 'Seleccione una fila primero para ir a Cobranza 2.' });
                 return false;
               }
-              // Buscar el primer registro PENDIENTE activo con el mismo puesto+DNI (lógica FoxPro)
-              const pendiente = rows.find(
-                (r) =>
-                  String(r.tienda).trim().toUpperCase() === String(selectedRow.tienda).trim().toUpperCase() &&
-                  String(r.dni).trim() === String(selectedRow.dni).trim() &&
-                  String(r.alquileres).trim().toUpperCase() === 'PENDIENTE' &&
-                  String(r.activo ?? '').trim().toUpperCase() !== 'N'
-              );
-              if (!pendiente) {
-                setAlertaConfig({ show: true, mensaje: 'No hay registros PENDIENTES activos para esta tienda/inquilino.' });
-                return false;
-              }
-              return pendiente;
+              return selectedRow;
             }}
             selectedRow={selectedRow}
+            onGestionar={() => setShowGestionarModal(true)}
+            onAyuda={() => setShowAyuda(true)}
           />
-          <VerPadronFilters filtros={filtros} pisoTabs={pisoTabs} totalFiltered={filteredRows.length} />
+          <VerPadronFilters filtros={filtros} pisoTabs={pisoTabs} totalFiltered={totalCount} />
           {!selectedRow && (
             <small className="text-muted d-block mt-1">
               <i className="bi bi-arrow-up-circle me-1"></i>Selecciona una fila de la tabla para habilitar acciones.
@@ -263,7 +347,7 @@ function VerPadron() {
       <div className="bg-transparent border-0 position-relative" style={{ minHeight: '200px' }}>
         <div className="p-0">
           <VerPadronTable
-            filteredRows={pagedRows}
+            filteredRows={filteredRows}
             isLoading={isLoading}
             loadError={loadError}
             selectedRow={selectedRow}
@@ -302,6 +386,7 @@ function VerPadron() {
       <GeneracionDeudasModal
         show={showGeneracionDeudas}
         onClose={() => setShowGeneracionDeudas(false)}
+        onSaved={reload}
         tiendaData={selectedRow}
       />
 
@@ -329,12 +414,12 @@ function VerPadron() {
           </tr>
         </thead>
         <tbody>
-          {!filteredRows || filteredRows.length === 0 ? (
+          {(printRows.length === 0 ? filteredRows : printRows).length === 0 ? (
             <tr>
               <td colSpan="12" className="text-center text-secondary py-3">No hay registros disponibles.</td>
             </tr>
           ) : (
-            filteredRows.map((row, index) => (
+            (printRows.length > 0 ? printRows : filteredRows).map((row, index) => (
               <tr key={row.id ?? `${row.reg ?? 'reg'}-${row.tienda ?? 'tienda'}-${index}`}>
                 <td className="text-center">{row.reg}</td>
                 <td className="text-center">{row.tienda}</td>
@@ -356,6 +441,14 @@ function VerPadron() {
 
       <ModalCtaCte show={showCtaCteModal} onClose={() => setShowCtaCteModal(false)} tiendaData={selectedRow} />
 
+      <ModalGestionarSituacion
+        show={showGestionarModal}
+        onClose={(changed) => {
+          setShowGestionarModal(false);
+          if (changed) reload();
+        }}
+      />
+
       <ModalAlerta
         show={alertaConfig.show}
         mensaje={alertaConfig.mensaje}
@@ -375,6 +468,12 @@ function VerPadron() {
         show={!!verBaseData}
         mensaje={<pre style={{ fontSize: '0.75rem', maxHeight: '60vh', overflow: 'auto' }}>{JSON.stringify(verBaseData, null, 2)}</pre>}
         onClose={() => setVerBaseData(null)}
+      />
+
+      <ModalAyuda
+        show={showAyuda}
+        onClose={() => setShowAyuda(false)}
+        content={AYUDA['ver-padron']}
       />
     </div>
   );

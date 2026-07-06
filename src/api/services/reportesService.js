@@ -1,0 +1,65 @@
+import { mantenimientoApi } from '../axios.config';
+import { REPORTES_ENDPOINTS } from '../endpoints';
+
+const parseError = (e) =>
+  e?.response?.data?.message || 'Error al obtener reporte';
+
+const reportesService = {
+  movimientoCaja: async (params = {}) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.MOVIMIENTO_CAJA(params));
+      return res.data?.data ?? res.data ?? [];
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  recibosAnulados: async (params = {}) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.RECIBOS_ANULADOS(params));
+      return res.data?.data ?? res.data ?? [];
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  fechasVencimiento: async (params = {}) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.FECHAS_VENCIMIENTO(params));
+      return res.data?.data ?? res.data ?? [];
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  detalleGastos: async (params = {}) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.DETALLE_GASTOS(params));
+      return res.data?.data ?? res.data ?? [];
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  deudasMantenimiento: async (params = {}) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.DEUDAS_MANTENIMIENTO(params));
+      return res.data?.data ?? res.data ?? [];
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  egresoCaja: async (params = {}) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.EGRESO_CAJA_REPORTE(params));
+      return res.data?.data ?? res.data ?? [];
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  acumuladoIngresos: async (anio) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.ACUMULADO_INGRESOS(anio));
+      return res.data?.data ?? res.data ?? [];
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  acumuladoEgresos: async (anio) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.ACUMULADO_EGRESOS(anio));
+      return res.data?.data ?? res.data ?? [];
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+};
+
+export default reportesService;

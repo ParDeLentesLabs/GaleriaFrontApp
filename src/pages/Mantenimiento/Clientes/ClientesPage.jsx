@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useClientes } from './hooks/useClientes';
+import ModalAyuda from '../../../components/ModalAyuda';
+import { AYUDA } from '../../../data/ayudaContent';
 
 import ClientesToolbar from './components/ClientesToolbar';
 import ClientesTable from './components/ClientesTable';
@@ -9,6 +11,7 @@ import ModalClienteForm from './components/Modals/ModalClienteForm';
 import ModalEliminarCliente from './components/Modals/ModalEliminarCliente';
 
 function ClientesPage() {
+  const [showAyuda, setShowAyuda] = useState(false);
   const {
     selectedGaleria,
     loading,
@@ -46,8 +49,8 @@ function ClientesPage() {
   } = useClientes();
 
   const breadcrumbItems = [
-    { label: 'Clientes', path: '/clientes' },
-    { label: 'Clientes', path: '/clientes/clientes' },
+    { label: 'Mantenimiento', path: '/mantenimiento' },
+    { label: 'Clientes', path: '/mantenimiento/clientes' },
   ];
 
   if (!selectedGaleria) {
@@ -62,7 +65,7 @@ function ClientesPage() {
     <div className="container-fluid p-4">
       <Breadcrumb items={breadcrumbItems} />
 
-      <ClientesToolbar 
+      <ClientesToolbar
         busqueda={busqueda}
         setBusqueda={setBusqueda}
         filtroSituacion={filtroSituacion}
@@ -70,6 +73,7 @@ function ClientesPage() {
         filtroActivo={filtroActivo}
         setFiltroActivo={setFiltroActivo}
         handleOpenCreate={handleOpenCreate}
+        onAyuda={() => setShowAyuda(true)}
       />
 
       {error && <div className="alert alert-danger py-2">{error}</div>}
@@ -116,6 +120,8 @@ function ClientesPage() {
         onClose={() => setShowDeleteModal(false)}
         onConfirm={handleDeleteConfirm}
       />
+
+      <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['clientes-mantenimiento']} />
     </div>
   );
 }

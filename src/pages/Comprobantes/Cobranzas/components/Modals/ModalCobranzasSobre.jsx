@@ -30,10 +30,23 @@ export default function ModalCobranzasSobre({
   const handlePrint = () => window.print();
 
   return (
-    <>
+    <div className="sobre-print-root">
+      <style>{`
+        @page { size: A4 portrait; margin: 12mm; }
+        @media print {
+          body * { visibility: hidden; }
+          .sobre-print-area, .sobre-print-area * { visibility: visible; }
+          .sobre-print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 0 !important; }
+          .sobre-no-print { display: none !important; }
+          table { page-break-inside: auto; }
+          tr { page-break-inside: avoid; }
+          thead { display: table-header-group; }
+        }
+      `}</style>
+
       {/* ── Overlay ── */}
       <div
-        className="modal-backdrop fade show"
+        className="modal-backdrop fade show sobre-no-print"
         style={{ zIndex: 1050 }}
         onClick={() => setSobreModal(false)}
       />
@@ -53,7 +66,7 @@ export default function ModalCobranzasSobre({
           <div className="modal-content">
 
             {/* Header */}
-            <div className="modal-header" style={{ background: '#6f42c1', color: '#fff' }}>
+            <div className="modal-header sobre-no-print" style={{ background: '#6f42c1', color: '#fff' }}>
               <div>
                 <h5 className="modal-title fw-bold mb-0">
                   <i className="bi bi-envelope-paper me-2" />
@@ -79,7 +92,7 @@ export default function ModalCobranzasSobre({
             </div>
 
             {/* Body */}
-            <div className="modal-body p-3">
+            <div className="modal-body p-3 sobre-print-area">
               {cargandoSobre ? (
                 <div className="text-center py-5">
                   <div className="spinner-border text-primary" role="status" />
@@ -208,7 +221,7 @@ export default function ModalCobranzasSobre({
             </div>
 
             {/* Footer */}
-            <div className="modal-footer py-2">
+            <div className="modal-footer py-2 sobre-no-print">
               <button className="btn btn-outline-secondary btn-sm" onClick={() => setSobreModal(false)}>
                 <i className="bi bi-x-circle me-1" />Cerrar
               </button>
@@ -219,6 +232,6 @@ export default function ModalCobranzasSobre({
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

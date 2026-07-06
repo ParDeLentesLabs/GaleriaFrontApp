@@ -9,13 +9,19 @@ const gastosMantenimientoService = {
     mantenimientoApi.get(GASTOS_MANT_ENDPOINTS.GET_CONCEPTOS).then(r => r.data),
 
   getProximoRecibo: () =>
-    mantenimientoApi.get(GASTOS_MANT_ENDPOINTS.GET_PROXIMO_RECIBO).then(r => r.data),
+    mantenimientoApi.get(GASTOS_MANT_ENDPOINTS.GET_PROXIMO_RECIBO, { timeout: 8000 }).then(r => r.data),
 
   getMesAnterior: (mes, anno, cconcepto) =>
     mantenimientoApi.get(GASTOS_MANT_ENDPOINTS.GET_MES_ANTERIOR(mes, anno, cconcepto)).then(r => r.data),
 
   generar: (payload) =>
     mantenimientoApi.post(GASTOS_MANT_ENDPOINTS.GENERAR, payload).then(r => r.data),
+
+  getPadronLuz: () =>
+    mantenimientoApi.get(GASTOS_MANT_ENDPOINTS.GET_PADRON_LUZ).then(r => r.data),
+
+  actualizarLecturas: (payload) =>
+    mantenimientoApi.put(GASTOS_MANT_ENDPOINTS.PUT_LECTURAS, payload).then(r => r.data),
 };
 
 export default gastosMantenimientoService;

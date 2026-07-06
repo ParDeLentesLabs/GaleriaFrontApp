@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useTiendas } from './hooks/useTiendas';
+import ModalAyuda from '../../../components/ModalAyuda';
+import { AYUDA } from '../../../data/ayudaContent';
 import TiendasTable from './components/TiendasTable';
 import ModalCreateEditTienda from './components/Modals/ModalCreateEditTienda';
 import ModalDeleteTienda from './components/Modals/ModalDeleteTienda';
 
 function Tiendas() {
   const hooks = useTiendas();
+  const [showAyuda, setShowAyuda] = useState(false);
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -26,47 +29,100 @@ function Tiendas() {
   return (
     <div className="container-fluid p-4">
       <Breadcrumb items={breadcrumbItems} />
-      <div className="d-flex align-items-center justify-content-between mb-3">
+      <div className="page-header mb-2">
         <h4 className="mb-0">
           <i className="bi bi-shop me-2"></i>
           Tiendas — {hooks.selectedGaleria.nombre || hooks.selectedGaleria.nombreComercial || `Galería ${hooks.selectedGaleria.id}`}
         </h4>
-        <button className="btn btn-primary btn-sm" onClick={hooks.handleOpenCreate}>
-          <i className="bi bi-plus-lg me-1"></i> Nuevo Local
-        </button>
+        <div className="d-flex gap-2">
+          <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
+            <i className="bi bi-question-circle me-1" />Ayuda
+          </button>
+          <button className="btn btn-primary btn-sm" onClick={hooks.handleOpenCreate}>
+            <i className="bi bi-plus-lg me-1" /> Nuevo Local
+          </button>
+        </div>
       </div>
 
-      <div className="row mb-3">
-        <div className="col-md-4">
-          <label className="form-label fw-semibold">Filtrar por piso</label>
-          <select
-            className="form-select form-select-sm"
-            value={hooks.selectedPisoId}
-            onChange={(e) => hooks.setSelectedPisoId(e.target.value)}
-          >
-            <option value="">— Todos los pisos —</option>
-            {hooks.pisos.map((p) => (
-              <option key={p.pisoId ?? p.id} value={p.pisoId ?? p.id}>
-                {p.nombre} (N° {p.numero})
-              </option>
-            ))}
-          </select>
+      <div className="filter-bar mb-3">
+        <div className="row g-2">
+          <div className="col-12 col-sm-6 col-md-3">
+            <select
+              className="form-select form-select-sm"
+              value={hooks.selectedPisoId}
+              onChange={(e) => hooks.setSelectedPisoId(e.target.value)}
+            >
+              <option value="">— Todos los pisos —</option>
+              {hooks.pisos.map((p) => (
+                <option key={p.pisoId ?? p.id} value={p.pisoId ?? p.id}>
+                  {p.nombre} (N° {p.numero})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="col-12 col-sm-6 col-md-2">
+            <select
+              className="form-select form-select-sm"
+              value={hooks.filtroSituacion}
+              onChange={(e) => hooks.setFiltroSituacion(e.target.value)}
+            >
+              <option value="">Situación</option>
+              <option value="ACTUAL">ACTUAL</option>
+              <option value="VENCIDO">VENCIDO</option>
+            </select>
+          </div>
+          <div className="col-12 col-sm-6 col-md-2">
+            <select
+              className="form-select form-select-sm"
+              value={hooks.filtroActivo}
+              onChange={(e) => hooks.setFiltroActivo(e.target.value)}
+            >
+              <option value="">Activo</option>
+              <option value="S">Sí</option>
+              <option value="N">No</option>
+            </select>
+          </div>
+          <div className="col-12 col-sm-6 col-md-4">
+            <input
+              type="text"
+              className="form-control form-control-sm"
+              placeholder="Buscar por código, nombre, piso o UPE..."
+              value={hooks.busqueda}
+              onChange={(e) => hooks.setBusqueda(e.target.value)}
+            />
+          </div>
+          {(hooks.busqueda || hooks.filtroSituacion || hooks.filtroActivo || hooks.selectedPisoId) && (
+            <div className="col-12 col-md-auto">
+              <button
+                className="btn btn-outline-secondary btn-sm w-100"
+                onClick={() => {
+                  hooks.setBusqueda('');
+                  hooks.setFiltroSituacion('');
+                  hooks.setFiltroActivo('');
+                  hooks.setSelectedPisoId('');
+                }}
+              >
+                <i className="bi bi-x-lg me-1"></i>Limpiar
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
       {hooks.error && <div className="alert alert-danger py-2">{hooks.error}</div>}
       {hooks.successMessage && <div className="alert alert-success py-2">{hooks.successMessage}</div>}
 
-      <TiendasTable 
-        locales={hooks.locales}
+      <TiendasTable
+        locales={hooks.filteredLocales}
         loading={hooks.loading}
         selectedPisoId={hooks.selectedPisoId}
+        busqueda={hooks.busqueda}
         handleOpenEdit={hooks.handleOpenEdit}
         handleDeleteClick={hooks.handleDeleteClick}
         pisoNombre={hooks.pisoNombre}
       />
 
-      <ModalCreateEditTienda 
+      <ModalCreateEditTienda
         showModal={hooks.showModal}
         setShowModal={hooks.setShowModal}
         editingId={hooks.editingId}
@@ -78,6 +134,7 @@ function Tiendas() {
         pisos={hooks.pisos}
         upeConflict={hooks.upeConflict}
         propietarios={hooks.propietarios}
+        pendingPropietarios={hooks.pendingPropietarios}
         loadingProps={hooks.loadingProps}
         propForm={hooks.propForm}
         editingPropId={hooks.editingPropId}
@@ -92,12 +149,14 @@ function Tiendas() {
         handleDeleteProp={hooks.handleDeleteProp}
       />
 
-      <ModalDeleteTienda 
+      <ModalDeleteTienda
         showDeleteModal={hooks.showDeleteModal}
         setShowDeleteModal={hooks.setShowDeleteModal}
         deleteTarget={hooks.deleteTarget}
         handleDeleteConfirm={hooks.handleDeleteConfirm}
       />
+
+      <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['tiendas']} />
     </div>
   );
 }

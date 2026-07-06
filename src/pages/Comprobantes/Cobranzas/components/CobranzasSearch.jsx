@@ -9,115 +9,262 @@ function CobranzasSearch({
   nMeses, setNMeses,
   pagoMensual, setPagoMensual,
   reg, setReg,
-  piso, setPiso,
+  piso,
   fInicio, setFInicio,
   fFinal, setFFinal,
   buscando,
   handleReciboKeyDown,
   handleTiendaKeyDown,
+  handleBuscarPorReg,
   onOpenTiendaModal,
   onOpenDniModal,
 }) {
+  const tiendaCargada = !!inquilino;
+
+  const fInicioISO = fInicio
+    ? (fInicio.includes('/') ? fInicio.split('/').reverse().join('-') : fInicio)
+    : '';
+  const fFinalISO = fFinal
+    ? (fFinal.includes('/') ? fFinal.split('/').reverse().join('-') : fFinal)
+    : '';
+
   return (
-    <div className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
-      <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">DATOS DEL RECIBO</h6>
-      <div className="row g-3 align-items-end">
-        <div className="col-md-2">
-          <label className="form-label fw-semibold small">Recibo:</label>
-          <input type="text" className="form-control form-control-sm" value={recibo} onChange={e => setRecibo(e.target.value)} onKeyDown={handleReciboKeyDown} disabled={buscando} />
+    <div className="mb-3">
+
+      {/* ── PASO 1: Identificar tienda ── */}
+      <div className="bg-white rounded shadow-sm border border-light p-3 mb-2">
+        <div className="d-flex align-items-center gap-2 mb-3">
+          <span
+            className="badge bg-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+            style={{ width: 24, height: 24, fontSize: '0.75rem' }}
+          >1</span>
+          <h6 className="fw-bold text-primary mb-0">Identificar Tienda</h6>
+          <span className="text-muted small ms-1 d-none d-sm-inline">
+            — busque por código, por búsqueda o por Reg
+          </span>
         </div>
-        <div className="col-md-2">
-          <label className="form-label fw-semibold small">Fecha:</label>
-          <div className="input-group input-group-sm">
-            <input type="date" className="form-control" value={fecha} readOnly />
-            <span className="input-group-text bg-light text-secondary"><i className="bi bi-calendar3"></i></span>
-          </div>
-        </div>
-        <div className="col-md-2">
-          <label className="form-label fw-semibold small">Tienda:</label>
-          <div className="input-group input-group-sm">
+
+        <div className="row g-2 align-items-end">
+          {/* Recibo */}
+          <div className="col-6 col-sm-3 col-md-2">
+            <label className="form-label form-label-sm fw-semibold">N° Recibo</label>
             <input
               type="text"
-              className={`form-control fw-bold bg-white ${inquilino ? 'border-success text-success' : 'border-primary text-primary'}`}
-              value={tienda}
-              onChange={e => setTienda(e.target.value)}
-              onKeyDown={handleTiendaKeyDown}
+              className="form-control form-control-sm"
+              value={recibo}
+              onChange={e => setRecibo(e.target.value)}
+              onKeyDown={handleReciboKeyDown}
               disabled={buscando}
-              title="Escribe el código y pulsa Enter, o haz clic en 🔍 para buscar"
+              placeholder="Opcional"
             />
-            <button
-              type="button"
-              className="btn btn-outline-primary"
-              onClick={onOpenTiendaModal}
-              disabled={buscando}
-              title="Seleccionar tienda"
-            >
-              <i className="bi bi-search"></i>
-            </button>
           </div>
-        </div>
-        <div className="col-md-2">
-          <label className="form-label fw-semibold small">D.N.I.:</label>
-          <div className="input-group input-group-sm">
-            <input
-              type="text"
-              className="form-control border-primary fw-bold text-primary bg-white"
-              value={dni}
-              onChange={e => setDni(e.target.value)}
-            />
-            <button
-              type="button"
-              className="btn btn-outline-secondary"
-              onClick={onOpenDniModal}
-              disabled={buscando}
-              title="Buscar DNI/RUC"
-            >
-              <i className="bi bi-person-badge"></i>
-            </button>
+          {/* Fecha (solo visible en sm+) */}
+          <div className="col-6 col-sm-3 col-md-2 d-none d-sm-block">
+            <label className="form-label form-label-sm fw-semibold">Fecha</label>
+            <div className="input-group input-group-sm">
+              <input type="date" className="form-control" value={fecha} readOnly tabIndex={-1} />
+              <span className="input-group-text bg-light">
+                <i className="bi bi-calendar3 text-muted"></i>
+              </span>
+            </div>
           </div>
-        </div>
-        <div className="col-md-1">
-          <label className="form-label fw-semibold small">N° Meses:</label>
-          <input type="text" className="form-control form-control-sm text-end" value={nMeses} onChange={e => setNMeses(e.target.value)} onFocus={(e) => e.target.select()} placeholder="0" />
-        </div>
-        <div className="col-md-1">
-          <label className="form-label fw-semibold small">Pago/Mes:</label>
-          <input type="text" className="form-control form-control-sm text-end" value={pagoMensual} onChange={e => setPagoMensual(e.target.value)} onFocus={(e) => e.target.select()} placeholder="0.00" />
-        </div>
-        <div className="col-md-2">
-          <label className="form-label d-none d-md-block">&nbsp;</label>
-          <button className="btn btn-primary btn-sm w-100 fw-bold">PASO</button>
+          {/* Tienda */}
+          <div className="col-12 col-sm-6 col-md-3">
+            <label className="form-label form-label-sm fw-semibold">
+              Tienda <span className="text-muted fw-normal d-none d-md-inline">(Enter o 🔍)</span>
+            </label>
+            <div className="input-group input-group-sm">
+              <input
+                type="text"
+                className={`form-control fw-bold ${tiendaCargada ? 'border-success text-success' : ''}`}
+                value={tienda}
+                onChange={e => setTienda(e.target.value)}
+                onKeyDown={handleTiendaKeyDown}
+                disabled={buscando}
+                placeholder="Código de tienda…"
+              />
+              <button
+                type="button"
+                className="btn btn-outline-primary"
+                onClick={onOpenTiendaModal}
+                disabled={buscando}
+                title="Buscar tienda"
+              >
+                <i className="bi bi-search"></i>
+              </button>
+            </div>
+          </div>
+          {/* DNI / RUC */}
+          <div className="col-12 col-sm-6 col-md-3">
+            <label className="form-label form-label-sm fw-semibold">
+              DNI / RUC
+            </label>
+            <div className="input-group input-group-sm">
+              <input
+                type="text"
+                inputMode="numeric"
+                className="form-control"
+                value={dni}
+                onChange={e => setDni(e.target.value)}
+                placeholder="DNI o RUC…"
+              />
+              <button
+                type="button"
+                className="btn btn-outline-secondary"
+                onClick={onOpenDniModal}
+                disabled={buscando}
+                title="Buscar por DNI/RUC"
+              >
+                <i className="bi bi-person-badge"></i>
+              </button>
+            </div>
+          </div>
+          {/* Reg */}
+          <div className="col-6 col-sm-4 col-md-2">
+            <label className="form-label form-label-sm fw-semibold">Por Reg</label>
+            <div className="input-group input-group-sm">
+              <input
+                type="text"
+                inputMode="numeric"
+                className="form-control text-center"
+                value={reg}
+                onChange={e => setReg(e.target.value)}
+                placeholder="N° Reg"
+              />
+              <button
+                type="button"
+                className="btn btn-outline-secondary"
+                onClick={handleBuscarPorReg}
+                disabled={buscando || !reg}
+                title="Buscar por Reg"
+              >
+                {buscando
+                  ? <span className="spinner-border spinner-border-sm" />
+                  : <i className="bi bi-arrow-right"></i>}
+              </button>
+            </div>
+          </div>
+          {/* Fecha visible solo en xs (abajo del todo) */}
+          <div className="col-6 d-sm-none">
+            <label className="form-label form-label-sm fw-semibold">Fecha</label>
+            <input type="date" className="form-control form-control-sm" value={fecha} readOnly tabIndex={-1} />
+          </div>
         </div>
       </div>
 
-      <div className="row g-3 mt-1">
-        <div className="col-md-4">
-          <label className="form-label fw-semibold small">Inquilino:</label>
-          <input type="text" className="form-control form-control-sm text-primary fw-bold border-primary bg-white" value={inquilino} onChange={e => setInquilino(e.target.value)} readOnly />
+      {/* ── PASO 2: Datos del contrato (auto-cargados) ── */}
+      <div className={`rounded border p-3 ${tiendaCargada ? 'bg-white border-success border-opacity-25' : 'bg-light border-light'}`}>
+        <div className="d-flex align-items-center gap-2 mb-3">
+          <span
+            className={`badge rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 ${tiendaCargada ? 'bg-success' : 'bg-secondary'}`}
+            style={{ width: 24, height: 24, fontSize: '0.75rem' }}
+          >2</span>
+          <h6 className={`fw-bold mb-0 ${tiendaCargada ? 'text-success' : 'text-muted'}`}>
+            Datos del Contrato
+          </h6>
+          {tiendaCargada
+            ? <span className="text-success small"><i className="bi bi-check-circle-fill me-1"></i>Tienda cargada</span>
+            : <span className="text-muted small d-none d-sm-inline">— se completa al seleccionar una tienda</span>
+          }
         </div>
-        <div className="col-md-2">
-          <label className="form-label fw-semibold small">Reg:</label>
-          <input type="text" className="form-control form-control-sm text-center border-primary fw-bold text-primary bg-white" value={reg} onChange={e => setReg(e.target.value)} readOnly />
-        </div>
-        <div className="col-md-2">
-          <label className="form-label fw-semibold small">Nivel:</label>
-          <input type="text" className="form-control form-control-sm text-center text-primary border-primary fw-bold bg-white" value={piso} onChange={e => setPiso(e.target.value)} readOnly />
-        </div>
-        <div className="col-md-2">
-          <label className="form-label fw-semibold small">Fecha Inicio:</label>
-          <div className="input-group input-group-sm">
-            <input type="date" className="form-control border-end-0 pe-0" value={fInicio.includes('/') ? fInicio.split('/').reverse().join('-') : fInicio} onChange={e => setFInicio(e.target.value)} />
-            <span className="input-group-text bg-white border-start-0 text-secondary"><i className="bi bi-calendar3"></i></span>
+
+        {/* Fila 1: Inquilino (full) + Reg + Piso */}
+        <div className="row g-2 mb-2">
+          <div className="col-12 col-sm-6 col-md-5">
+            <label className="form-label form-label-sm text-muted">Inquilino</label>
+            <input
+              type="text"
+              className="form-control form-control-sm bg-light border-0 fw-semibold text-primary"
+              value={inquilino}
+              readOnly
+              tabIndex={-1}
+              placeholder="— sin tienda seleccionada —"
+            />
+          </div>
+          <div className="col-6 col-sm-3 col-md-2">
+            <label className="form-label form-label-sm text-muted">Reg</label>
+            <input
+              type="text"
+              className="form-control form-control-sm bg-light border-0 text-center fw-semibold"
+              value={reg}
+              readOnly
+              tabIndex={-1}
+            />
+          </div>
+          <div className="col-6 col-sm-3 col-md-2">
+            <label className="form-label form-label-sm text-muted">Nivel / Piso</label>
+            <input
+              type="text"
+              className="form-control form-control-sm bg-light border-0 text-center fw-semibold"
+              value={piso}
+              readOnly
+              tabIndex={-1}
+            />
+          </div>
+          <div className="col-6 col-sm-6 col-md-2">
+            <label className="form-label form-label-sm text-muted">F. Inicio</label>
+            <input
+              type="date"
+              className="form-control form-control-sm bg-light border-0"
+              value={fInicioISO}
+              onChange={e => setFInicio(e.target.value)}
+              tabIndex={-1}
+            />
+          </div>
+          <div className="col-6 col-sm-6 col-md-2">
+            <label className="form-label form-label-sm text-muted">F. Fin</label>
+            <input
+              type="date"
+              className="form-control form-control-sm bg-light border-0"
+              value={fFinalISO}
+              onChange={e => setFFinal(e.target.value)}
+              tabIndex={-1}
+            />
           </div>
         </div>
-        <div className="col-md-2">
-          <label className="form-label fw-semibold small">Fecha Fin:</label>
-          <div className="input-group input-group-sm">
-            <input type="date" className="form-control border-end-0 pe-0" value={fFinal.includes('/') ? fFinal.split('/').reverse().join('-') : fFinal} onChange={e => setFFinal(e.target.value)} />
-            <span className="input-group-text bg-white border-start-0 text-secondary"><i className="bi bi-calendar3"></i></span>
+
+        {/* Fila 2: N° Meses + Pago/Mes + hint */}
+        <div className="row g-2 align-items-end">
+          <div className="col-6 col-sm-3 col-md-2">
+            <label className="form-label form-label-sm fw-semibold">
+              N° Meses <span className="text-danger">*</span>
+            </label>
+            <input
+              type="text"
+              inputMode="decimal"
+              className="form-control form-control-sm text-end"
+              value={nMeses}
+              onChange={e => setNMeses(e.target.value)}
+              onFocus={e => e.target.select()}
+              placeholder="0"
+              disabled={!tiendaCargada}
+            />
+          </div>
+          <div className="col-6 col-sm-3 col-md-2">
+            <label className="form-label form-label-sm fw-semibold">
+              Pago / Mes <span className="text-danger">*</span>
+            </label>
+            <input
+              type="text"
+              inputMode="decimal"
+              className="form-control form-control-sm text-end"
+              value={pagoMensual}
+              onChange={e => setPagoMensual(e.target.value)}
+              onFocus={e => e.target.select()}
+              placeholder="0.00"
+              disabled={!tiendaCargada}
+            />
+          </div>
+          <div className="col-12 col-sm-6 col-md-8 d-flex align-items-end">
+            <small className="text-muted fst-italic">
+              <i className="bi bi-info-circle me-1"></i>
+              <span className="d-none d-sm-inline">N° Meses y Pago/Mes se cargan del padrón. Puede ajustarlos si es necesario.</span>
+              <span className="d-sm-none">Se cargan del padrón. Ajuste si es necesario.</span>
+            </small>
           </div>
         </div>
       </div>
+
     </div>
   );
 }

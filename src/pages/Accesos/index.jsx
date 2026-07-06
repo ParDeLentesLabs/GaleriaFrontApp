@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Breadcrumb from '../../components/Breadcrumb';
 import { useAccesos } from './hooks/useAccesos';
+import ModalAyuda from '../../components/ModalAyuda';
+import { AYUDA } from '../../data/ayudaContent';
+import { INITIAL_CREATE_USER_FORM } from './utils';
 import AccesosMetrics from './components/AccesosMetrics';
 import RolesTab from './components/RolesTab';
 import UsuariosTab from './components/UsuariosTab';
@@ -12,6 +15,7 @@ import '../../styles/pages/Accesos.css';
 
 const Accesos = () => {
   const hooks = useAccesos();
+  const [showAyuda, setShowAyuda] = useState(false);
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -21,6 +25,12 @@ const Accesos = () => {
   return (
     <div className="accesos-container">
       <Breadcrumb items={breadcrumbItems} />
+
+      <div className="d-flex justify-content-end mb-2">
+        <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
+          <i className="bi bi-question-circle me-1" />Ayuda
+        </button>
+      </div>
 
       <AccesosMetrics metrics={hooks.metrics} />
 
@@ -72,16 +82,21 @@ const Accesos = () => {
                 rolesPage={hooks.rolesPage}
                 rolesTotalPages={hooks.rolesTotalPages}
                 setRolesPage={hooks.setRolesPage}
-                openModulosRolModal={(rol) => {
+                openModulosRolModal={async (rol) => {
                   hooks.setCurrentRolModulos(rol);
                   hooks.setShowModulosRolModal(true);
-                  hooks.accesosService?.getModulosCatalogo().then((catalogo) => {
-                    hooks.accesosService?.getModulosPorRol(rol.roleId).then((asignados) => {
-                      const modulosOrdenados = [...catalogo].filter((m) => m.habilitado).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0) || (a.nombre || '').localeCompare(b.nombre || ''));
-                      hooks.setCatalogoModulos(modulosOrdenados);
-                      hooks.setSelectedModuloIds((asignados || []).map((id) => Number(id)).filter((id) => Number.isFinite(id)));
-                    });
-                  });
+                  hooks.setLoadingModulosRolModal(true);
+                  try {
+                    const [catalogo, asignados] = await Promise.all([
+                      hooks.accesosService?.getModulosCatalogo(),
+                      hooks.accesosService?.getModulosPorRol(rol.roleId),
+                    ]);
+                    const modulosOrdenados = [...(catalogo || [])].filter((m) => m.habilitado).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0) || (a.nombre || '').localeCompare(b.nombre || ''));
+                    hooks.setCatalogoModulos(modulosOrdenados);
+                    hooks.setSelectedModuloIds((asignados || []).map((id) => Number(id)).filter((id) => Number.isFinite(id)));
+                  } finally {
+                    hooks.setLoadingModulosRolModal(false);
+                  }
                 }} 
               />
             )}
@@ -110,25 +125,13 @@ const Accesos = () => {
                     hooks.showSuccess(`Rol ${roleName} revocado correctamente`);
                     await hooks.loadData();
                   } catch (e) {
-                    hooks.showError(e?.message || 'No se pudo revocar el rol');
+                    hooks.showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo revocar el rol');
                   }
                 }}
                 selectedRoleByUser={hooks.selectedRoleByUser}
                 canAssignRoleToUser={hooks.canAssignRoleToUser}
                 setSelectedRoleByUser={hooks.setSelectedRoleByUser}
                 assignableRoles={hooks.assignableRoles}
-                handleAsignarRol={async (usuarioId) => {
-                  const usuario = hooks.usuarios.find((u) => u.usuarioId === usuarioId);
-                  const roleId = Number(hooks.selectedRoleByUser[usuarioId]);
-                  if (!usuario || !hooks.canAssignRoleToUser(usuario) || !roleId) return;
-                  try {
-                    await hooks.accesosService?.asignarRolUsuario(usuarioId, roleId);
-                    hooks.showSuccess('Rol agregado correctamente');
-                    await hooks.loadData();
-                  } catch (e) {
-                    hooks.showError(e?.message || 'No se pudo asignar el rol');
-                  }
-                }}
                 handleReemplazarRol={async (usuarioId) => {
                   const usuario = hooks.usuarios.find((u) => u.usuarioId === usuarioId);
                   const roleId = Number(hooks.selectedRoleByUser[usuarioId]);
@@ -145,21 +148,22 @@ const Accesos = () => {
                     hooks.showSuccess(`Rol reemplazado. Ahora el usuario queda con: ${selectedRole.name}`);
                     await hooks.loadData();
                   } catch (e) {
-                    hooks.showError(e?.message || 'No se pudo reemplazar el rol');
+                    hooks.showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo reemplazar el rol');
                   }
                 }}
-                openGaleriasModal={(usuario) => {
+                openGaleriasModal={async (usuario) => {
                   hooks.setCurrentUsuarioGalerias(usuario);
                   hooks.setShowGaleriasModal(true);
                   hooks.setLoadingGaleriasModal(true);
-                  hooks.accesosService?.getGaleriasCatalogo().then((catalogo) => {
-                    hooks.accesosService?.getGaleriasUsuario(usuario.usuarioId).then((asignadas) => {
-                      hooks.setCatalogoGalerias(catalogo);
-                      hooks.setUsuarioGalerias(asignadas);
-                      hooks.setSelectedEmpresaIds(asignadas.map((g) => g.empresaId));
-                      hooks.setLoadingGaleriasModal(false);
-                    });
-                  });
+                  try {
+                    // Usa el catálogo ya precargado en loadData; carga galerías actuales del usuario
+                    const asignadas = await hooks.accesosService?.getGaleriasUsuario(usuario.usuarioId);
+                    hooks.setCatalogoGalerias(hooks.catalogoGaleriasCrear);
+                    hooks.setUsuarioGalerias(asignadas || []);
+                    hooks.setSelectedEmpresaIds((asignadas || []).map((g) => g.empresaId));
+                  } finally {
+                    hooks.setLoadingGaleriasModal(false);
+                  }
                 }}
                 handleToggleEstado={async (usuario) => {
                   if (!hooks.canToggleEstadoUsuario(usuario)) return;
@@ -169,7 +173,7 @@ const Accesos = () => {
                     hooks.showSuccess(`Estado actualizado a ${nextEstado}`);
                     await hooks.loadData();
                   } catch (e) {
-                    hooks.showError(e?.message || 'No se pudo actualizar el estado');
+                    hooks.showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo actualizar el estado');
                   }
                 }}
                 canToggleEstadoUsuario={hooks.canToggleEstadoUsuario}
@@ -178,12 +182,13 @@ const Accesos = () => {
               />
             )}
             {hooks.activeTab === 'auditoria' && (
-              <AuditoriaTab 
+              <AuditoriaTab
                 refreshAuditoria={hooks.refreshAuditoria}
                 auditoriaPaginada={hooks.auditoriaPaginada}
                 auditoriaPage={hooks.auditoriaPage}
                 setAuditoriaPage={hooks.setAuditoriaPage}
                 auditoriaTotalPages={hooks.auditoriaTotalPages}
+                usuarios={hooks.usuarios}
               />
             )}
           </div>
@@ -210,6 +215,10 @@ const Accesos = () => {
         }}
         handleCrearUsuario={async () => {
           if (!hooks.rolePermissions.manageRoles) return;
+          if (hooks.createUsuarioForm.password !== hooks.createUsuarioForm.confirmPassword) {
+            hooks.showError('Las contraseñas no coinciden');
+            return;
+          }
           try {
             hooks.setCreatingUsuario(true);
             await hooks.accesosService?.crearUsuario({
@@ -224,9 +233,10 @@ const Accesos = () => {
             });
             hooks.showSuccess('Usuario creado correctamente');
             hooks.setShowCreateUsuarioModal(false);
+            hooks.setCreateUsuarioForm(INITIAL_CREATE_USER_FORM);
             await hooks.loadData();
           } catch (e) {
-            hooks.showError(e?.message || 'No se pudo crear el usuario');
+            hooks.showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo crear el usuario');
           } finally {
             hooks.setCreatingUsuario(false);
           }
@@ -257,44 +267,20 @@ const Accesos = () => {
             hooks.setShowModulosRolModal(false);
             await hooks.loadData();
           } catch (e) {
-            hooks.showError(e?.message || 'No se pudo guardar la visibilidad de módulos');
+            hooks.showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo guardar la visibilidad de módulos');
           } finally {
             hooks.setSavingModulosRol(false);
           }
         }}
       />
 
-      <ModalGalerias 
+      <ModalGalerias
         showGaleriasModal={hooks.showGaleriasModal}
         currentUsuarioGalerias={hooks.currentUsuarioGalerias}
         closeGaleriasModal={() => hooks.setShowGaleriasModal(false)}
         loadingGaleriasModal={hooks.loadingGaleriasModal}
         canManageGaleriasUsuario={hooks.canManageGaleriasUsuario}
-        empresaToAssign={hooks.empresaToAssign}
-        setEmpresaToAssign={hooks.setEmpresaToAssign}
         catalogoGalerias={hooks.catalogoGalerias}
-        handleAsignarGaleria={async () => {
-          const empresaId = Number(hooks.empresaToAssign);
-          if (!empresaId) return;
-          try {
-            await hooks.accesosService?.asignarGaleriaUsuario(hooks.currentUsuarioGalerias.usuarioId, empresaId);
-            hooks.showSuccess('Galería asignada correctamente');
-            const asignadas = await hooks.accesosService?.getGaleriasUsuario(hooks.currentUsuarioGalerias.usuarioId);
-            hooks.setUsuarioGalerias(asignadas);
-            hooks.setSelectedEmpresaIds(asignadas.map((g) => g.empresaId));
-            hooks.setEmpresaToAssign('');
-          } catch(e) {}
-        }}
-        usuarioGalerias={hooks.usuarioGalerias}
-        handleRevocarGaleria={async (empresaId) => {
-          try {
-            await hooks.accesosService?.revocarGaleriaUsuario(hooks.currentUsuarioGalerias.usuarioId, empresaId);
-            hooks.showSuccess('Galería revocada correctamente');
-            const asignadas = await hooks.accesosService?.getGaleriasUsuario(hooks.currentUsuarioGalerias.usuarioId);
-            hooks.setUsuarioGalerias(asignadas);
-            hooks.setSelectedEmpresaIds(asignadas.map((g) => g.empresaId));
-          } catch(e) {}
-        }}
         selectedEmpresaIds={hooks.selectedEmpresaIds}
         setSelectedEmpresaIds={hooks.setSelectedEmpresaIds}
         handleGuardarGalerias={async () => {
@@ -302,9 +288,12 @@ const Accesos = () => {
             await hooks.accesosService?.reemplazarGaleriasUsuario(hooks.currentUsuarioGalerias.usuarioId, hooks.selectedEmpresaIds);
             hooks.showSuccess('Galerías actualizadas correctamente');
             hooks.setShowGaleriasModal(false);
-          } catch(e) {}
+          } catch(e) {
+            hooks.showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo guardar las galerías');
+          }
         }}
       />
+      <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['accesos']} />
     </div>
   );
 };

@@ -55,8 +55,8 @@ function PadronTiendasTabla({ isLoading, loadError, paginatedRows, totals }) {
               </td>
             </tr>
           ) : (
-            paginatedRows.map((item) => (
-              <tr key={`${item.tienda}-${item.reg}`}>
+            paginatedRows.map((item, idx) => (
+              <tr key={`${item.tienda}-${item.reg}-${idx}`}>
                 <td>{item.tienda}</td>
                 <td>{item.reg}</td>
                 <td>{item.inquilino}</td>
