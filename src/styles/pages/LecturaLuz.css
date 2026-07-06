@@ -35,9 +35,18 @@
 
 .lectura-luz-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
   flex-wrap: wrap;
+}
+
+.lectura-factor-group {
+  flex-shrink: 0;
+}
+
+.lectura-input {
+  min-width: 80px;
 }
 
 @media (max-width: 768px) {
@@ -60,6 +69,16 @@
   nav[aria-label='breadcrumb'],
   .lectura-luz-actions {
     display: none !important;
+  }
+
+  .lectura-input {
+    border: none;
+    background: transparent;
+    padding: 0;
+    text-align: right;
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
   }
 
   .lectura-luz-wrapper .card {

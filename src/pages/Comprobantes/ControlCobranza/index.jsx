@@ -22,9 +22,14 @@ function ControlCobranzaUsuariosView({ onBack }) {
       />
 
       <ControlCobranzaTable
-        rows={hooks.rows}
+        rowsPagina={hooks.rowsPagina}
+        totalRows={hooks.rows.length}
         buscado={hooks.buscado}
         error={hooks.error}
+        pagina={hooks.pagina}
+        setPagina={hooks.setPagina}
+        totalPaginas={hooks.totalPaginas}
+        pageSize={hooks.pageSize}
       />
 
       <div className="card-footer bg-transparent d-flex justify-content-end py-3 border-0 mt-2 px-0">

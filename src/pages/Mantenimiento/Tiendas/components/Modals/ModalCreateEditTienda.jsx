@@ -68,23 +68,19 @@ export default function ModalCreateEditTienda({
 
             {/* ── Datos económicos ── */}
             <div className="row g-2 mb-3">
-              <div className="col-md-3">
+              <div className="col-md-4">
                 <label className="form-label form-label-sm">Metraje (m²)</label>
                 <input className="form-control form-control-sm" name="metraje" type="number" step="0.01" value={form.metraje} onChange={handleChange} />
               </div>
-              <div className="col-md-3">
+              <div className="col-md-4">
                 <label className="form-label form-label-sm">Pago Mensual</label>
                 <input className="form-control form-control-sm" name="pagoMensual" type="number" step="0.01" value={form.pagoMensual} onChange={handleChange} />
               </div>
-              <div className="col-md-3">
+              <div className="col-md-4">
                 <label className="form-label form-label-sm">Moneda</label>
                 <select className="form-select form-select-sm" name="moneda" value={form.moneda} onChange={handleChange}>
                   {MONEDAS.map((m) => <option key={m} value={m}>{m}</option>)}
                 </select>
-              </div>
-              <div className="col-md-3">
-                <label className="form-label form-label-sm">Orden</label>
-                <input className="form-control form-control-sm" name="orden" type="number" value={form.orden} onChange={handleChange} />
               </div>
             </div>
 

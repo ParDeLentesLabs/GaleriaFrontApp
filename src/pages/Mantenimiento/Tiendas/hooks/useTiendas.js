@@ -18,7 +18,6 @@ export const EMPTY_FORM = {
   moneda: 'SOLES',
   situacion: 'ACTUAL',
   activo: 'S',
-  orden: '',
   upe: '',
 };
 
@@ -163,7 +162,6 @@ export const useTiendas = () => {
       moneda: local.moneda || 'SOLES',
       situacion: local.situacion || 'ACTUAL',
       activo: local.activo || 'S',
-      orden: local.orden ?? '',
       upe: local.upe || '',
     });
     setPendingPropietarios([]);
@@ -194,7 +192,6 @@ export const useTiendas = () => {
     moneda: form.moneda || null,
     situacion: form.situacion || null,
     activo: form.activo || null,
-    orden: form.orden !== '' ? Number(form.orden) : null,
     upe: form.upe.trim() || null,
   });
 

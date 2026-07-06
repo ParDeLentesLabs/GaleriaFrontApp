@@ -158,6 +158,7 @@ function VerPadron() {
       fechaFin: data?.fechaFinal || data?.fechaFin || null,
       numeroMeses: Number.isNaN(parsedMeses) ? null : parsedMeses,
       metraje: Number.isNaN(parsedMetraje) ? null : parsedMetraje,
+      pagoMensual: data?.pagoMensual ? Number(data.pagoMensual) : null,
       moneda: data?.moneda || null,
       celular: data?.celular || null,
       fax: data?.fax || null,

@@ -256,7 +256,13 @@ export const useCobranzas = (tiendaData) => {
           if (situacion) {
             // Financial fields from SituacionActual take priority, but reg/tienda from the
             // selected padron row must win — SA may belong to a different contract (different reg).
-            cargarDatosTienda({ ...tiendaData, ...situacion, reg: tiendaData.reg ?? situacion.reg });
+            // pagoMensual (Padron assignment price) wins over mensual (legacy FoxPro static value).
+            cargarDatosTienda({
+              ...tiendaData,
+              ...situacion,
+              reg:     tiendaData.reg ?? situacion.reg,
+              mensual: tiendaData.pagoMensual || situacion.mensual,
+            });
           } else {
             cargarDatosTienda(tiendaData);
           }

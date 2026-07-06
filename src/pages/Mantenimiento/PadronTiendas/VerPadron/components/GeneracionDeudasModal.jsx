@@ -35,9 +35,9 @@ function GeneracionDeudasModal({ show, onClose, onSaved, tiendaData }) {
         const localPromise = tiendaData.tiendaId ? localesService.getLocal(tiendaData.tiendaId) : Promise.resolve(null);
         const [padronData, localData] = await Promise.all([padronPromise, localPromise]);
         const candidates = [
-          localData?.pagoMensual,
-          padronData?.pagoMensual,
-          tiendaData?.pagoMensual,
+          padronData?.pagoMensual,  // asignación cliente-tienda (autoridad)
+          tiendaData?.pagoMensual,  // ya cargado en grilla (también es Padron)
+          localData?.pagoMensual,   // mantenimiento (solo fallback)
         ];
         const found = candidates.find((value) => value != null && Number(value) > 0);
         if (found != null) {
