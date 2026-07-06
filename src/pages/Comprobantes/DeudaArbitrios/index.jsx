@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import gastosMantenimientoService from '../../../api/services/gastosMantenimientoService';
 import deudasService from '../../../api/services/deudasService';
 
@@ -25,6 +25,7 @@ export default function DeudaArbitriosView({ onBack }) {
   const [fechaEm,     setFechaEm]     = useState(hoy());
   const [fechaVen,    setFechaVen]    = useState(hoy());
   const [numInicial,  setNumInicial]  = useState(1);
+  const [busqueda,    setBusqueda]    = useState('');
 
   const fechaEmRef  = useRef(null);
   const fechaVenRef = useRef(null);
@@ -109,6 +110,16 @@ export default function DeudaArbitriosView({ onBack }) {
     }
   }
 
+  const padronFiltrado = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return padron;
+    return padron.filter(t =>
+      t.puesto?.toLowerCase().includes(q) ||
+      t.nombre?.toLowerCase().includes(q) ||
+      t.pisoNombre?.toLowerCase().includes(q)
+    );
+  }, [padron, busqueda]);
+
   const marcadosCount  = padron.filter(t => marcas[t.puesto]).length;
   const totalArbitrio  = padron.filter(t => marcas[t.puesto]).reduce((s, t) => s + getArbitrio(t), 0);
 
@@ -175,9 +186,26 @@ export default function DeudaArbitriosView({ onBack }) {
                 <i className="bi bi-door-open me-2" />Salir
               </button>
             </div>
-            <div className="col-md-4 text-end text-muted small">
-              <span className="me-3">{marcadosCount} marcado(s) de {padron.length}</span>
-              <strong>Total: S/ {fmt2(totalArbitrio)}</strong>
+            <div className="col-12 col-md-3">
+              <div className="input-group input-group-sm">
+                <span className="input-group-text bg-white"><i className="bi bi-search text-secondary" /></span>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Tienda, nombre, piso…"
+                  value={busqueda}
+                  onChange={e => setBusqueda(e.target.value)}
+                />
+                {busqueda && (
+                  <button className="btn btn-outline-secondary" type="button" onClick={() => setBusqueda('')}>
+                    <i className="bi bi-x" />
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="col-md-1 text-end text-muted small">
+              <span className="d-block">{marcadosCount} marcado(s)</span>
+              <strong>S/ {fmt2(totalArbitrio)}</strong>
             </div>
           </div>
         </div>
@@ -265,7 +293,12 @@ export default function DeudaArbitriosView({ onBack }) {
             </tr>
           </thead>
           <tbody>
-            {padron.map((item, idx) => (
+            {padronFiltrado.length === 0 ? (
+              <tr><td colSpan={7} className="text-center text-muted py-4">
+                <i className="bi bi-search me-2" />
+                {busqueda ? `Sin resultados para "${busqueda}"` : 'No hay tiendas activas.'}
+              </td></tr>
+            ) : padronFiltrado.map((item, idx) => (
               <tr key={`${item.puesto}-${idx}`}
                 className={marcas[item.puesto] ? '' : 'table-secondary text-muted'}
                 style={{ cursor: 'pointer' }}
