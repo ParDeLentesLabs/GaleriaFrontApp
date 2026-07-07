@@ -111,6 +111,13 @@ export default function DeudasVariasView({ onBack }) {
           </div>
         )}
 
+        <div className="alert alert-info border-0 py-2 px-3 mb-3" style={{ fontSize: '0.82rem' }}>
+          <i className="bi bi-info-circle-fill text-info me-2" />
+          Genera una deuda del mismo concepto y monto a un <strong>rango de tiendas</strong>.
+          Ingresa el código de la primera y última tienda del rango (ej: <code>A-001</code> a <code>A-050</code>).
+          Solo se afectarán las tiendas <em>activas</em> dentro del rango.
+        </div>
+
         <div className="comprobantes-form-box p-4 border rounded bg-light mb-4 mt-3">
           <div className="row g-3">
 

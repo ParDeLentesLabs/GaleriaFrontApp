@@ -303,11 +303,19 @@ function Cobranza2Page() {
                   {esDolares && (
                     <div className="c2-tc-section p-3 rounded-3 mb-3">
                       <div className="small fw-semibold text-secondary mb-2">
-                        <i className="bi bi-arrow-left-right me-1" />Conversión a soles (opcional)
+                        <i className="bi bi-arrow-left-right me-1" />Conversión a Soles
+                        <span className="badge bg-secondary fw-normal ms-2" style={{ fontSize: '0.68rem' }}>Opcional</span>
+                      </div>
+                      <div className="alert alert-light border py-2 px-3 mb-2" style={{ fontSize: '0.78rem' }}>
+                        <i className="bi bi-info-circle text-primary me-1" />
+                        Completa esto <strong>solo si el inquilino paga en soles</strong> un monto equivalente en dólares.
+                        Ingresa el tipo de cambio del día y usa los botones para calcular automáticamente.
                       </div>
                       <div className="row g-2">
                         <div className="col-12">
-                          <label className="form-label small text-secondary mb-1">Tipo de cambio</label>
+                          <label className="form-label small text-secondary mb-1">
+                            Tipo de cambio (S/ por $)
+                          </label>
                           <input
                             type="number"
                             min="0"
@@ -317,6 +325,7 @@ function Cobranza2Page() {
                             onChange={(e) => updateRow(0, 'tipoCambio', e.target.value)}
                             placeholder="ej: 3.75"
                           />
+                          <div className="form-text">Consulta el tipo de cambio actual en Mantenimiento → Tipo de Cambio.</div>
                         </div>
                         <div className="col-12">
                           <label className="form-label small text-secondary mb-1">Equivalente en S/</label>
@@ -328,14 +337,27 @@ function Cobranza2Page() {
                               onChange={(e) => updateRow(0, 'soles', e.target.value)}
                               placeholder="0.00"
                             />
-                            <button className="btn btn-outline-secondary" type="button" onClick={calcSoles} title="Calcular S/ desde el monto en $">
-                              → S/
+                            <button
+                              className="btn btn-outline-info"
+                              type="button"
+                              onClick={calcSoles}
+                              title="Usa el monto en $ y el tipo de cambio para obtener el equivalente en S/"
+                            >
+                              <i className="bi bi-calculator me-1" />$ → S/
                             </button>
-                            <button className="btn btn-outline-secondary" type="button" onClick={calcDolares} title="Calcular $ desde el monto en S/">
-                              → $
+                            <button
+                              className="btn btn-outline-warning"
+                              type="button"
+                              onClick={calcDolares}
+                              title="Usa el monto en S/ y el tipo de cambio para obtener el equivalente en $"
+                            >
+                              <i className="bi bi-calculator me-1" />S/ → $
                             </button>
                           </div>
-                          <div className="form-text">Ingresa el T.C. y usa las flechas para calcular.</div>
+                          <div className="form-text">
+                            <strong>$ → S/:</strong> calcula cuántos soles equivalen al monto en dólares.&nbsp;
+                            <strong>S/ → $:</strong> calcula cuántos dólares equivalen al monto en soles ingresado.
+                          </div>
                         </div>
                       </div>
                     </div>

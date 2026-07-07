@@ -278,6 +278,19 @@ export default function DeudaArbitriosView({ onBack }) {
         </div>
       </div>
 
+      {/* Guía de uso */}
+      <div className="alert alert-info border-0 py-2 px-3 mb-3 d-flex flex-wrap gap-3 align-items-start" style={{ fontSize: '0.82rem' }}>
+        <div>
+          <i className="bi bi-info-circle-fill text-info me-1" />
+          <strong>Cómo funciona:</strong> Ingresa el <strong>Monto Total</strong> de arbitrios a distribuir.
+          Cada tienda recibirá un monto proporcional a su metraje: <em>Arbitrio = (Metraje tienda ÷ Metraje total) × Monto total</em>.
+        </div>
+        <div>
+          <i className="bi bi-mouse2 me-1" />
+          Haz clic en una fila para marcarla/desmarcarla. Las tiendas desmarcadas <strong>no</strong> recibirán deuda al generar.
+        </div>
+      </div>
+
       {/* Table */}
       <div className="table-responsive bg-white rounded shadow-sm border border-light">
         <table className="table table-bordered table-hover table-sm align-middle mb-0" style={{ fontSize: '0.85rem' }}>

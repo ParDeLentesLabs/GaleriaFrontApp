@@ -117,8 +117,13 @@ function RecibosMantenimientoView({ onBack }) {
 
         {!buscado && !loading && (
           <div className="text-center text-muted py-5">
-            <i className="bi bi-lightbulb fs-2 d-block mb-2" />
-            Presione <strong>Mostrar</strong> para cargar el cuadro de vencimiento.
+            <i className="bi bi-table fs-2 d-block mb-3 text-secondary" />
+            <p className="mb-1">Presione <strong>Mostrar</strong> para cargar el cuadro de vencimiento.</p>
+            <p className="small" style={{ maxWidth: 480, margin: '0 auto' }}>
+              Este reporte combina las <strong>lecturas de medidor</strong> (consumo de luz)
+              con los <strong>saldos de cuenta corriente</strong> de cada tienda,
+              para ver de un vistazo cuánto debe cobrar a cada inquilino por mantenimiento.
+            </p>
           </div>
         )}
 
