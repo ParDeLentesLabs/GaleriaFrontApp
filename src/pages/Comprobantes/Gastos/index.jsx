@@ -216,6 +216,16 @@ export default function GastosView({ onBack }) {
         </h5>
       </div>
 
+      {/* Guía rápida */}
+      <div className="alert alert-secondary border-0 py-2 px-3 mb-3 d-flex flex-wrap gap-3 align-items-center" style={{ fontSize: '0.80rem' }}>
+        <span className="fw-semibold"><i className="bi bi-lightbulb-fill text-warning me-1" />Uso:</span>
+        <span><strong>Nuevo registro:</strong> completa los campos y presiona <em>Grabar</em>.</span>
+        <span className="text-muted">·</span>
+        <span><strong>Modificar existente:</strong> escribe el N° de Recibo y presiona <kbd>Enter</kbd> — los campos se llenan solos.</span>
+        <span className="text-muted">·</span>
+        <span><strong>Buscar proveedor por DNI:</strong> ingresa el DNI y presiona <kbd>Enter</kbd>.</span>
+      </div>
+
       {/* Toast */}
       {toast && (
         <div className={`alert alert-${toast.type} alert-dismissible py-2 mb-3`} role="alert">
