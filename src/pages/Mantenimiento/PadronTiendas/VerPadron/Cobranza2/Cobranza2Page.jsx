@@ -114,7 +114,7 @@ function Cobranza2Page() {
           { label: 'Mantenimiento', path: '/mantenimiento' },
           { label: 'Padrón', path: '/mantenimiento/padron-tiendas' },
           { label: 'Ver Padrón', path: '/mantenimiento/padron-tiendas/ver-padron' },
-          { label: 'Cobranza 2', path: '/mantenimiento/padron-tiendas/ver-padron/cobranza2' },
+          { label: 'Cobranza', path: '/mantenimiento/padron-tiendas/ver-padron/cobranza' },
         ]}
       />
 
@@ -130,7 +130,7 @@ function Cobranza2Page() {
           ) : (
             <div>
               <div className="fw-bold">Sin tienda seleccionada</div>
-              <div className="small opacity-75">Debes volver al padrón y hacer clic en "Cobranza 2"</div>
+              <div className="small opacity-75">Debes volver al padrón y hacer clic en "Cobranza"</div>
             </div>
           )}
         </div>

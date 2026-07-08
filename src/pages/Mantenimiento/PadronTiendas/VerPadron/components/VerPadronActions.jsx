@@ -7,7 +7,6 @@ const VerPadronActions = ({
   setShowImprimirModal,
   handleCtaCteClick,
   onVerBase,
-  handleCobranzaClick,
   handleCobranza2Click,
   onGestionar,
   onAyuda,
@@ -57,27 +56,13 @@ const VerPadronActions = ({
           className="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-bold toolbar-btn"
           title="Registrar un cobro de alquiler o mantenimiento para la tienda seleccionada"
           onClick={async () => {
-            const pendiente = handleCobranzaClick ? await handleCobranzaClick() : null;
-            if (pendiente) {
-              navigate('/mantenimiento/padron-tiendas/ver-padron/cobranza', { state: { tiendaData: pendiente } });
+            const selected = handleCobranza2Click ? await handleCobranza2Click() : null;
+            if (selected) {
+              navigate('/mantenimiento/padron-tiendas/ver-padron/cobranza', { state: { tiendaData: selected } });
             }
           }}
         >
           <i className="bi bi-cash-coin me-2"></i>Cobranza
-        </button>
-      </div>
-      <div className="col-6 col-md-2">
-        <button
-          className="btn btn-outline-success btn-sm w-100 d-flex align-items-center justify-content-center fw-bold toolbar-btn"
-          title="Vista alternativa de cobranza con desglose de deudas pendientes por periodo"
-          onClick={async () => {
-            const selected = handleCobranza2Click ? await handleCobranza2Click() : null;
-            if (selected) {
-              navigate('/mantenimiento/padron-tiendas/ver-padron/cobranza2', { state: { tiendaData: selected } });
-            }
-          }}
-        >
-          <i className="bi bi-ui-checks-grid me-2"></i>Cobranza 2
         </button>
       </div>
       <div className="col-6 col-md-2">
