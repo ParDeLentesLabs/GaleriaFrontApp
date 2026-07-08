@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../../../../components/Breadcrumb';
 import { useCobranzas } from '../../../../Comprobantes/Cobranzas/hooks/useCobranzas';
 import ModalAyuda from '../../../../../components/ModalAyuda';
 import { AYUDA } from '../../../../../data/ayudaContent';
 import ModalReciboCobranza from '../../../../Comprobantes/Cobranzas/components/Modals/ModalReciboCobranza';
+import { mantenimientoService } from '../../../../../api/services';
 import './Cobranza2.css';
 
 const parseNumber = (value) => {
@@ -26,6 +27,12 @@ function Cobranza2Page() {
   const [clearedOnPay, setClearedOnPay] = useState(null);
   const tiendaData = location.state?.tiendaData;
   const hooks = useCobranzas(tiendaData);
+
+  // ── Búsqueda inline de tienda (cuando se entra sin tiendaData) ──────────
+  const [padronLista, setPadronLista] = useState([]);
+  const [padronCargando, setPadronCargando] = useState(false);
+  const [busquedaQ, setBusquedaQ] = useState('');
+  const busquedaRef = useRef(null);
 
   const {
     tienda, reg, inquilino, dni, piso, rows, obs, nota,
@@ -56,6 +63,51 @@ function Cobranza2Page() {
       updateRow(1, 'pagos', String(mantRow.saldo));
     }
   }, [hasSelection, buscando, alquilerRow.saldo, alquilerRow.pagos, mantRow.saldo, mantRow.pagos, pagoMensual, updateRow]);
+
+  // Cargar padrón una vez cuando no hay tienda seleccionada
+  useEffect(() => {
+    if (hasSelection || padronLista.length > 0) return;
+    setPadronCargando(true);
+    Promise.all([
+      mantenimientoService.getSituacionActual().catch(() => []),
+      mantenimientoService.getPadron().catch(() => []),
+    ]).then(([situacion, padron]) => {
+      const sArr = Array.isArray(situacion) ? situacion : [];
+      const pArr = Array.isArray(padron) ? padron : [];
+      const seen = new Set();
+      const merged = [];
+      for (const item of sArr) {
+        const k = String(item?.tienda ?? item?.puesto ?? '').trim().toLowerCase();
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        merged.push(item);
+      }
+      for (const p of pArr) {
+        const k = String(p?.puesto ?? '').trim().toLowerCase();
+        if (!k || seen.has(k)) continue;
+        merged.push({ tienda: p.puesto, nombre: p.nombre, piso: p.pisoNombre ?? '', reg: p.reg ?? 0, situacion: 'ACTUAL', saldoDolares: null, totalDolares: null });
+      }
+      setPadronLista(merged);
+    }).finally(() => setPadronCargando(false));
+  }, [hasSelection]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Enfocar buscador al aparecer el panel
+  useEffect(() => {
+    if (!hasSelection && busquedaRef.current) {
+      setTimeout(() => busquedaRef.current?.focus(), 100);
+    }
+  }, [hasSelection]);
+
+  const padronFiltrado = useMemo(() => {
+    const q = busquedaQ.trim().toLowerCase();
+    if (!q) return padronLista;
+    return padronLista.filter(item =>
+      String(item.tienda ?? '').toLowerCase().includes(q) ||
+      String(item.nombre ?? '').toLowerCase().includes(q) ||
+      String(item.reg ?? '').toLowerCase().includes(q) ||
+      String(item.piso ?? '').toLowerCase().includes(q)
+    );
+  }, [padronLista, busquedaQ]);
 
   const calcSoles   = () => { const p = parseNumber(alquilerRow.pagos), tc = parseNumber(alquilerRow.tipoCambio); if (tc > 0) updateRow(0, 'soles', String(Math.round(p * tc * 100) / 100)); };
   const calcDolares = () => { const s = parseNumber(alquilerRow.soles), tc = parseNumber(alquilerRow.tipoCambio); if (tc > 0) updateRow(0, 'pagos', String(Math.round((s / tc) * 100) / 100)); };
@@ -103,8 +155,8 @@ function Cobranza2Page() {
             </div>
           ) : (
             <div>
-              <div className="fw-bold">Sin tienda seleccionada</div>
-              <div className="small opacity-75">Vuelve al padrón y haz clic en "Cobranza"</div>
+              <div className="fw-bold">Selecciona una tienda</div>
+              <div className="small opacity-75">Busca por código, nombre o N° de registro en la tabla de abajo</div>
             </div>
           )}
         </div>
@@ -123,10 +175,10 @@ function Cobranza2Page() {
 
       {/* ── Guía de pasos ───────────────────────────────────────────────────── */}
       <div className="c2-steps-guide d-flex align-items-stretch gap-0 mb-3 rounded-4 overflow-hidden shadow-sm bg-white">
-        <div className="c2-step c2-step-done flex-fill px-3 py-2">
+        <div className={`c2-step flex-fill px-3 py-2 ${hasSelection ? 'c2-step-done' : 'c2-step-active'}`}>
           <div className="c2-step-num">1</div>
           <div className="c2-step-title">Tienda</div>
-          <div className="c2-step-desc d-none d-md-block">Seleccionada desde Ver Padrón</div>
+          <div className="c2-step-desc d-none d-md-block">{hasSelection ? 'Cargada correctamente' : 'Busca y selecciona abajo'}</div>
         </div>
         <div className="c2-step-sep" />
         <div className={`c2-step flex-fill px-3 py-2 ${hasSelection && !buscando ? 'c2-step-active' : ''}`}>
@@ -182,8 +234,113 @@ function Cobranza2Page() {
         </div>
       )}
 
-      {/* ── Contenido principal ──────────────────────────────────────────────── */}
-      <div className="row gx-3 gy-3">
+      {/* ── Panel búsqueda inline — visible cuando no hay tienda seleccionada ── */}
+      {!hasSelection && (
+        <div className="card border-0 shadow-sm rounded-4 mb-3">
+          <div className="card-header c2-card-header-blue d-flex align-items-center gap-2 rounded-top-4 py-2">
+            <i className="bi bi-search text-white flex-shrink-0" />
+            <span className="fw-semibold text-white">Buscar tienda para cobrar</span>
+            {padronCargando && <span className="spinner-border spinner-border-sm text-white ms-2" role="status" />}
+            {!padronCargando && padronLista.length > 0 && (
+              <span className="badge bg-white text-primary fw-semibold ms-auto" style={{ fontSize: '0.75rem' }}>
+                {padronLista.length} tiendas
+              </span>
+            )}
+          </div>
+          <div className="card-body p-3">
+            <div className="input-group input-group-sm mb-3">
+              <span className="input-group-text bg-light">
+                <i className="bi bi-search text-secondary" />
+              </span>
+              <input
+                ref={busquedaRef}
+                type="text"
+                className="form-control"
+                placeholder="Filtrar por código de tienda, nombre de inquilino, N° registro o nivel…"
+                value={busquedaQ}
+                onChange={e => setBusquedaQ(e.target.value)}
+              />
+              {busquedaQ && (
+                <button className="btn btn-outline-secondary" type="button" onClick={() => setBusquedaQ('')}>
+                  <i className="bi bi-x" />
+                </button>
+              )}
+            </div>
+
+            {padronCargando ? (
+              <div className="text-center py-5 text-muted small">
+                <div className="spinner-border spinner-border-sm me-2" role="status" />
+                Cargando tiendas…
+              </div>
+            ) : padronLista.length === 0 ? (
+              <div className="alert alert-warning text-center small mb-2">
+                <i className="bi bi-exclamation-triangle me-2" />
+                No se pudo obtener el padrón. Verifica tu conexión o vuelve más tarde.
+              </div>
+            ) : padronFiltrado.length === 0 ? (
+              <div className="alert alert-light text-center small mb-2">
+                No se encontraron tiendas para <strong>"{busquedaQ}"</strong>.
+              </div>
+            ) : (
+              <div style={{ maxHeight: '45vh', overflowY: 'auto' }}>
+                <table className="table table-hover table-sm table-bordered small mb-0">
+                  <thead className="table-secondary sticky-top">
+                    <tr>
+                      <th style={{ width: '80px' }}>Tienda</th>
+                      <th>Nombre / Inquilino</th>
+                      <th className="d-none d-sm-table-cell" style={{ width: '80px' }}>Nivel</th>
+                      <th className="d-none d-md-table-cell text-end" style={{ width: '90px' }}>Total $</th>
+                      <th className="d-none d-md-table-cell text-end" style={{ width: '90px' }}>Saldo $</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {padronFiltrado.map((item, idx) => (
+                      <tr
+                        key={`${item.tienda ?? 'x'}-${item.reg ?? idx}-${idx}`}
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => hooks.handleSelectTiendaFromModal(item)}
+                        className="align-middle"
+                        title="Clic para seleccionar esta tienda"
+                      >
+                        <td className="fw-bold text-primary">{item.tienda}</td>
+                        <td>{item.nombre || '—'}</td>
+                        <td className="d-none d-sm-table-cell text-center">{item.piso ?? '—'}</td>
+                        <td className="d-none d-md-table-cell text-end">
+                          {item.totalDolares != null ? Number(item.totalDolares).toFixed(2) : '—'}
+                        </td>
+                        <td className="d-none d-md-table-cell text-end">
+                          {item.saldoDolares != null
+                            ? <span className={Number(item.saldoDolares) > 0 ? 'text-danger fw-semibold' : 'text-success'}>
+                                {Number(item.saldoDolares).toFixed(2)}
+                              </span>
+                            : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            <div className="d-flex justify-content-between align-items-center mt-2 pt-1">
+              <span className="text-muted small">
+                {padronCargando
+                  ? 'Cargando…'
+                  : `${padronFiltrado.length} tienda${padronFiltrado.length !== 1 ? 's' : ''}${busquedaQ ? ' filtradas' : ''}`}
+              </span>
+              <button
+                className="btn btn-sm btn-outline-secondary"
+                onClick={() => navigate('/mantenimiento/padron-tiendas/ver-padron')}
+              >
+                <i className="bi bi-arrow-left me-1" />Ir al Padrón
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Contenido principal (formularios) — visible cuando hay tienda ──── */}
+      {hasSelection && <div className="row gx-3 gy-3">
 
         {/* Sidebar: datos de tienda — visible solo en lg+ */}
         <div className="d-none d-lg-block col-lg-3">
@@ -433,7 +590,7 @@ function Cobranza2Page() {
             </div>
           </details>
         </div>
-      </div>
+      </div>}
 
       <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['cobranza2']} />
 
