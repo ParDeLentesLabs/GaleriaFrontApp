@@ -197,10 +197,19 @@ export default function GastosMantenimientoView() {
         </div>
       )}
 
-      {/* Banner FoxPro */}
-      <div className="text-white text-center fw-bold py-2 mb-3"
-           style={{ background: '#003580', fontSize: '0.9rem', letterSpacing: '0.5px' }}>
-        PARA MARCAR O DESMARCAR PRESIONE — LA BARRA ESPACIADORA — ……
+      {/* Guía de uso rápido */}
+      <div className="alert alert-primary border-0 py-2 px-3 mb-3 d-flex flex-wrap align-items-center gap-3" style={{ fontSize: '0.82rem' }}>
+        <span className="fw-semibold text-primary"><i className="bi bi-lightbulb-fill me-1" />Flujo rápido:</span>
+        <span><span className="badge bg-primary me-1">1</span>Selecciona concepto y tipo de cálculo</span>
+        <i className="bi bi-chevron-right text-muted" />
+        <span><span className="badge bg-primary me-1">2</span>Ingresa el monto y presiona <strong>Calcular</strong></span>
+        <i className="bi bi-chevron-right text-muted" />
+        <span><span className="badge bg-primary me-1">3</span>Revisa las filas marcadas</span>
+        <i className="bi bi-chevron-right text-muted" />
+        <span><span className="badge bg-success me-1">4</span>Presiona <strong>Generar Deuda</strong></span>
+        <span className="ms-auto text-muted" style={{ fontSize: '0.75rem' }}>
+          <i className="bi bi-keyboard me-1" />En la tabla: <kbd>Espacio</kbd> para marcar/desmarcar · <kbd>↑</kbd><kbd>↓</kbd> para navegar
+        </span>
       </div>
 
       {/* Controles: concepto/monto (izq) + fechas/recibo (der) */}
@@ -213,12 +222,21 @@ export default function GastosMantenimientoView() {
                   <div className="form-check mb-1">
                     <input className="form-check-input" type="radio" name="calcTipo" id="rPorMonto"
                            checked={calcTipo === 'monto'} onChange={() => setCalcTipo('monto')} />
-                    <label className="form-check-label small fw-semibold" htmlFor="rPorMonto">Por Monto</label>
+                    <label className="form-check-label small fw-semibold" htmlFor="rPorMonto">
+                      Por Monto
+                    </label>
                   </div>
                   <div className="form-check">
                     <input className="form-check-input" type="radio" name="calcTipo" id="rPorMetro"
                            checked={calcTipo === 'metro'} onChange={() => setCalcTipo('metro')} />
-                    <label className="form-check-label small fw-semibold" htmlFor="rPorMetro">Por Metro Cuadrado</label>
+                    <label className="form-check-label small fw-semibold" htmlFor="rPorMetro">
+                      Por Metro²
+                    </label>
+                  </div>
+                  <div className="text-muted mt-1" style={{ fontSize: '0.70rem', maxWidth: 120 }}>
+                    {calcTipo === 'monto'
+                      ? 'Mismo monto para todas las tiendas marcadas'
+                      : 'El monto es el costo por m² — se multiplica por el metraje de cada tienda'}
                   </div>
                 </div>
                 <div className="col">
@@ -290,7 +308,16 @@ export default function GastosMantenimientoView() {
                          value={lecturaHasta} onChange={e => setLecturaHasta(e.target.value)} />
                 </div>
                 <div className="col-6">
-                  <label className="form-label small fw-semibold text-secondary mb-1">N° INICIAL:</label>
+                  <label className="form-label small fw-semibold text-secondary mb-1">
+                    N° INICIAL
+                    <span
+                      className="ms-1 text-muted"
+                      title="Número de recibo con el que comenzará la numeración al generar la deuda. Se asigna automáticamente y no necesita cambios normalmente."
+                      style={{ cursor: 'help' }}
+                    >
+                      <i className="bi bi-question-circle" style={{ fontSize: '0.75rem' }} />
+                    </span>
+                  </label>
                   <input type="text" className="form-control form-control-sm text-center fw-bold"
                          style={{ fontSize: '0.82rem', background: '#fff9c4' }}
                          value={padRecibo(proximoRecibo)} readOnly />
@@ -298,7 +325,8 @@ export default function GastosMantenimientoView() {
                 <div className="col-12 mt-1">
                   <button className="btn btn-success btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
                           style={{ fontSize: '0.82rem', height: 34 }}
-                          onClick={handleBuscar} disabled={loadingBuscar}>
+                          onClick={handleBuscar} disabled={loadingBuscar}
+                          title="Recarga la tabla de tiendas con los montos ya cobrados en el mes seleccionado. Úsalo si cambiaste el mes/año o quieres ver qué tiendas ya tienen deuda generada.">
                     {loadingBuscar
                       ? <span className="spinner-border spinner-border-sm" />
                       : <i className="bi bi-search" />}
@@ -332,7 +360,8 @@ export default function GastosMantenimientoView() {
         </button>
         <button className="btn btn-outline-info btn-sm d-flex align-items-center gap-2"
                 style={{ fontSize: '0.82rem', height: 38 }}
-                onClick={handleMesAnterior} disabled={loadingMes}>
+                onClick={handleMesAnterior} disabled={loadingMes}
+                title="Copia los montos de mantenimiento del mes anterior para usarlos como base en el mes actual. Útil cuando los montos no cambian mes a mes.">
           {loadingMes ? <span className="spinner-border spinner-border-sm" /> : <i className="bi bi-cloud-arrow-down fs-6" />}
           Cargar Mes Anterior
         </button>

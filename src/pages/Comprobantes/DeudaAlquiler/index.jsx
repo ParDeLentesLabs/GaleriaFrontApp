@@ -245,8 +245,24 @@ function DeudaAlquilerView() {
 
         {padron && (
           <>
-            <div className="alert alert-primary py-2 mb-3 small">
-              Pasos: 1) Buscar tienda. 2) Ajustar fecha DESDE. 3) Ajustar meses. 4) Generar deuda. 5) Revisar líneas. 6) Guardar.
+            <div className="alert alert-primary py-2 px-3 mb-3" style={{ fontSize: '0.82rem' }}>
+              <div className="d-flex flex-wrap gap-2 align-items-center">
+                <span className="fw-semibold"><i className="bi bi-list-ol me-1" />Pasos:</span>
+                <span><span className="badge bg-primary me-1">1</span>Buscar tienda</span>
+                <i className="bi bi-chevron-right text-muted" />
+                <span><span className="badge bg-primary me-1">2</span>Ajustar <strong>Fecha DESDE</strong> (primer mes a cobrar)</span>
+                <i className="bi bi-chevron-right text-muted" />
+                <span><span className="badge bg-primary me-1">3</span>Ajustar <strong>N° Meses</strong> (cuántos meses generar)</span>
+                <i className="bi bi-chevron-right text-muted" />
+                <span><span className="badge bg-primary me-1">4</span>Presionar <strong>Generar Líneas</strong></span>
+                <i className="bi bi-chevron-right text-muted" />
+                <span><span className="badge bg-primary me-1">5</span>Revisar importes</span>
+                <i className="bi bi-chevron-right text-muted" />
+                <span><span className="badge bg-success me-1">6</span><strong>Guardar</strong></span>
+              </div>
+              <div className="mt-1 text-muted" style={{ fontSize: '0.76rem' }}>
+                El importe de cada línea se toma del <strong>Pago Mensual</strong> definido en el contrato. Puedes editarlo antes de guardar.
+              </div>
             </div>
             {/* ── Sección 1: DATOS DE LA TIENDA ── */}
             <div className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
