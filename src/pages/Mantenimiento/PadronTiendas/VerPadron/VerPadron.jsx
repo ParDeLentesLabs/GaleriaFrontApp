@@ -268,30 +268,6 @@ function VerPadron() {
     }
   };
 
-  const handleCobranzaClick = async () => {
-    if (!selectedRow) {
-      setAlertaConfig({ show: true, mensaje: 'Seleccione una fila primero para ir a Cobranza.' });
-      return false;
-    }
-
-    if (!selectedRow.dni?.trim()) {
-      setAlertaConfig({ show: true, mensaje: 'La tienda seleccionada no tiene DNI registrado. Actualice el registro antes de continuar.' });
-      return false;
-    }
-
-    try {
-      const pendiente = await mantenimientoService.getPadronPendiente(selectedRow.tienda, selectedRow.dni);
-      if (!pendiente) {
-        setAlertaConfig({ show: true, mensaje: 'No hay registros PENDIENTES activos para esta tienda/inquilino.' });
-        return false;
-      }
-
-      return mapPadronItem(pendiente);
-    } catch {
-      setAlertaConfig({ show: true, mensaje: 'No se pudo consultar la cobranza pendiente.' });
-      return false;
-    }
-  };
 
 
 
@@ -318,10 +294,9 @@ function VerPadron() {
             setShowImprimirModal={setShowImprimirModal}
             handleCtaCteClick={handleCtaCteClick}
             onVerBase={handleVerBase}
-            handleCobranzaClick={handleCobranzaClick}
             handleCobranza2Click={() => {
               if (!selectedRow) {
-                setAlertaConfig({ show: true, mensaje: 'Seleccione una fila primero para ir a Cobranza 2.' });
+                setAlertaConfig({ show: true, mensaje: 'Seleccione una fila primero para ir a Cobranza.' });
                 return false;
               }
               return selectedRow;
