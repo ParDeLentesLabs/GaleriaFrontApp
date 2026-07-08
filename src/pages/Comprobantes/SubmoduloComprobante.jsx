@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useContext } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
 import ModalAyuda from '../../components/ModalAyuda';
 import { AYUDA } from '../../data/ayudaContent';
@@ -22,15 +22,12 @@ import GastosView from './Gastos';
 import GastosMantenimientoView from './GastosMantenimiento';
 import RecibosMantenimientoView from './RecibosMantenimiento';
 import NotImplementedSubmoduleView from './NotImplemented';
-import CobranzasView from './Cobranzas';
-
 const SUBMODULE_COMPONENTS = {
   'deuda-alquiler': DeudaAlquilerView,
   'deudas-varias': DeudasVariasView,
   'deuda-energia-electrica': DeudaEnergiaView,
   'deuda-arbitrios': DeudaArbitriosView,
   'gastos-mantenimiento': GastosMantenimientoView,
-  'cobranzas': CobranzasView,
   'egreso-caja': EgresoCajaView,
   'cta-cte': CuentaCorrienteView,
   'gastos': GastosView,
@@ -60,6 +57,10 @@ function SubmoduloComprobante() {
         <div className="alert alert-warning">Submódulo no encontrado.</div>
       </div>
     );
+  }
+
+  if (submoduloId === 'cobranzas') {
+    return <Navigate to="/mantenimiento/padron-tiendas/ver-padron/cobranza" replace />;
   }
 
   const breadcrumbItems = [
