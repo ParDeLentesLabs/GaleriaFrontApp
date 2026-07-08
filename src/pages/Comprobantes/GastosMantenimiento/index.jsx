@@ -153,11 +153,23 @@ export default function GastosMantenimientoView() {
   };
 
   const handleGenerarDeuda = async () => {
-    const lineas = rows
+    // Si hay monto ingresado pero no se calculó aún, aplicarlo automáticamente
+    let rowsActuales = rows;
+    const montoVal = parseFloat(monto) || 0;
+    const sinMonto = rows.some(r => r.marcado && r.monto === 0);
+    if (sinMonto && montoVal > 0) {
+      const calculadas = rows.map(r => {
+        if (!r.marcado) return r;
+        return { ...r, monto: calcTipo === 'monto' ? montoVal : Math.ceil(montoVal * r.metraje) };
+      });
+      setRows(calculadas);
+      rowsActuales = calculadas;
+    }
+    const lineas = rowsActuales
       .filter(r => r.marcado && r.monto > 0)
       .map(r => ({ puesto: r.puesto, reg: r.reg, piso: r.pisoNombre, monto: r.monto }));
     if (lineas.length === 0) {
-      showToast('danger', 'Ninguna fila tiene monto asignado. Ingrese un monto y haga clic en «Calcular», o use «Cargar Mes Anterior».');
+      showToast('danger', 'Ninguna fila tiene monto asignado. Ingrese un monto en el campo MONTO o use «Cargar Mes Anterior».');
       return;
     }
     if (!concepto) { showToast('danger', 'Seleccione un concepto.'); return; }
