@@ -2,6 +2,8 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { accesosService } from '../../../api/services';
 import { AuthContext } from '../../../context/AuthContext';
 import { resolveEffectiveRole } from '../../../utils/roleUtils';
+import { useToast } from '../../../context/ToastContext';
+import { logError } from '../../../utils/errorLog';
 import {
   PAGE_SIZE,
   MODERATOR_ALLOWED_ROLE_NAMES,
@@ -14,11 +16,10 @@ import {
 export const useAccesos = () => {
   const authContext = useContext(AuthContext);
   const currentRole = resolveEffectiveRole(authContext?.user);
+  const { notify } = useToast();
 
   const [activeTab, setActiveTab] = useState('roles');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
 
   const [roles, setRoles] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
@@ -30,7 +31,7 @@ export const useAccesos = () => {
   const [filtroTexto, setFiltroTexto] = useState('');
   const [filtroRol, setFiltroRol] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('');
-  
+
   // Modals state
   const [showGaleriasModal, setShowGaleriasModal] = useState(false);
   const [loadingGaleriasModal, setLoadingGaleriasModal] = useState(false);
@@ -39,19 +40,22 @@ export const useAccesos = () => {
   const [usuarioGalerias, setUsuarioGalerias] = useState([]);
   const [selectedEmpresaIds, setSelectedEmpresaIds] = useState([]);
   const [empresaToAssign, setEmpresaToAssign] = useState('');
-  
+
   const [showCreateUsuarioModal, setShowCreateUsuarioModal] = useState(false);
   const [loadingCreateUsuarioModal, setLoadingCreateUsuarioModal] = useState(false);
   const [creatingUsuario, setCreatingUsuario] = useState(false);
   const [createUsuarioForm, setCreateUsuarioForm] = useState(INITIAL_CREATE_USER_FORM);
   const [catalogoGaleriasCrear, setCatalogoGaleriasCrear] = useState([]);
-  
+
   const [showModulosRolModal, setShowModulosRolModal] = useState(false);
   const [loadingModulosRolModal, setLoadingModulosRolModal] = useState(false);
   const [savingModulosRol, setSavingModulosRol] = useState(false);
   const [currentRolModulos, setCurrentRolModulos] = useState(null);
   const [catalogoModulos, setCatalogoModulos] = useState([]);
   const [selectedModuloIds, setSelectedModuloIds] = useState([]);
+
+  const [matriz, setMatriz] = useState([]);
+  const [loadingMatriz, setLoadingMatriz] = useState(false);
 
   const rolePermissions = useMemo(() => {
     if (currentRole === 'SuperAdmin' || currentRole === 'AdminGaleria') {
@@ -113,9 +117,13 @@ export const useAccesos = () => {
   useEffect(() => setUsuariosPage((prev) => Math.min(prev, usuariosTotalPages)), [usuariosTotalPages]);
   useEffect(() => setAuditoriaPage((prev) => Math.min(prev, auditoriaTotalPages)), [auditoriaTotalPages]);
 
-  const clearAlerts = () => { setError(''); setSuccessMessage(''); };
-  const showError = (message) => { setSuccessMessage(''); setError(message); };
-  const showSuccess = (message) => { setError(''); setSuccessMessage(message); };
+  // Funciones de notificación usadas por child components vía props
+  const clearAlerts = () => {};
+  const showError = (message) => {
+    notify(message, 'danger');
+    logError({ module: 'Accesos', message });
+  };
+  const showSuccess = (message) => notify(message, 'success');
 
   const canAssignRoleToUser = (usuario) => {
     if (!rolePermissions.manageRoles) return false;
@@ -142,6 +150,25 @@ export const useAccesos = () => {
   };
 
   const canManageRoleModules = currentRole === 'SuperAdmin' || currentRole === 'AdminGaleria';
+
+  const loadMatriz = async () => {
+    setLoadingMatriz(true);
+    try {
+      const [matrizData, catalogoData] = await Promise.all([
+        accesosService.getMatrizModulos(),
+        accesosService.getModulosCatalogo(),
+      ]);
+      setMatriz(Array.isArray(matrizData) ? matrizData : []);
+      const modulosOrdenados = [...(Array.isArray(catalogoData) ? catalogoData : [])]
+        .filter((m) => m.habilitado)
+        .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0) || (a.nombre || '').localeCompare(b.nombre || ''));
+      setCatalogoModulos(modulosOrdenados);
+    } catch (e) {
+      showError(e?.message ?? 'No se pudo cargar la matriz de módulos');
+    } finally {
+      setLoadingMatriz(false);
+    }
+  };
 
   const loadData = async () => {
     try {
@@ -189,7 +216,7 @@ export const useAccesos = () => {
     }
   };
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => { loadData(); loadMatriz(); }, []);
 
   const refreshAuditoria = async () => {
     try {
@@ -202,7 +229,7 @@ export const useAccesos = () => {
   };
 
   return {
-    activeTab, setActiveTab, loading, error, successMessage, setError, setSuccessMessage,
+    activeTab, setActiveTab, loading,
     roles, usuarios, auditoria, rolesPage, setRolesPage, usuariosPage, setUsuariosPage,
     auditoriaPage, setAuditoriaPage, selectedRoleByUser, setSelectedRoleByUser,
     filtroTexto, setFiltroTexto, filtroRol, setFiltroRol, filtroEstado, setFiltroEstado,
@@ -220,6 +247,7 @@ export const useAccesos = () => {
     auditoriaTotalPages, rolesPaginados, usuariosPaginados, auditoriaPaginada,
     clearAlerts, showError, showSuccess, canAssignRoleToUser, canRevocarRoleToUser,
     canToggleEstadoUsuario, canManageGaleriasUsuario, canManageRoleModules,
-    loadData, refreshAuditoria, accesosService
+    loadData, loadMatriz, refreshAuditoria, accesosService, currentRole,
+    matriz, loadingMatriz,
   };
 };

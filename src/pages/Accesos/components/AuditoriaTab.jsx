@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { formatDate } from '../utils';
 
-export default function AuditoriaTab({
-  refreshAuditoria, auditoriaPaginada, auditoriaPage,
-  setAuditoriaPage, auditoriaTotalPages, usuarios
-}) {
+const PAGE_SIZE_AUDIT = 20;
+
+export default function AuditoriaTab({ refreshAuditoria, auditoria, usuarios }) {
   const [filtroAccion, setFiltroAccion] = useState('');
+  const [page, setPage] = useState(1);
 
   const usuarioMap = useMemo(() => {
     if (!Array.isArray(usuarios)) return {};
@@ -13,13 +13,23 @@ export default function AuditoriaTab({
   }, [usuarios]);
 
   const accionesUnicas = useMemo(() => {
-    const set = new Set(auditoriaPaginada.map((r) => r.accion).filter(Boolean));
+    const set = new Set((auditoria || []).map((r) => r.accion).filter(Boolean));
     return [...set].sort();
-  }, [auditoriaPaginada]);
+  }, [auditoria]);
 
-  const filasFiltradas = filtroAccion
-    ? auditoriaPaginada.filter((r) => r.accion === filtroAccion)
-    : auditoriaPaginada;
+  const filasFiltradas = useMemo(
+    () => filtroAccion ? (auditoria || []).filter((r) => r.accion === filtroAccion) : (auditoria || []),
+    [auditoria, filtroAccion]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filasFiltradas.length / PAGE_SIZE_AUDIT));
+  const safePage = Math.min(page, totalPages);
+  const filasPagina = filasFiltradas.slice((safePage - 1) * PAGE_SIZE_AUDIT, safePage * PAGE_SIZE_AUDIT);
+
+  const handleFiltroChange = (valor) => {
+    setFiltroAccion(valor);
+    setPage(1);
+  };
 
   return (
     <div className="tab-content-accesos">
@@ -29,7 +39,7 @@ export default function AuditoriaTab({
             className="form-select form-select-sm"
             style={{ width: 'auto', minWidth: 180 }}
             value={filtroAccion}
-            onChange={(e) => setFiltroAccion(e.target.value)}
+            onChange={(e) => handleFiltroChange(e.target.value)}
           >
             <option value="">Todas las acciones</option>
             {accionesUnicas.map((a) => (
@@ -37,13 +47,14 @@ export default function AuditoriaTab({
             ))}
           </select>
           {filtroAccion && (
-            <button className="btn btn-outline-secondary btn-sm" onClick={() => setFiltroAccion('')}>
-              <i className="bi bi-x-circle me-1"></i>Limpiar
+            <button className="btn btn-outline-secondary btn-sm" onClick={() => handleFiltroChange('')}>
+              <i className="bi bi-x-circle me-1" />Limpiar
             </button>
           )}
+          <span className="small text-muted">{filasFiltradas.length} registro(s)</span>
         </div>
         <button className="btn btn-outline-secondary btn-sm" onClick={refreshAuditoria}>
-          <i className="bi bi-arrow-clockwise"></i> Refrescar
+          <i className="bi bi-arrow-clockwise" /> Refrescar
         </button>
       </div>
 
@@ -59,7 +70,7 @@ export default function AuditoriaTab({
             </tr>
           </thead>
           <tbody>
-            {filasFiltradas.map((row) => (
+            {filasPagina.map((row) => (
               <tr key={row.auditoriaSeguridadId}>
                 <td className="text-nowrap">{formatDate(row.fechaUtc)}</td>
                 <td>
@@ -72,9 +83,11 @@ export default function AuditoriaTab({
                 <td className="text-muted small">{row.detalle || '-'}</td>
               </tr>
             ))}
-            {filasFiltradas.length === 0 && (
+            {filasPagina.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-center text-muted py-4">Sin registros</td>
+                <td colSpan={5} className="text-center text-muted py-4">
+                  <i className="bi bi-inbox me-2" />Sin registros{filtroAccion ? ` para la acción "${filtroAccion}"` : ''}
+                </td>
               </tr>
             )}
           </tbody>
@@ -82,22 +95,27 @@ export default function AuditoriaTab({
       </div>
 
       <div className="d-flex justify-content-end align-items-center mt-3">
-        <nav aria-label="Paginacion Auditoria">
+        <nav aria-label="Paginación auditoría">
           <ul className="pagination pagination-sm mb-0">
-            <li className={`page-item${auditoriaPage === 1 ? ' disabled' : ''}`}>
-              <button className="page-link" onClick={() => setAuditoriaPage((prev) => Math.max(1, prev - 1))} disabled={auditoriaPage === 1}>&laquo;</button>
+            <li className={`page-item${safePage === 1 ? ' disabled' : ''}`}>
+              <button className="page-link" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage === 1}>&laquo;</button>
             </li>
-            {Array.from({ length: auditoriaTotalPages }, (_, i) => i + 1).map((num) => (
-              <li key={num} className={`page-item${auditoriaPage === num ? ' active' : ''}`}>
-                <button className="page-link" onClick={() => setAuditoriaPage(num)}>{num}</button>
-              </li>
-            ))}
-            <li className={`page-item${auditoriaPage === auditoriaTotalPages ? ' disabled' : ''}`}>
-              <button className="page-link" onClick={() => setAuditoriaPage((prev) => Math.min(auditoriaTotalPages, prev + 1))} disabled={auditoriaPage === auditoriaTotalPages}>&raquo;</button>
+            {Array.from({ length: Math.min(totalPages, 10) }, (_, i) => {
+              const start = Math.max(1, safePage - 4);
+              const num = start + i;
+              if (num > totalPages) return null;
+              return (
+                <li key={num} className={`page-item${safePage === num ? ' active' : ''}`}>
+                  <button className="page-link" onClick={() => setPage(num)}>{num}</button>
+                </li>
+              );
+            })}
+            <li className={`page-item${safePage === totalPages ? ' disabled' : ''}`}>
+              <button className="page-link" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}>&raquo;</button>
             </li>
           </ul>
         </nav>
-        <span className="ms-3 small text-muted">Página {auditoriaPage} de {auditoriaTotalPages}</span>
+        <span className="ms-3 small text-muted">Página {safePage} de {totalPages}</span>
       </div>
     </div>
   );
