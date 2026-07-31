@@ -12,10 +12,20 @@ import ModalCreateUsuario from './components/Modals/ModalCreateUsuario';
 import ModalModulosRol from './components/Modals/ModalModulosRol';
 import ModalGalerias from './components/Modals/ModalGalerias';
 import '../../styles/pages/Accesos.css';
+import { SectionSpinner } from '../../components/Spinner';
+
+const ROLE_INFO = {
+  SuperAdmin:    { icon: 'bi-shield-fill-check', color: 'text-danger',  label: 'Super Administrador', desc: 'Control total del sistema. Puede gestionar todos los roles, usuarios y galerías.' },
+  AdminGaleria:  { icon: 'bi-shield-fill',       color: 'text-primary', label: 'Administrador de Galería', desc: 'Puede crear usuarios, asignar roles y configurar módulos por rol.' },
+  Moderador:     { icon: 'bi-shield-half',        color: 'text-warning', label: 'Moderador', desc: 'Puede asignar roles de Moderador/Analista/Lector. No puede gestionar galerías.' },
+  Analista:      { icon: 'bi-shield',             color: 'text-secondary', label: 'Analista', desc: 'Solo lectura. No puede modificar usuarios ni roles.' },
+  Lector:        { icon: 'bi-shield',             color: 'text-secondary', label: 'Lector', desc: 'Solo lectura. No puede modificar usuarios ni roles.' },
+};
 
 const Accesos = () => {
   const hooks = useAccesos();
   const [showAyuda, setShowAyuda] = useState(false);
+  const roleInfo = ROLE_INFO[hooks.currentRole] || null;
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -32,42 +42,56 @@ const Accesos = () => {
         </button>
       </div>
 
-      <AccesosMetrics metrics={hooks.metrics} />
-
-      {hooks.successMessage && (
-        <div className="alert alert-success alert-dismissible fade show" role="alert">
-          {hooks.successMessage}
-          <button type="button" className="btn-close" onClick={() => hooks.setSuccessMessage('')}></button>
+      {roleInfo && (
+        <div className="d-flex align-items-center gap-2 mb-3 p-3 rounded border bg-light" style={{ fontSize: '0.88rem' }}>
+          <i className={`bi ${roleInfo.icon} fs-5 ${roleInfo.color}`} />
+          <span>
+            Tu nivel de acceso: <strong className={roleInfo.color}>{roleInfo.label}</strong>
+            {' — '}{roleInfo.desc}
+          </span>
         </div>
       )}
 
-      {hooks.error && (
-        <div className="alert alert-danger alert-dismissible fade show" role="alert">
-          {hooks.error}
-          <button type="button" className="btn-close" onClick={() => hooks.setError('')}></button>
-        </div>
-      )}
+      <AccesosMetrics metrics={hooks.metrics} activeTab={hooks.activeTab} roles={hooks.roles} matriz={hooks.matriz} />
 
       {hooks.loading ? (
-        <div className="text-center py-5">
-          <div className="spinner-border" role="status"></div>
-          <p className="mt-3">Cargando datos de accesos...</p>
-        </div>
+        <SectionSpinner message="Cargando datos de accesos..." />
       ) : (
         <>
-          <ul className="nav nav-tabs accesos-tabs mb-4">
-            <li className="nav-item">
-              <button className={`nav-link ${hooks.activeTab === 'roles' ? 'active' : ''}`} onClick={() => hooks.setActiveTab('roles')}>
+          <ul className="nav nav-tabs accesos-tabs mb-4" role="tablist">
+            <li className="nav-item" role="presentation">
+              <button
+                className={`nav-link ${hooks.activeTab === 'roles' ? 'active' : ''}`}
+                role="tab"
+                aria-selected={hooks.activeTab === 'roles'}
+                aria-controls="tab-panel-roles"
+                id="tab-roles"
+                onClick={() => hooks.setActiveTab('roles')}
+              >
                 <i className="bi bi-shield-lock"></i> Roles
               </button>
             </li>
-            <li className="nav-item">
-              <button className={`nav-link ${hooks.activeTab === 'usuarios' ? 'active' : ''}`} onClick={() => hooks.setActiveTab('usuarios')}>
+            <li className="nav-item" role="presentation">
+              <button
+                className={`nav-link ${hooks.activeTab === 'usuarios' ? 'active' : ''}`}
+                role="tab"
+                aria-selected={hooks.activeTab === 'usuarios'}
+                aria-controls="tab-panel-usuarios"
+                id="tab-usuarios"
+                onClick={() => hooks.setActiveTab('usuarios')}
+              >
                 <i className="bi bi-people"></i> Usuarios
               </button>
             </li>
-            <li className="nav-item">
-              <button className={`nav-link ${hooks.activeTab === 'auditoria' ? 'active' : ''}`} onClick={() => hooks.setActiveTab('auditoria')}>
+            <li className="nav-item" role="presentation">
+              <button
+                className={`nav-link ${hooks.activeTab === 'auditoria' ? 'active' : ''}`}
+                role="tab"
+                aria-selected={hooks.activeTab === 'auditoria'}
+                aria-controls="tab-panel-auditoria"
+                id="tab-auditoria"
+                onClick={() => hooks.setActiveTab('auditoria')}
+              >
                 <i className="bi bi-journal-text"></i> Auditoría
               </button>
             </li>
@@ -75,13 +99,15 @@ const Accesos = () => {
 
           <div className="accesos-tab-content">
             {hooks.activeTab === 'roles' && (
-              <RolesTab 
+              <div role="tabpanel" id="tab-panel-roles" aria-labelledby="tab-roles">
+              <RolesTab
                 loadData={hooks.loadData}
-                rolesPaginados={hooks.rolesPaginados}
+                loadMatriz={hooks.loadMatriz}
+                roles={hooks.roles}
+                matriz={hooks.matriz}
+                loadingMatriz={hooks.loadingMatriz}
+                catalogoModulos={hooks.catalogoModulos}
                 canManageRoleModules={hooks.canManageRoleModules}
-                rolesPage={hooks.rolesPage}
-                rolesTotalPages={hooks.rolesTotalPages}
-                setRolesPage={hooks.setRolesPage}
                 openModulosRolModal={async (rol) => {
                   hooks.setCurrentRolModulos(rol);
                   hooks.setShowModulosRolModal(true);
@@ -91,17 +117,21 @@ const Accesos = () => {
                       hooks.accesosService?.getModulosCatalogo(),
                       hooks.accesosService?.getModulosPorRol(rol.roleId),
                     ]);
-                    const modulosOrdenados = [...(catalogo || [])].filter((m) => m.habilitado).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0) || (a.nombre || '').localeCompare(b.nombre || ''));
+                    const modulosOrdenados = [...(catalogo || [])]
+                      .filter((m) => m.habilitado)
+                      .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0) || (a.nombre || '').localeCompare(b.nombre || ''));
                     hooks.setCatalogoModulos(modulosOrdenados);
                     hooks.setSelectedModuloIds((asignados || []).map((id) => Number(id)).filter((id) => Number.isFinite(id)));
                   } finally {
                     hooks.setLoadingModulosRolModal(false);
                   }
-                }} 
+                }}
               />
+              </div>
             )}
             {hooks.activeTab === 'usuarios' && (
-              <UsuariosTab 
+              <div role="tabpanel" id="tab-panel-usuarios" aria-labelledby="tab-usuarios">
+              <UsuariosTab
                 rolePermissions={hooks.rolePermissions}
                 openCreateUsuarioModal={() => hooks.setShowCreateUsuarioModal(true)}
                 loadData={hooks.loadData}
@@ -180,16 +210,16 @@ const Accesos = () => {
                 usuariosPage={hooks.usuariosPage}
                 usuariosTotalPages={hooks.usuariosTotalPages}
               />
+              </div>
             )}
             {hooks.activeTab === 'auditoria' && (
+              <div role="tabpanel" id="tab-panel-auditoria" aria-labelledby="tab-auditoria">
               <AuditoriaTab
                 refreshAuditoria={hooks.refreshAuditoria}
-                auditoriaPaginada={hooks.auditoriaPaginada}
-                auditoriaPage={hooks.auditoriaPage}
-                setAuditoriaPage={hooks.setAuditoriaPage}
-                auditoriaTotalPages={hooks.auditoriaTotalPages}
+                auditoria={hooks.auditoria}
                 usuarios={hooks.usuarios}
               />
+              </div>
             )}
           </div>
         </>
@@ -263,9 +293,9 @@ const Accesos = () => {
           try {
             hooks.setSavingModulosRol(true);
             await hooks.accesosService?.reemplazarModulosRol(hooks.currentRolModulos.roleId, hooks.selectedModuloIds);
-            hooks.showSuccess(`Módulos visibles actualizados para el rol ${hooks.currentRolModulos.name}`);
+            hooks.showSuccess(`Módulos actualizados para ${hooks.currentRolModulos.name}`);
             hooks.setShowModulosRolModal(false);
-            await hooks.loadData();
+            await hooks.loadMatriz();
           } catch (e) {
             hooks.showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo guardar la visibilidad de módulos');
           } finally {

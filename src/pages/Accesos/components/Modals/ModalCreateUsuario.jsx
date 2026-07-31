@@ -1,5 +1,6 @@
 import React from 'react';
 import { normalizeGaleriaId } from '../../utils';
+import { SectionSpinner, ButtonSpinner } from '../../../../components/Spinner';
 
 export default function ModalCreateUsuario({
   showCreateUsuarioModal, closeCreateUsuarioModal, creatingUsuario,
@@ -31,9 +32,7 @@ export default function ModalCreateUsuario({
 
           <div className="modal-body-accesos">
             {loadingCreateUsuarioModal ? (
-              <div className="text-center py-4">
-                <div className="spinner-border" role="status"></div>
-              </div>
+              <SectionSpinner />
             ) : (
               <div className="row g-3">
                 <div className="col-md-6">
@@ -121,7 +120,7 @@ export default function ModalCreateUsuario({
           <div className="modal-footer-accesos">
             <button className="btn btn-secondary" onClick={closeCreateUsuarioModal} disabled={creatingUsuario}>Cancelar</button>
             <button className="btn btn-success" onClick={handleCrearUsuario} disabled={loadingCreateUsuarioModal || creatingUsuario || !isFormValid}>
-              {creatingUsuario ? <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Guardando...</> : 'Crear usuario'}
+              {creatingUsuario ? <><ButtonSpinner />Guardando...</> : 'Crear usuario'}
             </button>
           </div>
         </div>
