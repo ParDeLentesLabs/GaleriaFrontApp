@@ -223,19 +223,29 @@ export const useCobranzas = (tiendaData) => {
       setBuscando(true);
       try {
         const tiendaKey = String(tiendaData.tienda || tiendaData.puesto || '').trim();
+        const regNum = Number(tiendaData.reg || tiendaData.registro || 0);
         let situacion = null;
+
+        // Try by tienda code first; catch errors independently so the reg fallback still runs
         if (tiendaKey) {
-          const data = await mantenimientoService.getSituacionActualByTienda(tiendaKey);
-          const lista = Array.isArray(data) ? data : (data?.data ?? []);
-          if (lista.length) situacion = lista[0];
+          try {
+            const data = await mantenimientoService.getSituacionActualByTienda(tiendaKey);
+            const lista = Array.isArray(data) ? data : (data?.data ?? []);
+            // Prefer the row whose Reg matches the selected padron row
+            situacion = (regNum ? lista.find(item => Number(item.reg ?? 0) === regNum) : null) || lista[0] || null;
+          } catch {
+            // getSituacionActualByTienda failed; fall through to reg lookup
+          }
         }
 
-        if (!situacion && tiendaData.reg != null) {
-          const regNum = Number(tiendaData.reg || tiendaData.registro || 0);
-          if (regNum) {
+        // Try by reg if tienda lookup found nothing or the wrong row
+        if (!situacion && regNum) {
+          try {
             const data = await mantenimientoService.getSituacionActualByReg(regNum);
             const lista = Array.isArray(data) ? data : (data?.data ?? []);
             if (lista.length) situacion = lista[0];
+          } catch {
+            // getSituacionActualByReg also failed
           }
         }
 
@@ -261,6 +271,8 @@ export const useCobranzas = (tiendaData) => {
             cargarDatosTienda({
               ...tiendaData,
               ...situacion,
+              // Padron identifiers must win over SA — SA may store a different tienda/reg format
+              tienda:  tiendaData.tienda || tiendaData.puesto || situacion.tienda,
               reg:     tiendaData.reg ?? situacion.reg,
               mensual: tiendaData.pagoMensual || situacion.mensual,
             });
@@ -751,7 +763,6 @@ export const useCobranzas = (tiendaData) => {
       // Recargar SituacionActual para reflejar el nuevo saldo
       const updData = await mantenimientoService.getSituacionActualByTienda(tienda.trim());
       const lista = Array.isArray(updData) ? updData : (updData?.data ?? []);
-      let debtCleared = false;
       if (lista.length) {
         const sa = lista[0];
         setRows(prev => prev.map((r, i) => i === 0
@@ -759,12 +770,9 @@ export const useCobranzas = (tiendaData) => {
           : r
         ));
         setR1(String(sa.r1 ?? '')); setR2(String(sa.r2 ?? '')); setR3(String(sa.r3 ?? ''));
-        debtCleared = parseFloat(sa.saldoDolares ?? 0) <= 0;
-      } else {
-        // No SA record — backend sets CANCELADO via null→0 logic when there's no outstanding balance
-        debtCleared = true;
       }
-      return { cleared: debtCleared };
+      // Backend always sets CancelaAlquiler = 'CANCELADO' after any ALQUILER payment
+      return { cleared: true };
     } catch (err) {
       const msg = 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido');
       showToast('error', msg);
@@ -832,18 +840,15 @@ export const useCobranzas = (tiendaData) => {
       // Recargar para reflejar el nuevo saldo de soles
       const updData = await mantenimientoService.getSituacionActualByTienda(tienda.trim());
       const lista = Array.isArray(updData) ? updData : (updData?.data ?? []);
-      let debtCleared = false;
       if (lista.length) {
         const sa = lista[0];
         setRows(prev => prev.map((r, i) => i === 1
           ? { ...r, saldo: String(sa.saldoSoles ?? ''), pagos: '0.00' }
           : r
         ));
-        debtCleared = parseFloat(sa.saldoSoles ?? 0) <= 0;
-      } else {
-        debtCleared = true;
       }
-      return { cleared: debtCleared };
+      // Backend always sets CancelaMantenimiento = 'CANCELADO' after any MANTENIMIENTO payment
+      return { cleared: true };
     } catch (err) {
       const msg = 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido');
       showToast('error', msg);
