@@ -14,6 +14,7 @@ import SubmoduloReporte from './pages/Reportes/SubmoduloReporte';
 import Impuestos from './pages/Impuestos';
 import SubmoduloImpuesto from './pages/Impuestos/SubmoduloImpuesto';
 import ConstantesPage from './pages/Mantenimiento/Constantes/ConstantesPage';
+import ConfiguracionGaleriaPage from './pages/Mantenimiento/ConfiguracionGaleria/ConfiguracionGaleriaPage';
 import SeriesPage from './pages/Mantenimiento/Series/SeriesPage';
 import Formato from './pages/Formato';
 import SubmoduloFormato from './pages/Formato/SubmoduloFormato';
@@ -72,6 +73,7 @@ function App() {
             <Route path="/mantenimiento/tipo-cambio" element={<TipoCambioPage />} />
             <Route path="/mantenimiento/constantes" element={<ConstantesPage />} />
             <Route path="/mantenimiento/series" element={<SeriesPage />} />
+            <Route path="/mantenimiento/configuracion-galeria" element={<ConfiguracionGaleriaPage />} />
             <Route path="/mantenimiento/clientes" element={<MantenimientoClientes />} />
             <Route path="/clientes" element={<ClientesIndex />} />
             <Route path="/clientes/inquilinos" element={<Inquilinos />} />

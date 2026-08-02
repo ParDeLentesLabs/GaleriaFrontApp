@@ -46,7 +46,13 @@ export default function UserSearchModal({
                     const key = [u.tiendaId ?? u.TiendaId ?? u.puesto ?? u.Puesto ?? 'padron', u.reg ?? u.Reg ?? '', index].join('|');
 
                     return (
-                      <tr key={key} onClick={() => onSelect(u)}>
+                      <tr
+                        key={key}
+                        onClick={() => onSelect(u)}
+                        onKeyDown={(e) => e.key === 'Enter' && onSelect(u)}
+                        tabIndex={0}
+                        style={{ cursor: 'pointer' }}
+                      >
                       <td>{u.puesto ?? u.Puesto ?? ''}</td>
                       <td>{u.nombre}</td>
                       <td>{u.dni ?? u.Dni ?? ''}</td>

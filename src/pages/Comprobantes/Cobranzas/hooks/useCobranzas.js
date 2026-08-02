@@ -2,6 +2,7 @@
 import * as XLSX from 'xlsx';
 import { mantenimientoService } from '../../../../api/services';
 import cobranzasService from '../../../../api/services/cobranzasService';
+import { logError } from '../../../../utils/errorLog';
 
 const TODAY = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const TODAY_ISO = new Date().toISOString().split('T')[0];
@@ -46,7 +47,7 @@ function calcRatios(nMeses, total, aCta, fInicio) {
 
 export const useCobranzas = (tiendaData) => {
   const [recibo, setRecibo] = useState('');
-  const [fecha] = useState(TODAY_ISO);
+  const [fecha, setFecha] = useState(TODAY_ISO);
   const [tienda, setTienda] = useState('');
   const [dni, setDni] = useState('');
   const [nMeses, setNMeses] = useState('');
@@ -354,7 +355,9 @@ export const useCobranzas = (tiendaData) => {
       }
       cargarDatosTienda(lista[0]);
     } catch (e) {
-      showToast('error', e?.response?.data?.message ?? e?.message ?? 'Error al buscar la tienda.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al buscar la tienda.';
+      showToast('error', msg);
+      logError({ module: 'Cobranzas', message: msg, error: e });
     } finally {
       setBuscando(false);
     }
@@ -379,7 +382,9 @@ export const useCobranzas = (tiendaData) => {
       }
       if (mov.obs) setObs(mov.obs);
     } catch (e) {
-      showToast('error', e?.response?.data?.message ?? e?.message ?? 'No se encontró el recibo: ' + nroRecibo);
+      const msg = e?.response?.data?.message ?? e?.message ?? 'No se encontró el recibo: ' + nroRecibo;
+      showToast('error', msg);
+      logError({ module: 'Cobranzas', message: msg, error: e });
     } finally {
       setBuscando(false);
     }
@@ -402,7 +407,9 @@ export const useCobranzas = (tiendaData) => {
       }
       cargarDatosTienda(lista[0]);
     } catch (e) {
-      showToast('error', e?.response?.data?.message ?? e?.message ?? 'Error al buscar por REG.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al buscar por REG.';
+      showToast('error', msg);
+      logError({ module: 'Cobranzas', message: msg, error: e });
     } finally {
       setBuscando(false);
     }
@@ -606,7 +613,9 @@ export const useCobranzas = (tiendaData) => {
       XLSX.utils.book_append_sheet(wb, ws, 'SALDOS');
       XLSX.writeFile(wb, 'reporte_sistema_saldos.xlsx');
     } catch (e) {
-      showToast('error', e?.response?.data?.message ?? e?.message ?? 'Error al exportar a Excel.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al exportar a Excel.';
+      showToast('error', msg);
+      logError({ module: 'Cobranzas', message: msg, error: e });
     } finally {
       setCargandoSaldos(false);
     }
@@ -631,7 +640,9 @@ export const useCobranzas = (tiendaData) => {
       setConsolidadoData(filtered);
       setConsolidadoModal(true);
     } catch (e) {
-      showToast('error', e?.response?.data?.message ?? e?.message ?? 'Error al cargar el consolidado.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al cargar el consolidado.';
+      showToast('error', msg);
+      logError({ module: 'Cobranzas', message: msg, error: e });
       setConsolidadoData([]);
     } finally {
       setCargandoConsolidado(false);
@@ -667,7 +678,9 @@ export const useCobranzas = (tiendaData) => {
       XLSX.utils.book_append_sheet(wb, ws, 'CONSOLIDADO');
       XLSX.writeFile(wb, 'reporte_consolidado_sistema_xx.xlsx');
     } catch (e) {
-      showToast('error', e?.response?.data?.message ?? e?.message ?? 'Error al exportar a Excel.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al exportar a Excel.';
+      showToast('error', msg);
+      logError({ module: 'Cobranzas', message: msg, error: e });
     } finally {
       setCargandoConsolidado(false);
     }
@@ -724,7 +737,7 @@ export const useCobranzas = (tiendaData) => {
         show: true,
         data: {
           numero:    result.recibo,
-          fecha:     new Date().toISOString(),
+          fecha:     fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
           tienda:    tienda.trim(),
           inquilino: inquilino || null,
           piso:      piso || null,
@@ -753,7 +766,9 @@ export const useCobranzas = (tiendaData) => {
       }
       return { cleared: debtCleared };
     } catch (err) {
-      showToast('error', 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido'));
+      const msg = 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido');
+      showToast('error', msg);
+      logError({ module: 'Cobranzas', message: msg, error: err });
       return { cleared: false };
     } finally {
       setGrabando(false);
@@ -803,7 +818,7 @@ export const useCobranzas = (tiendaData) => {
         show: true,
         data: {
           numero:    result.recibo,
-          fecha:     new Date().toISOString(),
+          fecha:     fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
           tienda:    tienda.trim(),
           inquilino: inquilino || null,
           piso:      piso || null,
@@ -830,7 +845,9 @@ export const useCobranzas = (tiendaData) => {
       }
       return { cleared: debtCleared };
     } catch (err) {
-      showToast('error', 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido'));
+      const msg = 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido');
+      showToast('error', msg);
+      logError({ module: 'Cobranzas', message: msg, error: err });
       return { cleared: false };
     } finally {
       setGrabando(false);
@@ -839,7 +856,7 @@ export const useCobranzas = (tiendaData) => {
 
   return {
     recibo, setRecibo,
-    fecha,
+    fecha, setFecha,
     tienda, setTienda,
     dni, setDni,
     nMeses, setNMeses,

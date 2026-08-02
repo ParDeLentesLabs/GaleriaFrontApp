@@ -2,6 +2,8 @@ import React, { useState, useCallback, useMemo } from 'react';
 import gastosMantenimientoService from '../../../api/services/gastosMantenimientoService';
 import mantenimientoService from '../../../api/services/mantenimientoService';
 import { CardHeader, formatNumber } from '../shared';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 function RecibosMantenimientoView({ onBack }) {
   const [rows, setRows]       = useState([]);
@@ -80,12 +82,34 @@ function RecibosMantenimientoView({ onBack }) {
         <div className="p-3 border-bottom">
           <CardHeader title="Cuadro de Vencimiento" description="Recibos de Mantenimiento — lecturas de medidor y saldos" />
           <div className="row g-2 align-items-center">
-            <div className="col-md-auto">
+            <div className="col-md-auto d-flex gap-2">
               <button className="btn btn-primary btn-sm" onClick={cargar} disabled={loading}>
                 {loading
-                  ? <><span className="spinner-border spinner-border-sm me-1" />Cargando...</>
+                  ? <><ButtonSpinner />Cargando...</>
                   : <><i className="bi bi-eye me-1" />Mostrar</>}
               </button>
+              {buscado && filas.length > 0 && (
+                <button
+                  className="btn btn-outline-success btn-sm"
+                  onClick={() => exportXlsx([
+                    { label: 'Tienda',      value: r => r.tienda },
+                    { label: 'Nombre',      value: r => r.nombre },
+                    { label: 'L. Anterior', value: r => r.lAnterior },
+                    { label: 'L. Actual',   value: r => r.lActual },
+                    { label: 'Consumo',     value: r => r.consumo },
+                    { label: 'S/',          value: r => r.moneda },
+                    { label: 'Total Mes',   value: r => r.totalMes },
+                    { label: 'Saldo Ant.',  value: r => r.saldoAnterior },
+                    { label: 'Total Deuda', value: r => r.totalDeuda },
+                    { label: 'Cobrado',     value: r => r.cobrado },
+                    { label: 'S.A. Real',   value: r => r.saldoReal },
+                    { label: 'Por Cobrar',  value: r => r.porCobrar },
+                  ], filas, 'Cuadro_Vencimiento_Mantenimiento.xlsx', { title: 'Cuadro de Vencimiento — Mantenimiento', totalsLastRow: false })}
+                  title="Exportar a Excel"
+                >
+                  <i className="bi bi-file-earmark-excel me-1" />Excel
+                </button>
+              )}
             </div>
             {buscado && (
               <div className="col-md-4">

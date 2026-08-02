@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ButtonSpinner } from '../../../../../components/Spinner';
 import cobranzasService from '../../../../../api/services/cobranzasService';
 
 /**
@@ -90,7 +91,7 @@ function ModalSeleccionDNI({ open, onClose, onSelect, tienda }) {
             {/* Lista */}
             {cargando ? (
               <div className="text-center py-3 text-muted small">
-                <span className="spinner-border spinner-border-sm me-2" />
+                <ButtonSpinner />
                 Cargando…
               </div>
             ) : filtrado.length === 0 ? (

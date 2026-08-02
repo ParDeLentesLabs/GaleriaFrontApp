@@ -1,7 +1,8 @@
 import React from 'react';
 import ModalImpresionGenerico from '../../../../components/shared/ModalImpresionGenerico';
+import { formatNumber } from '../../../../utils/formatters';
 
-const formatAmount = (value) => Number(value ?? 0).toFixed(2);
+const formatAmount = (value) => formatNumber(value, 2);
 
 function ModalImpresionPadron({ show, onClose, rowsFiltradas, totals }) {
   const safeTotals = totals || {
@@ -22,7 +23,7 @@ function ModalImpresionPadron({ show, onClose, rowsFiltradas, totals }) {
       docTitle="SITUACION ACTUAL"
       landscape={true}
     >
-      <thead className="text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1, backgroundColor: '#f8f9fa' }}>
+      <thead className="bg-light text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
         <tr>
           <th rowSpan="2" style={{ width: '4%' }}>Tda.</th>
           <th rowSpan="2" style={{ width: '4%' }}>Reg.</th>

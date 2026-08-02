@@ -1,6 +1,8 @@
 import { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../../../../context/AuthContext';
 import { pisosEdificioService } from '../../../../api/services';
+import { useToast } from '../../../../context/ToastContext';
+import { logError } from '../../../../utils/errorLog';
 
 export const usePisos = () => {
   const authContext = useContext(AuthContext);
@@ -17,17 +19,17 @@ export const usePisos = () => {
     }
   }
 
+  const { notify } = useToast();
+
   const [pisos, setPisos] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [successMessage, setSuccessMessage] = useState('');
 
   // Estados de interfaz
   const [showCrearRango, setShowCrearRango] = useState(false);
   const [rangoConfig, setRangoConfig] = useState({ pisoMinimo: 0, pisoMaximo: 5, incluirPlantaBaja: false });
   const [editingId, setEditingId] = useState(null);
   const [editingData, setEditingData] = useState(null);
-  
+
   // Modales
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
@@ -53,13 +55,14 @@ export const usePisos = () => {
 
   const cargarPisos = async () => {
     setLoading(true);
-    setError(null);
     try {
       const data = await pisosEdificioService.getPisosByGaleria(selectedGaleria.id);
       setPisos(data);
     } catch (err) {
       console.error('Error en cargarPisos:', err);
-      setError(getApiErrorMessage(err, 'Error al cargar los pisos'));
+      const msg = getApiErrorMessage(err, 'Error al cargar los pisos');
+      notify(msg, 'danger');
+      logError({ module: 'Pisos', message: msg, error: err });
     } finally {
       setLoading(false);
     }
@@ -100,11 +103,10 @@ export const usePisos = () => {
 
   const handleCrearRango = async () => {
     if (rangoConfig.pisoMinimo > rangoConfig.pisoMaximo) {
-      setError('El piso mínimo no puede ser mayor que el máximo');
+      notify('El piso mínimo no puede ser mayor que el máximo', 'warning');
       return;
     }
     setLoading(true);
-    setError(null);
     try {
       const nuevosPisos = generarPisos(rangoConfig.pisoMinimo, rangoConfig.pisoMaximo, rangoConfig.incluirPlantaBaja);
       const pisosExistentes = pisos.map(p => p.numero);
@@ -112,7 +114,7 @@ export const usePisos = () => {
       const conflictos = numerosNuevos.filter(num => pisosExistentes.includes(num));
 
       if (conflictos.length > 0) {
-        setError(`Ya existen pisos con los números: ${conflictos.join(', ')}. Elige otro rango o elimina los pisos conflictivos primero.`);
+        notify(`Ya existen pisos con los números: ${conflictos.join(', ')}. Elige otro rango o elimina los pisos conflictivos primero.`, 'warning');
         setLoading(false);
         return;
       }
@@ -127,10 +129,11 @@ export const usePisos = () => {
       await cargarPisos();
       setShowCrearRango(false);
       setRangoConfig({ pisoMinimo: 0, pisoMaximo: 5, incluirPlantaBaja: false });
-      setSuccessMessage(`Se creo el rango de pisos (${rangoConfig.pisoMinimo} a ${rangoConfig.pisoMaximo}).`);
-      setTimeout(() => setSuccessMessage(''), 3000);
+      notify(`Se creó el rango de pisos (${rangoConfig.pisoMinimo} a ${rangoConfig.pisoMaximo}).`, 'success');
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Error al crear pisos'));
+      const msg = getApiErrorMessage(err, 'Error al crear pisos');
+      notify(msg, 'danger');
+      logError({ module: 'Pisos', message: msg, error: err });
     } finally {
       setLoading(false);
     }
@@ -152,15 +155,14 @@ export const usePisos = () => {
 
   const guardarEdicion = async () => {
     if (!editingData.nombre || editingData.nombre.trim() === '') {
-      setError('El nombre del piso no puede estar vacío');
+      notify('El nombre del piso no puede estar vacío', 'warning');
       return;
     }
     if (pisoNumeroEnUso(editingData.numero, editingId)) {
-      setError(`Ya existe un piso con el número ${editingData.numero}.`);
+      notify(`Ya existe un piso con el número ${editingData.numero}.`, 'warning');
       return;
     }
     setLoading(true);
-    setError(null);
     try {
       await pisosEdificioService.updatePiso(editingId, {
         numero: editingData.numero,
@@ -169,11 +171,12 @@ export const usePisos = () => {
         activo: editingData.activo,
       });
       await cargarPisos();
-      setSuccessMessage('Piso actualizado exitosamente');
-      setTimeout(() => setSuccessMessage(''), 3000);
+      notify('Piso actualizado exitosamente', 'success');
       cancelarEdicion();
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Error al actualizar el piso'));
+      const msg = getApiErrorMessage(err, 'Error al actualizar el piso');
+      notify(msg, 'danger');
+      logError({ module: 'Pisos', message: msg, error: err });
     } finally {
       setLoading(false);
     }
@@ -187,21 +190,21 @@ export const usePisos = () => {
 
   const confirmarEliminacion = async () => {
     if (deleteConfirmText !== 'Eliminar') {
-      setError('Debes escribir "Eliminar" para confirmar');
+      notify('Debes escribir "Eliminar" para confirmar', 'warning');
       return;
     }
     setLoading(true);
-    setError(null);
     try {
       await pisosEdificioService.deletePiso(pisoToDelete.id);
       await cargarPisos();
-      setSuccessMessage('Piso eliminado exitosamente');
-      setTimeout(() => setSuccessMessage(''), 3000);
+      notify('Piso eliminado exitosamente', 'success');
       setShowDeleteModal(false);
       setDeleteConfirmText('');
       setPisoToDelete(null);
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Error al eliminar el piso'));
+      const msg = getApiErrorMessage(err, 'Error al eliminar el piso');
+      notify(msg, 'danger');
+      logError({ module: 'Pisos', message: msg, error: err });
     } finally {
       setLoading(false);
     }
@@ -211,7 +214,6 @@ export const usePisos = () => {
     setShowDeleteModal(false);
     setDeleteConfirmText('');
     setPisoToDelete(null);
-    setError(null);
   };
 
   const handleVerDetalle = (piso) => {
@@ -226,7 +228,6 @@ export const usePisos = () => {
 
   const abrirModalAgregarPiso = () => {
     setNewPisoForm({ numero: '', nombre: '', descripcion: '' });
-    setError(null);
     setShowAddPisoModal(true);
   };
 
@@ -245,16 +246,16 @@ export const usePisos = () => {
 
   const confirmarAgregarPiso = async () => {
     if (newPisoForm.numero === '' || newPisoForm.numero === null) {
-      setError('El número del piso es requerido');
+      notify('El número del piso es requerido', 'warning');
       return;
     }
     const numero = parseInt(newPisoForm.numero);
     if (pisoYaExiste(numero)) {
-      setError(`Ya existe un piso con el número ${numero}. Elige otro número o edita el existente.`);
+      notify(`Ya existe un piso con el número ${numero}. Elige otro número o edita el existente.`, 'warning');
       return;
     }
     if (!newPisoForm.nombre || newPisoForm.nombre.trim() === '') {
-      setError('El nombre del piso no puede estar vacío');
+      notify('El nombre del piso no puede estar vacío', 'warning');
       return;
     }
     setLoading(true);
@@ -266,13 +267,13 @@ export const usePisos = () => {
         activo: true,
       });
       await cargarPisos();
-      setSuccessMessage('Piso agregado exitosamente');
-      setTimeout(() => setSuccessMessage(''), 3000);
+      notify('Piso agregado exitosamente', 'success');
       setShowAddPisoModal(false);
       setNewPisoForm({ numero: '', nombre: '', descripcion: '' });
-      setError(null);
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Error al agregar el piso'));
+      const msg = getApiErrorMessage(err, 'Error al agregar el piso');
+      notify(msg, 'danger');
+      logError({ module: 'Pisos', message: msg, error: err });
     } finally {
       setLoading(false);
     }
@@ -281,12 +282,11 @@ export const usePisos = () => {
   const cancelarAgregarPiso = () => {
     setShowAddPisoModal(false);
     setNewPisoForm({ numero: '', nombre: '', descripcion: '' });
-    setError(null);
   };
 
   return {
     selectedGaleria,
-    pisos, loading, error, setError, successMessage, setSuccessMessage,
+    pisos, loading,
     showCrearRango, setShowCrearRango, rangoConfig, handleRangoChange, handleRangoCheckboxChange, handleCrearRango, generarPisos, formatearNombrePiso,
     editingId, editingData, setEditingData, iniciarEdicion, cancelarEdicion, guardarEdicion,
     showDeleteModal, deleteConfirmText, setDeleteConfirmText, pisoToDelete, handleEliminarPiso, confirmarEliminacion, cancelarEliminacion,

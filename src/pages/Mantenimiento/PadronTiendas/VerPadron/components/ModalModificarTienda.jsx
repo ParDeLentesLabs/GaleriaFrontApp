@@ -51,6 +51,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
   const [pisosOptions, setPisosOptions] = useState([]);
   const [tiendas, setTiendas] = useState([]);
   const [inquilinos, setInquilinos] = useState([]);
+  const [formError, setFormError] = useState('');
 
   const toDateInputValue = (value) => {
     if (!value) {
@@ -105,6 +106,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
 
   useEffect(() => {
     if (show && tiendaData) {
+      setFormError('');
       setForm({
         reg: tiendaData.reg || '',
         tienda: tiendaData.tienda || '',
@@ -262,30 +264,25 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
     const ruc = String(form.ruc || '').trim();
 
     if (!String(form.tienda || '').trim()) {
-      alert('Debe ingresar la tienda.');
-      return;
+      setFormError('Debe ingresar la tienda.'); return;
     }
     if (!String(form.inquilino || '').trim()) {
-      alert('Debe ingresar el inquilino.');
-      return;
+      setFormError('Debe ingresar el inquilino.'); return;
     }
     if (!dni) {
-      alert('Debe ingresar el DNI.');
-      return;
+      setFormError('Debe ingresar el DNI.'); return;
     }
     if (!/^\d{8}$/.test(dni)) {
-      alert('El DNI debe tener 8 dígitos numéricos.');
-      return;
+      setFormError('El DNI debe tener 8 dígitos numéricos.'); return;
     }
     if (ruc && !/^\d{11}$/.test(ruc)) {
-      alert('El RUC debe tener 11 dígitos numéricos.');
-      return;
+      setFormError('El RUC debe tener 11 dígitos numéricos.'); return;
     }
     if (form.fechaInicio && form.fechaFinal && new Date(form.fechaInicio) > new Date(form.fechaFinal)) {
-      alert('La fecha inicio no puede ser mayor que la fecha final.');
-      return;
+      setFormError('La fecha inicio no puede ser mayor que la fecha final.'); return;
     }
 
+    setFormError('');
     onSave({ ...form });
   };
 
@@ -294,13 +291,19 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
       <div className="modal-dialog modal-xl modal-dialog-scrollable">
         <div className="modal-content d-flex flex-column">
           {/* Header */}
-          <div className="modal-header text-white" style={{ backgroundColor: '#0d6efd', flexShrink: 0 }}>
+          <div className="modal-header bg-primary text-white" style={{ flexShrink: 0 }}>
             <h5 className="modal-title fw-bold">MODIFICAR TIENDA</h5>
             <button type="button" className="btn-close btn-close-white" onClick={onClose}></button>
           </div>
 
           {/* Body */}
-          <div className="modal-body" style={{ backgroundColor: '#f5f5f5', overflowY: 'auto', flex: 1 }}>
+          <div className="modal-body bg-light" style={{ overflowY: 'auto', flex: 1 }}>
+            {formError && (
+              <div className="alert alert-danger alert-dismissible py-2 mb-3" role="alert">
+                <i className="bi bi-exclamation-circle-fill me-1" />{formError}
+                <button type="button" className="btn-close" onClick={() => setFormError('')} aria-label="Cerrar" />
+              </div>
+            )}
             {/* Sección 1: Información General */}
             <div className="bg-white p-3 rounded mb-3 shadow-sm">
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">INFORMACIÓN GENERAL</h6>
@@ -669,7 +672,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
             <button type="button" className="btn btn-outline-secondary px-5" onClick={onClose}>
               SALIR
             </button>
-            <button type="button" className="btn btn-primary px-5" style={{ backgroundColor: '#0d6efd' }} onClick={handleSave}>
+            <button type="button" className="btn btn-primary px-5" onClick={handleSave}>
               GRABAR
             </button>
           </div>

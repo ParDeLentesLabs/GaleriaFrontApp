@@ -3,7 +3,9 @@ import Breadcrumb from '../../../components/Breadcrumb';
 import { useTipoCambio } from './hooks/useTipoCambio';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
+import { exportXlsx } from '../../../utils/exportXlsx';
 import '../../../styles/pages/TipoCambio.css';
+import { SectionSpinner, ButtonSpinner } from '../../../components/Spinner';
 
 const MESES = [
   { v: 1, l: 'Enero' }, { v: 2, l: 'Febrero' }, { v: 3, l: 'Marzo' },
@@ -44,7 +46,7 @@ export default function TipoCambioPage() {
               <div className="tc-label mb-1">Tipo de cambio SUNAT — hoy</div>
               {h.loadingHoy ? (
                 <div className="d-flex align-items-center gap-2">
-                  <span className="spinner-border spinner-border-sm"></span>
+                  <ButtonSpinner />
                   <span className="small opacity-75">Consultando SUNAT…</span>
                 </div>
               ) : h.errorHoy ? (
@@ -96,50 +98,129 @@ export default function TipoCambioPage() {
         </div>
       </div>
 
-      {/* ── Sincronización manual ─────────────────── */}
+      {/* ── Sincronización ───────────────────────── */}
       <div className="card tc-filters-card mb-4">
         <div className="card-body p-3">
-          <h6 className="mb-3 fw-bold text-secondary">
-            <i className="bi bi-cloud-download me-2"></i>Sincronizar una fecha
-          </h6>
-          <div className="row g-2 align-items-end">
-            <div className="col-sm-auto">
-              <label className="form-label small mb-1">Fecha</label>
-              <input
-                type="date"
-                className="form-control form-control-sm"
-                value={h.fechaSinc}
-                onChange={(e) => h.setFechaSinc(e.target.value)}
-                max={new Date().toISOString().split('T')[0]}
-              />
-            </div>
-            <div className="col-sm-auto">
-              <button
-                className="btn btn-primary btn-sm"
-                onClick={h.handleSincronizar}
-                disabled={!h.fechaSinc || h.loadingSinc}
-              >
-                {h.loadingSinc
-                  ? <><span className="spinner-border spinner-border-sm me-1"></span>Sincronizando…</>
-                  : <><i className="bi bi-cloud-arrow-down me-1"></i>Sincronizar</>}
-              </button>
-            </div>
-            {h.mensajeSinc && (
-              <div className="col-12">
-                <div className="alert alert-success py-2 mb-0 small">
-                  <i className="bi bi-check-circle me-1"></i>{h.mensajeSinc}
+          <div className="row g-3">
+            {/* Sincronizar una fecha */}
+            <div className="col-md-6">
+              <h6 className="mb-2 fw-bold text-secondary">
+                <i className="bi bi-cloud-download me-2"></i>Sincronizar una fecha
+              </h6>
+              <div className="row g-2 align-items-end">
+                <div className="col-auto">
+                  <label className="form-label small mb-1">Fecha</label>
+                  <input
+                    type="date"
+                    className="form-control form-control-sm"
+                    value={h.fechaSinc}
+                    onChange={(e) => h.setFechaSinc(e.target.value)}
+                    max={new Date().toISOString().split('T')[0]}
+                  />
                 </div>
-              </div>
-            )}
-            {h.errorSinc && (
-              <div className="col-12">
-                <div className="alert alert-danger py-2 mb-0 small">
-                  <i className="bi bi-exclamation-triangle me-1"></i>{h.errorSinc}
+                <div className="col-auto">
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={h.handleSincronizar}
+                    disabled={!h.fechaSinc || h.loadingSinc || h.loadingRango}
+                  >
+                    {h.loadingSinc
+                      ? <><ButtonSpinner />Sincronizando…</>
+                      : <><i className="bi bi-cloud-arrow-down me-1"></i>Sincronizar</>}
+                  </button>
                 </div>
+                {h.mensajeSinc && (
+                  <div className="col-12">
+                    <div className="alert alert-success py-1 mb-0 small">
+                      <i className="bi bi-check-circle me-1"></i>{h.mensajeSinc}
+                    </div>
+                  </div>
+                )}
+                {h.errorSinc && (
+                  <div className="col-12">
+                    <div className="alert alert-danger py-1 mb-0 small">
+                      <i className="bi bi-exclamation-triangle me-1"></i>{h.errorSinc}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
+
+            {/* Sincronizar rango */}
+            <div className="col-md-6 border-start ps-3">
+              <h6 className="mb-2 fw-bold text-secondary">
+                <i className="bi bi-calendar-range me-2"></i>Sincronizar rango de fechas
+              </h6>
+              <div className="row g-2 align-items-end">
+                <div className="col-auto">
+                  <label className="form-label small mb-1">Desde</label>
+                  <input
+                    type="date"
+                    className="form-control form-control-sm"
+                    value={h.rangoDesde}
+                    onChange={(e) => h.setRangoDesde(e.target.value)}
+                    max={new Date().toISOString().split('T')[0]}
+                  />
+                </div>
+                <div className="col-auto">
+                  <label className="form-label small mb-1">Hasta</label>
+                  <input
+                    type="date"
+                    className="form-control form-control-sm"
+                    value={h.rangoHasta}
+                    onChange={(e) => h.setRangoHasta(e.target.value)}
+                    max={new Date().toISOString().split('T')[0]}
+                  />
+                </div>
+                <div className="col-auto">
+                  <button
+                    className="btn btn-outline-primary btn-sm"
+                    onClick={h.handleSincronizarRango}
+                    disabled={!h.rangoDesde || !h.rangoHasta || h.rangoDesde > h.rangoHasta || h.loadingRango || h.loadingSinc}
+                  >
+                    {h.loadingRango
+                      ? <><ButtonSpinner />Procesando…</>
+                      : <><i className="bi bi-cloud-arrow-down me-1"></i>Sincronizar rango</>}
+                  </button>
+                </div>
+                {h.loadingRango && h.progresoRango && (
+                  <div className="col-12">
+                    <div className="progress" style={{ height: 6 }}>
+                      <div
+                        className="progress-bar bg-primary"
+                        style={{ width: `${(h.progresoRango.procesados / h.progresoRango.total) * 100}%` }}
+                      />
+                    </div>
+                    <small className="text-muted">
+                      {h.progresoRango.procesados} / {h.progresoRango.total} días
+                      {h.progresoRango.fail > 0 && <span className="text-danger ms-2">{h.progresoRango.fail} error(es)</span>}
+                    </small>
+                  </div>
+                )}
+                {!h.loadingRango && h.progresoRango && (
+                  <div className="col-12">
+                    <div className="alert alert-success py-1 mb-0 small">
+                      <i className="bi bi-check-circle me-1"></i>
+                      {h.progresoRango.ok} día(s) sincronizado(s)
+                      {h.progresoRango.fail > 0 && <span className="text-danger ms-2">— {h.progresoRango.fail} sin datos</span>}
+                    </div>
+                  </div>
+                )}
+                {h.errorRango && (
+                  <div className="col-12">
+                    <div className="alert alert-danger py-1 mb-0 small">
+                      <i className="bi bi-exclamation-triangle me-1"></i>{h.errorRango}
+                    </div>
+                  </div>
+                )}
+              </div>
+              <div className="mt-2 small text-muted">
+                Útil para sincronizar un mes completo de una sola vez. Días sin datos en SUNAT se omiten.
+              </div>
+            </div>
           </div>
-          <div className="mt-2 small text-muted">
+
+          <div className="mt-2 small text-muted border-top pt-2">
             Si la fecha ya existe en la base de datos, se devuelve el valor guardado sin llamar a la API.
           </div>
         </div>
@@ -214,8 +295,23 @@ export default function TipoCambioPage() {
                 </button>
               </div>
             )}
-            <div className="col-auto ms-auto d-flex align-items-end">
+            <div className="col-auto ms-auto d-flex align-items-end gap-2">
               <span className="badge bg-secondary rounded-pill">{h.total} registro(s)</span>
+              {h.items.length > 0 && (
+                <button
+                  className="btn btn-outline-success btn-sm"
+                  onClick={() => exportXlsx([
+                    { label: 'Fecha',      value: r => formatFecha(r.fecha) },
+                    { label: 'Compra S/',  value: r => r.compra },
+                    { label: 'Venta S/',   value: r => r.venta },
+                    { label: 'Moneda',     value: r => r.moneda },
+                    { label: 'Fuente',     value: r => r.fuente },
+                  ], h.items, 'TipoCambio.xlsx', { title: 'Historial Tipo de Cambio' })}
+                  title="Exportar página actual a Excel"
+                >
+                  <i className="bi bi-file-earmark-excel me-1" />Excel
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -224,10 +320,7 @@ export default function TipoCambioPage() {
       {/* ── Tabla ────────────────────────────────── */}
       <div className="tc-table-wrapper">
         {h.loadingLista ? (
-          <div className="text-center py-5">
-            <div className="spinner-border text-primary" role="status"></div>
-            <p className="mt-2 text-muted small">Cargando historial…</p>
-          </div>
+          <SectionSpinner message="Cargando historial…" />
         ) : (
           <div className="table-responsive">
             <table className="table table-striped table-hover tc-table mb-0">

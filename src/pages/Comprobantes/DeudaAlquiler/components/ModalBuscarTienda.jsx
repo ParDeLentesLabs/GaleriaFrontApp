@@ -1,15 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import mantenimientoService from '../../../../api/services/mantenimientoService';
+import { formatNumber } from '../../../../utils/formatters';
+import { ButtonSpinner } from '../../../../components/Spinner';
 
 const LBL = { fontSize: '0.80rem', fontWeight: '500', marginBottom: '0.2rem' };
 
-function fmtNum(v) {
-  return Number(v || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-function fmtDate(d) {
-  if (!d) return '—';
-  return new Date(d).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-}
+const fmtNum  = (v) => formatNumber(v, 2);
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
 
 function ModalBuscarTienda({ show, onClose, onSelect }) {
   const [todos, setTodos]       = useState([]);
@@ -80,7 +77,7 @@ function ModalBuscarTienda({ show, onClose, onSelect }) {
         <div className="modal-content shadow-lg border-0">
 
           {/* Header */}
-          <div className="modal-header text-white py-2" style={{ backgroundColor: '#0d6efd' }}>
+          <div className="modal-header bg-primary text-white py-2">
             <h5 className="modal-title fw-bold" style={{ fontSize: '0.95rem' }}>
               <i className="bi bi-search me-2" />BUSCAR TIENDA / INQUILINO
             </h5>
@@ -144,7 +141,7 @@ function ModalBuscarTienda({ show, onClose, onSelect }) {
           <div className="modal-body p-0" style={{ overflowY: 'auto', maxHeight: '55vh' }}>
             {cargando && (
               <div className="text-center py-5 text-muted">
-                <span className="spinner-border spinner-border-sm me-2" />Cargando padrón…
+                <ButtonSpinner />Cargando padrón…
               </div>
             )}
             {error && (

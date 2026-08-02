@@ -1,6 +1,7 @@
-import React, { useState, useCallback } from 'react';
+﻿import React, { useState, useCallback } from 'react';
 import cobranzasService from '../../../api/services/cobranzasService';
-import { exportCsv } from '../../../utils/exportCsv';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 function fmt2(n) {
   return Number(n ?? 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -62,7 +63,7 @@ export default function ReportePorConceptoView() {
 
   const handleExport = useCallback(() => {
     if (!datos.length) return;
-    exportCsv([
+    exportXlsx([
       { label: 'Fecha',    value: m => fmtDate(m.fecha) },
       { label: 'Grupo',    value: m => m.grupo ?? '' },
       { label: 'Tienda',   value: m => m.tienda ?? '' },
@@ -102,7 +103,7 @@ export default function ReportePorConceptoView() {
                 style={{ whiteSpace: 'nowrap' }}
                 onClick={handleConsultar} disabled={cargando}>
                 {cargando
-                  ? <><span className="spinner-border spinner-border-sm me-1" />Cargando…</>
+                  ? <><ButtonSpinner />Cargando…</>
                   : <><i className="bi bi-bar-chart me-1" />Consultar</>
                 }
               </button>

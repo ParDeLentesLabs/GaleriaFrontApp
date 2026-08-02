@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import padronService from '../../../../api/services/padronService';
 import inquilinosService from '../../../../api/services/inquilinosService';
+import { useToast } from '../../../../context/ToastContext';
+import { logError } from '../../../../utils/errorLog';
 
 const PAGE_SIZE = 20;
 
@@ -25,6 +27,8 @@ const EMPTY_FORM = {
 };
 
 export function useAsignaciones() {
+  const { notify } = useToast();
+
   // --- datos ---
   const [items,      setItems]      = useState([]);
   const [pisos,      setPisos]      = useState([]);
@@ -41,21 +45,14 @@ export function useAsignaciones() {
   // --- estado UI ---
   const [loading,  setLoading]  = useState(false);
   const [saving,   setSaving]   = useState(false);
-  const [toast,    setToast]    = useState(null);
   const [showModal,setShowModal]= useState(false);
-  const [editRow,  setEditRow]  = useState(null);   // null = nuevo
+  const [editRow,  setEditRow]  = useState(null);
   const [form,     setForm]     = useState(EMPTY_FORM);
   const [formErr,  setFormErr]  = useState('');
   const [showDel,  setShowDel]  = useState(false);
   const [delTarget,setDelTarget]= useState(null);
 
   const searchTimer = useRef(null);
-
-  // ── helpers ─────────────────────────────────────────────────────────────────
-  const showToast = (type, msg) => {
-    setToast({ type, msg });
-    setTimeout(() => setToast(null), 4000);
-  };
 
   const fmtDate = (iso) => iso ? iso.split('T')[0] : '';
 
@@ -90,7 +87,9 @@ export function useAsignaciones() {
       setTotalPages(data.totalPages ?? 1);
       if (data.pisos?.length) setPisos(data.pisos);
     } catch (e) {
-      showToast('danger', e?.response?.data?.message ?? e?.message ?? 'Error al cargar las asignaciones.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al cargar las asignaciones.';
+      notify(msg, 'danger');
+      logError({ module: 'Asignaciones', message: msg, error: e });
     } finally {
       setLoading(false);
     }
@@ -200,10 +199,10 @@ export function useAsignaciones() {
 
       if (editRow) {
         await padronService.update(editRow.id, payload);
-        showToast('success', 'Asignación actualizada correctamente.');
+        notify('Asignación actualizada correctamente.', 'success');
       } else {
         await padronService.create(payload);
-        showToast('success', 'Asignación creada correctamente.');
+        notify('Asignación creada correctamente.', 'success');
       }
       setShowModal(false);
       cargar();
@@ -221,12 +220,14 @@ export function useAsignaciones() {
     if (!delTarget) return;
     try {
       await padronService.delete(delTarget.id);
-      showToast('success', 'Asignación eliminada.');
+      notify('Asignación eliminada.', 'success');
       setShowDel(false);
       setDelTarget(null);
       cargar();
     } catch (e) {
-      showToast('danger', e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar la asignación.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar la asignación.';
+      notify(msg, 'danger');
+      logError({ module: 'Asignaciones', message: msg, error: e });
       setShowDel(false);
     }
   };
@@ -246,7 +247,7 @@ export function useAsignaciones() {
     busqueda, filtroPiso, filtroSit, page, setPage,
     handleBusquedaChange, handleFiltroPiso, handleFiltroSit,
     // estado UI
-    loading, saving, toast, setToast,
+    loading, saving,
     showModal, setShowModal, editRow, form, formErr,
     showDel,  setShowDel,  delTarget,
     // handlers

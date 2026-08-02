@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { CardHeader } from '../shared';
 import cobranzasService from '../../../api/services/cobranzasService';
 import ModalBuscarTienda from '../DeudaAlquiler/components/ModalBuscarTienda';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { formatNumber } from '../../../utils/formatters';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const GRUPO_MAP = {
   alquiler:      'ALQUILER',
@@ -14,13 +17,8 @@ const OP_BADGE = {
   S: { cls: 'bg-success', label: 'Pago'  },
 };
 
-function fmtDate(d) {
-  if (!d) return '—';
-  return new Date(d).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-}
-function fmtNum(v) {
-  return Number(v ?? 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+const fmtNum  = (v) => formatNumber(v, 2);
 
 function CuentaCorrienteView({ onBack }) {
   /* ── selección de tienda ── */
@@ -200,7 +198,7 @@ function CuentaCorrienteView({ onBack }) {
                 disabled={cargandoCta || !tienda}
               >
                 {cargandoCta
-                  ? <><span className="spinner-border spinner-border-sm me-1" />Consultando…</>
+                  ? <><ButtonSpinner />Consultando…</>
                   : <><i className="bi bi-eye me-1" />Ver Cta. Cte.</>
                 }
               </button>
@@ -210,7 +208,7 @@ function CuentaCorrienteView({ onBack }) {
                 disabled={cargandoDeu}
               >
                 {cargandoDeu
-                  ? <><span className="spinner-border spinner-border-sm me-1" />Cargando…</>
+                  ? <><ButtonSpinner />Cargando…</>
                   : <><i className="bi bi-exclamation-triangle me-1" />Deudores</>
                 }
               </button>
@@ -248,13 +246,34 @@ function CuentaCorrienteView({ onBack }) {
         {/* ── Tabla Estado de Cuenta ── */}
         {consultado && !vistaDeudores && (
           <div className="bg-white rounded border">
-            <div className="d-flex align-items-center px-3 py-2 border-bottom">
+            <div className="d-flex align-items-center px-3 py-2 border-bottom gap-2">
               <span className="fw-semibold me-2" style={{ fontSize: '0.88rem' }}>
                 Estado de cuenta — {tienda} {inquilino && `| ${inquilino}`}
               </span>
               <span className="badge bg-secondary ms-auto">
                 {lineas.length} movimiento{lineas.length !== 1 ? 's' : ''}
               </span>
+              {lineas.length > 0 && (
+                <button
+                  className="btn btn-outline-success btn-sm"
+                  onClick={() => exportXlsx([
+                    { label: 'Op',       value: l => l.op === 'E' ? 'Cargo' : 'Pago' },
+                    { label: 'Fecha',    value: l => fmtDate(l.fecha) },
+                    { label: 'Recibo',   value: l => l.recibo ?? '' },
+                    { label: 'Concepto', value: l => l.concepto ?? '' },
+                    { label: 'Mes',      value: l => l.mes ?? '' },
+                    { label: 'Año',      value: l => l.anno ?? '' },
+                    { label: 'Monto',    value: l => l.monto ?? 0 },
+                    { label: 'Moneda',   value: l => l.moneda ?? '' },
+                    { label: 'Piso',     value: l => l.piso ?? '' },
+                  ], lineas, `CuentaCorriente_${tienda}.xlsx`, {
+                    title: `Cuenta Corriente — ${tienda} ${inquilino}`,
+                  })}
+                  title="Exportar a Excel"
+                >
+                  <i className="bi bi-file-earmark-excel me-1" />Excel
+                </button>
+              )}
             </div>
 
             {lineas.length === 0 ? (
@@ -319,13 +338,30 @@ function CuentaCorrienteView({ onBack }) {
         {/* ── Tabla Deudores ── */}
         {vistaDeudores && (
           <div className="bg-white rounded border">
-            <div className="d-flex align-items-center px-3 py-2 border-bottom">
+            <div className="d-flex align-items-center px-3 py-2 border-bottom gap-2">
               <span className="fw-semibold" style={{ fontSize: '0.88rem' }}>
                 Deudores — {tipoCta === 'ambos' ? 'Todos los grupos' : GRUPO_MAP[tipoCta] || '—'}
               </span>
               <span className="badge bg-secondary ms-auto">
                 {deudores.length} tienda{deudores.length !== 1 ? 's' : ''}
               </span>
+              {deudores.length > 0 && (
+                <button
+                  className="btn btn-outline-success btn-sm"
+                  onClick={() => exportXlsx([
+                    { label: 'Tienda',   value: d => d.puesto },
+                    { label: 'Piso',     value: d => d.piso ?? '' },
+                    { label: 'Inquilino',value: d => d.nombre ?? '' },
+                    { label: 'Soles',    value: d => d.soles > 0 ? d.soles : 0 },
+                    { label: 'Dólares',  value: d => d.dolares > 0 ? d.dolares : 0 },
+                  ], deudores, 'Deudores.xlsx', {
+                    title: `Deudores — ${tipoCta === 'ambos' ? 'Todos' : GRUPO_MAP[tipoCta]}`,
+                  })}
+                  title="Exportar a Excel"
+                >
+                  <i className="bi bi-file-earmark-excel me-1" />Excel
+                </button>
+              )}
             </div>
 
             {deudores.length === 0 ? (

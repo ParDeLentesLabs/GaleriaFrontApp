@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { mantenimientoService } from '../../../../api/services';
+import { AuthContext } from '../../../../context/AuthContext';
+import { formatNumber } from '../../../../utils/formatters';
 
-const formatAmount = (value) => Number(value ?? 0).toFixed(2);
+const formatAmount = (value) => formatNumber(value, 2);
 
 const MONTH_NAMES_ES = [
   'Enero',
@@ -71,6 +73,15 @@ const formatPrintableMemoNumber = (value) => {
 };
 
 const ModalMemo = ({ show, onClose }) => {
+  const authCtx = useContext(AuthContext);
+  const galeriaNombre = (
+    authCtx?.selectedGaleria?.nombreComercial
+    || authCtx?.selectedGaleria?.razonSocial
+    || authCtx?.user?.empresa?.nombreComercial
+    || authCtx?.user?.empresa?.razonSocial
+    || 'GALERÍA EXPORTADORES'
+  ).toUpperCase();
+
   const formatLongDate = (value) => {
     const parsed = parseMemoDate(value);
     if (!parsed) {
@@ -198,8 +209,7 @@ const ModalMemo = ({ show, onClose }) => {
             <section class="memo-sheet${index < rows.length - 1 ? ' memo-page-break' : ''}">
               <div class="memo-header">
                 <div class="memo-brand">
-                  <div>GALERIA</div>
-                  <div>EXPORTADORES</div>
+                  <div>${escapeHtml(galeriaNombre)}</div>
                 </div>
                 <div class="memo-doc-title">MEMORANDUM N° ${escapeHtml(memoNumber)}</div>
                 <div class="memo-top-right">
@@ -449,10 +459,11 @@ const ModalMemo = ({ show, onClose }) => {
 
       const handleImprimir = async () => {
         setLoadingPreview(true);
+        setPreviewError('');
         try {
           const previewData = preview || await loadPreview();
           if (previewData?.usaFiltroRelajado) {
-            alert('Se aplico filtro relajado (sin exigir Estado=SALDO) para obtener filas reales.');
+            setPreviewError('Se aplicó filtro relajado (sin exigir Estado=SALDO) para obtener filas reales.');
           }
 
           const rowsToPrint = (previewData?.items || []).filter((item) => {
@@ -463,17 +474,17 @@ const ModalMemo = ({ show, onClose }) => {
           });
 
           if (rowsToPrint.length === 0) {
-            alert('No se encontraron registros para imprimir con esos filtros.');
+            setPreviewError('No se encontraron registros para imprimir con esos filtros.');
             return;
           }
 
           const opened = renderPrintableDocument(previewData, rowsToPrint);
           if (!opened) {
-            alert('No se pudo abrir la ventana de impresion.');
+            setPreviewError('No se pudo abrir la ventana de impresión. Verifique que el navegador permita ventanas emergentes.');
           }
         } catch (error) {
           const apiMessage = error?.response?.data?.message;
-          alert(apiMessage || 'No se pudo generar el memorandum.');
+          setPreviewError(apiMessage || 'No se pudo generar el memorandum.');
         } finally {
           setLoadingPreview(false);
         }
@@ -503,14 +514,14 @@ const ModalMemo = ({ show, onClose }) => {
           <div className="modal fade show d-block modal-memo-custom-font" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1050 }}>
             <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '750px' }}>
               <div className="modal-content shadow-lg border-0">
-                <div className="modal-header text-white" style={{ backgroundColor: '#0d6efd', flexShrink: 0 }}>
+                <div className="modal-header bg-primary text-white" style={{ flexShrink: 0 }}>
                   <h5 className="modal-title fw-bold" style={{ fontSize: '1rem' }}>
                     <i className="bi bi-file-earmark-text me-2"></i>REPORTE MEMORÁNDUM
                   </h5>
                   <button type="button" className="btn-close btn-close-white" onClick={onClose}></button>
                 </div>
 
-                <div className="modal-body p-4" style={{ backgroundColor: '#f5f5f5' }}>
+                <div className="modal-body p-4 bg-light">
                   <div className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
                     <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom" style={{ fontSize: '0.85rem' }}>INFORMACIÓN GENERAL</h6>
                     <div className="row g-3">
@@ -539,11 +550,11 @@ const ModalMemo = ({ show, onClose }) => {
                     </div>
 
                     <div className="d-flex flex-column gap-2">
-                      <div className="form-check p-2 border border-light rounded bg-light d-flex align-items-center m-0" style={{ cursor: 'pointer' }} onClick={() => setAgrupaSaldos(!agrupaSaldos)}>
+                      <div className="form-check p-2 border border-light rounded bg-light d-flex align-items-center m-0" style={{ cursor: 'pointer' }} tabIndex={0} onClick={() => setAgrupaSaldos(!agrupaSaldos)} onKeyDown={(e) => e.key === 'Enter' && setAgrupaSaldos(v => !v)}>
                         <input className="form-check-input mt-0 me-3" type="checkbox" checked={agrupaSaldos} onChange={(e) => setAgrupaSaldos(e.target.checked)} onClick={(e) => e.stopPropagation()} />
                         <label className="form-check-label fw-semibold text-secondary pt-1" style={{ fontSize: '0.82rem', cursor: 'pointer' }}>Incluye y agrupa saldos contratos vencidos</label>
                       </div>
-                      <div className="form-check p-2 border border-light rounded bg-light d-flex align-items-center m-0" style={{ cursor: 'pointer' }} onClick={() => setIncluyeEstado(!incluyeEstado)}>
+                      <div className="form-check p-2 border border-light rounded bg-light d-flex align-items-center m-0" style={{ cursor: 'pointer' }} tabIndex={0} onClick={() => setIncluyeEstado(!incluyeEstado)} onKeyDown={(e) => e.key === 'Enter' && setIncluyeEstado(v => !v)}>
                         <input className="form-check-input mt-0 me-3" type="checkbox" checked={incluyeEstado} onChange={(e) => setIncluyeEstado(e.target.checked)} onClick={(e) => e.stopPropagation()} />
                         <label className="form-check-label fw-semibold text-secondary pt-1" style={{ fontSize: '0.82rem', cursor: 'pointer' }}>Incluye estado de cuenta</label>
                       </div>

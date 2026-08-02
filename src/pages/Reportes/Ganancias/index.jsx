@@ -1,6 +1,7 @@
 ﻿import React, { useState, useCallback, useMemo } from 'react';
 import reportesService from '../../../api/services/reportesService';
-import { exportCsv } from '../../../utils/exportCsv';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const MESES_CORTO = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -33,31 +34,41 @@ export default function ReporteGananciasView() {
     }
   }, [anio]);
 
-  // Aggregate per month
+  // Aggregate per month (soles and dollars separately)
   const mesesData = useMemo(() => {
     const byMes = {};
-    for (let m = 1; m <= 12; m++) byMes[m] = { ingSoles: 0, egrSoles: 0 };
+    for (let m = 1; m <= 12; m++) byMes[m] = { ingSoles: 0, egrSoles: 0, ingDolares: 0, egrDolares: 0 };
 
     for (const row of ingresos) {
-      if (byMes[row.mes]) byMes[row.mes].ingSoles += (row.totalSoles || 0);
+      if (byMes[row.mes]) {
+        byMes[row.mes].ingSoles   += (row.totalSoles   || 0);
+        byMes[row.mes].ingDolares += (row.totalDolares || 0);
+      }
     }
     for (const row of egresos) {
-      if (byMes[row.mes]) byMes[row.mes].egrSoles += (row.totalSoles || 0);
+      if (byMes[row.mes]) {
+        byMes[row.mes].egrSoles   += (row.totalSoles   || 0);
+        byMes[row.mes].egrDolares += (row.totalDolares || 0);
+      }
     }
 
     return byMes;
   }, [ingresos, egresos]);
 
   const totales = useMemo(() => {
-    let ing = 0, egr = 0;
+    let ing = 0, egr = 0, ingD = 0, egrD = 0;
     for (const m of Object.values(mesesData)) {
-      ing += m.ingSoles;
-      egr += m.egrSoles;
+      ing  += m.ingSoles;
+      egr  += m.egrSoles;
+      ingD += m.ingDolares;
+      egrD += m.egrDolares;
     }
-    return { ing, egr, gan: ing - egr };
+    return { ing, egr, gan: ing - egr, ingD, egrD, ganD: ingD - egrD };
   }, [mesesData]);
 
   const anioOpts = Array.from({ length: 10 }, (_, i) => anioActual - i);
+
+  const hayDolares = useMemo(() => totales.ingD > 0 || totales.egrD > 0, [totales]);
 
   const maxAbs = useMemo(() => {
     return Math.max(...Object.values(mesesData).flatMap(m => [m.ingSoles, m.egrSoles]), 1);
@@ -74,14 +85,20 @@ export default function ReporteGananciasView() {
       ingresos: m.ingSoles,
       egresos: m.egrSoles,
       ganancia: m.ingSoles - m.egrSoles,
+      ingresosD: m.ingDolares,
+      egresosD: m.egrDolares,
+      gananciaD: m.ingDolares - m.egrDolares,
     }));
-    exportCsv([
+    exportXlsx([
       { label: 'Mes N°',       value: r => r.mes },
       { label: 'Mes',          value: r => r.mesNombre },
       { label: 'Ingresos S/',  value: r => r.ingresos.toFixed(2) },
       { label: 'Egresos S/',   value: r => r.egresos.toFixed(2) },
       { label: 'Ganancia S/',  value: r => r.ganancia.toFixed(2) },
-    ], rows, `GANANCIAS_${anio}.csv`);
+      { label: 'Ingresos $',   value: r => r.ingresosD.toFixed(2) },
+      { label: 'Egresos $',    value: r => r.egresosD.toFixed(2) },
+      { label: 'Ganancia $',   value: r => r.gananciaD.toFixed(2) },
+    ], rows, `GANANCIAS_${anio}.xlsx`);
   }, [buscado, mesesData, anio]);
 
   return (
@@ -99,7 +116,7 @@ export default function ReporteGananciasView() {
             </div>
             <button className="btn btn-primary btn-sm px-4" onClick={buscar} disabled={loading}>
               {loading
-                ? <><span className="spinner-border spinner-border-sm me-1" />Calculando...</>
+                ? <><ButtonSpinner />Calculando...</>
                 : <><i className="bi bi-calculator me-1" />Calcular</>}
             </button>
             {buscado && (
@@ -111,16 +128,21 @@ export default function ReporteGananciasView() {
             {buscado && (
               <div className="ms-auto d-flex gap-3 flex-wrap">
                 <div className="text-center px-2">
-                  <div className="small text-muted">Ingresos</div>
+                  <div className="small text-muted">Ingresos S/</div>
                   <div className="fw-bold text-success">{fmt(totales.ing)}</div>
+                  {hayDolares && <div className="small text-success">$ {fmt(totales.ingD)}</div>}
                 </div>
                 <div className="text-center px-2">
-                  <div className="small text-muted">Egresos</div>
+                  <div className="small text-muted">Egresos S/</div>
                   <div className="fw-bold text-danger">{fmt(totales.egr)}</div>
+                  {hayDolares && <div className="small text-danger">$ {fmt(totales.egrD)}</div>}
                 </div>
                 <div className="text-center px-3 rounded" style={{ background: totales.gan >= 0 ? '#d1e7dd' : '#f8d7da' }}>
                   <div className="small text-muted">Ganancia Neta</div>
-                  <div className={`fw-bold fs-5 ${gananciaColor}`}>{fmt(totales.gan)}</div>
+                  <div className={`fw-bold fs-5 ${gananciaColor}`}>S/ {fmt(totales.gan)}</div>
+                  {hayDolares && totales.ganD !== 0 && (
+                    <div className={`small ${totales.ganD >= 0 ? 'text-success' : 'text-danger'}`}>$ {fmt(totales.ganD)}</div>
+                  )}
                 </div>
               </div>
             )}
@@ -151,9 +173,11 @@ export default function ReporteGananciasView() {
                   <thead className="table-dark">
                     <tr>
                       <th>Mes</th>
-                      <th className="text-end text-success">Ingresos S/</th>
-                      <th className="text-end text-danger">Egresos S/</th>
-                      <th className="text-end">Resultado S/</th>
+                      <th className="text-end text-success">Ing S/</th>
+                      <th className="text-end text-danger">Egr S/</th>
+                      {hayDolares && <th className="text-end" style={{ color: '#90ee90' }}>Ing $</th>}
+                      {hayDolares && <th className="text-end" style={{ color: '#ff9999' }}>Egr $</th>}
+                      <th className="text-end">Res. S/</th>
                       <th className="text-center" style={{ width: 60 }}>Estado</th>
                     </tr>
                   </thead>
@@ -168,6 +192,8 @@ export default function ReporteGananciasView() {
                           <td className="fw-semibold">{MESES_CORTO[idx]}</td>
                           <td className="text-end text-success">{row.ingSoles > 0 ? fmt(row.ingSoles) : '—'}</td>
                           <td className="text-end text-danger">{row.egrSoles > 0 ? fmt(row.egrSoles) : '—'}</td>
+                          {hayDolares && <td className="text-end text-success">{row.ingDolares > 0 ? fmt(row.ingDolares) : '—'}</td>}
+                          {hayDolares && <td className="text-end text-danger">{row.egrDolares > 0 ? fmt(row.egrDolares) : '—'}</td>}
                           <td className={`text-end fw-semibold ${!activo ? '' : gan >= 0 ? 'text-success' : 'text-danger'}`}>
                             {activo ? fmt(gan) : '—'}
                           </td>
@@ -185,15 +211,21 @@ export default function ReporteGananciasView() {
                   <tfoot>
                     <tr className="table-success fw-semibold">
                       <td>TOTAL INGRESOS</td>
-                      <td className="text-end text-success" colSpan={4}>{fmt(totales.ing)}</td>
+                      <td className="text-end text-success" colSpan={hayDolares ? 6 : 4}>
+                        S/ {fmt(totales.ing)}{hayDolares ? `  ·  $ ${fmt(totales.ingD)}` : ''}
+                      </td>
                     </tr>
                     <tr className="table-danger fw-semibold">
                       <td>TOTAL EGRESOS</td>
-                      <td className="text-end text-danger" colSpan={4}>{fmt(totales.egr)}</td>
+                      <td className="text-end text-danger" colSpan={hayDolares ? 6 : 4}>
+                        S/ {fmt(totales.egr)}{hayDolares ? `  ·  $ ${fmt(totales.egrD)}` : ''}
+                      </td>
                     </tr>
                     <tr className={totales.gan >= 0 ? 'table-success' : 'table-danger'} style={{ fontWeight: 700 }}>
                       <td>GANANCIA NETA</td>
-                      <td className={`text-end fs-6 ${gananciaColor}`} colSpan={4}>{fmt(totales.gan)}</td>
+                      <td className={`text-end fs-6 ${gananciaColor}`} colSpan={hayDolares ? 6 : 4}>
+                        S/ {fmt(totales.gan)}{hayDolares && totales.ganD !== 0 ? `  ·  $ ${fmt(totales.ganD)}` : ''}
+                      </td>
                     </tr>
                   </tfoot>
                 </table>

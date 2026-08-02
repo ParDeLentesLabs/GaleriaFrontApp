@@ -83,6 +83,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
   const [tiendaFilter, setTiendaFilter] = useState('');
   const [filteredTiendas, setFilteredTiendas] = useState([]);
   const [isInquilinoReadOnly, setIsInquilinoReadOnly] = useState(false);
+  const [formError, setFormError] = useState('');
 
   const toDateInputValue = (value) => {
     if (!value) {
@@ -137,6 +138,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
 
   useEffect(() => {
     if (show) {
+      setFormError('');
       // Temporary QA seed values to test end-to-end save flow.
       setForm({ ...emptyForm, ...testSeedForm });
       localesService.getLocales()
@@ -197,30 +199,25 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     const ruc = String(form.ruc || '').trim();
 
     if (!String(form.tienda || '').trim()) {
-      alert('Debe ingresar la tienda.');
-      return;
+      setFormError('Debe ingresar la tienda.'); return;
     }
     if (!String(form.inquilino || '').trim()) {
-      alert('Debe ingresar el inquilino.');
-      return;
+      setFormError('Debe ingresar el inquilino.'); return;
     }
     if (!form.dni.trim()) {
-      alert('Debe ingresar el DNI.');
-      return;
+      setFormError('Debe ingresar el DNI.'); return;
     }
     if (dni && !/^\d{8}$/.test(dni)) {
-      alert('El DNI debe tener 8 digitos numericos.');
-      return;
+      setFormError('El DNI debe tener 8 dígitos numéricos.'); return;
     }
     if (ruc && !/^\d{11}$/.test(ruc)) {
-      alert('El RUC debe tener 11 digitos numericos.');
-      return;
+      setFormError('El RUC debe tener 11 dígitos numéricos.'); return;
     }
     if (form.fechaInicio && form.fechaFinal && new Date(form.fechaInicio) > new Date(form.fechaFinal)) {
-      alert('La fecha inicio no puede ser mayor que la fecha final.');
-      return;
+      setFormError('La fecha inicio no puede ser mayor que la fecha final.'); return;
     }
 
+    setFormError('');
     onSave?.({ ...form });
   };
 
@@ -364,7 +361,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
   const handleBuscar = async (mode) => {
     const value = mode === 'RUC' ? form.ruc : form.dni;
     if (!value.trim()) {
-      alert(`Debe ingresar ${mode}.`);
+      setFormError(`Debe ingresar ${mode}.`);
       return;
     }
 
@@ -374,12 +371,13 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
       const target = normalizeValue(value);
       const match = (data || []).find((item) => normalizeValue(item[mode === 'RUC' ? 'ruc' : 'dni']) === target);
       if (match) {
+        setFormError('');
         applyPadronMatch(match);
       } else {
-        alert(`${mode} no encontrado.`);
+        setFormError(`${mode} no encontrado.`);
       }
     } catch (error) {
-      alert('No se pudo buscar en el padrón.');
+      setFormError('No se pudo buscar en el padrón.');
     } finally {
       setSearching(false);
     }
@@ -434,13 +432,19 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
         <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '800px' }}>
           <div className="modal-content" style={{ width: '800px', height: '860px', display: 'flex', flexDirection: 'column' }}>
             {/* Header */}
-            <div className="modal-header text-white" style={{ backgroundColor: '#0d6efd', flexShrink: 0 }}>
+            <div className="modal-header bg-primary text-white" style={{ flexShrink: 0 }}>
               <h5 className="modal-title fw-bold" style={{ fontSize: '0.95rem' }}>AGREGAR TIENDA</h5>
             <button type="button" className="btn-close btn-close-white" onClick={onClose}></button>
           </div>
 
           {/* Body */}
-          <div className="modal-body" style={{ backgroundColor: '#f5f5f5', overflowY: 'auto', flex: 1 }}>
+          <div className="modal-body bg-light" style={{ overflowY: 'auto', flex: 1 }}>
+            {formError && (
+              <div className="alert alert-danger alert-dismissible py-2 mb-3" role="alert">
+                <i className="bi bi-exclamation-circle-fill me-1" />{formError}
+                <button type="button" className="btn-close" onClick={() => setFormError('')} aria-label="Cerrar" />
+              </div>
+            )}
             {/* Sección 1: Información General */}
             <div className="bg-white p-3 rounded mb-3 shadow-sm">
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">INFORMACIÓN GENERAL</h6>
@@ -818,7 +822,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
             <button
               type="button"
               className="btn btn-primary px-5 fw-bold"
-              style={{ backgroundColor: '#0d6efd', fontSize: '0.82rem' }}
+              style={{ fontSize: '0.82rem' }}
               onClick={handleSave}
             >
               GRABAR

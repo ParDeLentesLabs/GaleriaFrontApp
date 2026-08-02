@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import impuestosService from '../../../api/services/impuestosService';
 import '../../../styles/pages/NuevosModulos.css';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 export default function ImpuestosConstantesPage() {
   const [form, setForm]       = useState({});
@@ -164,7 +165,7 @@ export default function ImpuestosConstantesPage() {
           <div className="d-flex gap-2 flex-wrap">
             <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
               {saving
-                ? <><span className="spinner-border spinner-border-sm me-1" />Guardando...</>
+                ? <><ButtonSpinner />Guardando...</>
                 : <><i className="bi bi-save me-1" />Guardar constantes</>
               }
             </button>

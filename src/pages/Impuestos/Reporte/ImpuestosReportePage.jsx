@@ -1,12 +1,14 @@
 ﻿import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import impuestosService from '../../../api/services/impuestosService';
-import { exportCsv } from '../../../utils/exportCsv';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { formatNumber } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const MESES_SHORT = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
-const fmt2 = (n) => (n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt2 = (n) => formatNumber(n, 2);
 
 export default function ImpuestosReportePage() {
   const [periodos, setPeriodos]       = useState([]);
@@ -66,7 +68,7 @@ export default function ImpuestosReportePage() {
   const handleExport = useCallback(() => {
     const validos = resumenes.filter(r => !r.error);
     if (!validos.length) return;
-    exportCsv([
+    exportXlsx([
       { label: 'Período',     value: r => r.descripcion || `${MESES[r.mes - 1]} ${r.anio}` },
       { label: 'Tiendas',     value: r => r.totalTiendas ?? 0 },
       { label: 'Bruto S/',    value: r => (r.totalBruto    || 0).toFixed(2) },
@@ -119,7 +121,7 @@ export default function ImpuestosReportePage() {
                 <div className="col-6 col-sm-4 col-md-3">
                   <button className="btn btn-primary btn-sm w-100" onClick={cargarResumenes} disabled={loadingAll}>
                     {loadingAll
-                      ? <><span className="spinner-border spinner-border-sm me-1" />Cargando...</>
+                      ? <><ButtonSpinner />Cargando...</>
                       : <><i className="bi bi-bar-chart me-1" />Generar reporte</>
                     }
                   </button>

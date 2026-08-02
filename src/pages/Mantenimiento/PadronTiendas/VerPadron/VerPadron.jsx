@@ -178,7 +178,7 @@ function VerPadron() {
 
   const handleConfirmRenovation = async () => {
     if (!selectedRow?.id) {
-      alert('Seleccione una tienda antes de renovar.');
+      setAlertaConfig({ show: true, mensaje: 'Seleccione una tienda antes de renovar.' });
       return;
     }
 
@@ -188,7 +188,7 @@ function VerPadron() {
       await reload();
       setShowGeneracionDeudas(true);
     } catch {
-      alert('No se pudo renovar el contrato.');
+      setAlertaConfig({ show: true, mensaje: 'No se pudo renovar el contrato.' });
     }
   };
 
@@ -372,7 +372,7 @@ function VerPadron() {
         docTitle="PADRON DE TIENDAS"
         extraHeaderLines={printHeaderLines}
       >
-        <thead className="text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1, backgroundColor: '#f8f9fa' }}>
+        <thead className="bg-light text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
           <tr>
             <th>Reg.</th>
             <th>Tienda</th>

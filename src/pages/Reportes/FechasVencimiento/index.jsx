@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+﻿import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import reportesService from '../../../api/services/reportesService';
-import { exportCsv } from '../../../utils/exportCsv';
+import { exportXlsx } from '../../../utils/exportXlsx';
 import '../../../styles/pages/NuevosModulos.css';
 
 const diasClass = (dias) => {
@@ -58,7 +58,7 @@ export default function FechasVencimientoView() {
 
   const handleExport = useCallback(() => {
     if (!filtrados.length) return;
-    exportCsv([
+    exportXlsx([
       { label: 'Tienda',         value: r => r.tienda },
       { label: 'Piso',           value: r => r.piso },
       { label: 'Nombre',         value: r => r.nombre },

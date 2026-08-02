@@ -2,9 +2,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import gastosMantenimientoService from '../../../api/services/gastosMantenimientoService';
 import ModalGenerarDeudaEnergia from './components/ModalGenerarDeudaEnergia';
 import ModalImpresionGenerico from '../../../components/shared/ModalImpresionGenerico';
-import Spinner from '../../../components/Spinner';
+import Spinner, { ButtonSpinner } from '../../../components/Spinner';
+import { formatNumber } from '../../../utils/formatters';
 
-function fmt2(n) { return Number(n ?? 0).toFixed(2); }
+const fmt2 = (n) => formatNumber(n, 2);
 
 export default function DeudaEnergiaView({ onBack }) {
   const [rows,             setRows]             = useState([]);
@@ -171,7 +172,7 @@ export default function DeudaEnergiaView({ onBack }) {
             <button className="btn btn-success btn-sm d-flex align-items-center fw-medium"
                     onClick={() => handleGuardarLecturas(1)} disabled={loadingGuardar}>
               {loadingGuardar
-                ? <span className="spinner-border spinner-border-sm me-2" />
+                ? <ButtonSpinner />
                 : <i className="bi bi-floppy me-2 fs-6"></i>}
               Guardar Lecturas
             </button>
@@ -317,7 +318,7 @@ export default function DeudaEnergiaView({ onBack }) {
         modalTitle="Vista Previa — Lectura de Medidores"
         docTitle="LECTURA DE MEDIDORES"
       >
-        <thead className="text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1, backgroundColor: '#f8f9fa' }}>
+        <thead className="bg-light text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
           <tr>
             <th rowSpan="2" style={{ width: '80px' }}>Tda.</th>
             <th rowSpan="2">Socio</th>

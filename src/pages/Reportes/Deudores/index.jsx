@@ -1,6 +1,7 @@
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
+﻿import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import cobranzasService from '../../../api/services/cobranzasService';
-import { exportCsv } from '../../../utils/exportCsv';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { SectionSpinner, ButtonSpinner } from '../../../components/Spinner';
 
 const PAGE_SIZE = 50;
 
@@ -111,7 +112,7 @@ export default function ReporteDeudoresView() {
   const handleExport = useCallback(() => {
     if (!deudoresFiltrados.length) return;
     const grupoLabel = GRUPOS.find(g => g.value === grupo)?.label ?? grupo;
-    exportCsv([
+    exportXlsx([
       { label: 'Tienda',    value: d => d.puesto },
       { label: 'Piso',      value: d => d.piso ?? '' },
       { label: 'Inquilino', value: d => d.nombre ?? '' },
@@ -147,7 +148,7 @@ export default function ReporteDeudoresView() {
                     onClick={() => setGrupo(g.value)}
                   >
                     {cargando && grupo === g.value
-                      ? <span className="spinner-border spinner-border-sm me-1" />
+                      ? <ButtonSpinner />
                       : null}
                     {g.label}
                   </button>
@@ -203,10 +204,7 @@ export default function ReporteDeudoresView() {
         )}
 
         {cargando && !consultado && (
-          <div className="text-center text-muted py-5">
-            <span className="spinner-border text-primary mb-3 d-block mx-auto" />
-            <p>Cargando deudores de {grupoLabel}…</p>
-          </div>
+          <SectionSpinner message={`Cargando deudores de ${grupoLabel}…`} />
         )}
 
         {consultado && (

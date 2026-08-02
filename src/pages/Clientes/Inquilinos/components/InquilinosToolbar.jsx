@@ -1,4 +1,5 @@
 import React from 'react';
+import { ButtonSpinner } from '../../../../components/Spinner';
 
 const SITUACIONES = ['ACTUAL', 'VENCIDO'];
 
@@ -43,7 +44,7 @@ function InquilinosToolbar({
           >
             {syncing ? (
               <>
-                <span className="spinner-border spinner-border-sm me-1" role="status" />
+                <ButtonSpinner />
                 Sincronizando
               </>
             ) : (

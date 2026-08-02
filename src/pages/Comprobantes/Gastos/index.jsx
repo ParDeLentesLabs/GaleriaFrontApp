@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import gastosService from '../../../api/services/gastosService';
 import planCuentasService from '../../../api/services/planCuentasService';
 import './Gastos.css';
+import ModalConfirmar from '../../../components/ModalConfirmar';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const MESES = [
   'ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
@@ -50,6 +52,7 @@ export default function GastosView({ onBack }) {
   const [planConceptos, setPlanConceptos] = useState([]);
   const reciboRef = useRef(null);
   const dniRef = useRef(null);
+  const [confirmDlg, setConfirmDlg] = useState({ show: false, titulo: '', mensaje: '', onConfirm: null, danger: false });
 
   // ── Cargar tipos de documento y plan de cuentas al montar ──────────────────
   useEffect(() => {
@@ -184,20 +187,28 @@ export default function GastosView({ onBack }) {
   };
 
   // ── Eliminar ───────────────────────────────────────────────────────────────
-  const handleEliminar = async () => {
+  const handleEliminar = () => {
     if (!form.documento?.trim() || !form.recibo?.trim())
       return showToast('danger', 'Debe especificar documento y recibo para eliminar.');
-    if (!window.confirm(`¿Eliminar el gasto ${form.documento} N° ${form.recibo}?`)) return;
-    setLoading(true);
-    try {
-      await gastosService.eliminar(form.documento.trim(), form.recibo.trim());
-      showToast('success', 'Gasto eliminado.');
-      handleNuevo();
-    } catch (err) {
-      showToast('danger', err?.response?.data?.message ?? 'Error al eliminar el gasto.');
-    } finally {
-      setLoading(false);
-    }
+    setConfirmDlg({
+      show: true,
+      titulo: 'Eliminar gasto',
+      mensaje: `¿Eliminar el gasto ${form.documento} N° ${form.recibo}?`,
+      danger: true,
+      onConfirm: async () => {
+        setConfirmDlg(d => ({ ...d, show: false }));
+        setLoading(true);
+        try {
+          await gastosService.eliminar(form.documento.trim(), form.recibo.trim());
+          showToast('success', 'Gasto eliminado.');
+          handleNuevo();
+        } catch (err) {
+          showToast('danger', err?.response?.data?.message ?? 'Error al eliminar el gasto.');
+        } finally {
+          setLoading(false);
+        }
+      },
+    });
   };
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -430,7 +441,7 @@ export default function GastosView({ onBack }) {
                 disabled={loading}
               >
                 {loading ? (
-                  <><span className="spinner-border spinner-border-sm me-1" />Grabando...</>
+                  <><ButtonSpinner />Grabando...</>
                 ) : (
                   <><i className="bi bi-save me-1" />Grabar</>
                 )}
@@ -465,6 +476,14 @@ export default function GastosView({ onBack }) {
           </div>
         </div>
       </div>
+      <ModalConfirmar
+        show={confirmDlg.show}
+        titulo={confirmDlg.titulo}
+        mensaje={confirmDlg.mensaje}
+        danger={confirmDlg.danger}
+        onConfirm={confirmDlg.onConfirm}
+        onCancel={() => setConfirmDlg(d => ({ ...d, show: false }))}
+      />
     </div>
   );
 }

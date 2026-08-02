@@ -14,8 +14,6 @@ function InquilinosPage() {
   const [showAyuda, setShowAyuda] = useState(false);
   const {
     selectedGaleria,
-    error,
-    successMessage,
     busqueda,
     setBusqueda,
     filtroSituacion,
@@ -63,9 +61,6 @@ function InquilinosPage() {
   return (
     <div className="container-fluid p-4">
       <Breadcrumb items={breadcrumbItems} />
-
-      {error && <div className="alert alert-danger py-2">{error}</div>}
-      {successMessage && <div className="alert alert-success py-2">{successMessage}</div>}
 
       <InquilinosToolbar
         busqueda={busqueda}

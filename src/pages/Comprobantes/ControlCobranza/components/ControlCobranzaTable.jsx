@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatNumber } from '../../shared';
+import { exportXlsx } from '../../../../utils/exportXlsx';
 
 function Paginacion({ pagina, totalPaginas, totalRows, pageSize, setPagina }) {
   if (totalPaginas <= 1) return null;
@@ -47,7 +48,7 @@ function Paginacion({ pagina, totalPaginas, totalRows, pageSize, setPagina }) {
   );
 }
 
-export default function ControlCobranzaTable({ rowsPagina, totalRows, buscado, error, pagina, setPagina, totalPaginas, pageSize }) {
+export default function ControlCobranzaTable({ rows, rowsPagina, totalRows, buscado, error, pagina, setPagina, totalPaginas, pageSize }) {
   if (!buscado) {
     return (
       <div className="bg-white p-4 rounded shadow-sm border border-light text-center text-muted">
@@ -69,7 +70,32 @@ export default function ControlCobranzaTable({ rowsPagina, totalRows, buscado, e
     <div className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
       <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
         <h6 className="fw-bold text-primary mb-0">RESULTADOS</h6>
-        <span className="badge bg-secondary">{totalRows} registro{totalRows !== 1 ? 's' : ''}</span>
+        <div className="d-flex align-items-center gap-2">
+          <span className="badge bg-secondary">{totalRows} registro{totalRows !== 1 ? 's' : ''}</span>
+          {totalRows > 0 && (
+            <button
+              className="btn btn-outline-success btn-sm"
+              onClick={() => exportXlsx([
+                { label: 'Fecha',    value: r => r.fecha ? new Date(r.fecha).toLocaleDateString('es-PE') : '' },
+                { label: 'Recibo',   value: r => r.recibo ?? '' },
+                { label: 'Tienda',   value: r => r.tienda ?? '' },
+                { label: 'Reg',      value: r => r.reg ?? '' },
+                { label: 'Piso',     value: r => r.piso ?? '' },
+                { label: 'Inquilino',value: r => r.inquilino ?? '' },
+                { label: 'DNI',      value: r => r.dni ?? '' },
+                { label: 'Grupo',    value: r => r.grupo ?? '' },
+                { label: 'Concepto', value: r => r.concepto ?? '' },
+                { label: 'Monto',    value: r => r.monto ?? 0 },
+                { label: 'Moneda',   value: r => r.moneda ?? '' },
+                { label: 'Estado',   value: r => r.estado ? 'Pagado' : 'Anulado' },
+                { label: 'Usuario',  value: r => r.usuario ?? '' },
+              ], rows, 'Historial_Cobranzas.xlsx', { title: 'Historial de Cobranzas' })}
+              title="Exportar todos los registros a Excel"
+            >
+              <i className="bi bi-file-earmark-excel me-1" />Excel ({totalRows})
+            </button>
+          )}
+        </div>
       </div>
       <div className="table-responsive">
         <table className="table table-bordered table-hover table-sm align-middle mb-0">

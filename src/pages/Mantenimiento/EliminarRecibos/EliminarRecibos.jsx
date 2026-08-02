@@ -18,17 +18,6 @@ function EliminarRecibos() {
     <div className="container-fluid">
       <Breadcrumb items={breadcrumbItems} />
 
-      {hooks.toast && (
-        <div
-          className={`alert alert-${hooks.toast.type} alert-dismissible position-fixed top-0 end-0 m-3`}
-          style={{ zIndex: 1090 }}
-          role="alert"
-        >
-          {hooks.toast.msg}
-          <button type="button" className="btn-close" onClick={() => hooks.setToast(null)} />
-        </div>
-      )}
-
       <div className="card shadow-sm">
         <div className="card-body p-4">
           <div className="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">

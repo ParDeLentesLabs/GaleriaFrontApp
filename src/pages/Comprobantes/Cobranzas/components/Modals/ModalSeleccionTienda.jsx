@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { ButtonSpinner } from '../../../../../components/Spinner';
 import { mantenimientoService } from '../../../../../api/services';
 
 function ModalSeleccionTienda({ open, onClose, onSelect }) {
@@ -110,7 +111,7 @@ function ModalSeleccionTienda({ open, onClose, onSelect }) {
             {/* Tabla de resultados */}
             {cargando ? (
               <div className="text-center py-4 text-muted small">
-                <div className="spinner-border spinner-border-sm me-2" role="status" />
+                <ButtonSpinner />
                 Cargando tiendas…
               </div>
             ) : listaFiltrada.length === 0 ? (
