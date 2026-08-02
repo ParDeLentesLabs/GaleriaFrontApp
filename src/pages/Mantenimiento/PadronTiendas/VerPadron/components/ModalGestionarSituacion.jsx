@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { mantenimientoService } from '../../../../../api/services';
+import { SectionSpinner, ButtonSpinner } from '../../../../../components/Spinner';
 
 const SITUACIONES = ['ACTUAL', 'LIBRE', 'VENCIDO'];
 
@@ -80,8 +81,8 @@ export default function ModalGestionarSituacion({ show, onClose }) {
 
   const renderGroup = (group) => (
     <div key={group.pisoNombre || 'sin-piso'} className="mb-3">
-      <div className="px-2 py-1 mb-1 fw-semibold text-white small"
-        style={{ backgroundColor: group.pisoNombre ? '#495057' : '#dc3545', borderRadius: '4px' }}>
+      <div className={`px-2 py-1 mb-1 fw-semibold text-white small ${group.pisoNombre ? 'bg-secondary' : 'bg-danger'}`}
+        style={{ borderRadius: '4px' }}>
         {group.pisoNombre || 'Sin Piso (requieren revisión)'}
         <span className="ms-2 badge bg-white text-dark">{group.items.length}</span>
       </div>
@@ -111,7 +112,7 @@ export default function ModalGestionarSituacion({ show, onClose }) {
                       style={{ fontSize: '0.72rem', minWidth: '60px' }}
                     >
                       {saving[item.padronId] && item.situacion !== sit
-                        ? <span className="spinner-border spinner-border-sm" role="status" />
+                        ? <ButtonSpinner />
                         : sit}
                     </button>
                   ))}
@@ -136,10 +137,7 @@ export default function ModalGestionarSituacion({ show, onClose }) {
           </div>
           <div className="modal-body p-3">
             {loading ? (
-              <div className="text-center py-4">
-                <div className="spinner-border text-primary" role="status" />
-                <div className="mt-2 text-muted small">Cargando padrón...</div>
-              </div>
+              <SectionSpinner message="Cargando padrón..." />
             ) : items.length === 0 ? (
               <div className="text-center text-muted py-4">No hay registros ACTUAL o LIBRE.</div>
             ) : (

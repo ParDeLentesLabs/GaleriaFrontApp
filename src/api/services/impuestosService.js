@@ -53,6 +53,13 @@ const impuestosService = {
       return res.data?.data ?? res.data;
     } catch (e) { throw new Error(parseError(e)); }
   },
+
+  cargarHistoricos: async () => {
+    try {
+      const res = await mantenimientoApi.post(IMPUESTOS_ENDPOINTS.CARGAR_HISTORICOS);
+      return res.data?.data ?? res.data;
+    } catch (e) { throw new Error(parseError(e)); }
+  },
 };
 
 export default impuestosService;

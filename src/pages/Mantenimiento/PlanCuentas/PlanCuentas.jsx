@@ -31,14 +31,6 @@ function PlanCuentas() {
     <div className="container-fluid">
       <Breadcrumb items={breadcrumbItems} />
 
-      {hooks.toast && (
-        <div className={`alert alert-${hooks.toast.type} alert-dismissible position-fixed top-0 end-0 m-3`}
-          style={{ zIndex: 1090 }} role="alert">
-          {hooks.toast.msg}
-          <button type="button" className="btn-close" onClick={() => hooks.setToast(null)} />
-        </div>
-      )}
-
       <PlanCuentasToolbar
         search={hooks.search}
         handleSearchChange={hooks.handleSearchChange}
@@ -79,7 +71,7 @@ function PlanCuentas() {
         modalTitle="Vista Previa - Plan de Cuentas"
         docTitle="PLAN DE CUENTAS"
       >
-        <thead className="table-light text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1, backgroundColor: '#f8f9fa' }}>
+        <thead className="table-light text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
           <tr>
             {columns.map((col) => <th key={col.key}>{col.label}</th>)}
           </tr>

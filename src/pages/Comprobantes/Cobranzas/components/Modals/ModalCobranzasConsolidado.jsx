@@ -1,6 +1,8 @@
 import React from 'react';
+import { formatNumber } from '../../../../../utils/formatters';
+import { SectionSpinner } from '../../../../../components/Spinner';
 
-const FMT_NUM  = (val, dec = 2) => (val != null ? Number(val).toFixed(dec) : '—');
+const FMT_NUM  = (val, dec = 2) => (val != null ? formatNumber(val, dec) : '—');
 const FMT_DATE = (val) => {
   if (!val) return '—';
   const s = typeof val === 'string' ? val.split('T')[0] : '';
@@ -24,9 +26,7 @@ function ModalCobranzasConsolidado({ open, onClose, data, cargando }) {
 
           <div className="modal-body p-0">
             {cargando ? (
-              <div className="d-flex justify-content-center align-items-center py-5">
-                <span className="spinner-border text-primary" role="status" />
-              </div>
+              <SectionSpinner />
             ) : (
               <div style={{ overflowX: 'auto' }}>
                 <table className="table table-sm table-striped table-bordered mb-0" style={{ fontSize: '0.78rem' }}>

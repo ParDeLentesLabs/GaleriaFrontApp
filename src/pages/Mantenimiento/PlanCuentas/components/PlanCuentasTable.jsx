@@ -29,6 +29,7 @@ export default function PlanCuentasTable({
                       <button
                         className="btn btn-sm btn-warning me-2"
                         title="Editar"
+                        aria-label="Editar"
                         onClick={() => handleModificar(row)}
                       >
                         <i className="bi bi-pencil" />
@@ -36,6 +37,7 @@ export default function PlanCuentasTable({
                       <button
                         className="btn btn-sm btn-danger"
                         title="Eliminar"
+                        aria-label="Eliminar"
                         onClick={() => handleEliminar(row)}
                       >
                         <i className="bi bi-trash" />
@@ -51,28 +53,26 @@ export default function PlanCuentasTable({
         <div className="d-flex justify-content-end align-items-center p-2 border-top bg-light">
           <nav aria-label="Paginacion Plan de Cuentas">
             <ul className="pagination pagination-sm mb-0">
-              <li className={'page-item' + (page === 1 ? ' disabled' : '')}>
-                <button
-                  className="page-link"
-                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                  disabled={page === 1}
-                >
-                  &laquo;
-                </button>
+              <li className={`page-item${page === 1 ? ' disabled' : ''}`}>
+                <button className="page-link" onClick={() => setPage(1)} disabled={page === 1}>«</button>
               </li>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
-                <li key={num} className={'page-item' + (page === num ? ' active' : '')}>
-                  <button className="page-link" onClick={() => setPage(num)}>{num}</button>
-                </li>
-              ))}
-              <li className={'page-item' + (page === totalPages ? ' disabled' : '')}>
-                <button
-                  className="page-link"
-                  onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-                  disabled={page === totalPages}
-                >
-                  &raquo;
-                </button>
+              <li className={`page-item${page === 1 ? ' disabled' : ''}`}>
+                <button className="page-link" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>‹</button>
+              </li>
+              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                const start = Math.max(1, Math.min(page - 2, totalPages - 4));
+                const num = start + i;
+                return num <= totalPages ? (
+                  <li key={num} className={`page-item${page === num ? ' active' : ''}`}>
+                    <button className="page-link" onClick={() => setPage(num)}>{num}</button>
+                  </li>
+                ) : null;
+              })}
+              <li className={`page-item${page === totalPages ? ' disabled' : ''}`}>
+                <button className="page-link" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}>›</button>
+              </li>
+              <li className={`page-item${page === totalPages ? ' disabled' : ''}`}>
+                <button className="page-link" onClick={() => setPage(totalPages)} disabled={page === totalPages}>»</button>
               </li>
             </ul>
           </nav>

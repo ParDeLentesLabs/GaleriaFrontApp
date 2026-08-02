@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { CardHeader } from '../shared';
 import conceptoEgresoService from '../../../api/services/conceptoEgresoService';
 import deudasService from '../../../api/services/deudasService';
+import { SectionSpinner, ButtonSpinner } from '../../../components/Spinner';
 
 const MESES = ['01','02','03','04','05','06','07','08','09','10','11','12'];
 const MES_NOMBRE = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
@@ -77,9 +78,8 @@ export default function DeudasVariasView({ onBack }) {
   if (cargando) {
     return (
       <div className="card shadow-sm">
-        <div className="card-body text-center py-5">
-          <div className="spinner-border text-primary" />
-          <p className="mt-2 text-muted">Cargando conceptos…</p>
+        <div className="card-body">
+          <SectionSpinner message="Cargando conceptos…" />
         </div>
       </div>
     );
@@ -254,7 +254,7 @@ export default function DeudasVariasView({ onBack }) {
                 disabled={grabando}
               >
                 {grabando
-                  ? <><span className="spinner-border spinner-border-sm me-2" />Generando…</>
+                  ? <><ButtonSpinner />Generando…</>
                   : <><i className="bi bi-check2-square me-2 fs-6" />Aceptar</>
                 }
               </button>

@@ -23,12 +23,13 @@ export const formatCurrency = (value) => {
  * @returns {string} Valor formateado
  */
 export const formatNumber = (value, decimals = 2) => {
-  if (value === null || value === undefined) return '0';
-  
+  if (value === null || value === undefined) return decimals > 0 ? '0.00' : '0';
+  const n = Number(value);
+  if (isNaN(n)) return decimals > 0 ? '0.00' : '0';
   return new Intl.NumberFormat('es-PE', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
-  }).format(value);
+  }).format(n);
 };
 
 /**

@@ -171,14 +171,6 @@ export default function EgresoCajaForm({
           </div>
         </div>
 
-        <div className="d-none">
-          <input name="codigo" value={form.codigo} onChange={handleInputChange} />
-          <input name="reg" value={form.reg} onChange={handleInputChange} />
-          <input name="cheque" value={form.cheque} onChange={handleInputChange} />
-          <input name="banco" value={form.banco} onChange={handleInputChange} />
-          <input name="ctacte" value={form.ctacte} onChange={handleInputChange} />
-          <input name="efectivo" type="checkbox" checked={form.efectivo} onChange={handleEfectivoChange} />
-        </div>
       </div>
 
       <div className="card-footer bg-transparent d-flex justify-content-between flex-wrap gap-2 py-3 border-0 mt-2 px-0">

@@ -1,7 +1,8 @@
 ﻿import React, { useState, useCallback, useMemo } from 'react';
 import reportesService from '../../../api/services/reportesService';
-import { exportCsv } from '../../../utils/exportCsv';
+import { exportXlsx } from '../../../utils/exportXlsx';
 import '../../../styles/pages/NuevosModulos.css';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const GRUPOS = ['ALQUILER', 'MANTENIMIENTO', 'OTROS'];
 const hoy = new Date().toISOString().split('T')[0];
@@ -37,7 +38,7 @@ export default function MovimientoCajaView() {
 
   const handleExport = useCallback(() => {
     if (!items.length) return;
-    exportCsv([
+    exportXlsx([
       { label: 'Recibo',   value: r => r.recibo },
       { label: 'Fecha',    value: r => r.fecha ? new Date(r.fecha).toLocaleDateString('es-PE') : '' },
       { label: 'Tienda',   value: r => r.tienda },
@@ -78,7 +79,7 @@ export default function MovimientoCajaView() {
           <div className="col-12 col-sm-12 col-lg-3">
             <button className="btn btn-primary btn-sm w-100" onClick={buscar} disabled={loading}>
               {loading
-                ? <><span className="spinner-border spinner-border-sm me-1" />Buscando...</>
+                ? <><ButtonSpinner />Buscando...</>
                 : <><i className="bi bi-search me-1" />Buscar</>}
             </button>
           </div>

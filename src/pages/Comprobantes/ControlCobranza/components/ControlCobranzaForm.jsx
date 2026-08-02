@@ -1,4 +1,5 @@
 import React from 'react';
+import { ButtonSpinner } from '../../../../components/Spinner';
 
 export default function ControlCobranzaForm({
   tienda, setTienda,
@@ -114,7 +115,7 @@ export default function ControlCobranzaForm({
             disabled={cargando}
           >
             {cargando
-              ? <><span className="spinner-border spinner-border-sm me-2" />Buscando...</>
+              ? <><ButtonSpinner />Buscando...</>
               : <><i className="bi bi-search me-2" />Buscar</>}
           </button>
           <button

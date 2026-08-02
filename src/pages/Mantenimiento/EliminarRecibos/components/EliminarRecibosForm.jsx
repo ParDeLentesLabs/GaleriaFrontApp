@@ -1,4 +1,5 @@
 import React from 'react';
+import { ButtonSpinner } from '../../../../components/Spinner';
 
 export default function EliminarRecibosForm({
   reciboDesde, setReciboDesde,
@@ -52,7 +53,7 @@ export default function EliminarRecibosForm({
             disabled={buscando || eliminando}
           >
             {buscando
-              ? <><span className="spinner-border spinner-border-sm me-1" />Buscando...</>
+              ? <><ButtonSpinner />Buscando...</>
               : <><i className="bi bi-search me-1" />Buscar</>
             }
           </button>
@@ -78,7 +79,7 @@ export default function EliminarRecibosForm({
                 disabled={eliminando || seleccionados.size === 0}
               >
                 {eliminando
-                  ? <><span className="spinner-border spinner-border-sm me-1" />Eliminando...</>
+                  ? <><ButtonSpinner />Eliminando...</>
                   : <><i className="bi bi-trash3 me-1" />Eliminar seleccionados ({seleccionados.size})</>
                 }
               </button>
@@ -163,6 +164,12 @@ export default function EliminarRecibosForm({
                   <i className="bi bi-exclamation-triangle-fill me-2" />
                   Confirmar eliminación
                 </h5>
+                <button
+                  type="button"
+                  className="btn-close btn-close-white"
+                  onClick={handleCancelarConfirmar}
+                  aria-label="Cancelar"
+                />
               </div>
               <div className="modal-body">
                 <p className="mb-0">

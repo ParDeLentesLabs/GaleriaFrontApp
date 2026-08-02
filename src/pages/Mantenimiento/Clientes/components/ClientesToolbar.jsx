@@ -9,6 +9,8 @@ function ClientesToolbar({
   setFiltroActivo,
   handleOpenCreate,
   onAyuda,
+  onExport,
+  exportCount,
 }) {
   return (
     <>
@@ -21,6 +23,11 @@ function ClientesToolbar({
           {onAyuda && (
             <button className="btn btn-outline-info btn-sm" onClick={onAyuda} title="Manual del módulo">
               <i className="bi bi-question-circle me-1" />Ayuda
+            </button>
+          )}
+          {onExport && exportCount > 0 && (
+            <button className="btn btn-outline-success btn-sm" onClick={onExport} title="Exportar a Excel">
+              <i className="bi bi-file-earmark-excel me-1" />Excel ({exportCount})
             </button>
           )}
           <button className="btn btn-primary btn-sm" onClick={handleOpenCreate}>

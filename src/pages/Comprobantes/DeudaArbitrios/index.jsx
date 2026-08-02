@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import './DeudaArbitrios.css';
 import gastosMantenimientoService from '../../../api/services/gastosMantenimientoService';
 import deudasService from '../../../api/services/deudasService';
+import { SectionSpinner, ButtonSpinner } from '../../../components/Spinner';
 
 const MESES = ['01','02','03','04','05','06','07','08','09','10','11','12'];
 const MES_NOMBRE = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
@@ -126,9 +128,8 @@ export default function DeudaArbitriosView({ onBack }) {
   if (cargando) {
     return (
       <div className="card shadow-sm">
-        <div className="card-body text-center py-5">
-          <div className="spinner-border text-primary" />
-          <p className="mt-2 text-muted">Cargando padrón…</p>
+        <div className="card-body">
+          <SectionSpinner message="Cargando padrón…" />
         </div>
       </div>
     );
@@ -136,10 +137,6 @@ export default function DeudaArbitriosView({ onBack }) {
 
   return (
     <div className="container-fluid px-0">
-      <style>{`
-        .custom-date-input::-webkit-calendar-picker-indicator { display: none; -webkit-appearance: none; }
-      `}</style>
-
       {resultado && (
         <div className="alert alert-success d-flex align-items-center gap-2 mb-3">
           <i className="bi bi-check-circle-fill" />
@@ -163,7 +160,7 @@ export default function DeudaArbitriosView({ onBack }) {
               <button className="btn btn-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-medium"
                 onClick={handleGenerar} disabled={grabando}>
                 {grabando
-                  ? <><span className="spinner-border spinner-border-sm me-2" />Generando…</>
+                  ? <><ButtonSpinner />Generando…</>
                   : <><i className="bi bi-gear-fill me-2" />Generar Deuda</>
                 }
               </button>

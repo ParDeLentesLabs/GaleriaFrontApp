@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import reportesService from '../../../api/services/reportesService';
-import { exportCsv } from '../../../utils/exportCsv';
+import { exportXlsx } from '../../../utils/exportXlsx';
 import '../../../styles/pages/NuevosModulos.css';
 
 const fmt = (n) => (n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -41,7 +41,7 @@ export default function DeudasMantenimientoView() {
 
   const handleExport = useCallback(() => {
     if (!filtrados.length) return;
-    exportCsv([
+    exportXlsx([
       { label: 'Tienda',       value: r => r.tienda },
       { label: 'Nombre',       value: r => r.nombre },
       { label: 'Piso',         value: r => r.piso },

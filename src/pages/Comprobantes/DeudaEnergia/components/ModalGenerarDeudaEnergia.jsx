@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { ButtonSpinner } from '../../../../components/Spinner';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                'Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
@@ -95,7 +96,7 @@ function ModalGenerarDeudaEnergia({ show, onClose, onGenerate, loading = false }
                         className="btn btn-primary w-100 d-flex align-items-center justify-content-center fw-medium px-4"
                         onClick={handleSubmit} disabled={loading}>
                   {loading
-                    ? <span className="spinner-border spinner-border-sm me-2" />
+                    ? <ButtonSpinner />
                     : <i className="bi bi-gear-fill me-2 fs-6"></i>}
                   Generar Deuda
                 </button>

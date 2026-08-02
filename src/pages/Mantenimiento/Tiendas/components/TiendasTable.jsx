@@ -1,14 +1,11 @@
 import React from 'react';
+import { SectionSpinner } from '../../../../components/Spinner';
 
 export default function TiendasTable({
   locales, loading, selectedPisoId, busqueda, handleOpenEdit, handleDeleteClick, pisoNombre
 }) {
   if (loading) {
-    return (
-      <div className="text-center py-5">
-        <div className="spinner-border text-primary" role="status" />
-      </div>
-    );
+    return <SectionSpinner />;
   }
 
   return (
@@ -61,6 +58,7 @@ export default function TiendasTable({
                   <button
                     className="btn btn-outline-primary btn-sm me-1"
                     title="Editar"
+                    aria-label="Editar"
                     onClick={() => handleOpenEdit(local)}
                   >
                     <i className="bi bi-pencil"></i>
@@ -68,6 +66,7 @@ export default function TiendasTable({
                   <button
                     className="btn btn-outline-danger btn-sm"
                     title="Eliminar"
+                    aria-label="Eliminar"
                     onClick={() => handleDeleteClick(local)}
                   >
                     <i className="bi bi-trash"></i>

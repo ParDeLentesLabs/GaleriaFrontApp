@@ -6,14 +6,15 @@ import useMenusByRole from '../../hooks/useMenusByRole';
 import { mantenimientoService } from '../../api/services';
 import reportesService from '../../api/services/reportesService';
 import { getSubmoduleHighlight } from '../../utils/submoduleHighlights';
+import { formatNumber } from '../../utils/formatters';
 import '../../styles/pages/Home.css';
 
 const hoy = new Date().toISOString().split('T')[0];
 const primerDiaMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
   .toISOString().split('T')[0];
 
-const fmtInt = (n) => (Number(n) || 0).toLocaleString('es-PE');
-const fmtMoney = (n) => (Number(n) || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtInt = (n) => formatNumber(n, 0);
+const fmtMoney = (n) => formatNumber(n, 2);
 
 const QUICK_MODULES = [
   { icon: 'bi-file-earmark-text-fill', label: 'Comprobantes',  path: '/comprobantes',   color: '#2563eb' },

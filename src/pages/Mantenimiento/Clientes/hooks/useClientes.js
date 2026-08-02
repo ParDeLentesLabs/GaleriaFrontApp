@@ -1,6 +1,8 @@
 import { useState, useEffect, useContext, useCallback } from 'react';
 import { AuthContext } from '../../../../context/AuthContext';
 import { mantenimientoService, pisosEdificioService } from '../../../../api/services';
+import { useToast } from '../../../../context/ToastContext';
+import { logError } from '../../../../utils/errorLog';
 
 const EMPTY_FORM = {
   puesto: '',
@@ -39,10 +41,10 @@ export const useClientes = () => {
     } catch (_) {}
   }
 
+  const { notify } = useToast();
+
   const [clientes, setClientes] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
 
   const [pisos, setPisos] = useState([]);
 
@@ -64,12 +66,13 @@ export const useClientes = () => {
 
   const loadClientes = useCallback(async () => {
     setLoading(true);
-    setError('');
     try {
       const data = await mantenimientoService.getPadron();
       setClientes(data || []);
     } catch (e) {
-      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudieron cargar los clientes.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudieron cargar los clientes.';
+      notify(msg, 'danger');
+      logError({ module: 'Clientes', message: msg, error: e });
     } finally {
       setLoading(false);
     }
@@ -215,14 +218,13 @@ export const useClientes = () => {
       const payload = buildPayload();
       if (editingId) {
         await mantenimientoService.updatePadron(editingId, payload);
-        setSuccessMessage('Cliente actualizado correctamente.');
+        notify('Cliente actualizado correctamente.', 'success');
       } else {
         await mantenimientoService.createPadron(payload);
-        setSuccessMessage('Cliente creado correctamente.');
+        notify('Cliente creado correctamente.', 'success');
       }
       setShowModal(false);
       await loadClientes();
-      setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {
       const msg = err?.response?.data?.message ?? err?.message ?? 'Error al guardar el cliente.';
       setFormError(msg);
@@ -242,12 +244,13 @@ export const useClientes = () => {
       await mantenimientoService.deletePadron(deleteTarget.id);
       setShowDeleteModal(false);
       setDeleteTarget(null);
-      setSuccessMessage('Cliente eliminado.');
+      notify('Cliente eliminado.', 'success');
       await loadClientes();
-      setTimeout(() => setSuccessMessage(''), 3000);
     } catch (e) {
       setShowDeleteModal(false);
-      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar el cliente.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar el cliente.';
+      notify(msg, 'danger');
+      logError({ module: 'Clientes', message: msg, error: e });
     }
   };
 
@@ -255,8 +258,6 @@ export const useClientes = () => {
     selectedGaleria,
     clientes,
     loading,
-    error,
-    successMessage,
     pisos,
     busqueda,
     setBusqueda,

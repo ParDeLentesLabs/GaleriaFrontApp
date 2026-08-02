@@ -4,6 +4,7 @@ import ModalAsignacion from './components/ModalAsignacion';
 import { useAsignaciones } from './hooks/useAsignaciones';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const BREADCRUMB = [
   { label: 'Clientes', path: '/clientes' },
@@ -58,14 +59,6 @@ export default function AsignacionesPage() {
           </button>
         </div>
       </div>
-
-      {/* ── Toast ── */}
-      {h.toast && (
-        <div className={`alert alert-${h.toast.type} alert-dismissible py-2 mb-3`} role="alert">
-          {h.toast.msg}
-          <button type="button" className="btn-close" onClick={() => h.setToast(null)} />
-        </div>
-      )}
 
       {/* ── KPIs ── */}
       <div className="row g-2 mb-3">
@@ -129,7 +122,7 @@ export default function AsignacionesPage() {
             </div>
             <div className="col-md-2 text-end">
               <span className="text-muted small">
-                {h.loading ? <><span className="spinner-border spinner-border-sm me-1" />Cargando...</> : `${h.total} registros`}
+                {h.loading ? <><ButtonSpinner />Cargando...</> : `${h.total} registros`}
               </span>
             </div>
           </div>
@@ -158,7 +151,7 @@ export default function AsignacionesPage() {
                 {h.loading && h.items.length === 0 ? (
                   <tr>
                     <td colSpan={9} className="text-center py-4 text-muted">
-                      <span className="spinner-border spinner-border-sm me-2" />Cargando...
+                      <ButtonSpinner />Cargando...
                     </td>
                   </tr>
                 ) : h.items.length === 0 ? (

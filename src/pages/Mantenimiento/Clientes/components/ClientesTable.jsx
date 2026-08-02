@@ -64,6 +64,7 @@ function ClientesTable({
                   <button
                     className="btn btn-outline-primary btn-sm me-1"
                     title="Editar"
+                    aria-label="Editar"
                     onClick={() => handleOpenEdit(c)}
                   >
                     <i className="bi bi-pencil"></i>
@@ -71,6 +72,7 @@ function ClientesTable({
                   <button
                     className="btn btn-outline-danger btn-sm"
                     title="Eliminar"
+                    aria-label="Eliminar"
                     onClick={() => handleDeleteClick(c)}
                   >
                     <i className="bi bi-trash"></i>

@@ -1,6 +1,7 @@
 import React from 'react';
+import { formatNumber } from '../../../../utils/formatters';
 
-const fmt2 = (n) => (n != null && n !== '' ? Number(n).toFixed(2) : '—');
+const fmt2 = (n) => (n != null && n !== '' ? formatNumber(n, 2) : '—');
 
 export default function LecturaLuzTable({ rows, lecturas, onLecturaChange }) {
   return (
@@ -25,19 +26,26 @@ export default function LecturaLuzTable({ rows, lecturas, onLecturaChange }) {
               </td>
             </tr>
           ) : rows.map((row, idx) => (
-            <tr key={row.puesto + '-' + idx}>
+            <tr key={row.puesto + '-' + idx} className={row.advertencia ? 'table-warning' : ''}>
               <td>{row.puesto}</td>
               <td>{row.nombreApellido}</td>
               <td className="text-end">{fmt2(row.lecturaAnterior)}</td>
               <td className="text-end p-1">
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  className="form-control form-control-sm text-end lectura-input"
-                  value={lecturas[row.puesto] ?? ''}
-                  onChange={e => onLecturaChange(row.puesto, e.target.value)}
-                />
+                <div className="d-flex align-items-center gap-1">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    className={`form-control form-control-sm text-end lectura-input ${row.advertencia ? 'border-warning' : ''}`}
+                    value={lecturas[row.puesto] ?? ''}
+                    onChange={e => onLecturaChange(row.puesto, e.target.value)}
+                  />
+                  {row.advertencia && (
+                    <span title="Nueva lectura menor a la anterior" style={{ cursor: 'help' }}>
+                      <i className="bi bi-exclamation-triangle-fill text-warning" />
+                    </span>
+                  )}
+                </div>
               </td>
               <td className="text-end">{fmt2(row.consumoPreview)}</td>
               <td className="text-end">{fmt2(row.luzPreview)}</td>

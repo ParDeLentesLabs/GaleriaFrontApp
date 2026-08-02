@@ -1,6 +1,7 @@
 import React from 'react';
+import { formatNumber } from '../../../../utils/formatters';
 
-const formatAmount = (value) => Number(value ?? 0).toFixed(2);
+const formatAmount = (value) => formatNumber(value, 2);
 
 function PadronTiendasTabla({ isLoading, loadError, paginatedRows, totals }) {
   return (

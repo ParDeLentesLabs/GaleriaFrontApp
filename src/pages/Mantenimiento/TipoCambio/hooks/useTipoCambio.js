@@ -26,11 +26,18 @@ export function useTipoCambio() {
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [loadingLista, setLoadingLista] = useState(true);
 
-  // Sincronización manual
+  // Sincronización manual (un día)
   const [fechaSinc, setFechaSinc] = useState('');
   const [loadingSinc, setLoadingSinc] = useState(false);
   const [mensajeSinc, setMensajeSinc] = useState('');
   const [errorSinc, setErrorSinc] = useState('');
+
+  // Sincronización por rango
+  const [rangoDesde, setRangoDesde] = useState('');
+  const [rangoHasta, setRangoHasta] = useState('');
+  const [loadingRango, setLoadingRango] = useState(false);
+  const [progresoRango, setProgresoRango] = useState(null);
+  const [errorRango, setErrorRango] = useState('');
 
   // Estado global de error
   const [error, setError] = useState('');
@@ -109,6 +116,38 @@ export function useTipoCambio() {
     }
   };
 
+  const handleSincronizarRango = async () => {
+    if (!rangoDesde || !rangoHasta || rangoDesde > rangoHasta) return;
+    setLoadingRango(true);
+    setErrorRango('');
+    setProgresoRango(null);
+
+    const dates = [];
+    const cur = new Date(rangoDesde);
+    const end = new Date(rangoHasta);
+    while (cur <= end) {
+      dates.push(cur.toISOString().split('T')[0]);
+      cur.setDate(cur.getDate() + 1);
+    }
+
+    let ok = 0, skip = 0, fail = 0;
+    for (const fecha of dates) {
+      try {
+        await tipoCambioService.sincronizarFecha(fecha);
+        ok++;
+      } catch {
+        fail++;
+      }
+      setProgresoRango({ total: dates.length, procesados: ok + skip + fail, ok, fail });
+    }
+
+    setLoadingRango(false);
+    setRangoDesde('');
+    setRangoHasta('');
+    await cargarLista(1, filters);
+    setPagina(1);
+  };
+
   return {
     // HOY
     tcHoy, loadingHoy, errorHoy, cargarHoy,
@@ -118,6 +157,9 @@ export function useTipoCambio() {
     loadingLista,
     // SINCRONIZACIÓN
     fechaSinc, setFechaSinc, loadingSinc, handleSincronizar, mensajeSinc, errorSinc,
+    // SINCRONIZACIÓN RANGO
+    rangoDesde, setRangoDesde, rangoHasta, setRangoHasta,
+    loadingRango, progresoRango, errorRango, handleSincronizarRango,
     // UTILS
     error, success, clearAlerts, ANIOS,
   };

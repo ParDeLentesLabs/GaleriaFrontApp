@@ -1,6 +1,7 @@
 ﻿import React, { useState, useCallback, useMemo } from 'react';
 import reportesService from '../../../api/services/reportesService';
-import { exportCsv } from '../../../utils/exportCsv';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const fmt = (n) => (n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -63,7 +64,7 @@ export default function AcumuladoEgresosView() {
 
   const handleExport = useCallback(() => {
     if (!items.length) return;
-    exportCsv([
+    exportXlsx([
       { label: 'Mes',       value: r => MESES[r.mes - 1] },
       { label: 'N° Mes',   value: r => r.mes },
       { label: 'Grupo',     value: r => r.grupo },
@@ -88,7 +89,7 @@ export default function AcumuladoEgresosView() {
           <div className="col-auto">
             <button className="btn btn-primary btn-sm" onClick={buscar} disabled={loading}>
               {loading
-                ? <><span className="spinner-border spinner-border-sm me-1" />Cargando...</>
+                ? <><ButtonSpinner />Cargando...</>
                 : <><i className="bi bi-search me-1" />Consultar</>}
             </button>
           </div>

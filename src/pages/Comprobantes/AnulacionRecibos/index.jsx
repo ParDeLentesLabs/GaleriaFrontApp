@@ -3,8 +3,10 @@ import { CardHeader } from '../shared';
 import cobranzasService from '../../../api/services/cobranzasService';
 import ModalSeleccionTienda from './ModalSeleccionTienda';
 import ModalSeleccionPiso from './ModalSeleccionPiso';
+import { formatNumber } from '../../../utils/formatters';
+import { ButtonSpinner } from '../../../components/Spinner';
 
-const fmt = (v) => Number(v || 0).toFixed(2);
+const fmt = (v) => formatNumber(v, 2);
 const fmtFecha = (f) => f ? new Date(f).toLocaleDateString('es-PE') : '—';
 
 function AnulacionRecibosView({ onBack }) {
@@ -176,7 +178,7 @@ function AnulacionRecibosView({ onBack }) {
             <div className="col-md-1 d-flex gap-2">
               <button className="btn btn-primary btn-sm flex-fill" onClick={handleBuscar} disabled={loading}>
                 {loading
-                  ? <span className="spinner-border spinner-border-sm" />
+                  ? <ButtonSpinner />
                   : <i className="bi bi-search" />}
               </button>
               <button className="btn btn-outline-secondary btn-sm" onClick={handleLimpiar} title="Limpiar">
@@ -350,7 +352,7 @@ function AnulacionRecibosView({ onBack }) {
                 </button>
                 <button className="btn btn-danger" onClick={handleConfirmar} disabled={anulando}>
                   {anulando
-                    ? <><span className="spinner-border spinner-border-sm me-1" />Anulando…</>
+                    ? <><ButtonSpinner />Anulando…</>
                     : <><i className="bi bi-trash3 me-1" />Confirmar Anulación</>}
                 </button>
               </div>

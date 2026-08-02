@@ -89,6 +89,11 @@ export const LOCALES_COMERCIALES_ENDPOINTS = {
   ADD_PROPIETARIO: (id) => `/api/locales-comerciales/${id}/propietarios`,
   UPDATE_PROPIETARIO: (id, propId) => `/api/locales-comerciales/${id}/propietarios/${propId}`,
   DELETE_PROPIETARIO: (id, propId) => `/api/locales-comerciales/${id}/propietarios/${propId}`,
+  // Documentos (imágenes / PDFs) de locales
+  GET_DOCUMENTOS:   (id) => `/api/locales-comerciales/${id}/documentos`,
+  UPLOAD_DOCUMENTO: (id) => `/api/locales-comerciales/${id}/documentos`,
+  GET_ARCHIVO:      (id, docId) => `/api/locales-comerciales/${id}/documentos/${docId}/archivo`,
+  DELETE_DOCUMENTO: (id, docId) => `/api/locales-comerciales/${id}/documentos/${docId}`,
 };
 
 // Endpoints de la API de Deudas
@@ -247,6 +252,13 @@ export const IMPUESTOS_ENDPOINTS = {
   CERRAR_PERIODO:      (id) => `/api/impuestos/periodos/${id}/cerrar`,
   GENERAR:             (id) => `/api/impuestos/periodos/${id}/generar`,
   GET_RESUMEN:         (id) => `/api/impuestos/periodos/${id}/resumen`,
+  CARGAR_HISTORICOS:   '/api/impuestos/periodos/cargar-historicos',
+};
+
+// Configuración de Galería/Empresa
+export const CONFIGURACION_GALERIA_ENDPOINTS = {
+  GET:    '/api/configuracion-galeria',
+  UPDATE: '/api/configuracion-galeria',
 };
 
 // Endpoints de Utilidades
@@ -285,6 +297,7 @@ export const ACCESOS_ENDPOINTS = {
   GET_MODULOS_CATALOGO: '/api/accesos/modulos/catalogo',
   GET_MODULOS_ROL: (rolId) => `/api/accesos/roles/${rolId}/modulos`,
   REEMPLAZAR_MODULOS_ROL: (rolId) => `/api/accesos/roles/${rolId}/modulos`,
+  GET_MATRIZ_MODULOS: '/api/accesos/roles/modulos/matriz',
   
   // Usuarios
   GET_USUARIOS: '/api/accesos/usuarios',

@@ -2,12 +2,15 @@ import { useContext, useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../../../context/AuthContext';
 import gastosMantenimientoService from '../../../../api/services/gastosMantenimientoService';
+import { useToast } from '../../../../context/ToastContext';
+import { logError } from '../../../../utils/errorLog';
 
 export const useLecturaLuz = () => {
   const navigate = useNavigate();
   const authContext = useContext(AuthContext);
   const user = authContext?.user;
   const selectedGaleria = authContext?.selectedGaleria || JSON.parse(localStorage.getItem('selectedGaleria') || 'null');
+  const { notify } = useToast();
 
   const now = useMemo(() => new Date(), []);
   const fecha = now.toLocaleDateString('es-PE');
@@ -19,7 +22,6 @@ export const useLecturaLuz = () => {
   const [factor,  setFactor]  = useState('1');
   const [lecturas, setLecturas] = useState({});
   const [saving,  setSaving]  = useState(false);
-  const [toast,   setToast]   = useState(null);
 
   const cargarDatos = async () => {
     const items = await gastosMantenimientoService.getPadronLuz();
@@ -42,7 +44,12 @@ export const useLecturaLuz = () => {
 
   useEffect(() => {
     cargarDatos()
-      .catch(e => setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo cargar el padrón de lecturas.'))
+      .catch(e => {
+        const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudo cargar el padrón de lecturas.';
+        setError(msg);
+        notify(msg, 'danger');
+        logError({ module: 'LecturaLuz', message: msg, error: e });
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -60,13 +67,9 @@ export const useLecturaLuz = () => {
     const ant   = Number(r.lecturaAnterior) || 0;
     const consumoPreview = nueva >= ant ? nueva - ant : 0;
     const luzPreview     = consumoPreview * factorNum;
-    return { ...r, nuevaLectura: nueva, consumoPreview, luzPreview };
+    const advertencia   = nueva > 0 && ant > 0 && nueva < ant;
+    return { ...r, nuevaLectura: nueva, consumoPreview, luzPreview, advertencia };
   });
-
-  const showToast = (msg, type = 'success') => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 4500);
-  };
 
   const handleGuardar = async () => {
     setSaving(true);
@@ -77,9 +80,11 @@ export const useLecturaLuz = () => {
       }));
       await gastosMantenimientoService.actualizarLecturas({ factor: factorNum, lineas });
       await cargarDatos();
-      showToast('Lecturas guardadas correctamente.');
+      notify('Lecturas guardadas correctamente.', 'success');
     } catch (e) {
-      showToast(e?.response?.data?.message ?? e?.message ?? 'Error al guardar las lecturas.', 'danger');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al guardar las lecturas.';
+      notify(msg, 'danger');
+      logError({ module: 'LecturaLuz', message: msg, error: e });
     } finally {
       setSaving(false);
     }
@@ -94,7 +99,6 @@ export const useLecturaLuz = () => {
     factor, handleFactorChange,
     lecturas, handleLecturaChange,
     saving, handleGuardar,
-    toast,
     handleImprimir, handleSalir,
   };
 };

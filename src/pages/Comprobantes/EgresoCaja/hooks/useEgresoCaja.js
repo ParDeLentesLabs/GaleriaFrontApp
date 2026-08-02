@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import egresoCajaService from '../../../../api/services/egresoCajaService';
 import mantenimientoService from '../../../../api/services/mantenimientoService';
 import conceptoEgresoService from '../../../../api/services/conceptoEgresoService';
+import { useToast } from '../../../../context/ToastContext';
+import { logError } from '../../../../utils/errorLog';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -102,17 +104,18 @@ const escapeHtml = (value) => {
 };
 
 export const useEgresoCaja = () => {
+  const { notify } = useToast();
   const reciboRef = useRef(null);
   const [form, setForm] = useState(() => emptyForm());
   const [padronList, setPadronList] = useState([]);
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(false);
-  const [notice, setNotice] = useState(null);
   const [reciboEditable, setReciboEditable] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
 
   const [conceptosEgreso, setConceptosEgreso] = useState([]);
+  const [confirmDlg, setConfirmDlg] = useState({ show: false, titulo: '', mensaje: '', onConfirm: null, danger: false });
 
   useEffect(() => {
     conceptoEgresoService.getAll()
@@ -134,8 +137,8 @@ export const useEgresoCaja = () => {
   }, [padronList, searchQuery]);
 
   const showToast = useCallback((type, message) => {
-    setNotice({ type, message });
-  }, []);
+    notify(message, type);
+  }, [notify]);
 
   useEffect(() => {
     mantenimientoService.getPadron()
@@ -215,7 +218,9 @@ export const useEgresoCaja = () => {
         setReciboEditable(true);
         showToast('warning', 'No se encontró el recibo.');
       } else {
-        showToast('danger', 'Error al buscar el recibo.');
+        const msg = 'Error al buscar el recibo.';
+        showToast('danger', msg);
+        logError({ module: 'EgresoCaja', message: msg, error });
       }
     } finally {
       setLoading(false);
@@ -261,7 +266,6 @@ export const useEgresoCaja = () => {
     setForm(emptyForm());
     setReciboEditable(false);
     setIsLocked(false);
-    setNotice(null);
     requestAnimationFrame(() => reciboRef.current?.focus());
   }, []);
 
@@ -307,30 +311,41 @@ export const useEgresoCaja = () => {
       setReciboEditable(false);
       showToast('success', 'Registro grabado correctamente.');
     } catch (error) {
-      showToast('danger', error?.response?.data?.message ?? 'No se pudo grabar el registro.');
+      const msg = error?.response?.data?.message ?? 'No se pudo grabar el registro.';
+      showToast('danger', msg);
+      logError({ module: 'EgresoCaja', message: msg, error });
     } finally {
       setLoading(false);
     }
   }, [form, showToast]);
 
-  const handleEliminar = useCallback(async () => {
+  const handleEliminar = useCallback(() => {
     const recibo = form.recibo.trim();
     if (!recibo) {
       showToast('danger', 'Debe indicar un recibo.');
       return;
     }
-    if (!window.confirm(`¿Eliminar el egreso de caja con recibo "${recibo}"? Esta acción no se puede deshacer.`)) return;
-
-    setLoading(true);
-    try {
-      await egresoCajaService.anular(recibo);
-      showToast('success', 'Registro anulado.');
-      await handleReciboLookup();
-    } catch (error) {
-      showToast('danger', error?.response?.data?.message ?? 'No se pudo eliminar el registro.');
-    } finally {
-      setLoading(false);
-    }
+    setConfirmDlg({
+      show: true,
+      titulo: 'Eliminar egreso de caja',
+      mensaje: `¿Eliminar el egreso de caja con recibo "${recibo}"? Esta acción no se puede deshacer.`,
+      danger: true,
+      onConfirm: async () => {
+        setConfirmDlg(d => ({ ...d, show: false }));
+        setLoading(true);
+        try {
+          await egresoCajaService.anular(recibo);
+          showToast('success', 'Registro anulado.');
+          await handleReciboLookup();
+        } catch (error) {
+          const msg = error?.response?.data?.message ?? 'No se pudo eliminar el registro.';
+          showToast('danger', msg);
+          logError({ module: 'EgresoCaja', message: msg, error });
+        } finally {
+          setLoading(false);
+        }
+      },
+    });
   }, [form.recibo, handleReciboLookup, showToast]);
 
   const handleImprimir = useCallback(() => {
@@ -429,8 +444,6 @@ export const useEgresoCaja = () => {
     conceptosEgreso,
     setConceptosEgreso,
     loading,
-    notice,
-    setNotice,
     showSearch,
     setShowSearch,
     searchQuery,
@@ -454,5 +467,7 @@ export const useEgresoCaja = () => {
     handleImprimir,
     handleReciboButton,
     handleEfectivoChange,
+    confirmDlg,
+    setConfirmDlg,
   };
 };

@@ -1,4 +1,5 @@
 import React from 'react';
+import { ButtonSpinner } from '../../../../../components/Spinner';
 
 const SITUACIONES = ['ACTUAL', 'VENCIDO'];
 
@@ -91,7 +92,7 @@ function ModalInquilinoForm({
           <div className="modal-footer">
             <button className="btn btn-secondary" onClick={onClose} disabled={saving}>Cancelar</button>
             <button className="btn btn-primary" onClick={onSave} disabled={saving}>
-              {saving ? <span className="spinner-border spinner-border-sm me-1" /> : null}
+              {saving ? <ButtonSpinner /> : null}
               {editingId ? 'Guardar Cambios' : 'Crear Inquilino'}
             </button>
           </div>

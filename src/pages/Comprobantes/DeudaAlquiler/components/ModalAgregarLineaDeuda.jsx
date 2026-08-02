@@ -56,7 +56,7 @@ function ModalAgregarLineaDeuda({ show, onClose, onAdd, tienda = '', pagoMensual
     <div className="modal fade show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1050 }}>
       <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: 480 }}>
         <div className="modal-content shadow-lg border-0">
-          <div className="modal-header text-white" style={{ backgroundColor: '#0d6efd' }}>
+          <div className="modal-header bg-primary text-white">
             <h5 className="modal-title fw-bold" style={{ fontSize: '0.95rem' }}>
               <i className="bi bi-plus-circle me-2" />AGREGAR LÍNEA DE DEUDA
             </h5>

@@ -1,9 +1,13 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import planCuentasService from '../../../../api/services/planCuentasService';
+import { useToast } from '../../../../context/ToastContext';
+import { logError } from '../../../../utils/errorLog';
 
 const PAGE_SIZE = 10;
 
 export const usePlanCuentas = () => {
+  const { notify } = useToast();
+
   const [search,            setSearch]            = useState('');
   const [data,              setData]              = useState([]);
   const [loading,           setLoading]           = useState(true);
@@ -14,12 +18,6 @@ export const usePlanCuentas = () => {
   const [showDelete,        setShowDelete]        = useState(false);
   const [showImprimirModal, setShowImprimirModal] = useState(false);
   const [page,              setPage]              = useState(1);
-  const [toast,             setToast]             = useState(null);
-
-  const showToast = (type, msg) => {
-    setToast({ type, msg });
-    setTimeout(() => setToast(null), 4000);
-  };
 
   const cargar = useCallback(async () => {
     setLoading(true);
@@ -27,7 +25,9 @@ export const usePlanCuentas = () => {
       const items = await planCuentasService.listar();
       setData(items);
     } catch (e) {
-      showToast('danger', e?.response?.data?.message ?? e?.message ?? 'Error al cargar el plan de cuentas.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al cargar el plan de cuentas.';
+      notify(msg, 'danger');
+      logError({ module: 'PlanCuentas', message: msg, error: e });
     } finally {
       setLoading(false);
     }
@@ -85,15 +85,17 @@ export const usePlanCuentas = () => {
       if (modalMode === 'new') {
         const created = await planCuentasService.crear(form);
         setData(prev => [created, ...prev]);
-        showToast('success', 'Concepto creado correctamente.');
+        notify('Concepto creado correctamente.', 'success');
       } else {
         const updated = await planCuentasService.actualizar(form.id, form);
         setData(prev => prev.map(row => row.id === updated.id ? updated : row));
-        showToast('success', 'Concepto actualizado correctamente.');
+        notify('Concepto actualizado correctamente.', 'success');
       }
       setShowModal(false);
     } catch (err) {
-      showToast('danger', err?.response?.data?.message ?? err?.message ?? 'Error al guardar.');
+      const msg = err?.response?.data?.message ?? err?.message ?? 'Error al guardar.';
+      notify(msg, 'danger');
+      logError({ module: 'PlanCuentas', message: msg, error: err });
     }
   };
 
@@ -101,9 +103,11 @@ export const usePlanCuentas = () => {
     try {
       await planCuentasService.eliminar(selected.id);
       setData(prev => prev.filter(row => row.id !== selected.id));
-      showToast('success', 'Concepto eliminado.');
+      notify('Concepto eliminado.', 'success');
     } catch (e) {
-      showToast('danger', e?.response?.data?.message ?? e?.message ?? 'Error al eliminar el concepto.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al eliminar el concepto.';
+      notify(msg, 'danger');
+      logError({ module: 'PlanCuentas', message: msg, error: e });
     } finally {
       setSelected(null);
       setShowDelete(false);
@@ -111,7 +115,7 @@ export const usePlanCuentas = () => {
   };
 
   return {
-    search, setSearch, data, loading, toast, setToast,
+    search, setSearch, data, loading,
     showModal, setShowModal, modalMode, modalData,
     selected, showDelete, setShowDelete, showImprimirModal, setShowImprimirModal,
     page, setPage, filteredData, totalPages, paginatedRows,

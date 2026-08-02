@@ -2,6 +2,7 @@ import React, { useMemo, useContext, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
 import ModalAyuda from '../../components/ModalAyuda';
+import AccesoDenegado, { ModuloNoEncontrado } from '../../components/AccesoDenegado';
 import { AYUDA } from '../../data/ayudaContent';
 import { AuthContext } from '../../context/AuthContext';
 import { resolveEffectiveRole } from '../../utils/roleUtils';
@@ -50,11 +51,9 @@ function SubmoduloImpuesto() {
   }, [submoduloId, menus]);
 
   if (!submenu) {
-    return (
-      <div className="container-fluid p-4">
-        <div className="alert alert-warning">Submódulo no encontrado.</div>
-      </div>
-    );
+    return SUBMODULE_COMPONENTS[submoduloId]
+      ? <AccesoDenegado modulo="este módulo de impuestos" backPath="/impuestos" backLabel="Ir a Impuestos" />
+      : <ModuloNoEncontrado backPath="/impuestos" backLabel="Ir a Impuestos" />;
   }
 
   const breadcrumbItems = [
