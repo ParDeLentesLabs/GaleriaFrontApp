@@ -1,17 +1,18 @@
 import { useContext, useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
-import Spinner from '../components/Spinner';
 import { AuthContext } from '../context/AuthContext';
 import userAvatar from '../assets/images/user.jpg';
 import '../styles/components/DashboardLayout.css';
 import useExchangeRate from '../hooks/useExchangeRate';
+import ToastContainer from '../components/ToastContainer';
+import ErrorLogModal from '../components/ErrorLogModal';
+import { getErrorLog } from '../utils/errorLog';
 
 function DashboardLayout() {
   const authContext = useContext(AuthContext);
   const user = authContext?.user;
   const selectedGaleria = authContext?.selectedGaleria;
-  const [isLoading, setIsLoading] = useState(true);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 992);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
@@ -19,6 +20,14 @@ function DashboardLayout() {
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const [showErrorLog, setShowErrorLog] = useState(false);
+  const [errorCount, setErrorCount] = useState(() => getErrorLog().length);
+
+  useEffect(() => {
+    const sync = () => setErrorCount(getErrorLog().length);
+    window.addEventListener('galeia:error-log-updated', sync);
+    return () => window.removeEventListener('galeia:error-log-updated', sync);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -42,15 +51,6 @@ function DashboardLayout() {
   const tc = useExchangeRate();
 
   useEffect(() => {
-    // Simular carga del dashboard
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1200);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
     const onResize = () => {
       const mobile = window.innerWidth < 992;
       setIsMobile(mobile);
@@ -69,10 +69,6 @@ function DashboardLayout() {
       setIsSidebarOpen(false);
     }
   }, [location.pathname, isMobile]);
-
-  if (isLoading) {
-    return <Spinner message="Cargando dashboard..." />;
-  }
 
   return (
     <div className="dashboard-layout">
@@ -135,6 +131,23 @@ function DashboardLayout() {
                 )}
               </div>
 
+              {errorCount > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 position-relative"
+                  style={{ fontSize: '0.75rem', height: '34px' }}
+                  onClick={() => setShowErrorLog(true)}
+                  title="Ver log de errores"
+                >
+                  <i className="bi bi-exclamation-triangle-fill" style={{ fontSize: '0.9rem' }} />
+                  <span
+                    className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                    style={{ fontSize: '0.6rem', padding: '2px 5px' }}
+                  >
+                    {errorCount > 99 ? '99+' : errorCount}
+                  </span>
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
@@ -192,6 +205,12 @@ function DashboardLayout() {
           <Outlet />
         </div>
       </div>
+
+      <ToastContainer />
+      <ErrorLogModal
+        show={showErrorLog}
+        onClose={() => { setShowErrorLog(false); setErrorCount(getErrorLog().length); }}
+      />
     </div>
   );
 }

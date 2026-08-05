@@ -3,6 +3,7 @@ import { useContext } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
 import ModalAyuda from '../../components/ModalAyuda';
+import AccesoDenegado, { ModuloNoEncontrado } from '../../components/AccesoDenegado';
 import { AYUDA } from '../../data/ayudaContent';
 import { AuthContext } from '../../context/AuthContext';
 import { resolveEffectiveRole } from '../../utils/roleUtils';
@@ -52,11 +53,9 @@ function SubmoduloComprobante() {
   }, [submoduloId, menus]);
 
   if (!submenu) {
-    return (
-      <div className="container-fluid">
-        <div className="alert alert-warning">Submódulo no encontrado.</div>
-      </div>
-    );
+    return SUBMODULE_COMPONENTS[submoduloId]
+      ? <AccesoDenegado modulo="este comprobante" backPath="/comprobantes" backLabel="Ir a Comprobantes" />
+      : <ModuloNoEncontrado backPath="/comprobantes" backLabel="Ir a Comprobantes" />;
   }
 
   if (submoduloId === 'cobranzas') {

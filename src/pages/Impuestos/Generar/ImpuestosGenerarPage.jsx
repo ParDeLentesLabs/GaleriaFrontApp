@@ -1,10 +1,14 @@
 ﻿import React, { useState, useEffect, useCallback } from 'react';
 import impuestosService from '../../../api/services/impuestosService';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { formatNumber } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
+import ModalConfirmar from '../../../components/ModalConfirmar';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-const fmt2 = (n) => (n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt2 = (n) => formatNumber(n, 2);
 
 export default function ImpuestosGenerarPage() {
   const [periodos, setPeriodos]   = useState([]);
@@ -14,6 +18,7 @@ export default function ImpuestosGenerarPage() {
   const [loading, setLoading]     = useState(true);
   const [error, setError]         = useState(null);
   const [success, setSuccess]     = useState('');
+  const [confirmDlg, setConfirmDlg] = useState({ show: false, titulo: '', mensaje: '', onConfirm: null, danger: false });
 
   const cargarPeriodos = useCallback(async () => {
     setLoading(true);
@@ -31,24 +36,32 @@ export default function ImpuestosGenerarPage() {
 
   useEffect(() => { cargarPeriodos(); }, [cargarPeriodos]);
 
-  const generar = async () => {
+  const generar = () => {
     if (!periodoId) return;
     const per = periodos.find(p => String(p.periodoId) === periodoId);
     const nombre = per?.descripcion || `${MESES[per?.mes - 1]} ${per?.anio}`;
-    if (!window.confirm(`¿Generar/recalcular arrendamiento para ${nombre}?\nEsto borrará y recalcula los datos actuales del período.`)) return;
-    setGenerando(true);
-    setError(null);
-    try {
-      await impuestosService.generarArrendamiento(periodoId);
-      const res = await impuestosService.obtenerResumen(periodoId);
-      setResumen(res);
-      setSuccess('Arrendamiento generado correctamente.');
-      setTimeout(() => setSuccess(''), 4000);
-    } catch (e) {
-      setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
-    } finally {
-      setGenerando(false);
-    }
+    setConfirmDlg({
+      show: true,
+      titulo: 'Generar arrendamiento',
+      mensaje: `¿Generar/recalcular arrendamiento para "${nombre}"? Esto borrará y recalculará los datos actuales del período.`,
+      danger: false,
+      onConfirm: async () => {
+        setConfirmDlg(d => ({ ...d, show: false }));
+        setGenerando(true);
+        setError(null);
+        try {
+          await impuestosService.generarArrendamiento(periodoId);
+          const res = await impuestosService.obtenerResumen(periodoId);
+          setResumen(res);
+          setSuccess('Arrendamiento generado correctamente.');
+          setTimeout(() => setSuccess(''), 4000);
+        } catch (e) {
+          setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
+        } finally {
+          setGenerando(false);
+        }
+      },
+    });
   };
 
   const verResumen = async () => {
@@ -128,7 +141,7 @@ export default function ImpuestosGenerarPage() {
                   <button className="btn btn-primary btn-sm flex-grow-1" onClick={generar}
                     disabled={!periodoId || generando}>
                     {generando
-                      ? <><span className="spinner-border spinner-border-sm me-1" />Generando...</>
+                      ? <><ButtonSpinner />Generando...</>
                       : <><i className="bi bi-calculator me-1" />Generar / Recalcular</>
                     }
                   </button>
@@ -154,7 +167,29 @@ export default function ImpuestosGenerarPage() {
             <div className="nm-table-card">
               <div className="nm-table-header">
                 <h6 className="nm-table-title"><i className="bi bi-receipt me-2" />Resumen — {nombrePer}</h6>
-                <span className="nm-badge nm-badge--tienda">{resumen.totalTiendas || 0} tiendas</span>
+                <div className="d-flex align-items-center gap-2">
+                  <span className="nm-badge nm-badge--tienda">{resumen.totalTiendas || 0} tiendas</span>
+                  {resumen?.detalle?.length > 0 && (
+                    <button
+                      className="btn btn-outline-success btn-sm"
+                      onClick={() => exportXlsx([
+                        { label: 'Tienda',       value: d => d.tienda },
+                        { label: 'Nombre',       value: d => d.nombre },
+                        { label: 'Piso',         value: d => d.piso },
+                        { label: 'Monto Bruto',  value: d => d.montoBruto },
+                        { label: 'IGV',          value: d => d.igv },
+                        { label: 'Monto Neto',   value: d => d.montoNeto },
+                        { label: 'Imp. Renta',   value: d => d.impuestoRenta },
+                      ], resumen.detalle, `Arrendamiento_${nombrePer.replace(/\s+/g,'_')}.xlsx`, {
+                        title: `Arrendamiento — ${nombrePer}`,
+                        totalsLastRow: false,
+                      })}
+                      title="Exportar a Excel"
+                    >
+                      <i className="bi bi-file-earmark-excel me-1" />Excel
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* KPI */}
@@ -239,6 +274,14 @@ export default function ImpuestosGenerarPage() {
           )}
         </>
       )}
+      <ModalConfirmar
+        show={confirmDlg.show}
+        titulo={confirmDlg.titulo}
+        mensaje={confirmDlg.mensaje}
+        danger={confirmDlg.danger}
+        onConfirm={confirmDlg.onConfirm}
+        onCancel={() => setConfirmDlg(d => ({ ...d, show: false }))}
+      />
     </div>
   );
 }

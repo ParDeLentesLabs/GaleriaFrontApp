@@ -2,8 +2,10 @@
 import Breadcrumb from '../../../components/Breadcrumb';
 import seriesService from '../../../api/services/seriesService';
 import ModalAyuda from '../../../components/ModalAyuda';
+import ModalConfirmar from '../../../components/ModalConfirmar';
 import { AYUDA } from '../../../data/ayudaContent';
 import '../../../styles/pages/NuevosModulos.css';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const breadcrumbItems = [
   { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -22,6 +24,7 @@ function SeriesPage() {
   const [form, setForm]           = useState(FORM_INICIAL);
   const [saving, setSaving]       = useState(false);
   const [showAyuda, setShowAyuda] = useState(false);
+  const [confirmDlg, setConfirmDlg] = useState({ show: false, titulo: '', mensaje: '', onConfirm: null, danger: false });
 
   const cargar = useCallback(async () => {
     setLoading(true);
@@ -74,16 +77,24 @@ function SeriesPage() {
     }
   };
 
-  const eliminar = async (id, codigo) => {
-    if (!window.confirm(`¿Eliminar la serie "${codigo}"?`)) return;
-    try {
-      await seriesService.eliminar(id);
-      setSeries(prev => prev.filter(s => s.serieId !== id));
-      setSuccessMsg(`Serie ${codigo} eliminada.`);
-      setTimeout(() => setSuccessMsg(''), 3000);
-    } catch (e) {
-      setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
-    }
+  const eliminar = (id, codigo) => {
+    setConfirmDlg({
+      show: true,
+      titulo: 'Eliminar serie',
+      mensaje: `¿Eliminar la serie "${codigo}"?`,
+      danger: true,
+      onConfirm: async () => {
+        setConfirmDlg(d => ({ ...d, show: false }));
+        try {
+          await seriesService.eliminar(id);
+          setSeries(prev => prev.filter(s => s.serieId !== id));
+          setSuccessMsg(`Serie ${codigo} eliminada.`);
+          setTimeout(() => setSuccessMsg(''), 3000);
+        } catch (e) {
+          setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
+        }
+      },
+    });
   };
 
   const proximoRecibo = (s) => `${s.prefijo || s.codigo}-${String((s.numeroActual || 0) + 1).padStart(8, '0')}`;
@@ -299,7 +310,7 @@ function SeriesPage() {
                 <button className="btn btn-primary btn-sm" onClick={guardar}
                   disabled={saving || !form.codigo.trim()}>
                   {saving
-                    ? <><span className="spinner-border spinner-border-sm me-1" />Guardando...</>
+                    ? <><ButtonSpinner />Guardando...</>
                     : <><i className="bi bi-check-lg me-1" />Guardar</>
                   }
                 </button>
@@ -310,6 +321,14 @@ function SeriesPage() {
       )}
 
       <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['series']} />
+      <ModalConfirmar
+        show={confirmDlg.show}
+        titulo={confirmDlg.titulo}
+        mensaje={confirmDlg.mensaje}
+        danger={confirmDlg.danger}
+        onConfirm={confirmDlg.onConfirm}
+        onCancel={() => setConfirmDlg(d => ({ ...d, show: false }))}
+      />
     </div>
   );
 }

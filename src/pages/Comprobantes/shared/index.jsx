@@ -1,6 +1,5 @@
 import React from 'react';
-
-export const formatNumber = (value) => Number(value || 0).toFixed(2);
+export { formatNumber } from '../../../utils/formatters';
 
 export function CardHeader({ title, description }) {
   return (

@@ -1,5 +1,6 @@
 import React from 'react';
 import { isSuperAdminUser } from '../../utils';
+import { SectionSpinner } from '../../../../components/Spinner';
 
 export default function ModalGalerias({
   showGaleriasModal, currentUsuarioGalerias, closeGaleriasModal, loadingGaleriasModal,
@@ -24,9 +25,7 @@ export default function ModalGalerias({
 
           <div className="modal-body-accesos">
             {loadingGaleriasModal ? (
-              <div className="text-center py-4">
-                <div className="spinner-border" role="status"></div>
-              </div>
+              <SectionSpinner />
             ) : (
               <>
                 {isSuperAdminUser(currentUsuarioGalerias) && (

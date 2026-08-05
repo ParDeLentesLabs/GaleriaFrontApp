@@ -6,6 +6,7 @@ import { AYUDA } from '../../../data/ayudaContent';
 import TiendasTable from './components/TiendasTable';
 import ModalCreateEditTienda from './components/Modals/ModalCreateEditTienda';
 import ModalDeleteTienda from './components/Modals/ModalDeleteTienda';
+import { exportXlsx } from '../../../utils/exportXlsx';
 
 function Tiendas() {
   const hooks = useTiendas();
@@ -38,6 +39,28 @@ function Tiendas() {
           <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
             <i className="bi bi-question-circle me-1" />Ayuda
           </button>
+          {hooks.filteredLocales.length > 0 && (
+            <button
+              className="btn btn-outline-success btn-sm"
+              title="Exportar a Excel"
+              onClick={() => exportXlsx([
+                { label: 'Código',      value: r => r.codigo ?? '' },
+                { label: 'Reg',         value: r => r.reg ?? '' },
+                { label: 'Nombre',      value: r => r.nombre ?? '' },
+                { label: 'Piso',        value: r => r.pisoTexto ?? '' },
+                { label: 'Metraje',     value: r => r.metraje ?? '' },
+                { label: 'F. Inicio',   value: r => r.fechaInicio ? r.fechaInicio.split('T')[0] : '' },
+                { label: 'F. Fin',      value: r => r.fechaFin ? r.fechaFin.split('T')[0] : '' },
+                { label: 'Pago Mensual',value: r => r.pagoMensual ?? '' },
+                { label: 'Moneda',      value: r => r.moneda ?? '' },
+                { label: 'Situación',   value: r => r.situacion ?? '' },
+                { label: 'Activo',      value: r => r.activo === 'S' ? 'Sí' : 'No' },
+                { label: 'UPE',         value: r => r.upe ?? '' },
+              ], hooks.filteredLocales, 'Tiendas.xlsx')}
+            >
+              <i className="bi bi-file-earmark-excel me-1" />Excel ({hooks.filteredLocales.length})
+            </button>
+          )}
           <button className="btn btn-primary btn-sm" onClick={hooks.handleOpenCreate}>
             <i className="bi bi-plus-lg me-1" /> Nuevo Local
           </button>
@@ -108,9 +131,6 @@ function Tiendas() {
           )}
         </div>
       </div>
-
-      {hooks.error && <div className="alert alert-danger py-2">{hooks.error}</div>}
-      {hooks.successMessage && <div className="alert alert-success py-2">{hooks.successMessage}</div>}
 
       <TiendasTable
         locales={hooks.filteredLocales}

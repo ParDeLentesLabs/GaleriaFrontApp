@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { pisosEdificioService } from '../../../api/services';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 function ModalSeleccionPiso({ open, onClose, onSelect }) {
   const [lista, setLista]       = useState([]);
@@ -71,7 +72,7 @@ function ModalSeleccionPiso({ open, onClose, onSelect }) {
 
             {cargando ? (
               <div className="text-center py-4 text-muted small">
-                <div className="spinner-border spinner-border-sm me-2" role="status" />Cargando pisos…
+                <ButtonSpinner />Cargando pisos…
               </div>
             ) : listaFiltrada.length === 0 ? (
               <div className="alert alert-light text-center small mb-3">

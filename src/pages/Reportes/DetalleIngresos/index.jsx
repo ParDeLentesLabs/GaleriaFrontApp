@@ -1,7 +1,9 @@
-import React, { useState, useContext, useCallback, useMemo } from 'react';
+﻿import React, { useState, useContext, useCallback, useMemo } from 'react';
 import { AuthContext } from '../../../context/AuthContext';
 import { cobranzasService } from '../../../api/services';
 import { resolveEffectiveRole } from '../../../utils/roleUtils';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 /* ── helpers ────────────────────────────────────────────────────────────────── */
 const todayISO = () => new Date().toISOString().split('T')[0];
@@ -26,23 +28,6 @@ const fmtMoney = (val) =>
 const isNivel1 = (role) =>
   role === 'SuperAdmin' || role === 'AdminGaleria';
 
-/** Exporta un array de objetos a CSV y dispara la descarga */
-function exportCsv(columns, rows, filename) {
-  const header = columns.map((c) => `"${c.label}"`).join(',');
-  const body = rows.map((r) =>
-    columns
-      .map((c) => `"${String(c.value(r) ?? '').replace(/"/g, '""')}"`)
-      .join(',')
-  );
-  const csv = '\uFEFF' + [header, ...body].join('\r\n'); // BOM para Excel
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 /* ══════════════════════════════════════════════════════════════════════════════
    COMPONENTE PRINCIPAL
@@ -229,7 +214,7 @@ export default function DetalleIngresos({ onBack }) {
   /* ── exportar Excel (CSV) — exporta filas filtradas ──────────────── */
   const handleExcel = () => {
     if (!filteredRows.length) return;
-    exportCsv(columns, filteredRows, 'DETALLE_INGRESO_SISTEMA.csv');
+    exportXlsx(columns, filteredRows, 'DETALLE_INGRESO_SISTEMA.xlsx');
   };
 
   /* ── render ───────────────────────────────────────────────────────── */
@@ -407,7 +392,7 @@ export default function DetalleIngresos({ onBack }) {
               style={{ minWidth: 80 }}
             >
               {loading
-                ? <span className="spinner-border spinner-border-sm mb-1" />
+                ? <ButtonSpinner />
                 : <i className="bi bi-check2-square fs-5 mb-1" />
               }
               <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>Aceptar</span>

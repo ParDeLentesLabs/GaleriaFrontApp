@@ -47,10 +47,15 @@ const LoginForm = ({
               autoComplete="current-password"
               required
             />
-            <i
-              className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'} login-password-icon`}
+            <button
+              type="button"
+              className="login-password-icon"
               onClick={() => setShowPassword(!showPassword)}
-            ></i>
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', lineHeight: 1 }}
+            >
+              <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`} aria-hidden="true" />
+            </button>
           </div>
         </div>
 
@@ -92,7 +97,7 @@ const LoginForm = ({
           </button>
         </div>
 
-        <p className="login-help-text">¿Olvidaste tu contraseña? <span className="login-help-link">Recupera el acceso aquí</span>.</p>
+        <p className="login-help-text">¿Problemas para ingresar? Contacta al administrador del sistema.</p>
 
         {errorMessage && <p className="login-error-message">{errorMessage}</p>}
       </form>

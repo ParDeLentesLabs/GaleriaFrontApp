@@ -22,6 +22,7 @@ function ControlCobranzaUsuariosView({ onBack }) {
       />
 
       <ControlCobranzaTable
+        rows={hooks.rows}
         rowsPagina={hooks.rowsPagina}
         totalRows={hooks.rows.length}
         buscado={hooks.buscado}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { ButtonSpinner } from '../../../../../components/Spinner';
 
 const hoy = () => new Date();
 
@@ -60,7 +61,7 @@ const VerPadronTable = ({
           {isLoading ? (
             <tr>
               <td colSpan="15" className="text-center py-3 text-muted">
-                <span className="spinner-border spinner-border-sm me-2" />Cargando registros...
+                <ButtonSpinner />Cargando registros...
               </td>
             </tr>
           ) : loadError ? (
@@ -133,6 +134,7 @@ const VerPadronTable = ({
                       className="btn btn-sm btn-outline-primary me-1"
                       style={{ width: '28px', height: '28px', padding: '0.2rem' }}
                       title="Modificar"
+                      aria-label="Modificar"
                       onClick={(e) => { e.stopPropagation(); handleModificarFila(item); }}
                     >
                       <i className="bi bi-pencil-fill" style={{ fontSize: '0.8rem' }} />
@@ -141,6 +143,7 @@ const VerPadronTable = ({
                       className="btn btn-sm btn-outline-danger"
                       style={{ width: '28px', height: '28px', padding: '0.2rem' }}
                       title="Eliminar"
+                      aria-label="Eliminar"
                       onClick={(e) => { e.stopPropagation(); handleEliminarFila(item); }}
                     >
                       <i className="bi bi-trash-fill" style={{ fontSize: '0.8rem' }} />

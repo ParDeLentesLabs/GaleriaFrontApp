@@ -1,4 +1,5 @@
 import React from 'react';
+import { SectionSpinner } from '../../../../components/Spinner';
 
 export default function PisosTable({
   pisos, loading,
@@ -7,13 +8,7 @@ export default function PisosTable({
   handleEliminarPiso, handleVerDetalle
 }) {
   if (loading && pisos.length === 0) {
-    return (
-      <div className="text-center p-4">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Cargando...</span>
-        </div>
-      </div>
-    );
+    return <SectionSpinner />;
   }
 
   if (!loading && pisos.length === 0) {
@@ -63,8 +58,8 @@ export default function PisosTable({
                     </div>
                   </td>
                   <td className="text-center">
-                    <button className="btn btn-sm btn-success me-2" onClick={guardarEdicion} disabled={loading}><i className="bi bi-check"></i></button>
-                    <button className="btn btn-sm btn-outline-secondary" onClick={cancelarEdicion} disabled={loading}><i className="bi bi-x"></i></button>
+                    <button className="btn btn-sm btn-success me-2" title="Guardar" aria-label="Guardar" onClick={guardarEdicion} disabled={loading}><i className="bi bi-check"></i></button>
+                    <button className="btn btn-sm btn-outline-secondary" title="Cancelar" aria-label="Cancelar" onClick={cancelarEdicion} disabled={loading}><i className="bi bi-x"></i></button>
                   </td>
                 </>
               ) : (
@@ -80,9 +75,9 @@ export default function PisosTable({
                     )}
                   </td>
                   <td className="text-center">
-                    <button className="btn btn-sm btn-primary me-2" onClick={() => iniciarEdicion(piso)} disabled={loading} title="Editar"><i className="bi bi-pencil"></i></button>
-                    <button className="btn btn-sm btn-outline-info me-2" onClick={() => handleVerDetalle(piso)} disabled={loading} title="Ver detalles"><i className="bi bi-eye"></i></button>
-                    <button className="btn btn-sm btn-danger" onClick={() => handleEliminarPiso(piso.id)} disabled={loading} title="Eliminar"><i className="bi bi-trash"></i></button>
+                    <button className="btn btn-sm btn-primary me-2" onClick={() => iniciarEdicion(piso)} disabled={loading} title="Editar" aria-label="Editar"><i className="bi bi-pencil"></i></button>
+                    <button className="btn btn-sm btn-outline-info me-2" onClick={() => handleVerDetalle(piso)} disabled={loading} title="Ver detalles" aria-label="Ver detalles"><i className="bi bi-eye"></i></button>
+                    <button className="btn btn-sm btn-danger" onClick={() => handleEliminarPiso(piso.id)} disabled={loading} title="Eliminar" aria-label="Eliminar"><i className="bi bi-trash"></i></button>
                   </td>
                 </>
               )}

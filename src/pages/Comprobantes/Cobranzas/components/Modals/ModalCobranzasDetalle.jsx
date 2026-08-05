@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import { ButtonSpinner } from '../../../../../components/Spinner';
+import { formatNumber } from '../../../../../utils/formatters';
 
 const FMT_FECHA = (val) => {
   if (!val) return '—';
@@ -6,7 +8,7 @@ const FMT_FECHA = (val) => {
   return d;
 };
 
-const FMT_MONTO = (val) => (val != null ? Number(val).toFixed(2) : '0.00');
+const FMT_MONTO = (val) => formatNumber(val, 2);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // GraficoPagos: equivalente al REPORT FORM GRAFICO del sistema FoxPro legacy
@@ -324,7 +326,7 @@ function ModalCobranzasDetalle({ detalleModal, setDetalleModal, tienda, inquilin
             {/* Tabla estado de cuenta */}
             {cargandoMovimientos ? (
               <div className="text-center py-4 text-muted small">
-                <div className="spinner-border spinner-border-sm me-2" role="status" />
+                <ButtonSpinner />
                 Cargando estado de cuenta…
               </div>
             ) : movimientos.length === 0 ? (

@@ -7,6 +7,7 @@ import { AYUDA } from '../../../../../data/ayudaContent';
 import ModalReciboCobranza from '../../../../Comprobantes/Cobranzas/components/Modals/ModalReciboCobranza';
 import { mantenimientoService } from '../../../../../api/services';
 import './Cobranza2.css';
+import { ButtonSpinner } from '../../../../../components/Spinner';
 
 const parseNumber = (value) => {
   const raw = value === null || value === undefined ? '' : String(value).trim().replace(',', '.');
@@ -269,7 +270,7 @@ function Cobranza2Page() {
 
             {padronCargando ? (
               <div className="text-center py-5 text-muted small">
-                <div className="spinner-border spinner-border-sm me-2" role="status" />
+                <ButtonSpinner />
                 Cargando tiendas…
               </div>
             ) : padronLista.length === 0 ? (
@@ -496,7 +497,7 @@ function Cobranza2Page() {
                     disabled={grabando || !hasSelection}
                   >
                     {grabando
-                      ? <><span className="spinner-border spinner-border-sm me-2" />Guardando...</>
+                      ? <><ButtonSpinner />Guardando...</>
                       : <><i className="bi bi-check2-circle me-2" />Grabar alquiler</>}
                   </button>
                 </div>
@@ -559,7 +560,7 @@ function Cobranza2Page() {
                     disabled={grabando || !hasSelection}
                   >
                     {grabando
-                      ? <><span className="spinner-border spinner-border-sm me-2" />Guardando...</>
+                      ? <><ButtonSpinner />Guardando...</>
                       : <><i className="bi bi-check2-circle me-2" />Grabar mantenimiento</>}
                   </button>
                 </div>

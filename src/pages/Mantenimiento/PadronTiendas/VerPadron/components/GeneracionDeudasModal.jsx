@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import './ModalCobranza.css'; // Reuse existing styles for consistency
 import { deudasService, mantenimientoService, localesService } from '../../../../../api/services';
+import { ButtonSpinner } from '../../../../../components/Spinner';
 
 function GeneracionDeudasModal({ show, onClose, onSaved, tiendaData }) {
   const [lineas, setLineas] = useState([]);
@@ -235,13 +236,13 @@ function GeneracionDeudasModal({ show, onClose, onSaved, tiendaData }) {
           <div className="modal-content" style={{ display: 'flex', flexDirection: 'column' }}>
             
             {/* Header: Diseño igual al ModalAgregarTienda */}
-            <div className="modal-header text-white" style={{ backgroundColor: '#0d6efd', flexShrink: 0 }}>
+            <div className="modal-header bg-primary text-white" style={{ flexShrink: 0 }}>
               <h5 className="modal-title fw-bold" style={{ fontSize: '0.95rem' }}>GENERACIÓN DE DEUDAS DE ALQUILER</h5>
               <button type="button" className="btn-close btn-close-white" onClick={onClose}></button>
             </div>
 
             {/* Body */}
-            <div className="modal-body p-3" style={{ backgroundColor: '#f5f5f5', overflowY: 'auto' }}>
+            <div className="modal-body p-3 bg-light" style={{ overflowY: 'auto' }}>
               {!tiendaData && (
                 <div className="alert alert-danger py-2 fw-bold text-center mb-3">
                   SELECCIONAR LA TIENDA PREVIAMENTE PARA HACER CUALQUIER OPERACIÓN...
@@ -517,7 +518,7 @@ function GeneracionDeudasModal({ show, onClose, onSaved, tiendaData }) {
                 disabled={saving || lineas.length === 0}
               >
                 {saving
-                  ? <><span className="spinner-border spinner-border-sm me-2" />Guardando...</>
+                  ? <><ButtonSpinner />Guardando...</>
                   : <><i className="bi bi-floppy me-2" />Guardar deudas</>}
               </button>
             </div>

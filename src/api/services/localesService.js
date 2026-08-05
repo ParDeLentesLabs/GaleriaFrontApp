@@ -52,6 +52,29 @@ const localesService = {
     const response = await pisosApi.delete(LOCALES_COMERCIALES_ENDPOINTS.DELETE_PROPIETARIO(tiendaId, propietarioId));
     return response.data;
   },
+
+  // Documentos (imágenes / PDFs)
+  getDocumentos: async (tiendaId) => {
+    const response = await pisosApi.get(LOCALES_COMERCIALES_ENDPOINTS.GET_DOCUMENTOS(tiendaId));
+    return response.data;
+  },
+
+  uploadDocumento: async (tiendaId, formData) => {
+    const response = await pisosApi.post(LOCALES_COMERCIALES_ENDPOINTS.UPLOAD_DOCUMENTO(tiendaId), formData, {
+      headers: { 'Content-Type': undefined },
+    });
+    return response.data;
+  },
+
+  getArchivoBlob: async (tiendaId, docId) =>
+    pisosApi.get(LOCALES_COMERCIALES_ENDPOINTS.GET_ARCHIVO(tiendaId, docId), {
+      responseType: 'blob',
+    }),
+
+  deleteDocumento: async (tiendaId, docId) => {
+    const response = await pisosApi.delete(LOCALES_COMERCIALES_ENDPOINTS.DELETE_DOCUMENTO(tiendaId, docId));
+    return response.data;
+  },
 };
 
 export default localesService;

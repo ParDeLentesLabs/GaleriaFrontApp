@@ -1,4 +1,5 @@
 import React from 'react';
+import { ButtonSpinner } from '../../../../components/Spinner';
 
 function CobranzasRatios({
   r1, setR1,
@@ -240,10 +241,10 @@ function ReporteCard({ titulo, chkId, chkValue, onChkChange, cargando, onMostrar
         <div className="mt-auto d-flex flex-column gap-2">
           <div className="d-flex gap-2">
             <button className="btn btn-outline-primary btn-sm fw-semibold flex-fill" onClick={onMostrar} disabled={cargando}>
-              {cargando ? <span className="spinner-border spinner-border-sm" /> : 'Mostrar'}
+              {cargando ? <ButtonSpinner /> : 'Mostrar'}
             </button>
             <button className="btn btn-outline-secondary btn-sm fw-semibold flex-fill" onClick={onExcel} disabled={cargando}>
-              {cargando ? <span className="spinner-border spinner-border-sm" /> : <><i className="bi bi-file-earmark-excel me-1"></i>Excel</>}
+              {cargando ? <ButtonSpinner /> : <><i className="bi bi-file-earmark-excel me-1"></i>Excel</>}
             </button>
           </div>
           {extraRow && (
@@ -252,10 +253,10 @@ function ReporteCard({ titulo, chkId, chkValue, onChkChange, cargando, onMostrar
                 {extraRow.label}
               </span>
               <button className="btn btn-outline-primary btn-sm fw-semibold flex-fill" onClick={extraRow.onMostrar} disabled={cargando}>
-                {cargando ? <span className="spinner-border spinner-border-sm" /> : 'Mostrar'}
+                {cargando ? <ButtonSpinner /> : 'Mostrar'}
               </button>
               <button className="btn btn-outline-secondary btn-sm fw-semibold flex-fill" onClick={extraRow.onExcel} disabled={cargando}>
-                {cargando ? <span className="spinner-border spinner-border-sm" /> : <><i className="bi bi-file-earmark-excel me-1"></i>Excel</>}
+                {cargando ? <ButtonSpinner /> : <><i className="bi bi-file-earmark-excel me-1"></i>Excel</>}
               </button>
             </div>
           )}

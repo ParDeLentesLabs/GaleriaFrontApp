@@ -1,4 +1,5 @@
 import React from 'react';
+import { ButtonSpinner } from '../../../../components/Spinner';
 
 const SITUACIONES = ['ACTUAL', 'VENCIDO', 'LIBRE'];
 const MONEDAS     = ['Soles', 'Dólares'];
@@ -166,7 +167,7 @@ export default function ModalAsignacion({
             <button className="btn btn-secondary btn-sm" onClick={onHide} disabled={saving}>Cancelar</button>
             <button className="btn btn-primary btn-sm px-4" onClick={onSave} disabled={saving}>
               {saving
-                ? <><span className="spinner-border spinner-border-sm me-1" />Guardando...</>
+                ? <><ButtonSpinner />Guardando...</>
                 : <><i className="bi bi-save me-1" />Grabar</>}
             </button>
           </div>

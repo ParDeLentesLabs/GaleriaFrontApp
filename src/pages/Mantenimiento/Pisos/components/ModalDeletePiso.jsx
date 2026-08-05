@@ -1,4 +1,5 @@
 import React from 'react';
+import { ButtonSpinner } from '../../../../components/Spinner';
 
 export default function ModalDeletePiso({
   show,
@@ -56,7 +57,7 @@ export default function ModalDeletePiso({
               disabled={loading || deleteConfirmText !== 'Eliminar'}
             >
               {loading ? (
-                <><span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Eliminando...</>
+                <><ButtonSpinner />Eliminando...</>
               ) : (
                 <><i className="bi bi-trash me-2"></i>Eliminar Piso</>
               )}

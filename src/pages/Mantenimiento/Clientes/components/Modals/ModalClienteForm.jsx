@@ -1,4 +1,5 @@
 import React from 'react';
+import { ButtonSpinner } from '../../../../../components/Spinner';
 
 const MONEDAS = ['SOLES', 'DOLARES'];
 const SITUACIONES = ['ACTUAL', 'VENCIDO'];
@@ -158,7 +159,7 @@ function ModalClienteForm({
               Cancelar
             </button>
             <button className="btn btn-primary" onClick={onSave} disabled={saving}>
-              {saving ? <span className="spinner-border spinner-border-sm me-1" /> : null}
+              {saving ? <ButtonSpinner /> : null}
               {editingId ? 'Actualizar' : 'Crear'}
             </button>
           </div>

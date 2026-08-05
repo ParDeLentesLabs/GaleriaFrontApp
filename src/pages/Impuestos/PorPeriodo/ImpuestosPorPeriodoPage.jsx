@@ -1,11 +1,13 @@
 ﻿import React, { useState, useEffect, useCallback } from 'react';
 import impuestosService from '../../../api/services/impuestosService';
-import { exportCsv } from '../../../utils/exportCsv';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { formatNumber } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-const fmt2 = (n) => (n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt2 = (n) => formatNumber(n, 2);
 
 export default function ImpuestosPorPeriodoPage() {
   const [periodos, setPeriodos]     = useState([]);
@@ -57,7 +59,7 @@ export default function ImpuestosPorPeriodoPage() {
 
   const handleExport = useCallback(() => {
     if (!filtrados.length) return;
-    exportCsv([
+    exportXlsx([
       { label: 'Tienda',      value: d => d.tienda },
       { label: 'Arrendatario',value: d => d.nombre },
       { label: 'Piso',        value: d => d.piso ?? '' },
@@ -120,7 +122,7 @@ export default function ImpuestosPorPeriodoPage() {
                   <button className="btn btn-primary btn-sm" onClick={verDetalle}
                     disabled={!periodoId || loadingDet}>
                     {loadingDet
-                      ? <><span className="spinner-border spinner-border-sm me-1" />Cargando...</>
+                      ? <><ButtonSpinner />Cargando...</>
                       : <><i className="bi bi-eye me-1" />Ver detalle</>
                     }
                   </button>

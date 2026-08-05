@@ -3,7 +3,7 @@ import Breadcrumb from '../../../components/Breadcrumb';
 import { useLecturaLuz } from './hooks/useLecturaLuz';
 import LecturaLuzHeader from './components/LecturaLuzHeader';
 import LecturaLuzTable from './components/LecturaLuzTable';
-import Spinner from '../../../components/Spinner';
+import Spinner, { ButtonSpinner } from '../../../components/Spinner';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
 import '../../../styles/pages/LecturaLuz.css';
@@ -20,12 +20,6 @@ function LecturaLuz() {
   return (
     <div className="container-fluid lectura-luz-wrapper">
       <Breadcrumb items={breadcrumbItems} />
-
-      {hooks.toast && (
-        <div className={`alert alert-${hooks.toast.type} py-2 mb-3`} role="alert">
-          {hooks.toast.msg}
-        </div>
-      )}
 
       <div className="card shadow-sm">
         <div className="card-body p-4">
@@ -79,7 +73,7 @@ function LecturaLuz() {
               disabled={hooks.saving || hooks.loading}
             >
               {hooks.saving
-                ? <><span className="spinner-border spinner-border-sm me-1" />Guardando...</>
+                ? <><ButtonSpinner />Guardando...</>
                 : <><i className="bi bi-check2-circle me-1" />Guardar Lecturas</>}
             </button>
             <button

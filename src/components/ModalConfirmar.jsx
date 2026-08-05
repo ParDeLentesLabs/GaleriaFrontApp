@@ -1,16 +1,17 @@
-function ModalConfirmar({ show, titulo, mensaje, onConfirm, onCancel, confirmLabel = 'Confirmar', cancelLabel = 'Cancelar', danger = false }) {
+function ModalConfirmar({ show, titulo, mensaje, children, onConfirm, onCancel, confirmLabel = 'Confirmar', cancelLabel = 'Cancelar', danger = false, maxWidth = '440px', headerClass }) {
   if (!show) return null;
+  const darkHeader = danger || !!headerClass;
 
   return (
     <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1060 }}>
-      <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '440px' }}>
+      <div className="modal-dialog modal-dialog-centered" style={{ maxWidth }}>
         <div className="modal-content">
-          <div className={`modal-header ${danger ? 'bg-danger text-white' : ''}`}>
+          <div className={`modal-header ${headerClass ?? (danger ? 'bg-danger text-white' : '')}`}>
             <h5 className="modal-title">{titulo || 'Confirmar'}</h5>
-            <button type="button" className={`btn-close ${danger ? 'btn-close-white' : ''}`} onClick={onCancel} />
+            <button type="button" className={`btn-close ${darkHeader ? 'btn-close-white' : ''}`} onClick={onCancel} />
           </div>
           <div className="modal-body">
-            <p className="mb-0">{mensaje}</p>
+            {children ?? <p className="mb-0">{mensaje}</p>}
           </div>
           <div className="modal-footer">
             <button type="button" className="btn btn-secondary" onClick={onCancel}>{cancelLabel}</button>

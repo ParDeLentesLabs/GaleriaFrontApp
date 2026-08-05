@@ -1,4 +1,5 @@
 import React from 'react';
+import { ButtonSpinner } from '../../../../components/Spinner';
 
 export default function ModalAddPiso({
   show,
@@ -97,7 +98,7 @@ export default function ModalAddPiso({
               disabled={loading || newPisoForm.numero === '' || pisoYaExiste(parseInt(newPisoForm.numero))}
             >
               {loading ? (
-                <><span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Agregando...</>
+                <><ButtonSpinner />Agregando...</>
               ) : (
                 <><i className="bi bi-plus-lg me-2"></i>Agregar Piso</>
               )}

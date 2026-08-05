@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ButtonSpinner } from '../../../../../components/Spinner';
 import ModalImpresionGenerico from '../../../../../components/shared/ModalImpresionGenerico';
 import cobranzasService from '../../../../../api/services/cobranzasService';
 
@@ -341,7 +342,7 @@ function ModalCtaCte({ show, onClose, tiendaData }) {
                       onClick={handleGenerarCtaCte}
                       disabled={loading}
                     >
-                      {loading ? <span className="spinner-border spinner-border-sm mb-1" /> : <i className="bi bi-printer mb-1" style={{ fontSize: '1.2rem' }} />}
+                      {loading ? <ButtonSpinner /> : <i className="bi bi-printer mb-1" style={{ fontSize: '1.2rem' }} />}
                       IMPRIMIR
                     </button>
                     <button
@@ -350,7 +351,7 @@ function ModalCtaCte({ show, onClose, tiendaData }) {
                       onClick={handleGenerarDeudores}
                       disabled={loading}
                     >
-                      {loading ? <span className="spinner-border spinner-border-sm mb-1" /> : <i className="bi bi-printer-fill mb-1" style={{ fontSize: '1.2rem' }} />}
+                      {loading ? <ButtonSpinner /> : <i className="bi bi-printer-fill mb-1" style={{ fontSize: '1.2rem' }} />}
                       DEUDORES
                     </button>
                     <button

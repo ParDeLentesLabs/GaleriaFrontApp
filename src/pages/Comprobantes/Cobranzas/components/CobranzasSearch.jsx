@@ -1,8 +1,9 @@
 import React from 'react';
+import { ButtonSpinner } from '../../../../components/Spinner';
 
 function CobranzasSearch({
   recibo, setRecibo,
-  fecha,
+  fecha, setFecha,
   tienda, setTienda,
   inquilino,
   dni, setDni,
@@ -18,6 +19,8 @@ function CobranzasSearch({
   handleBuscarPorReg,
   onOpenTiendaModal,
   onOpenDniModal,
+  rows,
+  onVerDetalle,
 }) {
   const tiendaCargada = !!inquilino;
 
@@ -62,7 +65,7 @@ function CobranzasSearch({
           <div className="col-6 col-sm-3 col-md-2 d-none d-sm-block">
             <label className="form-label form-label-sm fw-semibold">Fecha</label>
             <div className="input-group input-group-sm">
-              <input type="date" className="form-control" value={fecha} readOnly tabIndex={-1} />
+              <input type="date" className="form-control" value={fecha} onChange={e => setFecha(e.target.value)} />
               <span className="input-group-text bg-light">
                 <i className="bi bi-calendar3 text-muted"></i>
               </span>
@@ -139,7 +142,7 @@ function CobranzasSearch({
                 title="Buscar por Reg"
               >
                 {buscando
-                  ? <span className="spinner-border spinner-border-sm" />
+                  ? <ButtonSpinner />
                   : <i className="bi bi-arrow-right"></i>}
               </button>
             </div>
@@ -147,7 +150,7 @@ function CobranzasSearch({
           {/* Fecha visible solo en xs (abajo del todo) */}
           <div className="col-6 d-sm-none">
             <label className="form-label form-label-sm fw-semibold">Fecha</label>
-            <input type="date" className="form-control form-control-sm" value={fecha} readOnly tabIndex={-1} />
+            <input type="date" className="form-control form-control-sm" value={fecha} onChange={e => setFecha(e.target.value)} />
           </div>
         </div>
       </div>
@@ -263,6 +266,20 @@ function CobranzasSearch({
             </small>
           </div>
         </div>
+
+        {tiendaCargada && ((parseFloat(rows?.[0]?.saldo) || 0) > 0 || (parseFloat(rows?.[1]?.saldo) || 0) > 0) && (
+          <div className="d-flex align-items-center gap-2 mt-2 pt-2 border-top">
+            <i className="bi bi-clock-history text-warning" />
+            <small className="text-muted fst-italic">Tiene saldo pendiente en este contrato.</small>
+            <button
+              type="button"
+              className="btn btn-link btn-sm py-0 px-0 text-decoration-none text-primary ms-auto"
+              onClick={onVerDetalle}
+            >
+              Ver estado de cuenta <i className="bi bi-arrow-right-short" />
+            </button>
+          </div>
+        )}
       </div>
 
     </div>

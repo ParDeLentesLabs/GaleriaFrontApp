@@ -1,12 +1,15 @@
 import React, { useState, useCallback } from 'react';
 import descuentoService from '../../../api/services/descuentoService';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { formatNumber } from '../../../utils/formatters';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ];
 
-function fmt2(n) { return n != null ? Number(n).toFixed(2) : '0.00'; }
+const fmt2 = (n) => formatNumber(n, 2);
 
 export default function DescuentosView() {
   const now = new Date();
@@ -107,28 +110,50 @@ export default function DescuentosView() {
                 onChange={(e) => { setAnno(Number(e.target.value)); setMostrado(false); setFilas([]); }}
               />
             </div>
-            <div className="col-md-3 d-flex align-items-end gap-2">
+            <div className="col-md-3 d-flex align-items-end gap-2 flex-wrap">
               <button
                 className="btn btn-primary px-4"
                 onClick={handleMostrar}
                 disabled={cargando || grabando}
               >
                 {cargando
-                  ? <><span className="spinner-border spinner-border-sm me-1" />Calculando...</>
+                  ? <><ButtonSpinner />Calculando...</>
                   : <><i className="bi bi-calculator me-1" />Mostrar</>
                 }
               </button>
               {filas.length > 0 && (
-                <button
-                  className="btn btn-success px-4"
-                  onClick={handleGrabar}
-                  disabled={grabando || cargando}
-                >
-                  {grabando
-                    ? <><span className="spinner-border spinner-border-sm me-1" />Grabando...</>
-                    : <><i className="bi bi-floppy me-1" />Grabar</>
-                  }
-                </button>
+                <>
+                  <button
+                    className="btn btn-success px-4"
+                    onClick={handleGrabar}
+                    disabled={grabando || cargando}
+                  >
+                    {grabando
+                      ? <><ButtonSpinner />Grabando...</>
+                      : <><i className="bi bi-floppy me-1" />Grabar</>
+                    }
+                  </button>
+                  <button
+                    className="btn btn-outline-success"
+                    onClick={() => exportXlsx([
+                      { label: 'Tienda',       value: f => f.tienda },
+                      { label: 'Inquilino',    value: f => f.inquilino ?? '' },
+                      { label: 'F. Inicio',    value: f => f.fechaInicio ?? '' },
+                      { label: 'Días ant.',    value: f => f.diasAnticipados },
+                      { label: 'Días mes',     value: f => f.diasMes },
+                      { label: 'Mant. S/',     value: f => f.montoMant },
+                      { label: 'Arb. S/',      value: f => f.montoArb },
+                      { label: 'Total mes S/', value: f => f.totalMensual },
+                      { label: 'Dscto. S/',    value: f => f.totalDescuento },
+                      { label: 'Pago neto S/', value: f => f.pagoNeto },
+                    ], filas, `Descuentos_${MESES[mes-1]}_${anno}.xlsx`, {
+                      title: `Descuentos — ${MESES[mes-1]} ${anno}`,
+                    })}
+                    title="Exportar a Excel"
+                  >
+                    <i className="bi bi-file-earmark-excel me-1" />Excel
+                  </button>
+                </>
               )}
             </div>
           </div>

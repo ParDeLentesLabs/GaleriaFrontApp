@@ -2,8 +2,10 @@
 import Breadcrumb from '../../../components/Breadcrumb';
 import constantesService from '../../../api/services/constantesService';
 import ModalAyuda from '../../../components/ModalAyuda';
+import ModalConfirmar from '../../../components/ModalConfirmar';
 import { AYUDA } from '../../../data/ayudaContent';
 import '../../../styles/pages/NuevosModulos.css';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const GRUPOS_META = {
   EMPRESA:   { label: 'Empresa',   icon: 'bi-building',   color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe' },
@@ -32,6 +34,7 @@ function ConstantesPage() {
   const [creando, setCreando]         = useState(false);
   const [filtroGrupo, setFiltroGrupo] = useState('');
   const [showAyuda, setShowAyuda]     = useState(false);
+  const [confirmDlg, setConfirmDlg]   = useState({ show: false, titulo: '', mensaje: '', onConfirm: null, danger: false });
 
   const cargar = useCallback(async () => {
     setLoading(true);
@@ -82,16 +85,24 @@ function ConstantesPage() {
     }
   };
 
-  const eliminar = async (id, clave) => {
-    if (!window.confirm(`¿Eliminar la constante "${clave}"?`)) return;
-    try {
-      await constantesService.eliminar(id);
-      setConstantes(prev => prev.filter(c => c.constanteId !== id));
-      setSuccessMsg(`Constante ${clave} eliminada.`);
-      setTimeout(() => setSuccessMsg(''), 3000);
-    } catch (e) {
-      setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
-    }
+  const eliminar = (id, clave) => {
+    setConfirmDlg({
+      show: true,
+      titulo: 'Eliminar constante',
+      mensaje: `¿Eliminar la constante "${clave}"?`,
+      danger: true,
+      onConfirm: async () => {
+        setConfirmDlg(d => ({ ...d, show: false }));
+        try {
+          await constantesService.eliminar(id);
+          setConstantes(prev => prev.filter(c => c.constanteId !== id));
+          setSuccessMsg(`Constante ${clave} eliminada.`);
+          setTimeout(() => setSuccessMsg(''), 3000);
+        } catch (e) {
+          setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
+        }
+      },
+    });
   };
 
   const grupos = [...new Set(constantes.map(c => c.grupo))].sort();
@@ -177,7 +188,7 @@ function ConstantesPage() {
               <div className="col-12 col-sm-auto d-flex gap-2">
                 <button className="btn btn-success btn-sm flex-grow-1 flex-sm-grow-0"
                   onClick={crear} disabled={creando || !formCrear.clave.trim()}>
-                  {creando ? <span className="spinner-border spinner-border-sm" /> : <><i className="bi bi-check-lg me-1" />Crear</>}
+                  {creando ? <ButtonSpinner /> : <><i className="bi bi-check-lg me-1" />Crear</>}
                 </button>
                 <button className="btn btn-outline-secondary btn-sm" onClick={() => setShowCrear(false)}>
                   <i className="bi bi-x" />
@@ -249,7 +260,7 @@ function ConstantesPage() {
                                 onKeyDown={e => { if (e.key === 'Enter') guardar(c.clave); if (e.key === 'Escape') cancelEdit(); }}
                                 autoFocus />
                               <button className="btn btn-success btn-sm" onClick={() => guardar(c.clave)} disabled={savingKey === c.clave}>
-                                {savingKey === c.clave ? <span className="spinner-border spinner-border-sm" /> : <i className="bi bi-check-lg" />}
+                                {savingKey === c.clave ? <ButtonSpinner /> : <i className="bi bi-check-lg" />}
                               </button>
                               <button className="btn btn-outline-secondary btn-sm" onClick={cancelEdit}>
                                 <i className="bi bi-x-lg" />
@@ -302,7 +313,7 @@ function ConstantesPage() {
                           <input className="form-control" value={valorEdit}
                             onChange={e => setValorEdit(e.target.value)} autoFocus />
                           <button className="btn btn-success btn-sm" onClick={() => guardar(c.clave)} disabled={savingKey === c.clave}>
-                            {savingKey === c.clave ? <span className="spinner-border spinner-border-sm" /> : <i className="bi bi-check-lg" />}
+                            {savingKey === c.clave ? <ButtonSpinner /> : <i className="bi bi-check-lg" />}
                           </button>
                           <button className="btn btn-outline-secondary btn-sm" onClick={cancelEdit}>
                             <i className="bi bi-x" />
@@ -334,6 +345,14 @@ function ConstantesPage() {
       )}
 
       <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['constantes-sistema']} />
+      <ModalConfirmar
+        show={confirmDlg.show}
+        titulo={confirmDlg.titulo}
+        mensaje={confirmDlg.mensaje}
+        danger={confirmDlg.danger}
+        onConfirm={confirmDlg.onConfirm}
+        onCancel={() => setConfirmDlg(d => ({ ...d, show: false }))}
+      />
     </div>
   );
 }

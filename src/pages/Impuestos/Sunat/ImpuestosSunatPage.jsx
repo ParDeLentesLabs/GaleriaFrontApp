@@ -1,11 +1,13 @@
 ﻿import React, { useState, useEffect, useCallback } from 'react';
 import impuestosService from '../../../api/services/impuestosService';
-import { exportCsv } from '../../../utils/exportCsv';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { formatNumber } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-const fmt2 = (n) => (n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt2 = (n) => formatNumber(n, 2);
 
 export default function ImpuestosSunatPage() {
   const [periodos, setPeriodos]     = useState([]);
@@ -53,7 +55,7 @@ export default function ImpuestosSunatPage() {
 
   const handleExport = useCallback(() => {
     if (!resumen?.detalle?.length) return;
-    exportCsv([
+    exportXlsx([
       { label: 'Tienda',         value: d => d.tienda },
       { label: 'Arrendatario',   value: d => d.nombre },
       { label: 'Piso',           value: d => d.piso ?? '' },
@@ -138,7 +140,7 @@ export default function ImpuestosSunatPage() {
                   <button className="btn btn-primary btn-sm w-100 w-md-auto" onClick={verDatos}
                     disabled={!periodoId || loadingRes}>
                     {loadingRes
-                      ? <><span className="spinner-border spinner-border-sm me-1" />Cargando...</>
+                      ? <><ButtonSpinner />Cargando...</>
                       : <><i className="bi bi-table me-1" />Ver datos SUNAT</>
                     }
                   </button>

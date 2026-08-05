@@ -1,6 +1,8 @@
 import { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../../../../context/AuthContext';
 import { pisosEdificioService, localesService } from '../../../../api/services';
+import { useToast } from '../../../../context/ToastContext';
+import { logError } from '../../../../utils/errorLog';
 
 export const MONEDAS = ['SOLES', 'DOLARES'];
 export const SITUACIONES = ['ACTUAL', 'VENCIDO'];
@@ -41,6 +43,8 @@ export const useTiendas = () => {
     } catch (_) {}
   }
 
+  const { notify } = useToast();
+
   const [pisos, setPisos] = useState([]);
   const [selectedPisoId, setSelectedPisoId] = useState('');
   const [locales, setLocales] = useState([]);
@@ -48,8 +52,6 @@ export const useTiendas = () => {
   const [filtroSituacion, setFiltroSituacion] = useState('');
   const [filtroActivo, setFiltroActivo] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
 
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -91,19 +93,22 @@ export const useTiendas = () => {
       const data = await pisosEdificioService.getPisosByGaleria(selectedGaleria.id);
       const sorted = (data || []).sort((a, b) => a.numero - b.numero);
       setPisos(sorted);
-    } catch {
-      setError('No se pudieron cargar los pisos.');
+    } catch (err) {
+      const msg = 'No se pudieron cargar los pisos.';
+      notify(msg, 'danger');
+      logError({ module: 'Tiendas', message: msg, error: err });
     }
   };
 
   const cargarTodosLosLocales = async () => {
     setLoading(true);
-    setError('');
     try {
       const data = await localesService.getLocales();
       setLocales(data || []);
-    } catch {
-      setError('No se pudieron cargar los locales.');
+    } catch (err) {
+      const msg = 'No se pudieron cargar los locales.';
+      notify(msg, 'danger');
+      logError({ module: 'Tiendas', message: msg, error: err });
     } finally {
       setLoading(false);
     }
@@ -111,12 +116,13 @@ export const useTiendas = () => {
 
   const cargarLocales = async (pisoId) => {
     setLoading(true);
-    setError('');
     try {
       const data = await localesService.getLocalesByPiso(pisoId);
       setLocales(data || []);
-    } catch {
-      setError('No se pudieron cargar los locales del piso seleccionado.');
+    } catch (err) {
+      const msg = 'No se pudieron cargar los locales del piso seleccionado.';
+      notify(msg, 'danger');
+      logError({ module: 'Tiendas', message: msg, error: err });
     } finally {
       setLoading(false);
     }
@@ -134,9 +140,23 @@ export const useTiendas = () => {
     }
   };
 
+  const sugerirCodigo = (pisoId) => {
+    if (!pisoId) return '';
+    const piso = pisos.find((p) => (p.pisoId ?? p.id) === Number(pisoId));
+    if (!piso) return '';
+    const prefix =
+      piso.numero < 0  ? `S${Math.abs(piso.numero)}-` :
+      piso.numero === 0 ? 'PB-' :
+                          `P${piso.numero}-`;
+    const inPiso = locales.filter((l) => l.pisoId === Number(pisoId));
+    const nextNum = (inPiso.length + 1).toString().padStart(2, '0');
+    return `${prefix}${nextNum}`;
+  };
+
   const handleOpenCreate = () => {
     setEditingId(null);
-    setForm({ ...EMPTY_FORM, pisoId: selectedPisoId || '' });
+    const pisoId = selectedPisoId || '';
+    setForm({ ...EMPTY_FORM, pisoId, codigo: pisoId ? sugerirCodigo(pisoId) : '' });
     setPropietarios([]);
     setPendingPropietarios([]);
     setPropForm(EMPTY_PROP_FORM);
@@ -176,7 +196,13 @@ export const useTiendas = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [name]: value };
+      if (name === 'pisoId' && !editingId && !prev.codigo.trim()) {
+        next.codigo = sugerirCodigo(value);
+      }
+      return next;
+    });
   };
 
   const buildPayload = () => ({
@@ -282,8 +308,11 @@ export const useTiendas = () => {
       setShowPropForm(false);
       setEditingPropId(null);
       setPropForm(EMPTY_PROP_FORM);
+      notify('Propietario guardado correctamente.', 'success');
+      return true;
     } catch (err) {
       setPropError(err?.response?.data?.message ?? err?.message ?? 'Error al guardar el propietario.');
+      return false;
     } finally {
       setSavingProp(false);
     }
@@ -308,13 +337,17 @@ export const useTiendas = () => {
       setFormError('El código del local es obligatorio.');
       return;
     }
+    if (showPropForm) {
+      setFormError('Hay un propietario con cambios sin guardar. Guarda o cancela el formulario de propietario antes de continuar.');
+      return;
+    }
     setSaving(true);
     setFormError('');
     try {
       const payload = buildPayload();
       if (editingId) {
         await localesService.updateLocal(editingId, payload);
-        setSuccessMessage('Local actualizado correctamente.');
+        notify('Local actualizado correctamente.', 'success');
       } else {
         const created = await localesService.createLocal(payload);
         // Grabar propietarios pendientes con el nuevo ID
@@ -328,7 +361,7 @@ export const useTiendas = () => {
             }
           }
         }
-        setSuccessMessage('Local creado correctamente.');
+        notify('Local creado correctamente.', 'success');
       }
       setShowModal(false);
       if (selectedPisoId) {
@@ -336,7 +369,6 @@ export const useTiendas = () => {
       } else {
         await cargarTodosLosLocales();
       }
-      setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {
       const msg = err?.response?.data?.message ?? err?.message ?? 'Error al guardar el local.';
       setFormError(msg);
@@ -356,16 +388,17 @@ export const useTiendas = () => {
       await localesService.deleteLocal(deleteTarget.tiendaId);
       setShowDeleteModal(false);
       setDeleteTarget(null);
-      setSuccessMessage('Local eliminado.');
+      notify('Local eliminado.', 'success');
       if (selectedPisoId) {
         await cargarLocales(selectedPisoId);
       } else {
         await cargarTodosLosLocales();
       }
-      setTimeout(() => setSuccessMessage(''), 3000);
-    } catch {
+    } catch (err) {
       setShowDeleteModal(false);
-      setError('No se pudo eliminar el local.');
+      const msg = 'No se pudo eliminar el local.';
+      notify(msg, 'danger');
+      logError({ module: 'Tiendas', message: msg, error: err });
     }
   };
 
@@ -401,7 +434,7 @@ export const useTiendas = () => {
     selectedGaleria,
     pisos, selectedPisoId, setSelectedPisoId,
     locales, filteredLocales, busqueda, setBusqueda,
-    loading, error, successMessage,
+    loading,
     showModal, setShowModal, editingId, form, formError, saving,
     showDeleteModal, setShowDeleteModal, deleteTarget,
     handleOpenCreate, handleOpenEdit, handleChange, handleSave,

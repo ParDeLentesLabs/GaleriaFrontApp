@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { ButtonSpinner } from '../../../../components/Spinner';
 
 function CobranzasPagos({
   rows,
@@ -79,7 +80,7 @@ function CobranzasPagos({
             {/* Resumen: Total / A Cta / Saldo */}
             <div className="row g-2 mb-3">
               <div className="col-4">
-                <label className="form-label form-label-sm text-muted">Total ($)</label>
+                <label className="form-label form-label-sm text-muted">Total ({rows[0].moneda === 'DOLARES' ? '$' : 'S/'})</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -91,7 +92,7 @@ function CobranzasPagos({
                 />
               </div>
               <div className="col-4">
-                <label className="form-label form-label-sm text-muted">A Cuenta ($)</label>
+                <label className="form-label form-label-sm text-muted">A Cuenta ({rows[0].moneda === 'DOLARES' ? '$' : 'S/'})</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -103,7 +104,7 @@ function CobranzasPagos({
                 />
               </div>
               <div className="col-4">
-                <label className="form-label form-label-sm text-muted">Saldo ($)</label>
+                <label className="form-label form-label-sm text-muted">Saldo ({rows[0].moneda === 'DOLARES' ? '$' : 'S/'})</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -206,12 +207,13 @@ function CobranzasPagos({
                 <span className="d-none d-sm-inline">Ver gráfico</span>
               </button>
               <button
-                className="btn btn-success btn-sm fw-semibold cobranzas-btn-grabar"
+                className="btn btn-outline-success btn-sm fw-semibold cobranzas-btn-grabar"
+                title="Grabar solo Alquileres"
                 onClick={() => pedirConfirmacion('alquiler')}
                 disabled={grabando}
               >
                 {grabando
-                  ? <span className="spinner-border spinner-border-sm me-1" />
+                  ? <ButtonSpinner />
                   : <i className="bi bi-check-lg me-1"></i>}
                 Grabar Alquiler
               </button>
@@ -237,7 +239,7 @@ function CobranzasPagos({
             {/* Resumen */}
             <div className="row g-2 mb-3">
               <div className="col-4">
-                <label className="form-label form-label-sm text-muted">Total ($)</label>
+                <label className="form-label form-label-sm text-muted">Total ({rows[1].moneda === 'SOLES' ? 'S/' : '$'})</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -249,7 +251,7 @@ function CobranzasPagos({
                 />
               </div>
               <div className="col-4">
-                <label className="form-label form-label-sm text-muted">A Cuenta ($)</label>
+                <label className="form-label form-label-sm text-muted">A Cuenta ({rows[1].moneda === 'SOLES' ? 'S/' : '$'})</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -261,7 +263,7 @@ function CobranzasPagos({
                 />
               </div>
               <div className="col-4">
-                <label className="form-label form-label-sm text-muted">Saldo ($)</label>
+                <label className="form-label form-label-sm text-muted">Saldo ({rows[1].moneda === 'SOLES' ? 'S/' : '$'})</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -316,12 +318,13 @@ function CobranzasPagos({
 
             <div className="d-flex justify-content-end mt-3 pt-2 border-top">
               <button
-                className="btn btn-success btn-sm fw-semibold cobranzas-btn-grabar"
+                className="btn btn-outline-success btn-sm fw-semibold cobranzas-btn-grabar"
+                title="Grabar solo Mantenimiento"
                 onClick={() => pedirConfirmacion('mantenimiento')}
                 disabled={grabando}
               >
                 {grabando
-                  ? <span className="spinner-border spinner-border-sm me-1" />
+                  ? <ButtonSpinner />
                   : <i className="bi bi-check-lg me-1"></i>}
                 Grabar Mantenimiento
               </button>

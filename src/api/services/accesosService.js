@@ -40,6 +40,15 @@ const accesosService = {
     }
   },
 
+  getMatrizModulos: async () => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_MATRIZ_MODULOS);
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
   getModulosCatalogo: async () => {
     try {
       const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_MODULOS_CATALOGO);

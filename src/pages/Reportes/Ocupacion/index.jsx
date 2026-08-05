@@ -1,6 +1,7 @@
-import React, { useState, useCallback, useMemo } from 'react';
+﻿import React, { useState, useCallback, useMemo } from 'react';
 import mantenimientoService from '../../../api/services/mantenimientoService';
-import { exportCsv } from '../../../utils/exportCsv';
+import { exportXlsx } from '../../../utils/exportXlsx';
+import { ButtonSpinner } from '../../../components/Spinner';
 
 const fmt1 = (n) => (n || 0).toFixed(1);
 
@@ -91,7 +92,7 @@ export default function ReporteOcupacionView() {
 
   const handleExport = useCallback(() => {
     if (!filasFiltradas.length) return;
-    exportCsv([
+    exportXlsx([
       { label: 'Tienda',    value: r => r.puesto ?? r.tienda ?? '' },
       { label: 'Piso',      value: r => r.piso || r.pisoId || '' },
       { label: 'Inquilino', value: r => r.nombre ?? r.inquilino ?? '' },
@@ -107,7 +108,7 @@ export default function ReporteOcupacionView() {
           <div className="d-flex flex-wrap align-items-end gap-3">
             <button className="btn btn-primary btn-sm px-4" onClick={cargar} disabled={loading}>
               {loading
-                ? <><span className="spinner-border spinner-border-sm me-1" />Cargando...</>
+                ? <><ButtonSpinner />Cargando...</>
                 : <><i className="bi bi-building me-1" />Cargar Padrón</>}
             </button>
 

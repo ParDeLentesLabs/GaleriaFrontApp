@@ -1,12 +1,15 @@
 import { useState, useEffect, useContext, useCallback } from 'react';
 import { AuthContext } from '../../../../context/AuthContext';
 import { inquilinosService } from '../../../../api/services';
+import { useToast } from '../../../../context/ToastContext';
+import { logError } from '../../../../utils/errorLog';
 
 const EMPTY_FORM = {
   nombre: '',
   situacion: 'ACTUAL',
   ruc: '',
   dni: '',
+  ce: '',
   representanteLegal: '',
   telefono: '',
   celular: '',
@@ -27,10 +30,10 @@ export const useInquilinos = () => {
     }
   }
 
+  const { notify } = useToast();
+
   const [inquilinos, setInquilinos] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
 
   const [busqueda, setBusqueda] = useState('');
   const [filtroSituacion, setFiltroSituacion] = useState('');
@@ -51,12 +54,13 @@ export const useInquilinos = () => {
 
   const loadInquilinos = useCallback(async () => {
     setLoading(true);
-    setError('');
     try {
       const data = await inquilinosService.getInquilinos();
       setInquilinos(data || []);
     } catch (e) {
-      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudieron cargar los inquilinos.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudieron cargar los inquilinos.';
+      notify(msg, 'danger');
+      logError({ module: 'Inquilinos', message: msg, error: e });
     } finally {
       setLoading(false);
     }
@@ -64,16 +68,16 @@ export const useInquilinos = () => {
 
   const handleSyncFromPadron = useCallback(async () => {
     setSyncing(true);
-    setError('');
-    setSuccessMessage('');
     try {
       const result = await inquilinosService.syncFromPadron();
       await loadInquilinos();
-      setSuccessMessage(result?.created != null
+      notify(result?.created != null
         ? `Se sincronizaron ${result.created} inquilinos desde padrón.`
-        : 'Sincronización completada.');
+        : 'Sincronización completada.', 'success');
     } catch (e) {
-      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo sincronizar los inquilinos desde padrón.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudo sincronizar los inquilinos desde padrón.';
+      notify(msg, 'danger');
+      logError({ module: 'Inquilinos', message: msg, error: e });
     } finally {
       setSyncing(false);
     }
@@ -122,6 +126,7 @@ export const useInquilinos = () => {
       situacion: c.situacion || 'ACTUAL',
       ruc: c.ruc || '',
       dni: c.dni || '',
+      ce: c.ce || '',
       representanteLegal: c.representanteLegal || '',
       telefono: c.telefono || '',
       celular: c.celular || '',
@@ -143,6 +148,7 @@ export const useInquilinos = () => {
     situacion: form.situacion || null,
     ruc: form.ruc.trim() || null,
     dni: form.dni.trim() || null,
+    ce: form.ce.trim() || null,
     representanteLegal: form.representanteLegal.trim() || null,
     telefono: form.telefono.trim() || null,
     celular: form.celular.trim() || null,
@@ -162,14 +168,13 @@ export const useInquilinos = () => {
       const payload = buildPayload();
       if (editingId) {
         await inquilinosService.updateInquilino(editingId, payload);
-        setSuccessMessage('Inquilino actualizado correctamente.');
+        notify('Inquilino actualizado correctamente.', 'success');
       } else {
         await inquilinosService.createInquilino(payload);
-        setSuccessMessage('Inquilino creado correctamente.');
+        notify('Inquilino creado correctamente.', 'success');
       }
       setShowModal(false);
       await loadInquilinos();
-      setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {
       setFormError(err?.response?.data?.message ?? err?.message ?? 'Error al guardar el inquilino.');
     } finally {
@@ -188,12 +193,13 @@ export const useInquilinos = () => {
       await inquilinosService.deleteInquilino(deleteTarget.id);
       setShowDeleteModal(false);
       setDeleteTarget(null);
-      setSuccessMessage('Inquilino eliminado.');
+      notify('Inquilino eliminado.', 'success');
       await loadInquilinos();
-      setTimeout(() => setSuccessMessage(''), 3000);
     } catch (e) {
       setShowDeleteModal(false);
-      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar el inquilino.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar el inquilino.';
+      notify(msg, 'danger');
+      logError({ module: 'Inquilinos', message: msg, error: e });
     }
   };
 
@@ -201,8 +207,6 @@ export const useInquilinos = () => {
     selectedGaleria,
     inquilinos,
     loading,
-    error,
-    successMessage,
     busqueda,
     setBusqueda,
     filtroSituacion,

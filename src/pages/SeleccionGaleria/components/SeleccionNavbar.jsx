@@ -11,7 +11,12 @@ const SeleccionNavbar = ({ userEmail, isDropdownOpen, setIsDropdownOpen, dropdow
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <span className="sb-navbar-email">{userEmail || 'Usuario'}</span>
-          <img src={userAvatar} alt="Usuario" className="sb-navbar-avatar" />
+          <img
+            src={userAvatar}
+            alt="Usuario"
+            className="sb-navbar-avatar"
+            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+          />
           <i className={`bi bi-chevron-down sb-dropdown-icon ${isDropdownOpen ? 'open' : ''}`}></i>
         </div>
 

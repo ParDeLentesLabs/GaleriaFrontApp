@@ -3,6 +3,7 @@ import { useEgresoCaja } from './hooks/useEgresoCaja';
 import EgresoCajaForm from './components/EgresoCajaForm';
 import UserSearchModal from './components/UserSearchModal';
 import ModalMantenimientoConcepto from './components/ModalMantenimientoConcepto';
+import ModalConfirmar from '../../../components/ModalConfirmar';
 
 function EgresoCajaView({ onBack }) {
   const hooks = useEgresoCaja();
@@ -43,12 +44,7 @@ function EgresoCajaView({ onBack }) {
         onOpenMantenimientoConcepto={() => setShowConceptoModal(true)}
       />
 
-      {hooks.notice && (
-        <div className={`alert alert-${hooks.notice.type === 'warning' ? 'warning' : hooks.notice.type} position-fixed top-0 end-0 m-3 shadow`} style={{ zIndex: 1090 }}>
-          {hooks.notice.message}
-          <button type="button" className="btn-close ms-3" onClick={() => hooks.setNotice(null)} />
-        </div>
-      )}
+
 
       <UserSearchModal
         show={hooks.showSearch}
@@ -63,6 +59,15 @@ function EgresoCajaView({ onBack }) {
         show={showConceptoModal}
         onClose={() => setShowConceptoModal(false)}
         onConceptosChange={handleConceptosChange}
+      />
+
+      <ModalConfirmar
+        show={hooks.confirmDlg.show}
+        titulo={hooks.confirmDlg.titulo}
+        mensaje={hooks.confirmDlg.mensaje}
+        danger={hooks.confirmDlg.danger}
+        onConfirm={hooks.confirmDlg.onConfirm}
+        onCancel={() => hooks.setConfirmDlg(d => ({ ...d, show: false }))}
       />
     </div>
   );

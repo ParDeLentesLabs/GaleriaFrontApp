@@ -1,9 +1,12 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import deudasService from '../../../../api/services/deudasService';
+import { useToast } from '../../../../context/ToastContext';
+import { logError } from '../../../../utils/errorLog';
 
 export const useEliminarRecibos = () => {
   const navigate = useNavigate();
+  const { notify } = useToast();
 
   const [reciboDesde, setReciboDesde]   = useState('');
   const [reciboHasta, setReciboHasta]   = useState('');
@@ -12,13 +15,7 @@ export const useEliminarRecibos = () => {
   const [buscando, setBuscando]         = useState(false);
   const [eliminando, setEliminando]     = useState(false);
   const [confirmar, setConfirmar]       = useState(false);
-  const [toast, setToast]               = useState(null);
   const [error, setError]               = useState('');
-
-  const showToast = (msg, type = 'success') => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 4000);
-  };
 
   const handleBuscar = useCallback(async () => {
     setError('');
@@ -46,7 +43,9 @@ export const useEliminarRecibos = () => {
       setFilas(data);
       if (data.length === 0) setError('No se encontraron registros en ese rango.');
     } catch (e) {
-      setError(e?.response?.data?.message ?? e?.message ?? 'Error al consultar los registros.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al consultar los registros.';
+      setError(msg);
+      logError({ module: 'EliminarRecibos', message: msg, error: e });
     } finally {
       setBuscando(false);
     }
@@ -83,13 +82,15 @@ export const useEliminarRecibos = () => {
     try {
       const ids = [...seleccionados];
       const result = await deudasService.eliminarCtaCte(ids);
-      showToast(`Se eliminaron ${result.eliminados} registro(s) correctamente.`);
+      notify(`Se eliminaron ${result.eliminados} registro(s) correctamente.`, 'success');
       setFilas([]);
       setSeleccionados(new Set());
       setReciboDesde('');
       setReciboHasta('');
     } catch (e) {
-      setError(e?.response?.data?.message ?? e?.message ?? 'Error al eliminar los registros.');
+      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al eliminar los registros.';
+      setError(msg);
+      logError({ module: 'EliminarRecibos', message: msg, error: e });
     } finally {
       setEliminando(false);
     }
@@ -107,7 +108,6 @@ export const useEliminarRecibos = () => {
     buscando,
     eliminando,
     confirmar,
-    toast,
     error,
     handleBuscar,
     toggleFila,

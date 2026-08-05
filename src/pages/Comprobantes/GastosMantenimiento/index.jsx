@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import gastosMantenimientoService from '../../../api/services/gastosMantenimientoService';
-import Spinner from '../../../components/Spinner';
+import Spinner, { ButtonSpinner } from '../../../components/Spinner';
 
 const MESES_NOMBRE = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                       'Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
@@ -340,7 +340,7 @@ export default function GastosMantenimientoView() {
                           onClick={handleBuscar} disabled={loadingBuscar}
                           title="Recarga la tabla de tiendas con los montos ya cobrados en el mes seleccionado. Úsalo si cambiaste el mes/año o quieres ver qué tiendas ya tienen deuda generada.">
                     {loadingBuscar
-                      ? <span className="spinner-border spinner-border-sm" />
+                      ? <ButtonSpinner />
                       : <i className="bi bi-search" />}
                     Buscar / Actualizar Grilla
                   </button>
@@ -356,7 +356,7 @@ export default function GastosMantenimientoView() {
         <button className={`btn btn-sm d-flex align-items-center gap-2 ${listos > 0 ? 'btn-primary' : 'btn-outline-primary'}`}
                 style={{ fontSize: '0.82rem', height: 38 }}
                 onClick={handleGenerarDeuda} disabled={loadingGen}>
-          {loadingGen ? <span className="spinner-border spinner-border-sm" /> : <i className="bi bi-gear-fill fs-6" />}
+          {loadingGen ? <ButtonSpinner /> : <i className="bi bi-gear-fill fs-6" />}
           Generar Deuda
           {listos > 0
             ? <span className="badge bg-white text-primary ms-1">{listos}</span>
@@ -374,7 +374,7 @@ export default function GastosMantenimientoView() {
                 style={{ fontSize: '0.82rem', height: 38 }}
                 onClick={handleMesAnterior} disabled={loadingMes}
                 title="Copia los montos de mantenimiento del mes anterior para usarlos como base en el mes actual. Útil cuando los montos no cambian mes a mes.">
-          {loadingMes ? <span className="spinner-border spinner-border-sm" /> : <i className="bi bi-cloud-arrow-down fs-6" />}
+          {loadingMes ? <ButtonSpinner /> : <i className="bi bi-cloud-arrow-down fs-6" />}
           Cargar Mes Anterior
         </button>
       </div>

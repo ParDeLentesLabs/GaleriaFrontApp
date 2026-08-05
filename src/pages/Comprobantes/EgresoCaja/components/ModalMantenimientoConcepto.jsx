@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { conceptoEgresoService } from '../../../../api/services';
+import ModalConfirmar from '../../../../components/ModalConfirmar';
+import { ButtonSpinner } from '../../../../components/Spinner';
 
 const EMPTY_FORM = { codigo: '', cuenta: '', descripcion: '', grupo: 'ALQUILER', activo: true };
 
@@ -11,6 +13,7 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [showForm, setShowForm] = useState(false);
+  const [confirmDlg, setConfirmDlg] = useState({ show: false, titulo: '', mensaje: '', onConfirm: null, danger: false });
 
   const load = async () => {
     setLoading(true);
@@ -68,14 +71,22 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
     }
   };
 
-  const handleDelete = async (c) => {
-    if (!window.confirm(`Eliminar concepto "${c.cuenta}"?`)) return;
-    try {
-      await conceptoEgresoService.remove(c.id);
-      await load();
-    } catch (e) {
-      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar.');
-    }
+  const handleDelete = (c) => {
+    setConfirmDlg({
+      show: true,
+      titulo: 'Eliminar concepto',
+      mensaje: `¿Eliminar el concepto "${c.cuenta}"?`,
+      danger: true,
+      onConfirm: async () => {
+        setConfirmDlg(d => ({ ...d, show: false }));
+        try {
+          await conceptoEgresoService.remove(c.id);
+          await load();
+        } catch (e) {
+          setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar.');
+        }
+      },
+    });
   };
 
   if (!show) return null;
@@ -84,7 +95,7 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
     <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1060 }}>
       <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div className="modal-content">
-          <div className="modal-header text-white" style={{ backgroundColor: '#0d6efd' }}>
+          <div className="modal-header bg-primary text-white">
             <h5 className="modal-title fw-bold" style={{ fontSize: '0.95rem' }}>
               <i className="bi bi-tags me-2" />MANTENIMIENTO DE CONCEPTOS DE EGRESO
             </h5>
@@ -151,7 +162,7 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
                   </div>
                   <div className="col-md-5 d-flex align-items-end gap-2">
                     <button className="btn btn-primary btn-sm px-3" onClick={handleSave} disabled={saving}>
-                      {saving ? <span className="spinner-border spinner-border-sm me-1" /> : <i className="bi bi-save me-1" />}
+                      {saving ? <ButtonSpinner /> : <i className="bi bi-save me-1" />}
                       {editingId ? 'Actualizar' : 'Agregar'}
                     </button>
                     <button className="btn btn-outline-secondary btn-sm px-3" onClick={handleCancel}>
@@ -172,7 +183,7 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
             </div>
 
             {loading ? (
-              <div className="text-center py-3"><span className="spinner-border spinner-border-sm" /></div>
+              <div className="text-center py-3"><ButtonSpinner /></div>
             ) : (
               <table className="table table-sm table-hover table-bordered mb-0">
                 <thead className="table-primary">
@@ -224,6 +235,14 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
           </div>
         </div>
       </div>
+      <ModalConfirmar
+        show={confirmDlg.show}
+        titulo={confirmDlg.titulo}
+        mensaje={confirmDlg.mensaje}
+        danger={confirmDlg.danger}
+        onConfirm={confirmDlg.onConfirm}
+        onCancel={() => setConfirmDlg(d => ({ ...d, show: false }))}
+      />
     </div>
   );
 }

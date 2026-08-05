@@ -51,20 +51,6 @@ function Pisos() {
     <div className="container-fluid pisos-container">
       <Breadcrumb items={breadcrumbItems} />
 
-      {hooks.error && (
-        <div className="alert alert-danger alert-dismissible fade show" role="alert">
-          {hooks.error}
-          <button type="button" className="btn-close" onClick={() => hooks.setError(null)}></button>
-        </div>
-      )}
-
-      {hooks.successMessage && (
-        <div className="alert alert-success alert-dismissible fade show" role="alert">
-          {hooks.successMessage}
-          <button type="button" className="btn-close" onClick={() => hooks.setSuccessMessage('')}></button>
-        </div>
-      )}
-
       <div className="card shadow-sm mb-4">
         <div className="card-body d-flex align-items-center justify-content-between">
           <h5 className="card-title mb-0">

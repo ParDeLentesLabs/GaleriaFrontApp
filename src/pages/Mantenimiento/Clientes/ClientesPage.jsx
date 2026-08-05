@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useClientes } from './hooks/useClientes';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
+import { SectionSpinner } from '../../../components/Spinner';
+import { exportXlsx } from '../../../utils/exportXlsx';
 
 import ClientesToolbar from './components/ClientesToolbar';
 import ClientesTable from './components/ClientesTable';
@@ -15,8 +17,6 @@ function ClientesPage() {
   const {
     selectedGaleria,
     loading,
-    error,
-    successMessage,
     pisos,
     busqueda,
     setBusqueda,
@@ -53,6 +53,17 @@ function ClientesPage() {
     { label: 'Clientes', path: '/mantenimiento/clientes' },
   ];
 
+  const handleExport = useCallback(() => {
+    exportXlsx([
+      { label: 'Nombre',    value: r => r.nombre ?? '' },
+      { label: 'Situación', value: r => r.situacion ?? '' },
+      { label: 'RUC',       value: r => r.ruc ?? '' },
+      { label: 'DNI',       value: r => r.dni ?? '' },
+      { label: 'Teléfono',  value: r => r.telefono ?? '' },
+      { label: 'Dirección', value: r => r.direccion ?? '' },
+    ], filteredClientes, 'Clientes.xlsx');
+  }, [filteredClientes]);
+
   if (!selectedGaleria) {
     return (
       <div className="container-fluid p-4">
@@ -74,15 +85,12 @@ function ClientesPage() {
         setFiltroActivo={setFiltroActivo}
         handleOpenCreate={handleOpenCreate}
         onAyuda={() => setShowAyuda(true)}
+        onExport={handleExport}
+        exportCount={filteredClientes.length}
       />
 
-      {error && <div className="alert alert-danger py-2">{error}</div>}
-      {successMessage && <div className="alert alert-success py-2">{successMessage}</div>}
-
       {loading ? (
-        <div className="text-center py-5">
-          <div className="spinner-border text-primary" role="status" />
-        </div>
+        <SectionSpinner />
       ) : (
         <>
           <ClientesTable 
