@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ButtonSpinner } from '../../../../../components/Spinner';
 
 const SITUACIONES = ['ACTUAL', 'VENCIDO'];
@@ -13,7 +13,21 @@ function ModalInquilinoForm({
   onChange,
   onSave
 }) {
+  const [showCe, setShowCe] = useState(false);
+
+  // Cuando el modal abre: mostrar CE si ya tiene valor guardado
+  useEffect(() => {
+    if (show) setShowCe(!!form.ce);
+  }, [show]);
+
   if (!show) return null;
+
+  const handleCeToggle = (e) => {
+    setShowCe(e.target.checked);
+    if (!e.target.checked) {
+      onChange({ target: { name: 'ce', value: '' } });
+    }
+  };
 
   return (
     <div className="modal show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,0.5)' }}>
@@ -51,6 +65,31 @@ function ModalInquilinoForm({
               <div className="col-md-4">
                 <label className="form-label form-label-sm">DNI</label>
                 <input className="form-control form-control-sm" name="dni" value={form.dni} onChange={onChange} maxLength={20} />
+              </div>
+              <div className="col-md-4 d-flex flex-column justify-content-end">
+                <div className="form-check mb-1">
+                  <input
+                    className="form-check-input"
+                    type="checkbox"
+                    id="chkCe"
+                    checked={showCe}
+                    onChange={handleCeToggle}
+                  />
+                  <label className="form-check-label form-label-sm" htmlFor="chkCe">
+                    Carnet de Extranjería (CE)
+                  </label>
+                </div>
+                {showCe && (
+                  <input
+                    className="form-control form-control-sm"
+                    name="ce"
+                    value={form.ce}
+                    onChange={onChange}
+                    maxLength={20}
+                    placeholder="N.° de CE"
+                    autoFocus
+                  />
+                )}
               </div>
               <div className="col-md-4">
                 <label className="form-label form-label-sm">Representante Legal</label>

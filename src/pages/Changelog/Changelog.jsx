@@ -2,7 +2,110 @@ import { useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
 
 const RELEASES = [
+  // ── Ago 2026 ───────────────────────────────────────────────────────────────
+  {
+    id: 'fix-ver-padron-ago',
+    fecha: '2 Ago 2026',
+    titulo: 'Fix crítico — VerPadrón + GenerarArrendamiento + Refactor UX global',
+    subtitulo: 'Pagar alquiler ahora actualiza correctamente CancelaAlquiler en el padrón',
+    tags: ['Backend', 'Frontend'],
+    color: '#842029',
+    icon: 'bi-bug-fill',
+    items: [
+      { cat: 'Backend', icon: 'bi-braces', text: 'CobranzaRepository.RegistrarPagoAsync — nuevo paso final: invoca ActualizarSituacionActualAsync para que CancelaAlquiler/CancelaMantenimiento pasen de PENDIENTE → CANCELADO en dbo.Padron al registrar el pago; antes la columna no se actualizaba nunca' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'ImpuestosRepository.GenerarArrendamientoAsync — fix doble: filtro Estado corregido a (Estado IS NULL OR Estado = 1) para incluir solo pagos activos; GROUP BY simplificado a (EmpresaId, Codigo) con MAX(Nombre)/MAX(Piso) para evitar filas duplicadas por tienda con movimientos en pisos distintos que violaban UNIQUE KEY' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Refactor UX global: estilos y comportamientos homologados entre módulos; ConfiguracionGaleria integrada al menú; módulos de Formato y Finanzas completos en el sidebar' },
+    ],
+  },
+
   // ── Jul 2026 ───────────────────────────────────────────────────────────────
+  {
+    id: 'accesos-ux-reform-jul',
+    fecha: '31 Jul 2026',
+    titulo: 'Accesos — Reforma UX de roles y fix bug crítico de sincronización',
+    subtitulo: 'Los cambios de módulos en la UI ahora se reflejan de inmediato en el menú real de los usuarios',
+    tags: ['Backend', 'Frontend'],
+    color: '#842029',
+    icon: 'bi-shield-fill-check',
+    items: [
+      { cat: 'Backend', icon: 'bi-braces', text: 'ReemplazarModulosPorRolAsync — fix bug crítico: la UI guardaba en dbo.RolPermisos pero el menú de navegación se construye desde dbo.RoleModulos; ahora ambas tablas se sincronizan en una sola operación transaccional; los permisos se reflejan inmediatamente' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'RolesTab — tabla rediseñada con CellBadge de módulos asignados, preview "+N más", banner informativo cuando el rol no tiene módulos; AccesosMetrics con contadores según tab activa (roles vs usuarios)' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalModulosRol — reescritura completa: two-ref para conteo inicial vs modificado, zona de alerta destructiva cuando se retiran todos los módulos, hooks movidos antes del early return' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'UsuariosTab — ModalCambiarRol inline sin columna de acción redundante; ModalGalerias con chips editables' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ToastContext + ToastContainer — sistema de notificaciones toast globales reutilizable en toda la app; ErrorLogModal para captura y visualización de errores de módulo en tiempo de ejecución' },
+    ],
+  },
+  {
+    id: 'refactor-global-jul',
+    fecha: '23 Jul 2026',
+    titulo: 'Refactoring global — Formatters, diagramas draw.io y UX de permisos',
+    subtitulo: 'Consolidación de utilidades, documentación arquitectónica y mejoras en control de acceso',
+    tags: ['Frontend', 'UX'],
+    color: '#0d6efd',
+    icon: 'bi-tools',
+    items: [
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'utils/formatters.js — formatNumber(value, decimals=2) robusto: null/undefined/NaN → "0.00"; ~20 páginas migradas al patrón canónico (Home, Descuentos, DeudaEnergia, AnulacionRecibos, PadronTiendasTabla, ModalMemo, todos los modales de Cobranzas, Impuestos, CuentaCorriente, LecturaLuzTable)' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'AccesoDenegado.jsx — dos componentes: AccesoDenegado (pantalla "Acceso no autorizado" con shield + botón volver) y ModuloNoEncontrado (URL inválida); aplicados en SubmoduloComprobante, SubmoduloImpuesto y SubmoduloReporte' },
+      { cat: 'UX', icon: 'bi-palette', text: 'AccesosPage — banner contextual con rol actual del usuario: ícono, color y descripción semántica por rol (ROLE_INFO map); RolesTab muestra mensaje visible (no solo tooltip) cuando el usuario no puede gestionar módulos' },
+      { cat: 'UX', icon: 'bi-palette', text: 'Diagramas draw.io: docs/diagrama-conexiones-modulos.drawio (Frontend módulos → Backend controllers → DB/Externa) y docs/diagrama-flujos-usuario.drawio (4 flujos: Login, Cobranza, Generación Deudas, Accesos RBAC)' },
+    ],
+  },
+  {
+    id: 'gastos-mant-fix-jul',
+    fecha: '8 Jul 2026',
+    titulo: 'Gastos Mantenimiento — Auto-cálculo de montos antes de generar deuda',
+    subtitulo: 'Eliminado el paso obligatorio de presionar "Calcular" antes de "Generar Deuda"',
+    tags: ['Frontend'],
+    color: '#6c757d',
+    icon: 'bi-kanban-fill',
+    items: [
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'GastosMantenimiento/index.jsx — si hay filas marcadas sin monto calculado pero el campo MONTO tiene valor, el cálculo se aplica automáticamente antes de llamar a la API de generación; previene el error silencioso de generar deudas con monto 0' },
+    ],
+  },
+  {
+    id: 'cobranzas-ux-jul',
+    fecha: '7 Jul 2026',
+    titulo: 'Cobranzas — Búsqueda inline, responsive y unificación del módulo',
+    subtitulo: 'Cobranza2 como único módulo de cobro; funciona sin selección previa desde el padrón',
+    tags: ['Frontend', 'UX'],
+    color: '#6f42c1',
+    icon: 'bi-cash-coin',
+    items: [
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Cobranza2Page — cuando se accede desde el menú Comprobantes sin tiendaData en el router state, muestra panel de búsqueda inline: carga padrón, filtra en tiempo real por código/nombre/Reg/nivel; al seleccionar una fila el formulario de cobro se activa' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Step-1 badge: alterna entre "activo" y "completado" según si se seleccionó la tienda; formulario, sidebar de saldos y acciones ocultos hasta completar el paso 1' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Responsive completo: columnas Bootstrap ajustadas para mobile y tablet; sidebar de indicadores colapsable en pantallas pequeñas' },
+      { cat: 'UX', icon: 'bi-palette', text: 'Cobranza legacy retirado del menú; todas las rutas de cobro redirigidas a Cobranza2; menú de navegación simplificado' },
+    ],
+  },
+  {
+    id: 'guias-inline-jul',
+    fecha: '6 Jul 2026',
+    titulo: 'Guías de uso inline — Callouts, step-flows y tooltips en 8 módulos',
+    subtitulo: 'Orientación contextual sin salir del módulo para flujos complejos o poco obvios',
+    tags: ['Frontend', 'UX'],
+    color: '#198754',
+    icon: 'bi-question-circle-fill',
+    items: [
+      { cat: 'UX', icon: 'bi-palette', text: 'Cobranza2: sección TC reescrita con botones conversores "$ → S/" y "S/ → $"; callout explicativo sobre cuándo usar conversión manual vs automática; form-text por campo que indica la dirección de conversión' },
+      { cat: 'UX', icon: 'bi-palette', text: 'GastosMantenimiento: flujo de 4 pasos con step-badges numerados y atajos de teclado documentados inline (flechas ↑↓, barra espaciadora, Enter)' },
+      { cat: 'UX', icon: 'bi-palette', text: 'DeudaAlquiler: flujo de 6 pasos con badges y chevrons; DeudaArbitrios: callout sobre cálculo proporcional y "clic para marcar" todas las tiendas' },
+      { cat: 'UX', icon: 'bi-palette', text: 'DeudasVarias: callout con ejemplo de rango de códigos (ej. "00001–00050"); LecturaLuz: callout Lectura Actual + navegación Tab/Enter + tooltip Tarifa kWh' },
+      { cat: 'UX', icon: 'bi-palette', text: 'RecibosMantenimiento: empty state informativo y contador "X de Y tiendas marcadas" en tiempo real; Gastos: guía rápida Nuevo / Modificar por número de recibo / búsqueda de afiliado por DNI con Enter' },
+    ],
+  },
+  {
+    id: 'ux-homologacion-jul',
+    fecha: '6 Jul 2026',
+    titulo: 'UX Homologación — Búsqueda en módulos de deuda y comprobantes',
+    subtitulo: 'Deuda Arbitrios y Recibos Mantenimiento con filtros alineados al estilo del sistema',
+    tags: ['Frontend'],
+    color: '#fd7e14',
+    icon: 'bi-funnel-fill',
+    items: [
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'DeudaArbitrios — buscador en tiempo real por código, nombre e inquilino; counter "X de N tiendas" visible; selección múltiple persistente al filtrar o limpiar búsqueda' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'RecibosMantenimiento — filtro debounced homologado: búsqueda por puesto/nombre/inquilino, empty state informativo con ícono, navegación por teclado compatible con selección de filas' },
+    ],
+  },
   {
     id: 'infra-backup-jul',
     fecha: '6 Jul 2026',
@@ -34,6 +137,25 @@ const RELEASES = [
       { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Spinner indicador de carga visible en el botón del grupo activo durante la petición' },
       { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Botón Actualizar (↻) sin requerir cambio de grupo; botón Exportar CSV sobre el resultado filtrado' },
       { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Totales de Deuda S/. y $ calculados sobre deudoresFiltrados (respetan el filtro de búsqueda, no el total bruto)' },
+    ],
+  },
+
+  {
+    id: 'modulos-financieros-jul',
+    fecha: '2 Jul 2026',
+    titulo: 'Módulos Financieros — Impuestos, Constantes, Series y Reportes completos',
+    subtitulo: 'Stack completo de módulos fiscales y reportes de gestión para la galería',
+    tags: ['Backend', 'Frontend'],
+    color: '#0d6efd',
+    icon: 'bi-graph-up-arrow',
+    items: [
+      { cat: 'Backend', icon: 'bi-braces', text: 'ImpuestosController — periodos + constantes + arrendamiento SUNAT; ConstantesController — CRUD con porcentajes IGV/Renta/Retención/UIT; SeriesController — catálogo de series de comprobantes por empresa' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'Nuevos servicios API: conceptoEgreso, constantes, descuento, impuestos, planCuentas, reportes, series, util — capa completa de acceso a datos para módulos fiscales y financieros' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Impuestos: páginas Constantes (parámetros IGV/Renta), Generar (cálculo periodo), Periodos (historial), PorPeriodo (detalle por tienda), Reporte y Sunat con flujo de arrendamiento 5ta categoría' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Mantenimiento: Constantes (parámetros de cálculo globales), Series (catálogo de numeración de comprobantes)' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Reportes: AcumuladoEgresos/Ingresos, DetalleGastos, DeudasMantenimiento, EgresoCaja, FechasVencimiento, MovimientoCaja, PorConcepto, RecibosAnulados — 8 reportes nuevos con filtros de fecha y exportación CSV' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'ModalAyuda — componente contextual de ayuda reutilizable por módulo; ayudaContent.js — textos de ayuda estructurados por sección del sistema' },
+      { cat: 'Frontend', icon: 'bi-layout-text-window', text: 'Asignaciones: componentes + hooks dedicados; Cobranza2: nuevos modales Recibo y SeleccionTienda, indicadores de ratios y panel de pagos; EgresoCaja: modal MantenimientoConcepto' },
     ],
   },
 
@@ -382,12 +504,12 @@ function Changelog() {
               Historial de Implementaciones
             </h2>
             <p className="mb-0 opacity-75" style={{ fontSize: '0.88rem' }}>
-              Galería API — Registro de cambios Mar–Jul 2026 · {totalCambios} cambios en {RELEASES.length} releases
+              Galería API — Registro de cambios Mar 2026–Ago 2026 · {totalCambios} cambios en {RELEASES.length} releases
             </p>
           </div>
           <div className="ms-auto text-end d-none d-md-block">
             <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>Última actualización</div>
-            <div className="fw-bold" style={{ fontSize: '0.95rem' }}>6 Jul 2026</div>
+            <div className="fw-bold" style={{ fontSize: '0.95rem' }}>2 Ago 2026</div>
           </div>
         </div>
       </div>
