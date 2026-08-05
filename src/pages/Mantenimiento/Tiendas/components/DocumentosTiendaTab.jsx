@@ -22,9 +22,11 @@ export default function DocumentosTiendaTab({ tiendaId, mode }) {
   const [error, setError] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [downloadingId, setDownloadingId] = useState(null);
   const [tipo, setTipo] = useState('ADJUNTO');
   const [uploadError, setUploadError] = useState(null);
   const [thumbUrls, setThumbUrls] = useState({});
+  const [previewImg, setPreviewImg] = useState(null); // { url, nombre }
 
   const fileInputRef = useRef(null);
   const blobUrlsRef = useRef({});
@@ -60,7 +62,6 @@ export default function DocumentosTiendaTab({ tiendaId, mode }) {
       const newUrls = {};
       for (const doc of imageDocs) {
         if (cancelled) break;
-        // Skip if already fetched
         if (blobUrlsRef.current[doc.tiendaDocumentoId]) {
           newUrls[doc.tiendaDocumentoId] = blobUrlsRef.current[doc.tiendaDocumentoId];
           continue;
@@ -81,10 +82,7 @@ export default function DocumentosTiendaTab({ tiendaId, mode }) {
     };
 
     loadThumbs();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [tiendaId, docs]);
 
   // Revoke all blob URLs on unmount
@@ -114,12 +112,38 @@ export default function DocumentosTiendaTab({ tiendaId, mode }) {
     }
   };
 
+  const handleDownload = async (doc) => {
+    setDownloadingId(doc.tiendaDocumentoId);
+    try {
+      const response = await localesService.getArchivoBlob(tiendaId, doc.tiendaDocumentoId);
+      const blob = response.data;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = doc.nombreOriginal || `documento-${doc.tiendaDocumentoId}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      setError('No se pudo descargar el archivo.');
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
+  const handlePreviewImg = (doc) => {
+    const url = blobUrlsRef.current[doc.tiendaDocumentoId];
+    if (url) {
+      setPreviewImg({ url, nombre: doc.nombreOriginal });
+    }
+  };
+
   const handleDelete = async (docId) => {
     setDeletingId(docId);
     setError(null);
     try {
       await localesService.deleteDocumento(tiendaId, docId);
-      // Revoke blob URL if one was created for this doc
       if (blobUrlsRef.current[docId]) {
         URL.revokeObjectURL(blobUrlsRef.current[docId]);
         delete blobUrlsRef.current[docId];
@@ -206,56 +230,117 @@ export default function DocumentosTiendaTab({ tiendaId, mode }) {
                 <th>Nombre</th>
                 <th style={{ width: 90 }}>Tamaño</th>
                 <th style={{ width: 100 }}>Fecha</th>
-                {mode === 'edit' && <th style={{ width: 56 }}></th>}
+                <th style={{ width: mode === 'edit' ? 90 : 56 }}></th>
               </tr>
             </thead>
             <tbody>
-              {docs.map(doc => (
-                <tr key={doc.tiendaDocumentoId}>
-                  <td className="text-center">
-                    {doc.contentType?.startsWith('image/') ? (
-                      thumbUrls[doc.tiendaDocumentoId] ? (
-                        <img
-                          src={thumbUrls[doc.tiendaDocumentoId]}
-                          alt={doc.nombreOriginal}
-                          style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 4 }}
-                        />
-                      ) : (
-                        <i className="bi bi-image text-muted fs-5"></i>
-                      )
-                    ) : (
-                      <i className="bi bi-file-earmark-pdf text-danger fs-5"></i>
-                    )}
-                  </td>
-                  <td>
-                    <span className={`badge ${doc.tipo === 'PRINCIPAL' ? 'bg-primary' : 'bg-secondary'}`}>
-                      {doc.tipo}
-                    </span>
-                  </td>
-                  <td>
-                    <small className="text-break">{doc.nombreOriginal}</small>
-                  </td>
-                  <td><small>{formatBytes(doc.tamanioBytes)}</small></td>
-                  <td><small>{formatFecha(doc.fechaCreacion)}</small></td>
-                  {mode === 'edit' && (
+              {docs.map(doc => {
+                const isImage = doc.contentType?.startsWith('image/');
+                const thumbUrl = thumbUrls[doc.tiendaDocumentoId];
+                const isDownloading = downloadingId === doc.tiendaDocumentoId;
+                const isDeleting = deletingId === doc.tiendaDocumentoId;
+                return (
+                  <tr key={doc.tiendaDocumentoId}>
                     <td className="text-center">
+                      {isImage ? (
+                        thumbUrl ? (
+                          <img
+                            src={thumbUrl}
+                            alt={doc.nombreOriginal}
+                            style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 4, cursor: 'pointer' }}
+                            title="Ver imagen completa"
+                            onClick={() => handlePreviewImg(doc)}
+                          />
+                        ) : (
+                          <i className="bi bi-image text-muted fs-5"></i>
+                        )
+                      ) : (
+                        <i className="bi bi-file-earmark-pdf text-danger fs-5"></i>
+                      )}
+                    </td>
+                    <td>
+                      <span className={`badge ${doc.tipo === 'PRINCIPAL' ? 'bg-primary' : 'bg-secondary'}`}>
+                        {doc.tipo}
+                      </span>
+                    </td>
+                    <td>
+                      <small className="text-break">{doc.nombreOriginal}</small>
+                    </td>
+                    <td><small>{formatBytes(doc.tamanioBytes)}</small></td>
+                    <td><small>{formatFecha(doc.fechaCreacion)}</small></td>
+                    <td className="text-nowrap text-center">
                       <button
-                        className="btn btn-sm btn-outline-danger py-0 px-2"
-                        title="Eliminar documento"
-                        onClick={() => handleDelete(doc.tiendaDocumentoId)}
-                        disabled={deletingId === doc.tiendaDocumentoId}
+                        className="btn btn-sm btn-outline-secondary py-0 px-2 me-1"
+                        title="Descargar"
+                        onClick={() => handleDownload(doc)}
+                        disabled={isDownloading || isDeleting}
                       >
-                        {deletingId === doc.tiendaDocumentoId
+                        {isDownloading
                           ? <span className="spinner-border spinner-border-sm" />
-                          : <i className="bi bi-trash"></i>
+                          : <i className="bi bi-download"></i>
                         }
                       </button>
+                      {mode === 'edit' && (
+                        <button
+                          className="btn btn-sm btn-outline-danger py-0 px-2"
+                          title="Eliminar documento"
+                          onClick={() => handleDelete(doc.tiendaDocumentoId)}
+                          disabled={isDeleting || isDownloading}
+                        >
+                          {isDeleting
+                            ? <span className="spinner-border spinner-border-sm" />
+                            : <i className="bi bi-trash"></i>
+                          }
+                        </button>
+                      )}
                     </td>
-                  )}
-                </tr>
-              ))}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Lightbox para imágenes */}
+      {previewImg && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+          style={{ background: 'rgba(0,0,0,0.85)', zIndex: 2000 }}
+          onClick={() => setPreviewImg(null)}
+        >
+          <div
+            className="position-relative"
+            style={{ maxWidth: '90vw', maxHeight: '90vh' }}
+            onClick={e => e.stopPropagation()}
+          >
+            <img
+              src={previewImg.url}
+              alt={previewImg.nombre}
+              style={{ maxWidth: '90vw', maxHeight: '85vh', borderRadius: 6, display: 'block' }}
+            />
+            <div className="d-flex justify-content-between align-items-center mt-2 gap-2">
+              <small className="text-white text-truncate" style={{ maxWidth: '60vw' }}>
+                {previewImg.nombre}
+              </small>
+              <div className="d-flex gap-2">
+                <a
+                  href={previewImg.url}
+                  download={previewImg.nombre}
+                  className="btn btn-sm btn-light"
+                  onClick={e => e.stopPropagation()}
+                >
+                  <i className="bi bi-download me-1"></i>Descargar
+                </a>
+                <button
+                  className="btn btn-sm btn-outline-light"
+                  onClick={() => setPreviewImg(null)}
+                >
+                  <i className="bi bi-x-lg"></i>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

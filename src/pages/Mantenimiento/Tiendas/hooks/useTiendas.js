@@ -140,9 +140,23 @@ export const useTiendas = () => {
     }
   };
 
+  const sugerirCodigo = (pisoId) => {
+    if (!pisoId) return '';
+    const piso = pisos.find((p) => (p.pisoId ?? p.id) === Number(pisoId));
+    if (!piso) return '';
+    const prefix =
+      piso.numero < 0  ? `S${Math.abs(piso.numero)}-` :
+      piso.numero === 0 ? 'PB-' :
+                          `P${piso.numero}-`;
+    const inPiso = locales.filter((l) => l.pisoId === Number(pisoId));
+    const nextNum = (inPiso.length + 1).toString().padStart(2, '0');
+    return `${prefix}${nextNum}`;
+  };
+
   const handleOpenCreate = () => {
     setEditingId(null);
-    setForm({ ...EMPTY_FORM, pisoId: selectedPisoId || '' });
+    const pisoId = selectedPisoId || '';
+    setForm({ ...EMPTY_FORM, pisoId, codigo: pisoId ? sugerirCodigo(pisoId) : '' });
     setPropietarios([]);
     setPendingPropietarios([]);
     setPropForm(EMPTY_PROP_FORM);
@@ -182,7 +196,13 @@ export const useTiendas = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [name]: value };
+      if (name === 'pisoId' && !editingId && !prev.codigo.trim()) {
+        next.codigo = sugerirCodigo(value);
+      }
+      return next;
+    });
   };
 
   const buildPayload = () => ({
@@ -288,8 +308,11 @@ export const useTiendas = () => {
       setShowPropForm(false);
       setEditingPropId(null);
       setPropForm(EMPTY_PROP_FORM);
+      notify('Propietario guardado correctamente.', 'success');
+      return true;
     } catch (err) {
       setPropError(err?.response?.data?.message ?? err?.message ?? 'Error al guardar el propietario.');
+      return false;
     } finally {
       setSavingProp(false);
     }
@@ -312,6 +335,10 @@ export const useTiendas = () => {
   const handleSave = async () => {
     if (!form.codigo.trim()) {
       setFormError('El código del local es obligatorio.');
+      return;
+    }
+    if (showPropForm) {
+      setFormError('Hay un propietario con cambios sin guardar. Guarda o cancela el formulario de propietario antes de continuar.');
       return;
     }
     setSaving(true);
