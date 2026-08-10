@@ -6,7 +6,6 @@ const VerPadronActions = ({
   handleRenovar,
   setShowImprimirModal,
   handleCtaCteClick,
-  onVerBase,
   handleCobranza2Click,
   onGestionar,
   onAyuda,
@@ -40,15 +39,6 @@ const VerPadronActions = ({
           title="Imprimir el listado completo del padrón con los filtros actuales"
         >
           <i className="bi bi-printer me-2"></i>Imprimir
-        </button>
-      </div>
-      <div className="col-6 col-md-2">
-        <button
-          className="btn btn-outline-dark btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
-          onClick={onVerBase}
-          title="Ver todos los datos de la tienda seleccionada en formato de ficha completa"
-        >
-          <i className="bi bi-database me-2"></i>Ver Base
         </button>
       </div>
       <div className="col-6 col-md-2">

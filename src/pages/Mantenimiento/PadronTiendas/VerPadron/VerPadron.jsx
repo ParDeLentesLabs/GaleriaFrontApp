@@ -90,7 +90,6 @@ function VerPadron() {
     }
   }, []);
   const [confirmarEliminar, setConfirmarEliminar] = useState({ show: false, item: null });
-  const [verBaseData, setVerBaseData] = useState(null);
   const [printRows, setPrintRows] = useState([]);
   const [showGestionarModal, setShowGestionarModal] = useState(false);
   const [showAyuda, setShowAyuda] = useState(false);
@@ -252,14 +251,6 @@ function VerPadron() {
     }
   };
 
-  const handleVerBase = () => {
-    if (!selectedRow) {
-      setAlertaConfig({ show: true, mensaje: 'Seleccione una tienda para ver la base.' });
-      return;
-    }
-    setVerBaseData(selectedRow);
-  };
-
   const handleCtaCteClick = () => {
     if (selectedRow) {
       setShowCtaCteModal(true);
@@ -293,7 +284,6 @@ function VerPadron() {
             handleRenovar={handleRenovar}
             setShowImprimirModal={setShowImprimirModal}
             handleCtaCteClick={handleCtaCteClick}
-            onVerBase={handleVerBase}
             handleCobranza2Click={() => {
               if (!selectedRow) {
                 setAlertaConfig({ show: true, mensaje: 'Seleccione una fila primero para ir a Cobranza.' });
@@ -437,12 +427,6 @@ function VerPadron() {
         onConfirm={handleEliminarConfirmado}
         onCancel={() => setConfirmarEliminar({ show: false, item: null })}
         danger
-      />
-
-      <ModalAlerta
-        show={!!verBaseData}
-        mensaje={<pre style={{ fontSize: '0.75rem', maxHeight: '60vh', overflow: 'auto' }}>{JSON.stringify(verBaseData, null, 2)}</pre>}
-        onClose={() => setVerBaseData(null)}
       />
 
       <ModalAyuda
