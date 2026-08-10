@@ -216,7 +216,69 @@ export const useAccesos = () => {
     }
   };
 
-  useEffect(() => { loadData(); loadMatriz(); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    const safeLoadData = async () => {
+      try {
+        clearAlerts();
+        setLoading(true);
+        const [rolesResult, usuariosResult, auditoriaResult, empresasResult] = await Promise.allSettled([
+          accesosService.getRoles(),
+          accesosService.getUsuarios(),
+          accesosService.getAuditoria({ take: 100 }),
+          accesosService.getEmpresasCatalogo(),
+        ]);
+        if (cancelled) return;
+        const rolesData = rolesResult.status === 'fulfilled' ? rolesResult.value : [];
+        const usuariosData = usuariosResult.status === 'fulfilled' ? usuariosResult.value : [];
+        const auditoriaData = auditoriaResult.status === 'fulfilled' ? auditoriaResult.value : [];
+        const empresasData = empresasResult.status === 'fulfilled' ? empresasResult.value : [];
+        const failures = [rolesResult, usuariosResult, auditoriaResult, empresasResult].filter((r) => r.status === 'rejected');
+        if (failures.length > 0) showError(failures[0].reason?.message ?? 'Algunos datos no pudieron cargarse');
+        const rolesCanonicos = rolesData.filter((role) => CANONICAL_ROLE_SET.has(role.name));
+        const usuariosNormalizados = usuariosData.map((usuario) => ({ ...usuario, roles: normalizeUsuarioRoles(usuario.roles) }));
+        setRoles(rolesCanonicos);
+        setUsuarios(usuariosNormalizados);
+        setAuditoria(auditoriaData);
+        setCatalogoGaleriasCrear(Array.isArray(empresasData) ? empresasData : []);
+        const nextSelection = {};
+        usuariosNormalizados.forEach((usuario) => {
+          const currentRoleName = usuario.roles?.[0];
+          const match = rolesCanonicos.find((r) => r.name === currentRoleName);
+          nextSelection[usuario.usuarioId] = match?.roleId || '';
+        });
+        setSelectedRoleByUser(nextSelection);
+      } catch (e) {
+        if (!cancelled) showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo cargar el módulo de accesos');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    const safeLoadMatriz = async () => {
+      setLoadingMatriz(true);
+      try {
+        const [matrizResult, catalogoResult] = await Promise.allSettled([
+          accesosService.getMatrizModulos(),
+          accesosService.getModulosCatalogo(),
+        ]);
+        if (cancelled) return;
+        const matrizData = matrizResult.status === 'fulfilled' ? matrizResult.value : [];
+        const catalogoData = catalogoResult.status === 'fulfilled' ? catalogoResult.value : [];
+        setMatriz(Array.isArray(matrizData) ? matrizData : []);
+        const modulosOrdenados = [...(Array.isArray(catalogoData) ? catalogoData : [])]
+          .filter((m) => m.habilitado)
+          .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0) || (a.nombre || '').localeCompare(b.nombre || ''));
+        setCatalogoModulos(modulosOrdenados);
+      } catch (e) {
+        if (!cancelled) showError(e?.message ?? 'No se pudo cargar la matriz de módulos');
+      } finally {
+        if (!cancelled) setLoadingMatriz(false);
+      }
+    };
+    safeLoadData();
+    safeLoadMatriz();
+    return () => { cancelled = true; };
+  }, []);
 
   const refreshAuditoria = async () => {
     try {

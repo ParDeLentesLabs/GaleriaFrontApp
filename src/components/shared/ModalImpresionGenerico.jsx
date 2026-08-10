@@ -59,12 +59,20 @@ function ModalImpresionGenerico({
           }
 
           .print-document {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            margin: 0;
-            padding: 0;
+            position: static !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+
+          .modal-content {
+            box-shadow: none !important;
+            border: none !important;
+          }
+
+          .modal-body {
+            padding: 0 !important;
           }
 
           .print-hide,
@@ -101,7 +109,7 @@ function ModalImpresionGenerico({
       `}</style>
       <div className="modal-dialog modal-dialog-centered modal-xl print-document">
         <div className="modal-content border-0 shadow-lg">
-          <div className="modal-header bg-white text-dark border-bottom py-3">
+          <div className="modal-header bg-white text-dark border-bottom py-3 print-hide">
             <h5 className="modal-title fs-5 mb-0">{modalTitle}</h5>
             <button type="button" className="btn-close print-hide" onClick={onClose} aria-label="Close" />
           </div>
