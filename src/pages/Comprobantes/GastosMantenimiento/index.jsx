@@ -42,7 +42,7 @@ export default function GastosMantenimientoView() {
   const [loadingGen,      setLoadingGen]      = useState(false);
   const [loadingBuscar,   setLoadingBuscar]   = useState(false);
   const [toast,           setToast]           = useState(null);
-  const [selectedIdx,     setSelectedIdx]     = useState(null); // stores puesto string
+  const [selectedIdx,     setSelectedIdx]     = useState(null); // stores reg (unique per row)
   const tableRef = useRef(null);
 
   /* Carga inicial */
@@ -88,13 +88,13 @@ export default function GastosMantenimientoView() {
     setLecturaHasta(day28ISO(m, anno));
   };
 
-  const toggleMarca = useCallback((puesto) => {
-    setRows(prev => prev.map(r => r.puesto === puesto ? { ...r, marcado: !r.marcado } : r));
+  const toggleMarca = useCallback((reg) => {
+    setRows(prev => prev.map(r => r.reg === reg ? { ...r, marcado: !r.marcado } : r));
   }, []);
 
   const handleTableKeyDown = (e) => {
     if (!rowsFiltrados.length) return;
-    const curIdx = selectedIdx !== null ? rowsFiltrados.findIndex(r => r.puesto === selectedIdx) : -1;
+    const curIdx = selectedIdx !== null ? rowsFiltrados.findIndex(r => r.reg === selectedIdx) : -1;
     if (e.code === 'Space' && selectedIdx !== null) {
       e.preventDefault();
       toggleMarca(selectedIdx);
@@ -102,12 +102,12 @@ export default function GastosMantenimientoView() {
     if (e.code === 'ArrowDown') {
       e.preventDefault();
       const next = rowsFiltrados[Math.min(curIdx + 1, rowsFiltrados.length - 1)];
-      if (next) setSelectedIdx(next.puesto);
+      if (next) setSelectedIdx(next.reg);
     }
     if (e.code === 'ArrowUp') {
       e.preventDefault();
       const prev = rowsFiltrados[Math.max(curIdx - 1, 0)];
-      if (prev) setSelectedIdx(prev.puesto);
+      if (prev) setSelectedIdx(prev.reg);
     }
   };
 
@@ -436,12 +436,12 @@ export default function GastosMantenimientoView() {
                 {rows.length === 0 ? 'No hay registros disponibles.' : 'Sin resultados para el filtro.'}
               </td></tr>
             ) : rowsFiltrados.map((row) => (
-              <tr key={row.puesto}
-                  onClick={() => setSelectedIdx(row.puesto)}
-                  onDoubleClick={() => toggleMarca(row.puesto)}
+              <tr key={row.reg}
+                  onClick={() => setSelectedIdx(row.reg)}
+                  onDoubleClick={() => toggleMarca(row.reg)}
                   style={{
                     cursor: 'pointer',
-                    background: row.puesto === selectedIdx ? '#cfe2ff' : (row.marcado ? '#fff' : '#f8f9fa'),
+                    background: row.reg === selectedIdx ? '#cfe2ff' : (row.marcado ? '#fff' : '#f8f9fa'),
                   }}>
                 <td className="text-center fw-medium">{row.puesto}</td>
                 <td>{row.pisoNombre}</td>
@@ -456,7 +456,7 @@ export default function GastosMantenimientoView() {
                     placeholder="0.00"
                     onChange={e => {
                       const val = parseFloat(e.target.value) || 0;
-                      setRows(prev => prev.map(r => r.puesto === row.puesto ? { ...r, monto: val } : r));
+                      setRows(prev => prev.map(r => r.reg === row.reg ? { ...r, monto: val } : r));
                     }}
                     onClick={e => e.stopPropagation()}
                   />
