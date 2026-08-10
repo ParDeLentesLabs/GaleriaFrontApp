@@ -27,11 +27,11 @@ function ModalImpresionPadron({ show, onClose, rowsFiltradas, totals }) {
         <tr>
           <th rowSpan="2" style={{ width: '4%' }}>Tda.</th>
           <th rowSpan="2" style={{ width: '4%' }}>Reg.</th>
-          <th rowSpan="2" style={{ width: '15%' }}>Nombre</th>
+          <th rowSpan="2" style={{ width: '17%' }}>Nombre</th>
           <th rowSpan="2" style={{ width: '4%' }}>Area</th>
           <th rowSpan="2" style={{ width: '5%' }}>Situa<br/>cion</th>
-          <th rowSpan="2" style={{ width: '6%' }}>Fecha<br/>Inicial</th>
-          <th rowSpan="2" style={{ width: '6%' }}>Fecha<br/>Final</th>
+          <th rowSpan="2" style={{ width: '5%' }}>Fecha<br/>Inicial</th>
+          <th rowSpan="2" style={{ width: '5%' }}>Fecha<br/>Final</th>
           <th rowSpan="2" style={{ width: '3%' }}>Mes<br/>es</th>
           <th rowSpan="2" style={{ width: '4%' }}>Men<br/>sual</th>
           <th colSpan="2">Totales</th>
@@ -45,9 +45,9 @@ function ModalImpresionPadron({ show, onClose, rowsFiltradas, totals }) {
           <th style={{ width: '5%' }}>Dolares</th>
           <th style={{ width: '5%' }}>Soles</th>
           <th style={{ width: '5%' }}>Dolares</th>
-          <th style={{ width: '3%' }}>R1</th>
-          <th style={{ width: '3%' }}>R2</th>
-          <th style={{ width: '3%' }}>R3</th>
+          <th style={{ width: '4%' }}>R1</th>
+          <th style={{ width: '4%' }}>R2</th>
+          <th style={{ width: '4%' }}>R3</th>
           <th style={{ width: '5%' }}>Soles</th>
           <th style={{ width: '5%' }}>Dolares</th>
         </tr>

@@ -18,6 +18,7 @@ export default function DeudaArbitriosView({ onBack }) {
   const [cargando,    setCargando]    = useState(true);
   const [grabando,    setGrabando]    = useState(false);
   const [resultado,   setResultado]   = useState(null);
+  const [omitidas,    setOmitidas]    = useState(0);
   const [error,       setError]       = useState('');
 
   const [marcas,      setMarcas]      = useState({});
@@ -86,8 +87,14 @@ export default function DeudaArbitriosView({ onBack }) {
     if (marcados.length === 0) return setError('Marque al menos una tienda.');
     if (!montoTotal || parseFloat(montoTotal) <= 0) return setError('Ingrese un monto total válido.');
 
+    // Filter out tiendas that would generate S/0 (metraje=0) — backend rejects Monto ≤ 0.01
+    const conMonto = marcados.filter(t => getArbitrio(t) > 0);
+    const sinMonto = marcados.length - conMonto.length;
+    if (conMonto.length === 0) return setError('Ninguna tienda marcada tiene metraje. Configure los metrajes en el Padrón.');
+
     setError('');
     setResultado(null);
+    setOmitidas(sinMonto);
     setGrabando(true);
     try {
       const dto = {
@@ -96,8 +103,8 @@ export default function DeudaArbitriosView({ onBack }) {
         fechaEmision:     fechaEm,
         fechaVencimiento: fechaVen,
         numeroInicial:    numInicial,
-        lineas:           marcados.map(t => ({
-          puesto: t.puesto,
+        lineas:           conMonto.map(t => ({
+          puesto: (t.puesto ?? '').substring(0, 10),
           reg:    t.reg ?? 0,
           piso:   t.pisoNombre ?? null,
           monto:  getArbitrio(t),
@@ -140,7 +147,10 @@ export default function DeudaArbitriosView({ onBack }) {
       {resultado && (
         <div className="alert alert-success d-flex align-items-center gap-2 mb-3">
           <i className="bi bi-check-circle-fill" />
-          <span>Se generaron <strong>{resultado.insertadas}</strong> arbitrio(s) correctamente.</span>
+          <span>
+            Se generaron <strong>{resultado.insertadas}</strong> arbitrio(s) correctamente.
+            {omitidas > 0 && <> <span className="text-warning fw-semibold">({omitidas} tienda(s) sin metraje omitidas)</span></>}
+          </span>
           <button className="btn-close ms-auto" onClick={() => setResultado(null)} />
         </div>
       )}
