@@ -42,7 +42,7 @@ export default function GastosMantenimientoView() {
   const [loadingGen,      setLoadingGen]      = useState(false);
   const [loadingBuscar,   setLoadingBuscar]   = useState(false);
   const [toast,           setToast]           = useState(null);
-  const [selectedIdx,     setSelectedIdx]     = useState(null); // stores reg (unique per row)
+  const [selectedIdx,     setSelectedIdx]     = useState(null); // stores _id (stable index-based unique id)
   const tableRef = useRef(null);
 
   /* Carga inicial */
@@ -54,7 +54,7 @@ export default function GastosMantenimientoView() {
       gastosMantenimientoService.getProximoRecibo(),
     ]).then(([padronR, concR, reciboR]) => {
       if (padronR.status === 'fulfilled') {
-        setRows(padronR.value.map(p => ({ ...p, marcado: true, monto: 0 })));
+        setRows(padronR.value.map((p, idx) => ({ ...p, _id: idx, marcado: true, monto: 0 })));
       } else {
         showToast('danger', 'Error al cargar el padrón.');
       }
@@ -88,13 +88,13 @@ export default function GastosMantenimientoView() {
     setLecturaHasta(day28ISO(m, anno));
   };
 
-  const toggleMarca = useCallback((reg) => {
-    setRows(prev => prev.map(r => r.reg === reg ? { ...r, marcado: !r.marcado } : r));
+  const toggleMarca = useCallback((_id) => {
+    setRows(prev => prev.map(r => r._id === _id ? { ...r, marcado: !r.marcado } : r));
   }, []);
 
   const handleTableKeyDown = (e) => {
     if (!rowsFiltrados.length) return;
-    const curIdx = selectedIdx !== null ? rowsFiltrados.findIndex(r => r.reg === selectedIdx) : -1;
+    const curIdx = selectedIdx !== null ? rowsFiltrados.findIndex(r => r._id === selectedIdx) : -1;
     if (e.code === 'Space' && selectedIdx !== null) {
       e.preventDefault();
       toggleMarca(selectedIdx);
@@ -102,12 +102,12 @@ export default function GastosMantenimientoView() {
     if (e.code === 'ArrowDown') {
       e.preventDefault();
       const next = rowsFiltrados[Math.min(curIdx + 1, rowsFiltrados.length - 1)];
-      if (next) setSelectedIdx(next.reg);
+      if (next) setSelectedIdx(next._id);
     }
     if (e.code === 'ArrowUp') {
       e.preventDefault();
       const prev = rowsFiltrados[Math.max(curIdx - 1, 0)];
-      if (prev) setSelectedIdx(prev.reg);
+      if (prev) setSelectedIdx(prev._id);
     }
   };
 
@@ -142,8 +142,9 @@ export default function GastosMantenimientoView() {
         gastosMantenimientoService.getPadron(),
         gastosMantenimientoService.getMesAnterior(mes, anno, cconcepto).catch(() => ({})),
       ]);
-      setRows(padron.map(p => ({
+      setRows(padron.map((p, idx) => ({
         ...p,
+        _id: idx,
         marcado: true,
         monto: montos[p.puesto] !== undefined ? Number(montos[p.puesto]) : 0,
       })));
@@ -436,12 +437,12 @@ export default function GastosMantenimientoView() {
                 {rows.length === 0 ? 'No hay registros disponibles.' : 'Sin resultados para el filtro.'}
               </td></tr>
             ) : rowsFiltrados.map((row) => (
-              <tr key={row.reg}
-                  onClick={() => setSelectedIdx(row.reg)}
-                  onDoubleClick={() => toggleMarca(row.reg)}
+              <tr key={row._id}
+                  onClick={() => setSelectedIdx(row._id)}
+                  onDoubleClick={() => toggleMarca(row._id)}
                   style={{
                     cursor: 'pointer',
-                    background: row.reg === selectedIdx ? '#cfe2ff' : (row.marcado ? '#fff' : '#f8f9fa'),
+                    background: row._id === selectedIdx ? '#cfe2ff' : (row.marcado ? '#fff' : '#f8f9fa'),
                   }}>
                 <td className="text-center fw-medium">{row.puesto}</td>
                 <td>{row.pisoNombre}</td>
@@ -456,7 +457,7 @@ export default function GastosMantenimientoView() {
                     placeholder="0.00"
                     onChange={e => {
                       const val = parseFloat(e.target.value) || 0;
-                      setRows(prev => prev.map(r => r.reg === row.reg ? { ...r, monto: val } : r));
+                      setRows(prev => prev.map(r => r._id === row._id ? { ...r, monto: val } : r));
                     }}
                     onClick={e => e.stopPropagation()}
                   />
