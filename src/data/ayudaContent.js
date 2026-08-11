@@ -120,6 +120,24 @@ export const AYUDA = {
     ],
   },
 
+  'deuda-agua': {
+    titulo: 'Deuda de Agua',
+    finalidad:
+      'Generar cargos de consumo de agua a las tiendas basándose en las lecturas de medidores ' +
+      'de agua. Calcula el consumo (m³) y genera las deudas correspondientes.',
+    queHacerDespues: [
+      'Ir a Cobranzas para cobrar la deuda de agua generada.',
+      'Revisar el padrón para verificar las lecturas anteriores y actuales.',
+    ],
+    reporte: 'Reportes → Detalle de Ingresos (concepto agua)',
+    pasoAPaso: [
+      'Ingresar las lecturas manuales en la columna "Lect. Manual" para cada tienda.',
+      'Hacer clic en "Guardar Lecturas" para registrar las lecturas (L.Actual → L.Anterior).',
+      'Hacer clic en "Generar Deuda" y definir el período y el factor (S/ por m³).',
+      'Revisar y confirmar la generación.',
+    ],
+  },
+
   'deuda-arbitrios': {
     titulo: 'Deuda de Arbitrios',
     finalidad:
@@ -694,7 +712,7 @@ export const AYUDA = {
       'Mantener el registro de personas que arriendan tiendas en la galería. ' +
       'Incluye datos personales, DNI, RUC, contacto y representante legal.',
     queHacerDespues: [
-      'Asignar el inquilino a una tienda en Clientes → Asignaciones.',
+      'Asignar el inquilino a una tienda en Contratos.',
       'El inquilino también puede asignarse directamente al agregar una tienda en Ver Padrón.',
     ],
     reporte: 'Ver Padrón muestra los inquilinos asignados actualmente.',
@@ -707,11 +725,29 @@ export const AYUDA = {
     ],
   },
 
-  'asignaciones': {
-    titulo: 'Asignaciones',
+  'contratos': {
+    titulo: 'Contratos de Tienda',
     finalidad:
-      'Vincular inquilinos con tiendas del padrón, definiendo el monto mensual de alquiler ' +
-      'y mantenimiento. La asignación activa permite generar deudas y cobrar.',
+      'Gestionar los contratos de arriendo de tiendas: vincular inquilinos con locales, ' +
+      'definir fechas de inicio/fin, monto mensual y condiciones del contrato.',
+    queHacerDespues: [
+      'Con el contrato activo, ir a Comprobantes → Deuda Alquiler para generar la deuda.',
+      'Ir a Comprobantes → Cobranzas para registrar los pagos.',
+    ],
+    reporte: 'Ver Padrón muestra todos los contratos activos.',
+    pasoAPaso: [
+      'Filtrar por situación (ACTUAL / VENCIDO / LIBRE) para ubicar la tienda.',
+      'Hacer clic en "Nuevo Contrato" para crear un contrato.',
+      'Completar los datos del inquilino y las condiciones (fechas, monto).',
+      'Guardar y verificar en Ver Padrón que la tienda aparece en situación ACTUAL.',
+    ],
+  },
+
+  'asignaciones': {
+    titulo: 'Contratos de Tienda',
+    finalidad:
+      'Gestionar los contratos de arriendo de tiendas: vincular inquilinos con locales, ' +
+      'definir fechas de inicio/fin, monto mensual y condiciones del contrato.',
     queHacerDespues: [
       'Con la asignación activa, ir a Comprobantes → Deuda Alquiler para generar la deuda.',
       'Ir a Comprobantes → Cobranzas para registrar el primer pago.',
@@ -724,7 +760,7 @@ export const AYUDA = {
       'Ingresar el monto mensual de alquiler.',
       'Ingresar el monto de mantenimiento si aplica.',
       'Seleccionar la moneda (S/ o $).',
-      'Guardar la asignación.',
+      'Guardar el contrato.',
     ],
   },
 
@@ -793,7 +829,7 @@ export const AYUDA = {
       'Mantener el catálogo físico de locales/puestos de la galería: datos del local, metraje, ' +
       'piso asignado y estado. Este catálogo es la base para el Padrón de Tiendas.',
     queHacerDespues: [
-      'Con el local registrado, puede asignarse un inquilino en Asignaciones o en Ver Padrón.',
+      'Con el local registrado, puede asignarse un inquilino en Contratos o en Ver Padrón.',
     ],
     reporte: 'Ver Padrón muestra los locales activos del catálogo.',
     pasoAPaso: [

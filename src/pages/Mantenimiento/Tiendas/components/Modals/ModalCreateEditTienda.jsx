@@ -110,19 +110,23 @@ export default function ModalCreateEditTienda({
 
               {/* ── Datos económicos ── */}
               <div className="row g-2 mb-3">
-                <div className="col-md-4">
+                <div className="col-md-6">
                   <label className="form-label form-label-sm">Metraje (m²)</label>
                   <input className="form-control form-control-sm" name="metraje" type="number" step="0.01" value={form.metraje} onChange={handleChange} />
                 </div>
-                <div className="col-md-4">
-                  <label className="form-label form-label-sm">Pago Mensual</label>
-                  <input className="form-control form-control-sm" name="pagoMensual" type="number" step="0.01" value={form.pagoMensual} onChange={handleChange} />
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label form-label-sm">Moneda</label>
-                  <select className="form-select form-select-sm" name="moneda" value={form.moneda} onChange={handleChange}>
-                    {MONEDAS.map((m) => <option key={m} value={m}>{m}</option>)}
-                  </select>
+                <div className="col-md-6">
+                  <label className="form-label form-label-sm d-flex align-items-center gap-1">
+                    Partida Electrónica
+                    <span className="text-muted" style={{ fontSize: '0.72rem', fontWeight: 'normal' }}>(reg. SUNARP)</span>
+                  </label>
+                  <input
+                    className="form-control form-control-sm"
+                    name="partidaElectronica"
+                    value={form.partidaElectronica}
+                    onChange={handleChange}
+                    maxLength={30}
+                    placeholder="Ej: P01234567"
+                  />
                 </div>
               </div>
 
@@ -218,12 +222,12 @@ export default function ModalCreateEditTienda({
                       <thead className="table-light">
                         <tr>
                           <th style={{ width: 40 }}>#</th>
-                          <th>Representante Legal</th>
-                          <th>RUC</th>
-                          <th>DNI</th>
+                          <th style={{ width: 90 }}>Tipo</th>
+                          <th>Nombre / Razón Social</th>
+                          <th style={{ width: 80 }}>RUC</th>
+                          <th style={{ width: 80 }}>DNI</th>
                           <th className="d-none d-md-table-cell">Teléfono</th>
                           <th className="d-none d-md-table-cell">Celular</th>
-                          <th className="d-none d-lg-table-cell">Dirección</th>
                           {!viewOnly && <th style={{ width: 80 }}></th>}
                         </tr>
                       </thead>
@@ -231,15 +235,24 @@ export default function ModalCreateEditTienda({
                         {displayProps.map((p) => {
                           const key = p.propietarioId ?? p._tempId;
                           const deleteId = p.propietarioId ?? p._tempId;
+                          const esJuridica = p.tipoPersona === 'juridica';
                           return (
                             <tr key={key}>
                               <td className="text-center">{p.orden}</td>
-                              <td>{p.representanteLegal || '—'}</td>
+                              <td>
+                                {esJuridica
+                                  ? <span className="badge bg-success-subtle text-success-emphasis" style={{ fontSize: '0.7rem' }}><i className="bi bi-building me-1" />Jurídica</span>
+                                  : <span className="badge bg-primary-subtle text-primary-emphasis" style={{ fontSize: '0.7rem' }}><i className="bi bi-person me-1" />Natural</span>}
+                              </td>
+                              <td>
+                                {esJuridica && p.razonSocial
+                                  ? <><div className="fw-semibold small">{p.razonSocial}</div><div className="text-muted" style={{ fontSize: '0.75rem' }}>Rep: {p.representanteLegal || '—'}</div></>
+                                  : p.representanteLegal || '—'}
+                              </td>
                               <td>{p.ruc || '—'}</td>
                               <td>{p.dni || '—'}</td>
                               <td className="d-none d-md-table-cell">{p.telefono || '—'}</td>
                               <td className="d-none d-md-table-cell">{p.celular || '—'}</td>
-                              <td className="d-none d-lg-table-cell">{p.direccion || '—'}</td>
                               {!viewOnly && (
                                 <td className="text-nowrap">
                                   <button
@@ -274,19 +287,75 @@ export default function ModalCreateEditTienda({
                     <i className="bi bi-person-plus me-1"></i>
                     {editingPropId ? 'Editar propietario' : 'Nuevo propietario'}
                   </h6>
+
+                  {/* Tipo de persona */}
+                  <div className="mb-3">
+                    <label className="form-label form-label-sm fw-semibold">Tipo de propietario</label>
+                    <div className="d-flex gap-3">
+                      <div className="form-check">
+                        <input className="form-check-input" type="radio" name="tipoPersona" id="tp-natural" value="natural"
+                          checked={(propForm.tipoPersona ?? 'natural') === 'natural'} onChange={handlePropChange} />
+                        <label className="form-check-label small" htmlFor="tp-natural">
+                          <i className="bi bi-person me-1 text-primary" />Persona Natural
+                        </label>
+                      </div>
+                      <div className="form-check">
+                        <input className="form-check-input" type="radio" name="tipoPersona" id="tp-juridica" value="juridica"
+                          checked={propForm.tipoPersona === 'juridica'} onChange={handlePropChange} />
+                        <label className="form-check-label small" htmlFor="tp-juridica">
+                          <i className="bi bi-building me-1 text-success" />Persona Jurídica (Empresa)
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="row g-2">
-                    <div className="col-md-6">
-                      <label className="form-label form-label-sm">Representante Legal</label>
-                      <input className="form-control form-control-sm" name="representanteLegal" value={propForm.representanteLegal} onChange={handlePropChange} maxLength={200} />
-                    </div>
-                    <div className="col-md-3">
-                      <label className="form-label form-label-sm">RUC</label>
-                      <input className="form-control form-control-sm" name="ruc" value={propForm.ruc} onChange={handlePropChange} maxLength={20} />
-                    </div>
-                    <div className="col-md-3">
-                      <label className="form-label form-label-sm">DNI</label>
-                      <input className="form-control form-control-sm" name="dni" value={propForm.dni} onChange={handlePropChange} maxLength={20} />
-                    </div>
+                    {/* Persona Jurídica: nombre de empresa + RUC */}
+                    {propForm.tipoPersona === 'juridica' && (
+                      <>
+                        <div className="col-md-8">
+                          <label className="form-label form-label-sm">Razón Social <span className="text-danger">*</span></label>
+                          <input className="form-control form-control-sm" name="razonSocial" value={propForm.razonSocial ?? ''} onChange={handlePropChange} maxLength={200} placeholder="Nombre de la empresa" />
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label form-label-sm">RUC Empresa</label>
+                          <input className="form-control form-control-sm" name="ruc" value={propForm.ruc} onChange={handlePropChange} maxLength={11} placeholder="20XXXXXXXXX" />
+                        </div>
+                        <div className="col-12">
+                          <div className="alert alert-info py-1 px-2 mb-0 small">
+                            <i className="bi bi-info-circle me-1" />
+                            Complete los datos del <strong>Representante Legal</strong> a continuación.
+                          </div>
+                        </div>
+                        <div className="col-md-6">
+                          <label className="form-label form-label-sm">Representante Legal <span className="text-danger">*</span></label>
+                          <input className="form-control form-control-sm" name="representanteLegal" value={propForm.representanteLegal} onChange={handlePropChange} maxLength={200} placeholder="Nombre completo del representante" />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label form-label-sm">DNI del Representante</label>
+                          <input className="form-control form-control-sm" name="dni" value={propForm.dni} onChange={handlePropChange} maxLength={8} placeholder="DNI" />
+                        </div>
+                      </>
+                    )}
+
+                    {/* Persona Natural: nombre completo + DNI */}
+                    {(propForm.tipoPersona ?? 'natural') === 'natural' && (
+                      <>
+                        <div className="col-md-6">
+                          <label className="form-label form-label-sm">Nombre Completo <span className="text-danger">*</span></label>
+                          <input className="form-control form-control-sm" name="representanteLegal" value={propForm.representanteLegal} onChange={handlePropChange} maxLength={200} placeholder="Apellidos y nombres" />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label form-label-sm">DNI</label>
+                          <input className="form-control form-control-sm" name="dni" value={propForm.dni} onChange={handlePropChange} maxLength={8} />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label form-label-sm">RUC (si aplica)</label>
+                          <input className="form-control form-control-sm" name="ruc" value={propForm.ruc} onChange={handlePropChange} maxLength={11} />
+                        </div>
+                      </>
+                    )}
+
                     <div className="col-md-3">
                       <label className="form-label form-label-sm">Teléfono</label>
                       <input className="form-control form-control-sm" name="telefono" value={propForm.telefono} onChange={handlePropChange} maxLength={50} />

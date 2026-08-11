@@ -3,6 +3,7 @@ const HIGHLIGHTED_PATHS = new Map([
   ['/comprobantes/deuda-alquiler',          { tone: 'success', label: 'Generar cargos' }],
   ['/comprobantes/deudas-varias',           { tone: 'success', label: 'Otros cargos' }],
   ['/comprobantes/deuda-energia-electrica', { tone: 'success', label: 'Energía eléctrica' }],
+  ['/comprobantes/deuda-agua',              { tone: 'success', label: 'Agua' }],
   ['/comprobantes/deuda-arbitrios',         { tone: 'success', label: 'Arbitrios' }],
   ['/comprobantes/gastos-mantenimiento',    { tone: 'success', label: 'Mantenimiento' }],
   ['/comprobantes/cobranzas',               { tone: 'success', label: 'Cobrar recibos' }],
@@ -50,6 +51,10 @@ const HIGHLIGHTED_PATHS = new Map([
   // ── Clientes ──────────────────────────────────────────────────────────────
   ['/clientes/inquilinos',                  { tone: 'neutral', label: 'Directorio' }],
   ['/clientes/asignaciones',                { tone: 'success', label: 'Contratos' }],
+
+  // ── Módulos raíz (top-level) ──────────────────────────────────────────────
+  ['/contratos',                            { tone: 'success', label: 'Contratos' }],
+  ['/tiendas',                              { tone: 'neutral', label: 'Catálogo' }],
 
   // ── Accesos ───────────────────────────────────────────────────────────────
   ['/accesos',                              { tone: 'warning', label: 'Solo admins' }],
