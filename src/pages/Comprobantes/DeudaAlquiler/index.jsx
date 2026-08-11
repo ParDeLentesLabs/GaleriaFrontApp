@@ -20,12 +20,16 @@ function DeudaAlquilerView() {
 
   // ── Seleccionar tienda desde modal ───────────────────────────────────────
   const handleSeleccionar = (item) => {
+    const desdeVal = getCurrentMonthStart();
+    const numMeses = 3;
+    const d = new Date(`${desdeVal}T00:00:00`);
+    d.setMonth(d.getMonth() + numMeses);
     setPadron(item);
     setLineas([]);
-    setMeses('3');
+    setMeses(String(numMeses));
     setSaveResult(null);
-    setDesde(getCurrentMonthStart());
-    setHasta('');
+    setDesde(desdeVal);
+    setHasta(d.toISOString().slice(0, 10));
   };
 
   // ── Controles N° Meses / Desde / Hasta ───────────────────────────────────
