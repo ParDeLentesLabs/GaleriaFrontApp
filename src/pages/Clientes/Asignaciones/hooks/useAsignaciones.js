@@ -87,9 +87,9 @@ export function useAsignaciones() {
       setTotalPages(data.totalPages ?? 1);
       if (data.pisos?.length) setPisos(data.pisos);
     } catch (e) {
-      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al cargar las asignaciones.';
+      const msg = e?.response?.data?.message ?? e?.message ?? 'Error al cargar los contratos.';
       notify(msg, 'danger');
-      logError({ module: 'Asignaciones', message: msg, error: e });
+      logError({ module: 'Contratos', message: msg, error: e });
     } finally {
       setLoading(false);
     }
@@ -199,10 +199,10 @@ export function useAsignaciones() {
 
       if (editRow) {
         await padronService.update(editRow.id, payload);
-        notify('Asignación actualizada correctamente.', 'success');
+        notify('Contrato actualizado correctamente.', 'success');
       } else {
         await padronService.create(payload);
-        notify('Asignación creada correctamente.', 'success');
+        notify('Contrato creado correctamente.', 'success');
       }
       setShowModal(false);
       cargar();
@@ -220,14 +220,14 @@ export function useAsignaciones() {
     if (!delTarget) return;
     try {
       await padronService.delete(delTarget.id);
-      notify('Asignación eliminada.', 'success');
+      notify('Contrato eliminado.', 'success');
       setShowDel(false);
       setDelTarget(null);
       cargar();
     } catch (e) {
-      const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar la asignación.';
+      const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar el contrato.';
       notify(msg, 'danger');
-      logError({ module: 'Asignaciones', message: msg, error: e });
+      logError({ module: 'Contratos', message: msg, error: e });
       setShowDel(false);
     }
   };

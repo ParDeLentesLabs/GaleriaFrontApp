@@ -146,6 +146,8 @@ export const GASTOS_MANT_ENDPOINTS = {
   GENERAR:           '/api/gastos-mantenimiento/generar',
   GET_PADRON_LUZ:    '/api/gastos-mantenimiento/padron-luz',
   PUT_LECTURAS:      '/api/gastos-mantenimiento/lecturas',
+  GET_PADRON_AGUA:   '/api/gastos-mantenimiento/padron-agua',
+  PUT_LECTURAS_AGUA: '/api/gastos-mantenimiento/lecturas-agua',
 };
 
 // Endpoints de Descuentos

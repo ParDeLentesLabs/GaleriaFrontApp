@@ -1,15 +1,11 @@
 import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Breadcrumb from '../../../components/Breadcrumb';
 import ModalAsignacion from './components/ModalAsignacion';
 import { useAsignaciones } from './hooks/useAsignaciones';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
 import { ButtonSpinner } from '../../../components/Spinner';
-
-const BREADCRUMB = [
-  { label: 'Clientes', path: '/clientes' },
-  { label: 'Asignaciones', path: '/clientes/asignaciones' },
-];
 
 const SIT_OPTS = [
   { value: '',        label: 'Todas' },
@@ -39,23 +35,29 @@ function fmtNum(v, dec = 2) {
 export default function AsignacionesPage() {
   const h = useAsignaciones();
   const [showAyuda, setShowAyuda] = useState(false);
+  const location = useLocation();
+
+  const isTopLevel = location.pathname === '/contratos';
+  const breadcrumb = isTopLevel
+    ? [{ label: 'Contratos', path: '/contratos' }]
+    : [{ label: 'Clientes', path: '/clientes' }, { label: 'Contratos', path: '/clientes/asignaciones' }];
 
   return (
     <div className="container-fluid px-3 pt-2">
-      <Breadcrumb items={BREADCRUMB} />
+      <Breadcrumb items={breadcrumb} />
 
       {/* ── Encabezado ── */}
       <div className="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
         <h5 className="mb-0 fw-semibold">
-          <i className="bi bi-link-45deg me-2 text-primary" />
-          Asignaciones de Tienda
+          <i className="bi bi-file-earmark-text me-2 text-primary" />
+          Contratos de Tienda
         </h5>
         <div className="d-flex gap-2">
           <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
             <i className="bi bi-question-circle me-1" />Ayuda
           </button>
           <button className="btn btn-primary btn-sm" onClick={h.openNuevo}>
-            <i className="bi bi-plus-lg me-1" />Nueva Asignación
+            <i className="bi bi-plus-lg me-1" />Nuevo Contrato
           </button>
         </div>
       </div>
@@ -186,7 +188,7 @@ export default function AsignacionesPage() {
                       <td className="text-center">
                         <button
                           className="btn btn-sm btn-outline-primary py-0 px-1 me-1"
-                          title="Editar asignación"
+                          title="Editar contrato"
                           onClick={() => h.openEdit(row)}
                         >
                           <i className="bi bi-pencil" />
@@ -259,7 +261,7 @@ export default function AsignacionesPage() {
                 <button className="btn-close btn-close-white" onClick={() => h.setShowDel(false)} />
               </div>
               <div className="modal-body">
-                <p className="mb-1">¿Eliminar la asignación de la tienda <strong>{h.delTarget.puesto}</strong>?</p>
+                <p className="mb-1">¿Eliminar el contrato de la tienda <strong>{h.delTarget.puesto}</strong>?</p>
                 <p className="text-muted small mb-0">{h.delTarget.nombre}</p>
               </div>
               <div className="modal-footer py-2">
@@ -273,7 +275,7 @@ export default function AsignacionesPage() {
         </div>
       )}
 
-      <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['asignaciones']} />
+      <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['contratos'] ?? AYUDA['asignaciones']} />
     </div>
   );
 }

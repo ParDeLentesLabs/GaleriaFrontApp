@@ -16,6 +16,7 @@ import CuentaCorrienteView from './CuentaCorriente';
 import DeudaAlquilerView from './DeudaAlquiler';
 import DeudaArbitriosView from './DeudaArbitrios';
 import DeudaEnergiaView from './DeudaEnergia';
+import DeudaAguaView from './DeudaAgua';
 import DeudasVariasView from './DeudasVarias';
 import DescuentosView from './Descuentos';
 import EgresoCajaView from './EgresoCaja';
@@ -27,6 +28,7 @@ const SUBMODULE_COMPONENTS = {
   'deuda-alquiler': DeudaAlquilerView,
   'deudas-varias': DeudasVariasView,
   'deuda-energia-electrica': DeudaEnergiaView,
+  'deuda-agua': DeudaAguaView,
   'deuda-arbitrios': DeudaArbitriosView,
   'gastos-mantenimiento': GastosMantenimientoView,
   'egreso-caja': EgresoCajaView,

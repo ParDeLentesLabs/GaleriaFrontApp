@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useTiendas } from './hooks/useTiendas';
 import ModalAyuda from '../../../components/ModalAyuda';
@@ -11,11 +12,12 @@ import { exportXlsx } from '../../../utils/exportXlsx';
 function Tiendas() {
   const hooks = useTiendas();
   const [showAyuda, setShowAyuda] = useState(false);
+  const location = useLocation();
 
-  const breadcrumbItems = [
-    { label: 'Mantenimiento', path: '/mantenimiento' },
-    { label: 'Tiendas', path: '/mantenimiento/tiendas' },
-  ];
+  const isTopLevel = location.pathname === '/tiendas';
+  const breadcrumbItems = isTopLevel
+    ? [{ label: 'Tiendas', path: '/tiendas' }]
+    : [{ label: 'Mantenimiento', path: '/mantenimiento' }, { label: 'Tiendas', path: '/mantenimiento/tiendas' }];
 
   if (!hooks.selectedGaleria) {
     return (

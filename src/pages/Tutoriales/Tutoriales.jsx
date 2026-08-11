@@ -254,7 +254,7 @@ const TUTORIALS = [
     tips: [
       'Verifica que el código de tienda coincida con el local comercial para evitar cruces erróneos.',
       'La renovación crea un registro nuevo — no sobrescribe el contrato anterior; el historial queda intacto.',
-      'El Pago Mensual de la asignación tiene prioridad sobre el valor del catálogo de tiendas.',
+      'El Pago Mensual del contrato tiene prioridad sobre el valor del catálogo de tiendas.',
       'Si Ver Padrón muestra un mes en rojo (PENDIENTE) que ya fue pagado, verifica el grupo: puede ser Mantenimiento pendiente y Alquiler cancelado, o viceversa.',
     ],
   },
@@ -328,13 +328,13 @@ const TUTORIALS = [
     id: 'asignaciones',
     seccion: 'Clientes',
     fecha: 'Jun 2026',
-    titulo: 'Asignaciones',
+    titulo: 'Contratos',
     subtitulo: 'Vincular un inquilino a una tienda del padrón',
     color: '#6f42c1',
-    icon: 'bi-person-check-fill',
-    ruta: '/clientes/asignaciones',
+    icon: 'bi-file-earmark-text-fill',
+    ruta: '/contratos',
     steps: [
-      'Desde la lista de asignaciones, presiona "Nueva Asignación" o edita una existente.',
+      'Desde la lista de contratos, presiona "Nuevo Contrato" o edita uno existente.',
       'Ingresa el Código de Tienda y el Nombre del Ocupante / Razón Social.',
       'Selecciona el Inquilino del catálogo; los campos DNI, RUC, Rep. Legal, Teléfono y Celular se rellenan automáticamente si estaban vacíos.',
       'Completa los datos del contrato: Pago Mensual, Moneda, Metraje, Fechas y N° Meses.',
@@ -344,8 +344,8 @@ const TUTORIALS = [
     tips: [
       'El auto-relleno solo completa campos vacíos; los datos ya ingresados no se sobreescriben.',
       'DNI, RUC y Rep. Legal son del inquilino — los datos de la tienda están en Locales Comerciales.',
-      'Si una asignación tiene Situación LIBRE, significa que esa tienda no tiene inquilino activo.',
-      'El Pago Mensual de la asignación tiene prioridad sobre el valor del catálogo cuando se genera deuda de alquiler.',
+      'Si un contrato tiene Situación LIBRE, significa que esa tienda no tiene inquilino activo.',
+      'El Pago Mensual del contrato tiene prioridad sobre el valor del catálogo cuando se genera deuda de alquiler.',
     ],
   },
   {
@@ -367,7 +367,7 @@ const TUTORIALS = [
     tips: [
       'Mantén correo y teléfono actualizados para facilitar el seguimiento de cobranza.',
       'El estado Activo es mejor que borrar registros con historial.',
-      'El inquilino debe existir en este catálogo antes de asignarlo en Asignaciones.',
+      'El inquilino debe existir en este catálogo antes de asignarlo en Contratos.',
     ],
   },
   {

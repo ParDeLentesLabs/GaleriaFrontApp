@@ -11,7 +11,7 @@ export default function ModalAsignacion({
 }) {
   if (!show) return null;
 
-  const titulo = editRow ? `Editar — ${editRow.puesto}` : 'Nueva Asignación';
+  const titulo = editRow ? `Editar Contrato — ${editRow.puesto}` : 'Nuevo Contrato';
 
   return (
     <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.55)' }}>
@@ -72,7 +72,7 @@ export default function ModalAsignacion({
 
             {/* Inquilino */}
             <p className="fw-semibold text-secondary small text-uppercase mb-2">
-              <i className="bi bi-person me-1" />Asignación de Inquilino
+              <i className="bi bi-person me-1" />Inquilino / Arrendatario
             </p>
             <div className="row g-2 mb-3">
               <div className="col-md-12">
