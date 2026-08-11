@@ -11,7 +11,7 @@ function GeneracionDeudasModal({ show, onClose, onSaved, tiendaData }) {
   const [pagoMensual, setPagoMensual] = useState('0.00');
   const [loadingPagoMensual, setLoadingPagoMensual] = useState(false);
   
-  const [meses, setMeses] = useState('3');
+  const [meses, setMeses] = useState('');
   const [desde, setDesde] = useState('');
   const [hasta, setHasta] = useState('');
   const totalImporte = lineas.reduce((total, linea) => total + (parseFloat(linea.importe) || 0), 0).toFixed(2);
@@ -26,6 +26,10 @@ function GeneracionDeudasModal({ show, onClose, onSaved, tiendaData }) {
     if (!show) return;
     const defaultPago = tiendaData?.pagoMensual != null ? String(tiendaData.pagoMensual) : '0.00';
     setPagoMensual(defaultPago);
+    setMeses('');
+    setDesde('');
+    setHasta('');
+    setLineas([]);
     setSaveResult(null);
 
     const refreshPagoMensual = async () => {
@@ -301,33 +305,6 @@ function GeneracionDeudasModal({ show, onClose, onSaved, tiendaData }) {
                   </div>
                 </div>
 
-                <div className="row g-3">
-                  <div className="col-md-3">
-                    <label className="form-label fw-semibold small text-secondary">N° DE MESES:</label>
-                    <div className="input-group shadow-sm">
-                      <input type="number" className="form-control text-primary fw-bold text-center border-end-0" value={meses} onChange={handleMesesChange} min="0" />
-                      <span className="input-group-text bg-light text-secondary fw-semibold border-start-0" style={{ fontSize: '0.75rem' }}>Meses</span>
-                    </div>
-                  </div>
-                  <div className="col-md-3">
-                    <label className="form-label fw-semibold small text-secondary">DESDE:</label>
-                    <div className="input-group shadow-sm" onClick={() => document.getElementById('desde-input')?.showPicker()} style={{ cursor: 'pointer' }}>
-                      <span className="input-group-text bg-white border-end-0 pe-1">
-                        <i className="bi bi-calendar-check text-primary"></i>
-                      </span>
-                      <input id="desde-input" type="date" className="form-control text-primary fw-bold border-start-0 ps-1" value={desde} onChange={handleDesdeChange} style={{ cursor: 'pointer' }} />
-                    </div>
-                  </div>
-                  <div className="col-md-3">
-                    <label className="form-label fw-semibold small text-secondary">HASTA:</label>
-                    <div className="input-group shadow-sm" onClick={() => document.getElementById('hasta-input')?.showPicker()} style={{ cursor: 'pointer' }}>
-                      <span className="input-group-text bg-white border-end-0 pe-1">
-                        <i className="bi bi-calendar-x text-danger"></i>
-                      </span>
-                      <input id="hasta-input" type="date" className="form-control text-primary fw-bold border-start-0 ps-1" value={hasta} onChange={handleHastaChange} style={{ cursor: 'pointer' }} />
-                    </div>
-                  </div>
-                </div>
               </div>
 
               {/* Sección 2: Detalle de Deuda */}

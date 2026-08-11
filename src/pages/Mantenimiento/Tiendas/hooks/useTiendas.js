@@ -16,14 +16,16 @@ export const EMPTY_FORM = {
   metraje: '',
   fechaInicio: '',
   fechaFin: '',
-  pagoMensual: '',
   moneda: 'SOLES',
   situacion: 'ACTUAL',
   activo: 'S',
   upe: '',
+  partidaElectronica: '',
 };
 
 export const EMPTY_PROP_FORM = {
+  tipoPersona: 'natural',
+  razonSocial: '',
   ruc: '',
   dni: '',
   representanteLegal: '',
@@ -178,11 +180,11 @@ export const useTiendas = () => {
       metraje: local.metraje ?? '',
       fechaInicio: local.fechaInicio ? local.fechaInicio.substring(0, 10) : '',
       fechaFin: local.fechaFin ? local.fechaFin.substring(0, 10) : '',
-      pagoMensual: local.pagoMensual ?? '',
       moneda: local.moneda || 'SOLES',
       situacion: local.situacion || 'ACTUAL',
       activo: local.activo || 'S',
       upe: local.upe || '',
+      partidaElectronica: local.partidaElectronica || '',
     });
     setPendingPropietarios([]);
     cargarPropietarios(local.tiendaId);
@@ -214,11 +216,11 @@ export const useTiendas = () => {
     metraje: form.metraje !== '' ? Number(form.metraje) : null,
     fechaInicio: form.fechaInicio || null,
     fechaFin: form.fechaFin || null,
-    pagoMensual: form.pagoMensual !== '' ? Number(form.pagoMensual) : null,
     moneda: form.moneda || null,
     situacion: form.situacion || null,
     activo: form.activo || null,
     upe: form.upe.trim() || null,
+    partidaElectronica: form.partidaElectronica?.trim() || null,
   });
 
   const handlePropChange = (e) => {
@@ -234,25 +236,9 @@ export const useTiendas = () => {
   };
 
   const handleEditPropClick = (prop) => {
-    if (!editingId) {
-      // Propietario pendiente — identificado por _tempId
-      setEditingPropId(prop._tempId);
-      setPropForm({
-        ruc: prop.ruc || '',
-        dni: prop.dni || '',
-        representanteLegal: prop.representanteLegal || '',
-        telefono: prop.telefono || '',
-        celular: prop.celular || '',
-        direccion: prop.direccion || '',
-        orden: prop.orden ?? 1,
-      });
-      setPropError('');
-      setShowPropForm(true);
-      return;
-    }
-    // Propietario real (comportamiento existente)
-    setEditingPropId(prop.propietarioId);
-    setPropForm({
+    const baseForm = {
+      tipoPersona: prop.tipoPersona || 'natural',
+      razonSocial: prop.razonSocial || '',
       ruc: prop.ruc || '',
       dni: prop.dni || '',
       representanteLegal: prop.representanteLegal || '',
@@ -260,7 +246,16 @@ export const useTiendas = () => {
       celular: prop.celular || '',
       direccion: prop.direccion || '',
       orden: prop.orden ?? 1,
-    });
+    };
+    if (!editingId) {
+      setEditingPropId(prop._tempId);
+      setPropForm(baseForm);
+      setPropError('');
+      setShowPropForm(true);
+      return;
+    }
+    setEditingPropId(prop.propietarioId);
+    setPropForm(baseForm);
     setPropError('');
     setShowPropForm(true);
   };
@@ -269,6 +264,8 @@ export const useTiendas = () => {
     setSavingProp(true);
     setPropError('');
     const payload = {
+      tipoPersona: propForm.tipoPersona || 'natural',
+      razonSocial: propForm.tipoPersona === 'juridica' ? (propForm.razonSocial?.trim() || null) : null,
       ruc: propForm.ruc.trim() || null,
       dni: propForm.dni.trim() || null,
       representanteLegal: propForm.representanteLegal.trim() || null,

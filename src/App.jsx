@@ -28,7 +28,7 @@ import TipoCambioPage from './pages/Mantenimiento/TipoCambio/TipoCambioPage';
 import MantenimientoClientes from './pages/Mantenimiento/Clientes';
 import ClientesIndex from './pages/Clientes';
 import Inquilinos from './pages/Clientes/Inquilinos';
-import Asignaciones from './pages/Clientes/Asignaciones';
+import Contratos from './pages/Clientes/Asignaciones';
 import Cobranza2Page from './pages/Mantenimiento/PadronTiendas/VerPadron/Cobranza2/Cobranza2Page';
 import ReporteEgresoCajaView from './pages/Reportes/EgresoCaja';
 import Changelog from './pages/Changelog/Changelog';
@@ -77,7 +77,9 @@ function App() {
             <Route path="/mantenimiento/clientes" element={<MantenimientoClientes />} />
             <Route path="/clientes" element={<ClientesIndex />} />
             <Route path="/clientes/inquilinos" element={<Inquilinos />} />
-            <Route path="/clientes/asignaciones" element={<Asignaciones />} />
+            <Route path="/clientes/asignaciones" element={<Contratos />} />
+            <Route path="/contratos" element={<Contratos />} />
+            <Route path="/tiendas" element={<Tiendas />} />
             <Route path="/changelog" element={<Changelog />} />
             <Route path="/tutoriales" element={<Tutoriales />} />
           </Route>
