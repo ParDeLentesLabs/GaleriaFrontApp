@@ -6,22 +6,31 @@
   min-width: 980px;
 }
 
-.ver-padron-table td.pendiente {
-  background-color: #a40404;
-  color: #fff;
-  font-weight: 600;
+/* Situación badge */
+.ver-padron-table .badge-sit {
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
 }
 
-.ver-padron-table td.cancelado {
-  background-color: #fff;
-  color: #0f3b04;
-  font-weight: 600;
+/* Alquileres / Mantenimiento badge */
+.ver-padron-table .badge-pago {
+  font-size: 0.68rem;
+  min-width: 48px;
+  letter-spacing: 0.01em;
+}
+
+/* Selected row — keeps badge colors readable */
+.ver-padron-table tr.table-primary td {
+  background-color: #cfe2ff !important;
 }
 
 .ver-padron-actions {
   flex-wrap: wrap;
 }
 
+.ver-padron-actions .toolbar-btn {
+  min-width: 100px;
+}
 
 @media (max-width: 992px) {
   .ver-padron-actions {

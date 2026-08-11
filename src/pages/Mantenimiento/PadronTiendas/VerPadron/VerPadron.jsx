@@ -309,8 +309,8 @@ function VerPadron() {
         </div>
       </div>
 
-      <div className="bg-transparent border-0 position-relative" style={{ minHeight: '200px' }}>
-        <div className="p-0">
+      <div className="card shadow-sm position-relative" style={{ minHeight: '200px' }}>
+        <div className="card-body p-0">
           <VerPadronTable
             filteredRows={filteredRows}
             isLoading={isLoading}
@@ -321,7 +321,7 @@ function VerPadron() {
             handleEliminarFila={handleEliminarFila}
           />
 
-          <VerPadronPaginacion 
+          <VerPadronPaginacion
             page={currentPage}
             setPage={setPage}
             totalPages={totalPages}

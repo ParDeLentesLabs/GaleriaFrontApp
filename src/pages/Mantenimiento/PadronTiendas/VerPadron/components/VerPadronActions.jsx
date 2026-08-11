@@ -14,7 +14,7 @@ const VerPadronActions = ({
 
   return (
     <div className="row g-2 mb-2 align-items-center ver-padron-actions">
-      <div className="col-6 col-md-2">
+      <div className="col-6 col-sm-4 col-md-auto">
         <button
           className="btn btn-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
           onClick={() => setShowModal(true)}
@@ -23,28 +23,28 @@ const VerPadronActions = ({
           <i className="bi bi-plus-lg me-2"></i>Agregar
         </button>
       </div>
-      <div className="col-6 col-md-2">
+      <div className="col-6 col-sm-4 col-md-auto">
         <button
           className="btn btn-outline-dark btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
           onClick={handleRenovar}
-          title="Renovar el contrato de la tienda seleccionada. Crea un nuevo registro y permite generar deudas para el nuevo periodo."
+          title="Renovar el contrato de la tienda seleccionada"
         >
           <i className="bi bi-arrow-repeat me-2"></i>Renovar
         </button>
       </div>
-      <div className="col-6 col-md-2">
+      <div className="col-6 col-sm-4 col-md-auto">
         <button
           className="btn btn-outline-dark btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
           onClick={() => setShowImprimirModal(true)}
-          title="Imprimir el listado completo del padrón con los filtros actuales"
+          title="Imprimir el listado con los filtros actuales"
         >
           <i className="bi bi-printer me-2"></i>Imprimir
         </button>
       </div>
-      <div className="col-6 col-md-2">
+      <div className="col-6 col-sm-4 col-md-auto">
         <button
-          className="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-bold toolbar-btn"
-          title="Registrar un cobro de alquiler o mantenimiento para la tienda seleccionada"
+          className="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-semibold toolbar-btn"
+          title="Registrar un cobro para la tienda seleccionada"
           onClick={async () => {
             const selected = handleCobranza2Click ? await handleCobranza2Click() : null;
             if (selected) {
@@ -55,25 +55,25 @@ const VerPadronActions = ({
           <i className="bi bi-cash-coin me-2"></i>Cobranza
         </button>
       </div>
-      <div className="col-6 col-md-2">
+      <div className="col-6 col-sm-4 col-md-auto">
         <button
-          className="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-bold toolbar-btn"
+          className="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-semibold toolbar-btn"
           onClick={handleCtaCteClick}
-          title="Cuenta Corriente: ver el historial de cargos y pagos de la tienda seleccionada"
+          title="Ver historial de cargos y pagos de la tienda seleccionada"
         >
-          <i className="bi bi-receipt me-2"></i>CTA. CTE.
+          <i className="bi bi-receipt me-2"></i>Cta. Cte.
         </button>
       </div>
-      <div className="col-6 col-md-2">
+      <div className="col-6 col-sm-4 col-md-auto">
         <button
           className="btn btn-outline-warning btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
           onClick={onGestionar}
-          title="Cambiar la situación del registro (ACTUAL, VENCIDO, LIBRE) de la tienda seleccionada"
+          title="Cambiar la situación del registro (ACTUAL, VENCIDO, LIBRE)"
         >
           <i className="bi bi-toggles me-2"></i>Gestionar
         </button>
       </div>
-      <div className="col-6 col-md-2">
+      <div className="col-6 col-sm-4 col-md-auto">
         <button
           className="btn btn-outline-info btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
           onClick={onAyuda}
