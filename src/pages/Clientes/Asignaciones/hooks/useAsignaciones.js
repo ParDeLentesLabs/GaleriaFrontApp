@@ -148,6 +148,23 @@ export function useAsignaciones() {
     setShowModal(true);
   };
 
+  const addMonths = (dateStr, n) => {
+    if (!dateStr || !n) return '';
+    const d = new Date(dateStr);
+    if (isNaN(d)) return '';
+    d.setMonth(d.getMonth() + Number(n));
+    return d.toISOString().split('T')[0];
+  };
+
+  const diffMonths = (startStr, endStr) => {
+    if (!startStr || !endStr) return '';
+    const s = new Date(startStr);
+    const e = new Date(endStr);
+    if (isNaN(s) || isNaN(e) || e <= s) return '';
+    const months = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth());
+    return months > 0 ? String(months) : '';
+  };
+
   const handleFormChange = (e) => {
     const { name, value } = e.target;
     if (name === 'inquilinoId') {
@@ -165,6 +182,29 @@ export function useAsignaciones() {
           celular:            p.celular            || inq.celular            || '',
         } : {}),
       }));
+    } else if (name === 'numeroMeses') {
+      // Cambiar meses → recalcular fechaFin si hay fechaInicio
+      setForm(p => {
+        const nuevaFin = p.fechaInicio && value ? addMonths(p.fechaInicio, value) : p.fechaFin;
+        return { ...p, numeroMeses: value, fechaFin: nuevaFin };
+      });
+    } else if (name === 'fechaInicio') {
+      // Cambiar inicio → recalcular fechaFin si hay meses, o recalcular meses si hay fin
+      setForm(p => {
+        if (p.numeroMeses && value) {
+          return { ...p, fechaInicio: value, fechaFin: addMonths(value, p.numeroMeses) };
+        }
+        if (p.fechaFin && value) {
+          return { ...p, fechaInicio: value, numeroMeses: diffMonths(value, p.fechaFin) };
+        }
+        return { ...p, fechaInicio: value };
+      });
+    } else if (name === 'fechaFin') {
+      // Cambiar fin → recalcular meses si hay inicio
+      setForm(p => {
+        const meses = p.fechaInicio && value ? diffMonths(p.fechaInicio, value) : p.numeroMeses;
+        return { ...p, fechaFin: value, numeroMeses: meses };
+      });
     } else {
       setForm(p => ({ ...p, [name]: value }));
     }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../../../components/Breadcrumb';
 import ModalAyuda from '../../../../components/ModalAyuda';
 import { AYUDA } from '../../../../data/ayudaContent';
@@ -73,6 +73,13 @@ function VerPadron() {
   } = usePadron();
 
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleCobrarMes = (tiendaRow, mesData) => {
+    navigate('/mantenimiento/padron-tiendas/ver-padron/cobranza', {
+      state: { tiendaData: tiendaRow, prefilledMes: mesData },
+    });
+  };
 
   const [selectedRow, setSelectedRow] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -404,7 +411,12 @@ function VerPadron() {
         </tbody>
       </ModalImpresionGenerico>
 
-      <ModalCtaCte show={showCtaCteModal} onClose={() => setShowCtaCteModal(false)} tiendaData={selectedRow} />
+      <ModalCtaCte
+        show={showCtaCteModal}
+        onClose={() => setShowCtaCteModal(false)}
+        tiendaData={selectedRow}
+        onCobrarMes={handleCobrarMes}
+      />
 
       <ModalGestionarSituacion
         show={showGestionarModal}
