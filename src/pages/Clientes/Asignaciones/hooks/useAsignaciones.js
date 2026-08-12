@@ -236,7 +236,7 @@ export function useAsignaciones() {
   const kpi = {
     total:    total,
     actuales: items.filter(r => (r.situacion ?? '').toUpperCase() === 'ACTUAL').length,
-    libres:   items.filter(r => (r.nombre ?? '').toUpperCase() === 'LIBRE').length,
+    libres:   items.filter(r => (r.situacion ?? '').toUpperCase() === 'LIBRE').length,
     vencidos: items.filter(r => (r.situacion ?? '').toUpperCase() === 'VENCIDO').length,
   };
 

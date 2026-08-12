@@ -22,6 +22,13 @@ function sitBadge(sit) {
   return <span className="badge bg-secondary">{sit || '—'}</span>;
 }
 
+function pagoBadge(val) {
+  const v = (val ?? '').toUpperCase();
+  if (v === 'PENDIENTE') return <span className="badge bg-danger" style={{ fontSize: '0.68rem' }}>PEND.</span>;
+  if (v === 'CANCELADO') return <span className="badge bg-success" style={{ fontSize: '0.68rem' }}>AL DÍA</span>;
+  return <span className="text-muted">—</span>;
+}
+
 function fmtFecha(iso) {
   if (!iso) return '—';
   return iso.split('T')[0];
@@ -135,30 +142,32 @@ export default function AsignacionesPage() {
       <div className="card shadow-sm">
         <div className="card-body p-0">
           <div className="table-responsive">
-            <table className="table table-hover table-bordered table-sm mb-0">
-              <thead className="table-light">
+            <table className="table table-hover table-bordered table-sm mb-0" style={{ fontSize: '12px' }}>
+              <thead className="table-dark" style={{ fontSize: '11px' }}>
                 <tr>
-                  <th style={{ width: 90 }}>Tienda</th>
-                  <th style={{ width: 110 }}>Piso</th>
+                  <th style={{ width: 80 }}>Tienda</th>
+                  <th style={{ width: 100 }}>Piso</th>
                   <th>Nombre / Inquilino</th>
                   <th style={{ width: 80 }} className="text-end">Metraje</th>
-                  <th style={{ width: 110 }} className="text-end">Pago Mensual</th>
-                  <th style={{ width: 100 }}>F. Inicio</th>
-                  <th style={{ width: 100 }}>F. Fin</th>
-                  <th style={{ width: 90 }} className="text-center">Situación</th>
-                  <th style={{ width: 80 }} className="text-center">Acciones</th>
+                  <th style={{ width: 110 }} className="text-end">Pago Mens.</th>
+                  <th style={{ width: 90 }}>F. Inicio</th>
+                  <th style={{ width: 90 }}>F. Fin</th>
+                  <th style={{ width: 80 }} className="text-center">Alquileres</th>
+                  <th style={{ width: 80 }} className="text-center">Mantenim.</th>
+                  <th style={{ width: 80 }} className="text-center">Situación</th>
+                  <th style={{ width: 70 }} className="text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {h.loading && h.items.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center py-4 text-muted">
+                    <td colSpan={11} className="text-center py-4 text-muted">
                       <ButtonSpinner />Cargando...
                     </td>
                   </tr>
                 ) : h.items.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center py-5 text-muted">
+                    <td colSpan={11} className="text-center py-5 text-muted">
                       <i className="bi bi-inbox fs-3 d-block mb-2" />
                       No hay registros con los filtros aplicados.
                     </td>
@@ -166,39 +175,43 @@ export default function AsignacionesPage() {
                 ) : (
                   h.items.map(row => (
                     <tr key={row.id}>
-                      <td className="fw-semibold text-primary">{row.puesto}</td>
-                      <td className="text-muted small">{row.pisoTexto || '—'}</td>
+                      <td className="fw-semibold text-primary" style={{ whiteSpace: 'nowrap' }}>{row.puesto}</td>
+                      <td className="text-muted" style={{ whiteSpace: 'nowrap' }}>{row.pisoTexto || '—'}</td>
                       <td>
-                        <div className="fw-semibold small">{row.nombre}</div>
-                        {row.inquilinoId && (
-                          <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                            <i className="bi bi-person me-1" />Inquilino #{row.inquilinoId}
+                        <div className="fw-semibold">{row.nombre}</div>
+                        {(row.ruc || row.dni) && (
+                          <div className="text-muted" style={{ fontSize: '0.72rem' }}>
+                            {row.ruc ? `RUC: ${row.ruc}` : `DNI: ${row.dni}`}
                           </div>
                         )}
-                        {row.ruc && <div className="text-muted" style={{ fontSize: '0.72rem' }}>RUC: {row.ruc}</div>}
-                        {row.dni && !row.ruc && <div className="text-muted" style={{ fontSize: '0.72rem' }}>DNI: {row.dni}</div>}
                       </td>
-                      <td className="text-end small">{row.metraje ? `${fmtNum(row.metraje, 2)} m²` : '—'}</td>
-                      <td className="text-end small">
-                        {row.pagoMensual ? `${row.moneda === 'Dólares' ? '$' : 'S/'} ${fmtNum(row.pagoMensual)}` : '—'}
+                      <td className="text-end text-muted">{row.metraje ? `${fmtNum(row.metraje, 2)} m²` : '—'}</td>
+                      <td className="text-end" style={{ fontWeight: row.pagoMensual ? 600 : 'normal' }}>
+                        {row.pagoMensual
+                          ? `${row.moneda === 'Dólares' ? '$' : 'S/'} ${fmtNum(row.pagoMensual)}`
+                          : <span className="text-muted">—</span>}
                       </td>
-                      <td className="small">{fmtFecha(row.fechaInicio)}</td>
-                      <td className="small">{fmtFecha(row.fechaFin)}</td>
+                      <td className="text-muted" style={{ whiteSpace: 'nowrap' }}>{fmtFecha(row.fechaInicio)}</td>
+                      <td className="text-muted" style={{ whiteSpace: 'nowrap' }}>{fmtFecha(row.fechaFin)}</td>
+                      <td className="text-center">{pagoBadge(row.cancelaAlquiler)}</td>
+                      <td className="text-center">{pagoBadge(row.cancelaMantenimiento)}</td>
                       <td className="text-center">{sitBadge(row.situacion)}</td>
-                      <td className="text-center">
+                      <td className="text-center" style={{ whiteSpace: 'nowrap' }}>
                         <button
-                          className="btn btn-sm btn-outline-primary py-0 px-1 me-1"
+                          className="btn btn-sm btn-outline-primary me-1"
+                          style={{ width: '26px', height: '26px', padding: '0.15rem' }}
                           title="Editar contrato"
                           onClick={() => h.openEdit(row)}
                         >
-                          <i className="bi bi-pencil" />
+                          <i className="bi bi-pencil-fill" style={{ fontSize: '0.75rem' }} />
                         </button>
                         <button
-                          className="btn btn-sm btn-outline-danger py-0 px-1"
+                          className="btn btn-sm btn-outline-danger"
+                          style={{ width: '26px', height: '26px', padding: '0.15rem' }}
                           title="Eliminar"
                           onClick={() => h.openDel(row)}
                         >
-                          <i className="bi bi-trash" />
+                          <i className="bi bi-trash-fill" style={{ fontSize: '0.75rem' }} />
                         </button>
                       </td>
                     </tr>
