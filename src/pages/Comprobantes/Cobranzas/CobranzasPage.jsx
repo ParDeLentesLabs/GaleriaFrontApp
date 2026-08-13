@@ -1,6 +1,7 @@
 import React from 'react';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { useCobranzas } from './hooks/useCobranzas';
+import QuickReportLink from '../../../components/QuickReportLink';
 import CobranzasSearch from './components/CobranzasSearch';
 import CobranzasPagos from './components/CobranzasPagos';
 import CobranzasRatios from './components/CobranzasRatios';
@@ -31,9 +32,17 @@ function CobranzasPage({ onBack, tiendaData }) {
       </div>
 
       <div className="cobranzas-footer-sticky d-flex gap-2 justify-content-between mt-2">
-        <button type="button" className="btn btn-outline-secondary px-4 fw-semibold border-2" onClick={hooks.handleNuevo}>
-          <i className="bi bi-file-earmark me-2"></i>NUEVO
-        </button>
+        <div className="d-flex gap-2">
+          <button type="button" className="btn btn-outline-secondary px-4 fw-semibold border-2" onClick={hooks.handleNuevo}>
+            <i className="bi bi-file-earmark me-2"></i>NUEVO
+          </button>
+          <QuickReportLink
+            to="/reportes/detalle-ingresos"
+            label="Ver cobros"
+            icon="bi-cash-stack"
+            variant="outline-info"
+          />
+        </div>
         <button
           type="button"
           className="btn btn-primary px-5 fw-bold shadow-sm"
@@ -53,6 +62,7 @@ function CobranzasPage({ onBack, tiendaData }) {
               })()
           }
         </button>
+        </div>
       </div>
 
       <ModalCobranzasRatios

@@ -5,6 +5,7 @@ import { formatNumber } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { ButtonSpinner } from '../../../components/Spinner';
+import QuickReportLink from '../../../components/QuickReportLink';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
@@ -149,6 +150,12 @@ export default function ImpuestosGenerarPage() {
                     disabled={!periodoId || generando}>
                     <i className="bi bi-eye me-1" />Ver resumen
                   </button>
+                  <QuickReportLink
+                    to="/impuestos/reporte"
+                    label="Ver reporte"
+                    icon="bi-file-earmark-bar-graph"
+                    variant="outline-info"
+                  />
                 </div>
               </div>
               {periodoId && (
