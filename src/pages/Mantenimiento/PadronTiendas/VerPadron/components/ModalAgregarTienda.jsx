@@ -2,406 +2,278 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../../../../../context/AuthContext';
 import { inquilinosService, localesService, mantenimientoService, pisosEdificioService } from '../../../../../api/services';
 
+const todayStr = () => new Date().toISOString().slice(0, 10);
+
+const toDateInput = (value) => {
+  if (!value) return '';
+  const text = String(value).trim();
+  const m = text.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (m) return m[1];
+  const d = new Date(text);
+  return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+};
+
+const calcMeses = (inicio, fin) => {
+  if (!inicio || !fin) return '';
+  const d1 = new Date(inicio), d2 = new Date(fin);
+  if (isNaN(d1) || isNaN(d2) || d2 <= d1) return '';
+  return String(Math.max(0, (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth())));
+};
+
+const addMonths = (dateStr, months) => {
+  if (!dateStr || !months || Number(months) <= 0) return '';
+  const d = new Date(dateStr);
+  if (isNaN(d)) return '';
+  d.setMonth(d.getMonth() + Number(months));
+  return d.toISOString().slice(0, 10);
+};
+
+const sanitize = (name, value) => {
+  const raw = String(value ?? '');
+  if (name === 'dni')    return raw.replace(/\D/g, '').slice(0, 8);
+  if (name === 'ruc')    return raw.replace(/\D/g, '').slice(0, 11);
+  if (name === 'telefono' || name === 'celular' || name === 'fax') return raw.replace(/\D/g, '').slice(0, 15);
+  if (name === 'nOrden') return raw.replace(/\D/g, '').slice(0, 4);
+  if (name === 'meses')  return raw.replace(/\D/g, '').slice(0, 3);
+  if (name === 'metraje') {
+    const n = raw.replace(/,/g, '.').replace(/[^\d.]/g, '');
+    const [i, ...r] = n.split('.');
+    return r.length ? `${i}.${r.join('')}` : i;
+  }
+  return raw;
+};
+
 function ModalAgregarTienda({ show, onClose, onSave }) {
   const authContext = useContext(AuthContext);
   let selectedGaleria = authContext?.selectedGaleria;
   if (!selectedGaleria) {
-    const galeriaFromStorage = localStorage.getItem('selectedGaleria');
-    if (galeriaFromStorage) {
-      try {
-        selectedGaleria = JSON.parse(galeriaFromStorage);
-      } catch (error) {
-        selectedGaleria = null;
-      }
-    }
+    try { selectedGaleria = JSON.parse(localStorage.getItem('selectedGaleria')); } catch { selectedGaleria = null; }
   }
 
-  const testSeedForm = useMemo(() => ({
-    ruc: '20555555555',
-    inquilino: 'INQUILINO PRUEBA QA',
-    tienda: '20009',
-    dni: '44556677',
-    nOrden: '101',
-    fechaInicio: '2026-04-24',
-    fechaFinal: '2027-04-24',
-    meses: '12',
-    metraje: '18.50',
-    pagoMensual: '',
-    pisoId: '',
-    pisoTexto: '',
-    moneda: 'SOLES',
-    telefono: '014567890',
-    celular: '987654321',
-    fax: '014567891',
-    direccion: 'Av. Prueba 123, Lima',
-    partidaElectronica: 'PE-PRUEBA-001',
-    carnetExtra: 'CE-PRUEBA-01',
-    upe: 'UPE-01',
-    representante: 'REPRESENTANTE PRUEBA',
-    referencia: 'REGISTRO DE PRUEBA TEMPORAL',
-    tiendaLibre: 'N',
-    activo: '',
-    situacion: 'ACTUAL',
-    tiendaId: '',
-    inquilinoId: ''
-  }), []);
-
   const emptyForm = useMemo(() => ({
-    ruc: '',
-    inquilino: '',
-    tienda: '',
-    dni: '',
-    nOrden: '',
-    fechaInicio: '',
-    fechaFinal: '',
-    meses: '',
-    metraje: '',
-    pagoMensual: '',
-    pisoId: '',
-    pisoTexto: '',
-    moneda: '',
-    telefono: '',
-    celular: '',
-    fax: '',
-    direccion: '',
-    partidaElectronica: '',
-    carnetExtra: '',
-    upe: '',
-    representante: '',
-    referencia: '',
-    tiendaLibre: '',
-    activo: '',
-    situacion: '',
-    tiendaId: '',
-    inquilinoId: ''
+    ruc: '', inquilino: '', tienda: '', dni: '', nOrden: '',
+    fechaInicio: todayStr(), fechaFinal: '', meses: '',
+    metraje: '', pagoMensual: '',
+    pisoId: '', pisoTexto: '', moneda: '',
+    telefono: '', celular: '', fax: '', direccion: '',
+    partidaElectronica: '', carnetExtra: '', upe: '',
+    representante: '', referencia: '',
+    tiendaLibre: '', activo: '', situacion: 'ACTUAL',
+    tiendaId: '', inquilinoId: '',
   }), []);
-  const [form, setForm] = useState(emptyForm);
-  const [searching, setSearching] = useState(false);
-  const [pisosOptions, setPisosOptions] = useState([]);
-  const [tiendas, setTiendas] = useState([]);
-  const [inquilinos, setInquilinos] = useState([]);
-  const [tiendaFilter, setTiendaFilter] = useState('');
-  const [filteredTiendas, setFilteredTiendas] = useState([]);
-  const [isInquilinoReadOnly, setIsInquilinoReadOnly] = useState(false);
-  const [formError, setFormError] = useState('');
 
-  const toDateInputValue = (value) => {
-    if (!value) {
-      return '';
-    }
+  const [form,               setForm]               = useState(emptyForm);
+  const [searching,          setSearching]          = useState(false);
+  const [pisosOptions,       setPisosOptions]       = useState([]);
+  const [tiendas,            setTiendas]            = useState([]);
+  const [inquilinos,         setInquilinos]         = useState([]);
+  const [tiendaFilter,       setTiendaFilter]       = useState('');
+  const [filteredTiendas,    setFilteredTiendas]    = useState([]);
+  const [isInquilinoReadOnly,setIsInquilinoReadOnly]= useState(false);
+  const [formError,          setFormError]          = useState('');
+  const [tiendaOcupada,      setTiendaOcupada]      = useState(null);
 
-    const text = String(value).trim();
-    const match = text.match(/^(\d{4}-\d{2}-\d{2})/);
-    if (match) {
-      return match[1];
-    }
-
-    const parsed = new Date(text);
-    if (Number.isNaN(parsed.getTime())) {
-      return '';
-    }
-
-    return parsed.toISOString().slice(0, 10);
-  };
-
-  const sanitizeValueByField = (name, value) => {
-    const raw = String(value ?? '');
-
-    if (name === 'dni') {
-      return raw.replace(/\D/g, '').slice(0, 8);
-    }
-
-    if (name === 'ruc') {
-      return raw.replace(/\D/g, '').slice(0, 11);
-    }
-
-    if (name === 'telefono' || name === 'celular' || name === 'fax') {
-      return raw.replace(/\D/g, '').slice(0, 15);
-    }
-
-    if (name === 'nOrden') {
-      return raw.replace(/\D/g, '').slice(0, 4);
-    }
-
-    if (name === 'meses') {
-      return raw.replace(/\D/g, '').slice(0, 3);
-    }
-
-    if (name === 'metraje') {
-      const normalized = raw.replace(/,/g, '.').replace(/[^\d.]/g, '');
-      const [intPart, ...rest] = normalized.split('.');
-      return rest.length > 0 ? `${intPart}.${rest.join('')}` : intPart;
-    }
-
-    return raw;
-  };
-
+  // Cargar catálogos al abrir
   useEffect(() => {
-    if (show) {
-      setFormError('');
-      // Temporary QA seed values to test end-to-end save flow.
-      setForm({ ...emptyForm, ...testSeedForm });
-      localesService.getLocales()
-        .then((data) => setTiendas(data || []))
-        .catch(() => setTiendas([]));
-    }
-  }, [show, emptyForm, testSeedForm]);
+    if (!show) return;
+    setFormError('');
+    setForm({ ...emptyForm, fechaInicio: todayStr() });
+    setTiendaFilter('');
+    setIsInquilinoReadOnly(false);
+    setTiendaOcupada(null);
+    localesService.getLocales()
+      .then(data => setTiendas(data || []))
+      .catch(() => setTiendas([]));
+    inquilinosService.getInquilinos()
+      .then(data => setInquilinos(data || []))
+      .catch(() => setInquilinos([]));
+  }, [show, emptyForm]);
 
+  // Pisos
   useEffect(() => {
-    const normalizedFilter = tiendaFilter.trim().toLowerCase();
-    const mapped = (tiendas || []).filter((item) => {
-      if (!normalizedFilter) return true;
-      const values = [
-        item.codigo,
-        item.nombre,
-        item.ruc,
-        item.dni,
-        item.pisoTexto
-      ].map((value) => String(value || '').trim().toLowerCase());
-      return values.some((value) => value.includes(normalizedFilter));
-    });
-    setFilteredTiendas(mapped);
-  }, [tiendas, tiendaFilter]);
-
-  useEffect(() => {
-    const fetchPisos = async () => {
-      if (!show || !selectedGaleria?.id) {
-        setPisosOptions([]);
-        return;
-      }
-
-      try {
-        const data = await pisosEdificioService.getPisosByGaleria(selectedGaleria.id);
-        const mapped = (data || [])
-          .filter((piso) => piso?.activo !== false)
+    if (!show || !selectedGaleria?.id) { setPisosOptions([]); return; }
+    pisosEdificioService.getPisosByGaleria(selectedGaleria.id)
+      .then(data => {
+        const opts = (data || [])
+          .filter(p => p?.activo !== false)
           .sort((a, b) => Number(a?.numero ?? 0) - Number(b?.numero ?? 0))
-          .map((piso) => ({
-            value: String(piso.id),
-            label: piso.nombre || String(piso.numero)
-          }));
-        setPisosOptions(mapped);
-      } catch (error) {
-        setPisosOptions([]);
-      }
-    };
-
-    fetchPisos();
+          .map(p => ({ value: String(p.id), label: p.nombre || String(p.numero) }));
+        setPisosOptions(opts);
+      })
+      .catch(() => setPisosOptions([]));
   }, [show, selectedGaleria?.id]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    const sanitized = sanitizeValueByField(name, value);
-    setForm((prev) => ({ ...prev, [name]: sanitized }));
-  };
+  // Filtro dinámico tiendas
+  useEffect(() => {
+    const q = tiendaFilter.trim().toLowerCase();
+    setFilteredTiendas(
+      tiendas.filter(t => !q || [t.codigo, t.nombre, t.ruc, t.dni, t.pisoTexto]
+        .some(v => String(v || '').toLowerCase().includes(q)))
+    );
+  }, [tiendas, tiendaFilter]);
 
+  // Validar y guardar
   const handleSave = () => {
-    const dni = String(form.dni || '').trim();
-    const ruc = String(form.ruc || '').trim();
-
-    if (!String(form.tienda || '').trim()) {
-      setFormError('Debe ingresar la tienda.'); return;
-    }
-    if (!String(form.inquilino || '').trim()) {
-      setFormError('Debe ingresar el inquilino.'); return;
-    }
-    if (!form.dni.trim()) {
-      setFormError('Debe ingresar el DNI.'); return;
-    }
-    if (dni && !/^\d{8}$/.test(dni)) {
-      setFormError('El DNI debe tener 8 dígitos numéricos.'); return;
-    }
-    if (ruc && !/^\d{11}$/.test(ruc)) {
-      setFormError('El RUC debe tener 11 dígitos numéricos.'); return;
-    }
+    if (!String(form.tienda || '').trim()) { setFormError('Debe ingresar la tienda.'); return; }
+    if (!String(form.inquilino || '').trim()) { setFormError('Debe ingresar el inquilino.'); return; }
+    if (!form.dni.trim()) { setFormError('Debe ingresar el DNI.'); return; }
+    if (form.dni && !/^\d{8}$/.test(form.dni.trim())) { setFormError('El DNI debe tener 8 dígitos.'); return; }
+    if (form.ruc && !/^\d{11}$/.test(form.ruc.trim())) { setFormError('El RUC debe tener 11 dígitos.'); return; }
     if (form.fechaInicio && form.fechaFinal && new Date(form.fechaInicio) > new Date(form.fechaFinal)) {
       setFormError('La fecha inicio no puede ser mayor que la fecha final.'); return;
     }
-
     setFormError('');
     onSave?.({ ...form });
   };
 
-  const normalizeValue = (value) => String(value || '').trim().toUpperCase();
+  // Cambios genéricos con lógica bidireccional de fechas
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    const san = sanitize(name, value);
 
-  const applyPadronMatch = (match) => {
-    setForm((prev) => ({
-      ...prev,
-      tiendaId: match.tiendaId ? String(match.tiendaId) : prev.tiendaId,
-      tienda: match.puesto || prev.tienda,
-      ruc: match.ruc || prev.ruc,
-      dni: match.dni || prev.dni,
-      inquilino: match.nombre || prev.inquilino,
-      partidaElectronica: match.numeroPartida || prev.partidaElectronica,
-      carnetExtra: match.numeroCarnet || prev.carnetExtra,
-      telefono: match.telefono || prev.telefono,
-      celular: match.celular || prev.celular,
-      fax: match.fax || prev.fax,
-      direccion: match.direccion || prev.direccion,
-      representante: match.representanteLegal || prev.representante,
-      referencia: match.observaciones || prev.referencia,
-    }));
-    setIsInquilinoReadOnly(Boolean(match.nombre));
+    if (name === 'fechaInicio') {
+      setForm(p => {
+        if (p.fechaFinal) {
+          const m = calcMeses(san, p.fechaFinal);
+          return { ...p, fechaInicio: san, ...(m ? { meses: m } : {}) };
+        } else if (p.meses) {
+          const fin = addMonths(san, p.meses);
+          return { ...p, fechaInicio: san, ...(fin ? { fechaFinal: fin } : {}) };
+        }
+        return { ...p, fechaInicio: san };
+      });
+      return;
+    }
+    if (name === 'fechaFinal') {
+      setForm(p => {
+        const m = calcMeses(p.fechaInicio, san);
+        return { ...p, fechaFinal: san, ...(m ? { meses: m } : {}) };
+      });
+      return;
+    }
+    if (name === 'meses') {
+      setForm(p => {
+        const fin = addMonths(p.fechaInicio, san);
+        return { ...p, meses: san, ...(fin ? { fechaFinal: fin } : {}) };
+      });
+      return;
+    }
+
+    setForm(p => ({ ...p, [name]: san }));
   };
 
-  const applyPuestoMatch = (match) => {
-    const pisoId = match.pisoId ?? match.piso_id ?? null;
-    const pisoTexto = match.pisoTexto || match.piso || '';
-    setForm((prev) => ({
-      ...prev,
-      tiendaId: match.tiendaId ? String(match.tiendaId) : prev.tiendaId,
-      tienda: match.puesto || prev.tienda,
-      inquilino: match.nombre || prev.inquilino,
-      ruc: match.ruc || prev.ruc,
-      dni: match.dni || prev.dni,
-      metraje: match.metraje ?? prev.metraje,
-      pisoId: pisoId ? String(pisoId) : prev.pisoId,
-      pisoTexto: pisoTexto || prev.pisoTexto,
-      upe: match.upe || prev.upe,
-      nOrden: match.orden ?? prev.nOrden,
-      situacion: match.situacion || prev.situacion,
-      moneda: match.moneda || prev.moneda,
-      tiendaLibre: match.libre || prev.tiendaLibre,
-      activo: match.activo === false ? 'N' : prev.activo,
-      fechaInicio: toDateInputValue(match.fechaInicio) || prev.fechaInicio,
-      fechaFinal: toDateInputValue(match.fechaFin) || prev.fechaFinal,
-      meses: match.numeroMeses ?? prev.meses,
-    }));
-    setIsInquilinoReadOnly(Boolean(match.nombre));
-  };
-
+  // Piso select
   const handlePisoChange = (e) => {
-    const { value } = e.target;
-    const selected = pisosOptions.find((piso) => piso.value === value);
-    setForm((prev) => ({
-      ...prev,
-      pisoId: value,
-      pisoTexto: selected?.label || prev.pisoTexto
-    }));
+    const val = e.target.value;
+    const opt = pisosOptions.find(p => p.value === val);
+    setForm(p => ({ ...p, pisoId: val, pisoTexto: opt?.label || p.pisoTexto }));
   };
 
-  const handleTiendaFilterChange = (e) => {
-    setTiendaFilter(e.target.value);
-  };
-
+  // Selección de tienda desde catálogo
   const handleTiendaSelect = (e) => {
     const id = e.target.value;
-    const selected = tiendas.find((t) => String(t.tiendaId) === id);
-    if (!selected) {
-      setForm((prev) => ({
-        ...prev,
-        tiendaId: '',
-      }));
+    const t = tiendas.find(x => String(x.tiendaId) === id);
+    if (!t) {
+      setForm(p => ({ ...p, tiendaId: '', tienda: '' }));
       setIsInquilinoReadOnly(false);
+      setTiendaOcupada(null);
       return;
     }
 
-    setForm((prev) => ({
-      ...prev,
-      tiendaId: id,
-      tienda: selected.codigo || prev.tienda,
-      inquilino: selected.nombre || prev.inquilino,
-      ruc: selected.ruc || prev.ruc,
-      dni: selected.dni || prev.dni,
-      pisoId: selected.pisoId ? String(selected.pisoId) : prev.pisoId,
-      pisoTexto: selected.pisoTexto || prev.pisoTexto,
-      metraje: selected.metraje != null ? String(selected.metraje) : prev.metraje,
-      pagoMensual: selected.pagoMensual != null && Number(selected.pagoMensual) > 0 ? String(selected.pagoMensual) : prev.pagoMensual,
-      upe: selected.upe || prev.upe,
-      nOrden: selected.orden != null ? String(selected.orden) : prev.nOrden,
-      fechaInicio: toDateInputValue(selected.fechaInicio) || prev.fechaInicio,
-      fechaFinal: toDateInputValue(selected.fechaFin) || prev.fechaFinal,
-      meses: selected.numeroMeses ?? prev.meses,
-      moneda: selected.moneda || prev.moneda,
-      telefono: selected.telefono || prev.telefono,
-      celular: selected.celular || prev.celular,
-      fax: selected.fax || prev.fax,
-      direccion: selected.direccion || prev.direccion,
-      representante: selected.representanteLegal || prev.representante,
-      partidaElectronica: selected.numeroPartida || prev.partidaElectronica,
-      carnetExtra: selected.numeroCarnet || prev.carnetExtra,
-      referencia: selected.observaciones || prev.referencia,
-      situacion: selected.situacion || prev.situacion,
-      tiendaLibre: selected.tiendaLibre || prev.tiendaLibre,
-      activo: selected.activo ?? prev.activo,
+    const nombreNorm  = (t.nombre ?? '').trim().toUpperCase();
+    const estaOcupada = (t.situacion ?? '').toUpperCase() === 'ACTUAL'
+      && nombreNorm !== '' && nombreNorm !== 'LIBRE' && t.tiendaLibre !== 'S';
+    setTiendaOcupada(estaOcupada ? { nombre: t.nombre, situacion: t.situacion } : null);
+
+    const pisoId   = t.pisoId ?? t.piso_id ?? null;
+    const pisoTexto = t.pisoTexto || t.piso || '';
+
+    setForm(p => ({
+      ...p,
+      tiendaId:           id,
+      tienda:             t.codigo          || p.tienda,
+      inquilino:          estaOcupada ? p.inquilino : (t.nombre || p.inquilino),
+      ruc:                t.ruc             || p.ruc,
+      dni:                t.dni             || p.dni,
+      metraje:            t.metraje != null ? String(t.metraje) : p.metraje,
+      pisoId:             pisoId            ? String(pisoId) : p.pisoId,
+      pisoTexto:          pisoTexto         || p.pisoTexto,
+      upe:                t.upe             || p.upe,
+      nOrden:             t.orden != null   ? String(t.orden) : p.nOrden,
+      moneda:             t.moneda          || p.moneda,
+      pagoMensual:        t.pagoMensual != null && Number(t.pagoMensual) > 0 ? String(t.pagoMensual) : p.pagoMensual,
+      telefono:           estaOcupada ? p.telefono   : (t.telefono   || p.telefono),
+      celular:            estaOcupada ? p.celular    : (t.celular    || p.celular),
+      fax:                p.fax, // fax no existe en LocalComercialDto — viene del inquilino
+      direccion:          estaOcupada ? p.direccion  : (t.direccion  || p.direccion),
+      representante:      estaOcupada ? p.representante : (t.representanteLegal || p.representante),
+      partidaElectronica: t.partidaElectronica || p.partidaElectronica, // campo correcto en LocalComercialDto
+      carnetExtra:        p.carnetExtra, // carnet es del inquilino (Ce), no de la tienda
+      referencia:         estaOcupada ? p.referencia : (t.observaciones || p.referencia),
+      situacion:          'ACTUAL',
+      tiendaLibre:        t.tiendaLibre     || (estaOcupada ? 'N' : 'S'),
+      activo:             t.activo === false ? 'N' : p.activo,
+      fechaInicio:        todayStr(),
+      fechaFinal:         '',
+      meses:              '',
     }));
-    setIsInquilinoReadOnly(true);
+    setIsInquilinoReadOnly(Boolean(t.nombre) && !estaOcupada);
   };
 
-  useEffect(() => {
-    if (show) {
-      inquilinosService.getInquilinos()
-        .then((data) => setInquilinos(data || []))
-        .catch(() => setInquilinos([]));
-    }
-  }, [show]);
-
+  // Inquilino desde select
   const handleInquilinoSelect = (e) => {
-    const id = e.target.value;
-    const selected = inquilinos.find((inq) => String(inq.id) === id);
-    if (!selected) {
-      setForm((prev) => ({ ...prev, inquilinoId: '' }));
-      setIsInquilinoReadOnly(false);
-      return;
-    }
-    setForm((prev) => ({
-      ...prev,
-      inquilinoId: id,
-      inquilino: selected.nombre || prev.inquilino,
-      dni: selected.dni || prev.dni,
-      ruc: selected.ruc || prev.ruc,
-      representante: selected.representanteLegal || prev.representante,
-      telefono: selected.telefono || prev.telefono,
-      celular: selected.celular || prev.celular,
-      fax: selected.fax || prev.fax,
-      direccion: selected.direccion || prev.direccion,
+    const id  = e.target.value;
+    const inq = inquilinos.find(i => String(i.id) === id);
+    if (!inq) { setForm(p => ({ ...p, inquilinoId: '' })); setIsInquilinoReadOnly(false); return; }
+    setForm(p => ({
+      ...p,
+      inquilinoId:   id,
+      inquilino:     inq.nombre             || p.inquilino,
+      dni:           inq.dni                || p.dni,
+      ruc:           inq.ruc                || p.ruc,
+      representante: inq.representanteLegal || p.representante,
+      telefono:      inq.telefono           || p.telefono,
+      celular:       inq.celular            || p.celular,
+      fax:           inq.fax                || p.fax,
+      direccion:     inq.direccion          || p.direccion,
+      carnetExtra:   p.carnetExtra          || inq.ce || '', // Ce = carnet en InquilinoDto
     }));
     setIsInquilinoReadOnly(true);
   };
 
+  // Búsqueda por RUC o DNI en padrón
   const handleBuscar = async (mode) => {
-    const value = mode === 'RUC' ? form.ruc : form.dni;
-    if (!value.trim()) {
-      setFormError(`Debe ingresar ${mode}.`);
-      return;
-    }
-
+    const val = mode === 'RUC' ? form.ruc : form.dni;
+    if (!val?.trim()) { setFormError(`Ingrese el ${mode} antes de buscar.`); return; }
     setSearching(true);
     try {
-      const data = await mantenimientoService.getPadron();
-      const target = normalizeValue(value);
-      const match = (data || []).find((item) => normalizeValue(item[mode === 'RUC' ? 'ruc' : 'dni']) === target);
+      const data  = await mantenimientoService.getPadron();
+      const key   = mode === 'RUC' ? 'ruc' : 'dni';
+      const match = (data || []).find(r => String(r[key] ?? '').trim().toUpperCase() === val.trim().toUpperCase());
       if (match) {
         setFormError('');
-        applyPadronMatch(match);
-      } else {
-        setFormError(`${mode} no encontrado.`);
-      }
-    } catch (error) {
-      setFormError('No se pudo buscar en el padrón.');
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  const handleBuscarTienda = async () => {
-    if (!form.tienda.trim()) {
-      return;
-    }
-
-    setSearching(true);
-    try {
-      const data = await mantenimientoService.getPadron();
-      const target = normalizeValue(form.tienda);
-      const match = (data || []).find((item) => {
-        const values = [item.puesto, item.nombre, item.ruc, item.dni].map(normalizeValue);
-        return values.some((value) => value === target || value.includes(target));
-      });
-      if (match) {
-        applyPuestoMatch(match);
+        setForm(p => ({
+          ...p,
+          tiendaId:           match.tiendaId ? String(match.tiendaId) : p.tiendaId,
+          tienda:             match.puesto    || p.tienda,
+          ruc:                match.ruc       || p.ruc,
+          dni:                match.dni       || p.dni,
+          inquilino:          match.nombre    || p.inquilino,
+          partidaElectronica: match.numeroPartida || p.partidaElectronica,
+          carnetExtra:        match.numeroCarnet  || p.carnetExtra,
+          telefono:           match.telefono  || p.telefono,
+          celular:            match.celular   || p.celular,
+          fax:                match.fax       || p.fax,
+          direccion:          match.direccion || p.direccion,
+          representante:      match.representanteLegal || p.representante,
+          referencia:         match.observaciones || p.referencia,
+        }));
         setIsInquilinoReadOnly(Boolean(match.nombre));
+      } else {
+        setFormError(`${mode} no encontrado en el padrón.`);
       }
-    } catch (error) {
-      // Silent on blur to avoid noisy alerts
+    } catch {
+      setFormError('Error al buscar en el padrón.');
     } finally {
       setSearching(false);
     }
@@ -409,428 +281,363 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
 
   if (!show) return null;
 
+  const desdeCat = !!form.tiendaId;
+
   return (
     <>
       <style>{`
-        .modal-agregar-custom-font {
-          font-size: 0.82rem;
-        }
-        .modal-agregar-custom-font .form-control,
-        .modal-agregar-custom-font .form-select,
-        .modal-agregar-custom-font textarea {
-          height: 36.06px;
-          font-size: 0.82rem;
-        }
-        .modal-agregar-custom-font textarea.form-control {
-          height: auto; /* textarea usually needs to expand based on rows */
-        }
-        .modal-agregar-custom-font .form-label {
-          margin-bottom: 0.2rem;
-        }
+        .modal-agregar-font { font-size: 0.82rem; }
+        .modal-agregar-font .form-control,
+        .modal-agregar-font .form-select { font-size: 0.82rem; }
+        .modal-agregar-font .form-label  { margin-bottom: 0.2rem; }
       `}</style>
-      <div className="modal show d-block modal-agregar-custom-font" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-        <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '800px' }}>
-          <div className="modal-content" style={{ width: '800px', height: '860px', display: 'flex', flexDirection: 'column' }}>
+      <div className="modal show d-block modal-agregar-font" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+        <div className="modal-dialog modal-dialog-centered modal-xl" style={{ maxWidth: '860px' }}>
+          <div className="modal-content" style={{ display: 'flex', flexDirection: 'column', maxHeight: '92vh' }}>
+
             {/* Header */}
-            <div className="modal-header bg-primary text-white" style={{ flexShrink: 0 }}>
-              <h5 className="modal-title fw-bold" style={{ fontSize: '0.95rem' }}>AGREGAR TIENDA</h5>
-            <button type="button" className="btn-close btn-close-white" onClick={onClose}></button>
-          </div>
-
-          {/* Body */}
-          <div className="modal-body bg-light" style={{ overflowY: 'auto', flex: 1 }}>
-            {formError && (
-              <div className="alert alert-danger alert-dismissible py-2 mb-3" role="alert">
-                <i className="bi bi-exclamation-circle-fill me-1" />{formError}
-                <button type="button" className="btn-close" onClick={() => setFormError('')} aria-label="Cerrar" />
-              </div>
-            )}
-            {/* Sección 1: Información General */}
-            <div className="bg-white p-3 rounded mb-3 shadow-sm">
-              <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">INFORMACIÓN GENERAL</h6>
-              <div className="row g-3">
-                <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold small">INQUILINO (fuente de datos):</label>
-                  <select
-                    className="form-select form-select-sm"
-                    value={form.inquilinoId}
-                    onChange={handleInquilinoSelect}
-                  >
-                    <option value="">Seleccionar inquilino...</option>
-                    {inquilinos.map((inq) => (
-                      <option key={inq.id} value={String(inq.id)}>
-                        {inq.nombre}{inq.dni ? ` — DNI: ${inq.dni}` : ''}{inq.ruc ? ` / RUC: ${inq.ruc}` : ''}
-                      </option>
-                    ))}
-                  </select>
-                  <small className="text-muted">Al seleccionar un inquilino se autocompletan sus datos.</small>
-                </div>
-                <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold small">VINCULAR A TIENDA:</label>
-                  <input
-                    type="search"
-                    className="form-control form-control-sm mb-2"
-                    placeholder="Filtrar por tienda, nombre, RUC, DNI o piso"
-                    value={tiendaFilter}
-                    onChange={handleTiendaFilterChange}
-                  />
-                  <select
-                    className="form-select form-select-sm"
-                    value={form.tiendaId}
-                    onChange={handleTiendaSelect}
-                  >
-                    <option value="">Seleccionar tienda (opcional)...</option>
-                    {filteredTiendas.map((t) => (
-                      <option key={t.tiendaId} value={String(t.tiendaId)}>
-                        {t.codigo} — {t.nombre || t.codigo}{t.pisoTexto ? ` (Piso: ${t.pisoTexto})` : ''}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">R.U.C:</label>
-                  <div className="input-group">
-                    <input
-                      type="text"
-                      className="form-control form-control-sm"
-                      name="ruc"
-                      value={form.ruc}
-                      onChange={handleChange}
-                      inputMode="numeric"
-                      maxLength={11}
-                      placeholder="11 digitos"
-                    />
-                    <button
-                      type="button"
-                      className="btn btn-outline-primary btn-sm"
-                      onClick={() => handleBuscar('RUC')}
-                      disabled={searching}
-                    >
-                      Buscar
-                    </button>
-                  </div>
-                </div>
-                <div className="col-md-8">
-                  <label className="form-label fw-semibold small">INQUILINO: <span className="text-danger">*</span></label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="inquilino"
-                    value={form.inquilino}
-                    onChange={handleChange}
-                    readOnly={isInquilinoReadOnly}
-                  />
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">TIENDA: <span className="text-danger">*</span></label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="tienda"
-                    value={form.tienda}
-                    onChange={handleChange}
-                    onBlur={handleBuscarTienda}
-                    autoComplete="off"
-                    readOnly={Boolean(form.tiendaId)}
-                    placeholder="Seleccione o escriba para buscar"
-                  />
-                  {form.tiendaId && (
-                    <small className="text-muted">Tienda seleccionada desde el catálogo no editable.</small>
-                  )}
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">DNI:</label>
-                  <div className="input-group">
-                    <input
-                      type="text"
-                      className="form-control form-control-sm"
-                      name="dni"
-                      value={form.dni}
-                      onChange={handleChange}
-                      inputMode="numeric"
-                      maxLength={8}
-                      placeholder="8 digitos"
-                    />
-                    <button
-                      type="button"
-                      className="btn btn-outline-primary btn-sm"
-                      onClick={() => handleBuscar('DNI')}
-                      disabled={searching}
-                    >
-                      Buscar
-                    </button>
-                  </div>
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">PISO:</label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="nOrden"
-                    value={form.pisoTexto || form.nOrden}
-                    readOnly
-                  />
-                  <small className="d-block mt-1" style={{ color: '#6c757d' }}>
-                    Piso asignado desde la tienda seleccionada o el padrón.
-                  </small>
-                </div>
-              </div>
+            <div className="modal-header bg-primary text-white py-2" style={{ flexShrink: 0 }}>
+              <h5 className="modal-title fw-bold" style={{ fontSize: '0.95rem' }}>
+                <i className="bi bi-file-earmark-text me-2" />AGREGAR TIENDA AL PADRÓN
+              </h5>
+              <button type="button" className="btn-close btn-close-white" onClick={onClose} />
             </div>
 
-            {/* Sección 2: Fechas y Medidas */}
-            <div className="bg-white p-3 rounded mb-3 shadow-sm">
-              <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">FECHAS Y MEDIDAS</h6>
-              <div className="row g-3">
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">FECHA INICIO:</label>
-                  <input
-                    type="date"
-                    className="form-control form-control-sm"
-                    name="fechaInicio"
-                    value={form.fechaInicio}
-                    onChange={handleChange}
-                  />
+            {/* Body */}
+            <div className="modal-body bg-light" style={{ overflowY: 'auto', flex: 1 }}>
+
+              {formError && (
+                <div className="alert alert-danger alert-dismissible py-2 mb-3">
+                  <i className="bi bi-exclamation-circle-fill me-1" />{formError}
+                  <button type="button" className="btn-close" onClick={() => setFormError('')} />
                 </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">FECHA FINAL:</label>
-                  <input
-                    type="date"
-                    className="form-control form-control-sm"
-                    name="fechaFinal"
-                    value={form.fechaFinal}
-                    onChange={handleChange}
-                  />
+              )}
+
+              {/* Alerta tienda ocupada */}
+              {tiendaOcupada && (
+                <div className="alert alert-warning py-2 mb-3 d-flex gap-2 align-items-start">
+                  <i className="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0 mt-1" />
+                  <div>
+                    <strong>Tienda con contrato activo:</strong> asignada a{' '}
+                    <strong>{tiendaOcupada.nombre}</strong>.
+                    Puedes registrar el nuevo padrón de todas formas, pero verifica que el anterior haya finalizado.
+                  </div>
                 </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">N° DE MESES:</label>
-                  <input
-                    type="number"
-                    className="form-control form-control-sm"
-                    name="meses"
-                    value={form.meses}
-                    onChange={handleChange}
-                    min="0"
-                    step="1"
-                  />
+              )}
+
+              {/* ── Sección 1: Tienda e Inquilino ── */}
+              <div className="bg-white p-3 rounded mb-3 shadow-sm">
+                <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">
+                  <i className="bi bi-shop me-2" />TIENDA E INQUILINO
+                </h6>
+                <div className="row g-2">
+
+                  {/* Catálogo tiendas */}
+                  <div className="col-12 col-md-6">
+                    <label className="form-label fw-semibold small">SELECCIONAR TIENDA DEL CATÁLOGO:</label>
+                    <input type="search" className="form-control form-control-sm mb-1"
+                      placeholder="Filtrar por código, nombre, RUC, DNI o piso..."
+                      value={tiendaFilter} onChange={e => setTiendaFilter(e.target.value)} />
+                    <select className="form-select form-select-sm" value={form.tiendaId} onChange={handleTiendaSelect}>
+                      <option value="">— Seleccionar tienda (autocompleta campos) —</option>
+                      {filteredTiendas.map(t => (
+                        <option key={t.tiendaId} value={String(t.tiendaId)}>
+                          {t.codigo} — {t.nombre || t.codigo}{t.pisoTexto ? ` (${t.pisoTexto})` : ''}
+                          {(t.situacion ?? '').toUpperCase() === 'ACTUAL' && t.nombre?.toUpperCase() !== 'LIBRE' ? ' ●' : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <small className="text-muted">Las tiendas con ● tienen contrato activo.</small>
+                  </div>
+
+                  {/* Inquilino */}
+                  <div className="col-12 col-md-6">
+                    <label className="form-label fw-semibold small">INQUILINO (fuente de datos):</label>
+                    <select className="form-select form-select-sm" value={form.inquilinoId} onChange={handleInquilinoSelect}>
+                      <option value="">Seleccionar inquilino...</option>
+                      {inquilinos.map(inq => (
+                        <option key={inq.id} value={String(inq.id)}>
+                          {inq.nombre}{inq.dni ? ` — DNI: ${inq.dni}` : ''}{inq.ruc ? ` / RUC: ${inq.ruc}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <small className="text-muted">Al seleccionar se autocompletan sus datos.</small>
+                  </div>
+
+                  {/* RUC */}
+                  <div className="col-md-4">
+                    <label className="form-label fw-semibold small">RUC:</label>
+                    <div className="input-group input-group-sm">
+                      <input name="ruc" type="text" className="form-control form-control-sm"
+                        value={form.ruc} onChange={handleChange} inputMode="numeric" maxLength={11} placeholder="11 dígitos" />
+                      <button type="button" className="btn btn-outline-primary btn-sm"
+                        onClick={() => handleBuscar('RUC')} disabled={searching}>
+                        {searching ? '…' : <i className="bi bi-search" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* DNI */}
+                  <div className="col-md-3">
+                    <label className="form-label fw-semibold small">DNI: <span className="text-danger">*</span></label>
+                    <div className="input-group input-group-sm">
+                      <input name="dni" type="text" className="form-control form-control-sm"
+                        value={form.dni} onChange={handleChange} inputMode="numeric" maxLength={8} placeholder="8 dígitos" />
+                      <button type="button" className="btn btn-outline-primary btn-sm"
+                        onClick={() => handleBuscar('DNI')} disabled={searching}>
+                        {searching ? '…' : <i className="bi bi-search" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Código tienda */}
+                  <div className="col-md-2">
+                    <label className="form-label fw-semibold small">TIENDA: <span className="text-danger">*</span></label>
+                    <input name="tienda" type="text" className="form-control form-control-sm fw-semibold"
+                      value={form.tienda} onChange={handleChange}
+                      readOnly={desdeCat}
+                      style={desdeCat ? { backgroundColor: '#f8f9fa', cursor: 'default' } : {}}
+                      placeholder="Ej: 809" />
+                  </div>
+
+                  {/* Nombre inquilino */}
+                  <div className="col-md-9">
+                    <label className="form-label fw-semibold small">INQUILINO: <span className="text-danger">*</span></label>
+                    <input name="inquilino" type="text" className="form-control form-control-sm"
+                      value={form.inquilino} onChange={handleChange}
+                      readOnly={isInquilinoReadOnly} />
+                  </div>
                 </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">METRAJE:</label>
-                  <input
-                    type="number"
-                    className="form-control form-control-sm"
-                    name="metraje"
-                    value={form.metraje}
-                    onChange={handleChange}
-                    min="0"
-                    step="0.01"
-                  />
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">PAGO MENSUAL:</label>
-                  <input
-                    type="number"
-                    className="form-control form-control-sm"
-                    name="pagoMensual"
-                    value={form.pagoMensual || ''}
-                    onChange={handleChange}
-                    min="0"
-                    step="0.01"
-                    placeholder="Monto a cobrar en este contrato"
-                  />
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">PISO:</label>
-                  <select className="form-select form-select-sm" name="pisoId" value={form.pisoId} onChange={handlePisoChange}>
-                    <option value="">Seleccionar...</option>
-                    {pisosOptions.map((piso) => (
-                      <option key={piso.value} value={piso.value}>{piso.label}</option>
-                    ))}
-                    {form.pisoId && !pisosOptions.some((piso) => piso.value === form.pisoId) && (
-                      <option value={form.pisoId}>{form.pisoTexto || form.pisoId}</option>
+              </div>
+
+              {/* ── Sección 2: Fechas y medidas ── */}
+              <div className="bg-white p-3 rounded mb-3 shadow-sm">
+                <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">
+                  <i className="bi bi-calendar-range me-2" />FECHAS Y CONDICIONES DEL CONTRATO
+                </h6>
+                <div className="row g-2">
+                  <div className="col-md-3">
+                    <label className="form-label fw-semibold small">FECHA INICIO:</label>
+                    <input name="fechaInicio" type="date" className="form-control form-control-sm"
+                      value={form.fechaInicio} onChange={handleChange} />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label fw-semibold small">FECHA FINAL:</label>
+                    <input name="fechaFinal" type="date" className="form-control form-control-sm"
+                      value={form.fechaFinal} onChange={handleChange} />
+                  </div>
+                  <div className="col-md-2">
+                    <label className="form-label fw-semibold small">N° MESES:</label>
+                    <input name="meses" type="number" className="form-control form-control-sm text-end"
+                      value={form.meses} onChange={handleChange} min="1" step="1"
+                      title="Al ingresar meses se calcula la fecha final. Al cambiar fechas se recalculan los meses." />
+                    <small className="text-muted">Meses ↔ Fechas se sincronizan.</small>
+                  </div>
+                  <div className="col-md-2">
+                    <label className="form-label fw-semibold small">PAGO MENSUAL:</label>
+                    <input name="pagoMensual" type="number" className="form-control form-control-sm text-end"
+                      value={form.pagoMensual} onChange={handleChange} min="0" step="0.01" placeholder="Monto" />
+                  </div>
+                  <div className="col-md-2">
+                    <label className="form-label fw-semibold small">MONEDA:</label>
+                    <select name="moneda" className="form-select form-select-sm" value={form.moneda} onChange={handleChange}>
+                      <option value="">Seleccionar...</option>
+                      <option value="SOLES">SOLES</option>
+                      <option value="DOLARES">DOLARES</option>
+                    </select>
+                  </div>
+
+                  {/* Metraje readonly */}
+                  <div className="col-md-2">
+                    <label className="form-label fw-semibold small">METRAJE (m²):</label>
+                    <input className="form-control form-control-sm text-end"
+                      value={form.metraje || '—'} readOnly tabIndex={-1}
+                      style={{ backgroundColor: '#f8f9fa', cursor: 'default' }}
+                      title="Dato fijo de la tienda" />
+                  </div>
+
+                  {/* Piso readonly si viene de catálogo */}
+                  <div className="col-md-3">
+                    <label className="form-label fw-semibold small">PISO:</label>
+                    {desdeCat || form.pisoTexto ? (
+                      <input className="form-control form-control-sm"
+                        value={form.pisoTexto || '—'} readOnly tabIndex={-1}
+                        style={{ backgroundColor: '#f8f9fa', cursor: 'default' }} />
+                    ) : (
+                      <select name="pisoId" className="form-select form-select-sm"
+                        value={form.pisoId} onChange={handlePisoChange}>
+                        <option value="">Seleccionar...</option>
+                        {pisosOptions.map(p => (
+                          <option key={p.value} value={p.value}>{p.label}</option>
+                        ))}
+                        {form.pisoId && !pisosOptions.some(p => p.value === form.pisoId) && (
+                          <option value={form.pisoId}>{form.pisoTexto || form.pisoId}</option>
+                        )}
+                      </select>
                     )}
-                  </select>
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">MONEDA:</label>
-                  <select className="form-select form-select-sm" name="moneda" value={form.moneda} onChange={handleChange}>
-                    <option value="">Seleccionar...</option>
-                    <option value="SOLES">SOLES</option>
-                    <option value="DOLARES">DOLARES</option>
-                  </select>
+                  </div>
+
+                  {/* Situación siempre ACTUAL */}
+                  <div className="col-md-2">
+                    <label className="form-label fw-semibold small">SITUACIÓN:</label>
+                    <div className="form-control form-control-sm d-flex align-items-center"
+                      style={{ backgroundColor: '#f8f9fa', cursor: 'default' }}>
+                      <span className="badge bg-success">ACTUAL</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Sección 3: Contacto */}
-            <div className="bg-white p-3 rounded mb-3 shadow-sm">
-              <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">DATOS DE CONTACTO</h6>
-              <div className="row g-3">
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">TELEFONO:</label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="telefono"
-                    value={form.telefono}
-                    onChange={handleChange}
-                    inputMode="numeric"
-                    maxLength={15}
-                  />
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">CELULAR:</label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="celular"
-                    value={form.celular}
-                    onChange={handleChange}
-                    inputMode="numeric"
-                    maxLength={15}
-                  />
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">FAX:</label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="fax"
-                    value={form.fax}
-                    onChange={handleChange}
-                    inputMode="numeric"
-                    maxLength={15}
-                  />
-                </div>
-                <div className="col-12">
-                  <label className="form-label fw-semibold small">DIRECCION:</label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="direccion"
-                    value={form.direccion}
-                    onChange={handleChange}
-                  />
+              {/* ── Sección 3: Contacto ── */}
+              <div className="bg-white p-3 rounded mb-3 shadow-sm">
+                <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">
+                  <i className="bi bi-telephone me-2" />DATOS DE CONTACTO
+                </h6>
+                <div className="row g-2">
+                  <div className="col-md-4">
+                    <label className="form-label fw-semibold small">TELÉFONO:</label>
+                    <input name="telefono" className="form-control form-control-sm"
+                      value={form.telefono} onChange={handleChange} inputMode="numeric" maxLength={15} />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label fw-semibold small">CELULAR:</label>
+                    <input name="celular" className="form-control form-control-sm"
+                      value={form.celular} onChange={handleChange} inputMode="numeric" maxLength={15} />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label fw-semibold small">FAX:</label>
+                    <input name="fax" className="form-control form-control-sm"
+                      value={form.fax} onChange={handleChange} inputMode="numeric" maxLength={15} />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label fw-semibold small">N° CARNET EXTRA:</label>
+                    <input name="carnetExtra" className="form-control form-control-sm"
+                      value={form.carnetExtra} onChange={handleChange} maxLength={50}
+                      title="Carnet del cliente — se autocompleta al seleccionar inquilino" />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label fw-semibold small">REPRESENTACIÓN LEGAL:</label>
+                    <input name="representante" className="form-control form-control-sm"
+                      value={form.representante} onChange={handleChange} maxLength={100} />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label fw-semibold small">DIRECCIÓN:</label>
+                    <input name="direccion" className="form-control form-control-sm"
+                      value={form.direccion} onChange={handleChange} maxLength={200} />
+                  </div>
+                  <div className="col-12">
+                    <label className="form-label fw-semibold small">REFERENCIA / OBSERVACIONES:</label>
+                    <textarea name="referencia" className="form-control form-control-sm" rows="2"
+                      value={form.referencia} onChange={handleChange} />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Sección 4: Información Administrativa */}
-            <div className="bg-white p-3 rounded mb-3 shadow-sm">
-              <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">INFORMACIÓN ADMINISTRATIVA</h6>
-              <div className="row g-3">
-                <div className="col-md-6">
-                  <label className="form-label fw-semibold small">N°PARTIDA ELECTRONICA:</label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="partidaElectronica"
-                    value={form.partidaElectronica}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="col-md-6">
-                  <label className="form-label fw-semibold small">N°CARNET EXTRA:</label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="carnetExtra"
-                    value={form.carnetExtra}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="col-md-6">
-                  <label className="form-label fw-semibold small">U.P.E:</label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="upe"
-                    value={form.upe}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="col-md-6">
-                  <label className="form-label fw-semibold small">REPRESENTACION LEGAL:</label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    name="representante"
-                    value={form.representante}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="col-12">
-                  <label className="form-label fw-semibold small">REFERENCIA:</label>
-                  <textarea
-                    className="form-control form-control-sm"
-                    rows="3"
-                    name="referencia"
-                    value={form.referencia}
-                    onChange={handleChange}
-                  ></textarea>
+              {/* ── Sección 4: Info administrativa — readonly desde catálogo ── */}
+              <div className="bg-white p-3 rounded mb-3 shadow-sm">
+                <h6 className="fw-bold text-primary mb-2 pb-2 border-bottom">
+                  <i className="bi bi-archive me-2" />INFORMACIÓN ADMINISTRATIVA
+                  {desdeCat && <small className="text-muted fw-normal ms-2">(datos de la tienda)</small>}
+                </h6>
+                <div className="row g-2">
+                  {[
+                    { label: 'N° PARTIDA ELECTRÓNICA', name: 'partidaElectronica' },
+                    { label: 'U.P.E.',                 name: 'upe' },
+                  ].map(({ label, name }) => (
+                    <div className="col-md-6" key={name}>
+                      <label className="form-label fw-semibold small">{label}:</label>
+                      <input name={name} className="form-control form-control-sm"
+                        value={form[name]}
+                        onChange={desdeCat ? undefined : handleChange}
+                        readOnly={desdeCat} tabIndex={desdeCat ? -1 : undefined}
+                        style={desdeCat ? { backgroundColor: '#f8f9fa', cursor: 'default' } : {}}
+                        placeholder={desdeCat ? '—' : ''} />
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
 
-            {/* Sección 5: Estado y Configuración */}
-            <div className="bg-white p-3 rounded mb-3 shadow-sm">
-              <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">ESTADO Y CONFIGURACIÓN</h6>
-              <div className="row g-3">
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">TIENDA LIBRE:</label>
-                  <select className="form-select form-select-sm" name="tiendaLibre" value={form.tiendaLibre} onChange={handleChange}>
-                    <option value="">Seleccionar...</option>
-                    <option value="S">S</option>
-                    <option value="N">N</option>
-                  </select>
-                  <small className="d-block mt-1" style={{ color: '#dc2626', fontWeight: 600 }}>
-                    Seleccione "S" cuando la tienda esta libre.
-                  </small>
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">ACTIVO:</label>
-                  <select className="form-select form-select-sm" name="activo" value={form.activo} onChange={handleChange}>
-                    <option value="">Seleccionar...</option>
-                    <option value="N">Inactivo</option>
-                  </select>
-                  <small className="d-block mt-1" style={{ color: '#dc2626', fontWeight: 600 }}>
-                    Seleccionar "N" cuando la tienda este inactiva / dejar el cuadro vacio cuando este activo.
-                  </small>
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-semibold small">SITUACION DE CONTRATO:</label>
-                  <select className="form-select form-select-sm" name="situacion" value={form.situacion} onChange={handleChange}>
-                    <option value="">Seleccionar...</option>
-                    <option value="ACTUAL">ACTUAL</option>
-                    <option value="VENCIDO">VENCIDO</option>
-                  </select>
-                  <small className="d-block mt-1" style={{ color: '#dc2626', fontWeight: 600 }}>
-                    Seleccione ACTUAL cuando el contrato esta vigente.
-                  </small>
-                  <small className="d-block" style={{ color: '#dc2626', fontWeight: 600 }}>
-                    Seleccione VENCIDO cuando el contrato no esta vigente.
-                  </small>
-                </div>
+              {/* ── Sección 5: Estado ── */}
+              <div className="bg-white p-3 rounded mb-3 shadow-sm">
+                <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">
+                  <i className="bi bi-toggles me-2" />ESTADO
+                </h6>
+                {desdeCat ? (
+                  <div className="row g-2">
+                    <div className="col-md-4">
+                      <label className="form-label fw-semibold small">TIENDA:</label>
+                      <div>
+                        {tiendaOcupada ? (
+                          <span className="badge bg-danger px-3 py-2">
+                            <i className="bi bi-lock-fill me-1" />OCUPADA
+                          </span>
+                        ) : (
+                          <span className="badge bg-success px-3 py-2">
+                            <i className="bi bi-door-open me-1" />LIBRE
+                          </span>
+                        )}
+                        {tiendaOcupada && (
+                          <small className="d-block text-muted mt-1">
+                            Contrato anterior: <strong>{tiendaOcupada.nombre}</strong>.
+                          </small>
+                        )}
+                      </div>
+                    </div>
+                    <div className="col-md-4">
+                      <label className="form-label fw-semibold small">ACTIVO:</label>
+                      <div>
+                        <span className="badge bg-success px-3 py-2">
+                          <i className="bi bi-check-circle me-1" />ACTIVO
+                        </span>
+                        <small className="d-block text-muted mt-1">El registro se crea activo.</small>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="row g-2">
+                    <div className="col-md-4">
+                      <label className="form-label fw-semibold small">TIENDA LIBRE:</label>
+                      <select name="tiendaLibre" className="form-select form-select-sm"
+                        value={form.tiendaLibre} onChange={handleChange}>
+                        <option value="">Seleccionar...</option>
+                        <option value="S">S — Libre</option>
+                        <option value="N">N — Ocupada</option>
+                      </select>
+                      <small className="text-danger fw-semibold d-block mt-1">
+                        "S" cuando la tienda está libre.
+                      </small>
+                    </div>
+                    <div className="col-md-4">
+                      <label className="form-label fw-semibold small">ACTIVO:</label>
+                      <select name="activo" className="form-select form-select-sm"
+                        value={form.activo} onChange={handleChange}>
+                        <option value="">Activo (dejar vacío)</option>
+                        <option value="N">N — Inactivo</option>
+                      </select>
+                      <small className="text-danger fw-semibold d-block mt-1">
+                        "N" solo cuando esté inactiva.
+                      </small>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          </div>
 
-          {/* Footer */}
-          <div className="modal-footer bg-light" style={{ flexShrink: 0 }}>
-            <button type="button" className="btn btn-outline-secondary px-5 fw-bold" style={{ fontSize: '0.82rem' }} onClick={onClose}>
-              SALIR
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary px-5 fw-bold"
-              style={{ fontSize: '0.82rem' }}
-              onClick={handleSave}
-            >
-              GRABAR
-            </button>
+            </div>
+
+            {/* Footer */}
+            <div className="modal-footer bg-light" style={{ flexShrink: 0 }}>
+              <button type="button" className="btn btn-outline-secondary px-5 fw-bold"
+                style={{ fontSize: '0.82rem' }} onClick={onClose}>
+                SALIR
+              </button>
+              <button type="button" className="btn btn-primary px-5 fw-bold"
+                style={{ fontSize: '0.82rem' }} onClick={handleSave}>
+                GRABAR
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
     </>
   );
 }
