@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import deudasService from '../../../api/services/deudasService';
 import ModalBuscarTienda from './components/ModalBuscarTienda';
+import QuickReportLink from '../../../components/QuickReportLink';
 
 const getCurrentMonthStart = () => {
   const d = new Date();
@@ -221,7 +222,7 @@ function DeudaAlquilerView() {
       <div className="deuda-alquiler-page" style={{ backgroundColor: '#f5f5f5', padding: '0.5rem' }}>
 
         {/* ── Buscar Tienda ── */}
-        <div className="mb-3 d-flex align-items-center gap-3">
+        <div className="mb-3 d-flex align-items-center gap-3 flex-wrap">
           <button
             className="btn btn-primary btn-sm fw-semibold px-4"
             style={{ height: '34px' }}
@@ -234,6 +235,11 @@ function DeudaAlquilerView() {
               <i className="bi bi-shop me-2" />{padron.puesto} — {padron.nombre}
             </span>
           )}
+          <QuickReportLink
+            to="/reportes/deudores"
+            label="Ver deudores alquiler"
+            icon="bi-people"
+          />
         </div>
 
         {/* ── Sin tienda seleccionada ── */}

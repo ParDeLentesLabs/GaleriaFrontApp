@@ -3,6 +3,7 @@ import gastosMantenimientoService from '../../../api/services/gastosMantenimient
 import ModalGenerarDeudaEnergia from './components/ModalGenerarDeudaEnergia';
 import ModalImpresionGenerico from '../../../components/shared/ModalImpresionGenerico';
 import Spinner, { ButtonSpinner } from '../../../components/Spinner';
+import QuickReportLink from '../../../components/QuickReportLink';
 import { formatNumber } from '../../../utils/formatters';
 
 const fmt2 = (n) => formatNumber(n, 2);
@@ -192,6 +193,11 @@ export default function DeudaEnergiaView({ onBack }) {
                     onClick={() => setShowModalImprimir(true)}>
               <i className="bi bi-printer me-2 fs-6"></i>Imprimir Lectura
             </button>
+            <QuickReportLink
+              to="/reportes/detalle-gastos"
+              label="Ver detalle gastos"
+              icon="bi-journal-text"
+            />
           </div>
 
           {/* KPIs */}
