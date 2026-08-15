@@ -249,6 +249,16 @@ export default function AsignacionesPage() {
         saving={h.saving}
         inquilinos={h.inquilinos}
         editRow={h.editRow}
+        tiendaFilter={h.tiendaFilter}
+        onTiendaFilterChange={e => h.setTiendaFilter(e.target.value)}
+        filteredTiendas={h.filteredTiendas}
+        onTiendaSelect={h.handleTiendaSelect}
+        pisosOptions={h.pisosOptions}
+        onPisoChange={h.handlePisoChange}
+        onBuscarPadron={h.handleBuscarPadron}
+        searchingPadron={h.searchingPadron}
+        isInquilinoReadOnly={h.isInquilinoReadOnly}
+        tiendaOcupada={h.tiendaOcupada}
       />
 
       {/* ── Modal confirmar eliminar ── */}

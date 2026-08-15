@@ -3,6 +3,7 @@ import './DeudaArbitrios.css';
 import gastosMantenimientoService from '../../../api/services/gastosMantenimientoService';
 import deudasService from '../../../api/services/deudasService';
 import { SectionSpinner, ButtonSpinner } from '../../../components/Spinner';
+import QuickReportLink from '../../../components/QuickReportLink';
 
 const MESES = ['01','02','03','04','05','06','07','08','09','10','11','12'];
 const MES_NOMBRE = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
@@ -192,6 +193,14 @@ export default function DeudaArbitriosView({ onBack }) {
                 onClick={onBack}>
                 <i className="bi bi-door-open me-2" />Salir
               </button>
+            </div>
+            <div className="col-12 col-md-2">
+              <QuickReportLink
+                to="/reportes/detalle-gastos"
+                label="Ver detalle gastos"
+                icon="bi-journal-text"
+                className="w-100 justify-content-center"
+              />
             </div>
             <div className="col-12 col-md-3">
               <div className="input-group input-group-sm">

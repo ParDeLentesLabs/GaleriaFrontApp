@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import gastosMantenimientoService from '../../../api/services/gastosMantenimientoService';
 import Spinner, { ButtonSpinner } from '../../../components/Spinner';
+import QuickReportLink from '../../../components/QuickReportLink';
 
 const MESES_NOMBRE = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                       'Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
@@ -377,6 +378,11 @@ export default function GastosMantenimientoView() {
           {loadingMes ? <ButtonSpinner /> : <i className="bi bi-cloud-arrow-down fs-6" />}
           Cargar Mes Anterior
         </button>
+        <QuickReportLink
+          to="/reportes/deudas-mantenimiento"
+          label="Ver deudas mantenimiento"
+          icon="bi-journal-text"
+        />
       </div>
 
       {/* Aviso cuando hay marcados pero sin monto */}

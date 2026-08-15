@@ -4,6 +4,7 @@ import ModalGenerarDeudaAgua from './components/ModalGenerarDeudaAgua';
 import ModalImpresionGenerico from '../../../components/shared/ModalImpresionGenerico';
 import Spinner, { ButtonSpinner } from '../../../components/Spinner';
 import { formatNumber } from '../../../utils/formatters';
+import QuickReportLink from '../../../components/QuickReportLink';
 
 const fmt2 = (n) => formatNumber(n, 2);
 
@@ -188,6 +189,11 @@ export default function DeudaAguaView({ onBack }) {
                     onClick={() => setShowModalImprimir(true)}>
               <i className="bi bi-printer me-2 fs-6"></i>Imprimir Lectura
             </button>
+            <QuickReportLink
+              to="/reportes/deudas-mantenimiento"
+              label="Ver deudas agua"
+              icon="bi-journal-text"
+            />
           </div>
 
           {/* KPIs */}
