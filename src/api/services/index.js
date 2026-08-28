@@ -11,3 +11,4 @@ export { default as cobranzasService } from './cobranzasService';
 export { default as tipoCambioService } from './tipoCambioService';
 export { default as conceptoEgresoService } from './conceptoEgresoService';
 export { default as configuracionGaleriaService } from './configuracionGaleriaService';
+export { default as saludSistemaService } from './saludSistemaService';

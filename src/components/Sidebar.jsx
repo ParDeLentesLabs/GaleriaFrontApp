@@ -5,6 +5,8 @@ import useMenusByRole from '../hooks/useMenusByRole';
 import { resolveEffectiveRole } from '../utils/roleUtils';
 import '../styles/components/Sidebar.css';
 
+const ADMIN_ROLES = new Set(['SuperAdmin', 'AdminGaleria']);
+
 function Sidebar({ onNavigate }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -58,6 +60,20 @@ function Sidebar({ onNavigate }) {
             </div>
           ))}
         </nav>
+
+        {ADMIN_ROLES.has(userRole) && (
+          <div className="mt-auto pt-2" style={{ borderTop: '1px solid rgba(255,255,255,0.15)' }}>
+            <Link
+              to="/mantenimiento/salud-sistema"
+              className={`sidebar-link ${isActive('/mantenimiento/salud-sistema')}`}
+              title="Estado del sistema"
+              onClick={() => onNavigate && onNavigate()}
+            >
+              <i className="bi bi-hdd-rack-fill" />
+              <span className="menu-label">Estado del Sistema</span>
+            </Link>
+          </div>
+        )}
 
         <button className="sidebar-logout" onClick={handleLogout}>
           <i className="bi bi-box-arrow-right"></i>
