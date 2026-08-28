@@ -33,6 +33,7 @@ import Cobranza2Page from './pages/Mantenimiento/PadronTiendas/VerPadron/Cobranz
 import ReporteEgresoCajaView from './pages/Reportes/EgresoCaja';
 import Changelog from './pages/Changelog/Changelog';
 import Tutoriales from './pages/Tutoriales/Tutoriales';
+import SaludSistemaPage from './pages/Mantenimiento/SaludSistema/SaludSistemaPage';
 import { RequireSelectedGaleria, RequireToken } from './components/RouteGuards';
 
 function App() {
@@ -82,6 +83,7 @@ function App() {
             <Route path="/tiendas" element={<Tiendas />} />
             <Route path="/changelog" element={<Changelog />} />
             <Route path="/tutoriales" element={<Tutoriales />} />
+            <Route path="/mantenimiento/salud-sistema" element={<SaludSistemaPage />} />
           </Route>
         </Route>
 
