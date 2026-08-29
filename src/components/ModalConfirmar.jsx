@@ -1,4 +1,4 @@
-function ModalConfirmar({ show, titulo, mensaje, children, onConfirm, onCancel, confirmLabel = 'Confirmar', cancelLabel = 'Cancelar', danger = false, maxWidth = '440px', headerClass }) {
+function ModalConfirmar({ show, titulo, mensaje, children, onConfirm, onCancel, confirmLabel = 'Confirmar', cancelLabel = 'Cancelar', danger = false, maxWidth = '440px', headerClass, disabled = false }) {
   if (!show) return null;
   const darkHeader = danger || !!headerClass;
 
@@ -15,7 +15,7 @@ function ModalConfirmar({ show, titulo, mensaje, children, onConfirm, onCancel, 
           </div>
           <div className="modal-footer">
             <button type="button" className="btn btn-secondary" onClick={onCancel}>{cancelLabel}</button>
-            <button type="button" className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} onClick={onConfirm}>{confirmLabel}</button>
+            <button type="button" className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} onClick={onConfirm} disabled={disabled}>{confirmLabel}</button>
           </div>
         </div>
       </div>
