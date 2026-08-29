@@ -1,16 +1,93 @@
 // Contenido de ayuda contextual por submódulo
-// Estructura: { titulo, finalidad, queHacerDespues (array), reporte, pasoAPaso (array) }
-// Estructura: { titulo, finalidad, queHacerDespues (array), reporte, pasoAPaso (array) }
+// Campos nuevos: icono, color, resumen, pasos[], tips[], errores[]
+// Campos legacy (backward-compat): finalidad, queHacerDespues[], reporte, pasoAPaso[]
 
 export const AYUDA = {
+
+  // ─── CONTRATOS / ASIGNACIONES ────────────────────────────────────────────────
+
+  'contratos': {
+    titulo: 'Contratos de Tienda',
+    icono: 'bi-file-earmark-text',
+    color: 'primary',
+    resumen: 'Gestiona los contratos de alquiler entre inquilinos y tiendas de la galería.',
+    finalidad:
+      'Registrar y administrar los contratos de arrendamiento de cada tienda. ' +
+      'Permite vincular un inquilino con una tienda, definir fechas, monto mensual y condiciones.',
+    pasos: [
+      { titulo: 'Nuevo Contrato', desc: 'Clic en "Nuevo Contrato". Usa el catálogo de tiendas para autocompletar datos.', icono: 'bi-plus-circle' },
+      { titulo: 'Seleccionar Tienda', desc: 'Filtra por código, nombre o piso. Las tiendas con ● ya tienen contrato activo.', icono: 'bi-shop' },
+      { titulo: 'Seleccionar Inquilino', desc: 'Elige el inquilino del listado para autocompletar RUC, DNI y contacto.', icono: 'bi-person' },
+      { titulo: 'Definir Fechas', desc: 'Ingresa fecha inicio + meses → la fecha fin se calcula sola. O ingresa inicio + fin → se calculan los meses.', icono: 'bi-calendar-range' },
+      { titulo: 'Guardar', desc: 'Revisa los datos y guarda. El contrato queda en estado ACTUAL.', icono: 'bi-floppy' },
+    ],
+    tips: [
+      'Si la tienda aparece con ●, tiene un contrato activo previo. Verifica que haya finalizado.',
+      'El metraje, piso y partida electrónica se cargan solos al seleccionar la tienda del catálogo.',
+      'El carnet extra y datos de contacto se cargan al seleccionar el inquilino.',
+      'Puedes buscar inquilinos por RUC o DNI usando el botón de búsqueda en el padrón.',
+    ],
+    errores: [
+      'No dejes la situación en VENCIDO si el contrato sigue vigente — actualiza la fecha fin.',
+      'Verifica que el RUC tenga 11 dígitos y el DNI 8 dígitos exactos.',
+    ],
+    queHacerDespues: [
+      'Ir a Comprobantes → Deuda de Alquiler para generar el primer recibo.',
+      'Verificar en Ver Padrón que la tienda aparece con el inquilino correcto.',
+    ],
+    reporte: 'Reportes → Ocupación | Reportes → Ventas',
+    pasoAPaso: [
+      'Clic en "Nuevo Contrato".',
+      'Seleccionar la tienda del catálogo.',
+      'Seleccionar el inquilino.',
+      'Definir fechas y monto mensual.',
+      'Guardar.',
+    ],
+  },
+
+  'asignaciones': {
+    titulo: 'Contratos de Tienda',
+    icono: 'bi-file-earmark-text',
+    color: 'primary',
+    resumen: 'Gestiona los contratos de arrendamiento entre inquilinos y tiendas.',
+    finalidad: 'Registrar y administrar contratos de arrendamiento vinculando inquilinos con tiendas.',
+    pasos: [
+      { titulo: 'Nuevo Contrato', desc: 'Clic en "Nuevo Contrato". Selecciona tienda e inquilino del catálogo.', icono: 'bi-plus-circle' },
+      { titulo: 'Fechas y condiciones', desc: 'Ingresa fecha inicio y meses para calcular la fecha fin automáticamente.', icono: 'bi-calendar-range' },
+      { titulo: 'Guardar', desc: 'Revisa y guarda. El contrato queda en estado ACTUAL.', icono: 'bi-floppy' },
+    ],
+    tips: ['Las tiendas con ● ya tienen contrato activo.', 'El sistema calcula los meses automáticamente.'],
+    errores: [],
+    queHacerDespues: ['Ir a Deuda Alquiler para generar el primer recibo.'],
+    reporte: 'Reportes → Ocupación',
+    pasoAPaso: ['Clic en Nuevo Contrato.', 'Seleccionar tienda e inquilino.', 'Definir fechas y monto.', 'Guardar.'],
+  },
 
   // ─── COMPROBANTES ────────────────────────────────────────────────────────────
 
   'deuda-alquiler': {
     titulo: 'Deuda de Alquiler',
+    icono: 'bi-house-door',
+    color: 'primary',
+    resumen: 'Genera documentos de deuda de alquiler para una tienda por uno o varios meses.',
     finalidad:
       'Registrar deudas de alquiler pendientes para una tienda específica. ' +
       'Permite generar documentos de deuda para uno o varios meses, con fechas calculadas automáticamente.',
+    pasos: [
+      { titulo: 'Buscar tienda', desc: 'Clic en la lupa y escribe el código o nombre de la tienda.', icono: 'bi-search' },
+      { titulo: 'Seleccionar período', desc: 'Elige el rango de meses a generar. Las fechas Desde/Hasta se calculan solas.', icono: 'bi-calendar-month' },
+      { titulo: 'Verificar montos', desc: 'Revisa el monto mensual. Si hubo cambio de precio, ajústalo antes de generar.', icono: 'bi-cash' },
+      { titulo: 'Generar', desc: 'Clic en "Generar" para crear el documento de deuda. Aparecerá en Cobranzas.', icono: 'bi-file-earmark-plus' },
+    ],
+    tips: [
+      'Genera mes a mes o en lote para todo el período del contrato.',
+      'Si el inquilino paga en dólares, verifica el tipo de cambio antes de generar.',
+      'Puedes generar retroactivamente meses anteriores si no se registraron en su momento.',
+    ],
+    errores: [
+      'No generes deuda si la tienda está en estado LIBRE — verifica el contrato primero.',
+      'Si el monto está en 0, el contrato no tiene pago mensual configurado.',
+    ],
     queHacerDespues: [
       'Ir a Cobranzas para registrar el pago de la deuda generada.',
       'Consultar Cuenta Corriente para verificar el saldo actualizado del inquilino.',
@@ -21,15 +98,30 @@ export const AYUDA = {
       'Seleccionar el rango de meses a generar.',
       'Verificar las fechas Desde/Hasta (se calculan automáticamente).',
       'Hacer clic en "Generar" para crear el documento de deuda.',
-      'Guardar el comprobante generado.',
     ],
   },
 
   'gastos-mantenimiento': {
     titulo: 'Gastos de Mantenimiento',
+    icono: 'bi-tools',
+    color: 'warning',
+    resumen: 'Genera cargos de mantenimiento mensual a múltiples tiendas de forma masiva.',
     finalidad:
       'Generar cargos de mantenimiento mensual a múltiples tiendas del padrón de forma masiva (en lote). ' +
       'Permite seleccionar las tiendas aplicables, definir el concepto y las fechas del período.',
+    pasos: [
+      { titulo: 'Seleccionar tiendas', desc: 'Marca los checkboxes de las tiendas que aplican al cargo. Usa "Seleccionar todas" para lote completo.', icono: 'bi-check2-square' },
+      { titulo: 'Configurar cargo', desc: 'Ingresa el concepto, mes, año y fechas de emisión/vencimiento.', icono: 'bi-gear' },
+      { titulo: 'Generar lote', desc: 'Clic en "Generar Lote". Se crean los cargos para todas las tiendas seleccionadas.', icono: 'bi-collection' },
+    ],
+    tips: [
+      'Genera el mantenimiento al inicio de cada mes antes de ir a Cobranzas.',
+      'Puedes excluir tiendas libres o con contrato vencido desmarcando el checkbox.',
+      'El monto de mantenimiento viene de las Constantes del Sistema — verifica que esté actualizado.',
+    ],
+    errores: [
+      'No generes el mismo período dos veces — revisa en Reportes → Deudas Mantenimiento si ya fue generado.',
+    ],
     queHacerDespues: [
       'Ir a Cobranzas para registrar el cobro del mantenimiento generado.',
       'Consultar Reportes → Deudas Mantenimiento para verificar el lote.',
@@ -44,333 +136,490 @@ export const AYUDA = {
     ],
   },
 
-  'egreso-caja': {
-    titulo: 'Egreso de Caja',
+  'cobranzas': {
+    titulo: 'Cobranzas',
+    icono: 'bi-cash-coin',
+    color: 'success',
+    resumen: 'Registra los pagos de alquiler, mantenimiento y otros conceptos de cada tienda.',
     finalidad:
-      'Registrar salidas de dinero de caja: pagos a proveedores, gastos operativos, servicios, etc. ' +
-      'Cada egreso queda asociado a un concepto contable para el control financiero.',
+      'Registrar el pago de deudas pendientes de una tienda. ' +
+      'Es el módulo central del flujo de cobranza mensual — aquí se "cobra" lo que fue generado en Deudas.',
+    pasos: [
+      { titulo: 'Buscar tienda', desc: 'Ingresa el código de la tienda o búscala por nombre.', icono: 'bi-search' },
+      { titulo: 'Ver deudas pendientes', desc: 'El sistema muestra todas las deudas pendientes de esa tienda por concepto.', icono: 'bi-list-check' },
+      { titulo: 'Seleccionar a cobrar', desc: 'Marca las deudas que el inquilino pagará en esta visita.', icono: 'bi-check-square' },
+      { titulo: 'Ingresar monto', desc: 'Ingresa el monto recibido. El sistema calcula el vuelto o saldo automáticamente.', icono: 'bi-calculator' },
+      { titulo: 'Guardar y emitir recibo', desc: 'Guarda la cobranza. Se genera el recibo que puedes imprimir.', icono: 'bi-printer' },
+    ],
+    tips: [
+      'Puedes cobrar múltiples conceptos en una sola visita (alquiler + mantenimiento + energía).',
+      'Si el inquilino paga parcialmente, el sistema registra el saldo pendiente.',
+      'El recibo generado puede imprimirse directamente desde el sistema.',
+      'Revisa siempre la Cuenta Corriente antes de cobrar para ver si hay saldos previos.',
+    ],
+    errores: [
+      'No cierres la ventana antes de guardar — el pago no queda registrado hasta hacer clic en Guardar.',
+      'Si el monto ingresado es mayor al total, el sistema registra un saldo a favor (crédito).',
+    ],
     queHacerDespues: [
-      'Consultar Reportes → Egreso de Caja para cuadrar los movimientos del día.',
-      'Verificar Reportes → Movimiento de Caja para el balance diario.',
+      'Imprimir el recibo para el inquilino.',
+      'Verificar en Cuenta Corriente que el saldo quede en 0 o positivo.',
+      'Al final del día, revisar Reportes → Movimiento de Caja.',
     ],
-    reporte: 'Reportes → Egreso de Caja | Reportes → Movimiento de Caja',
+    reporte: 'Reportes → Movimiento de Caja | Reportes → Detalle de Ingresos | Reportes → Recibos',
     pasoAPaso: [
-      'Buscar el recibo o DNI relacionado al egreso (si aplica).',
-      'Seleccionar el concepto de egreso en el desplegable.',
-      'Ingresar el monto en efectivo.',
-      'Agregar observaciones si son necesarias.',
-      'Hacer clic en "Guardar" para registrar el egreso.',
-    ],
-  },
-
-  'descuentos': {
-    titulo: 'Descuentos',
-    finalidad:
-      'Aplicar descuentos pro-rata a las deudas de alquiler de un período determinado. ' +
-      'El sistema calcula automáticamente el monto proporcional según los días del período.',
-    queHacerDespues: [
-      'El descuento queda registrado y se aplica en la siguiente cobranza de alquiler.',
-      'Verificar en Cuenta Corriente que el descuento aparece reflejado.',
-    ],
-    reporte: 'Reportes → Detalle de Ingresos (incluye descuentos aplicados)',
-    pasoAPaso: [
-      'Seleccionar el mes y año del período a descontar.',
-      'Hacer clic en "Mostrar" para calcular el monto pro-rata automáticamente.',
-      'Revisar los montos calculados por tienda.',
-      'Hacer clic en "Grabar" para aplicar los descuentos.',
-    ],
-  },
-
-  'deudas-varias': {
-    titulo: 'Deudas Varias',
-    finalidad:
-      'Generar deudas de conceptos especiales (distintos de alquiler o mantenimiento) ' +
-      'para un rango de tiendas. Útil para cargos de limpieza, publicidad, cuotas extraordinarias, etc.',
-    queHacerDespues: [
-      'Ir a Cobranzas para cobrar las deudas generadas.',
-      'Consultar Detalle de Ingresos filtrado por el concepto creado.',
-    ],
-    reporte: 'Reportes → Detalle de Ingresos (por concepto)',
-    pasoAPaso: [
-      'Ingresar el concepto del cargo.',
-      'Definir el rango de tiendas (Desde / Hasta código de puesto).',
-      'Seleccionar el mes y año del período.',
-      'Ingresar el monto y la moneda (S/ o $).',
-      'Definir las fechas de emisión y vencimiento.',
-      'Hacer clic en "Generar" para crear las deudas.',
+      'Buscar la tienda por código o nombre.',
+      'Seleccionar las deudas a cobrar en esta visita.',
+      'Ingresar el monto recibido.',
+      'Guardar y emitir el recibo.',
     ],
   },
 
   'deuda-energia-electrica': {
     titulo: 'Deuda de Energía Eléctrica',
+    icono: 'bi-lightning-charge',
+    color: 'warning',
+    resumen: 'Genera cobros de energía eléctrica basados en lectura de medidores por tienda.',
     finalidad:
-      'Generar cargos de energía eléctrica a las tiendas basándose en las lecturas de medidores ' +
-      'registradas por piso. Calcula el consumo y genera las deudas correspondientes.',
-    queHacerDespues: [
-      'Ir a Cobranzas para cobrar la deuda de energía generada.',
-      'Revisar Lectura de Luz en Mantenimiento para verificar las lecturas base.',
+      'Calcular y registrar el consumo de energía eléctrica de cada tienda a partir de las lecturas del medidor. ' +
+      'El sistema calcula el monto según el consumo (kWh) y la tarifa vigente.',
+    pasos: [
+      { titulo: 'Ingresar lecturas', desc: 'Ve a Mantenimiento → Lectura de Luz. Registra la lectura actual de cada medidor.', icono: 'bi-speedometer2' },
+      { titulo: 'Calcular consumo', desc: 'El sistema resta la lectura anterior a la actual para obtener kWh consumidos.', icono: 'bi-calculator' },
+      { titulo: 'Aplicar tarifa', desc: 'La tarifa viene de Constantes del Sistema. El monto se calcula automáticamente.', icono: 'bi-currency-dollar' },
+      { titulo: 'Generar deuda', desc: 'Confirma y genera el cargo de energía para cada tienda con consumo.', icono: 'bi-file-earmark-plus' },
     ],
-    reporte: 'Reportes → Detalle de Ingresos (concepto energía)',
+    tips: [
+      'Las lecturas de luz deben ingresarse ANTES de generar la deuda de energía.',
+      'Verifica que la tarifa en Constantes esté actualizada con la del recibo de ENEL.',
+      'Tiendas sin medidor o con consumo 0 no generan deuda — revisa si es correcto.',
+    ],
+    errores: [
+      'Si la lectura actual es menor a la anterior, hay un error de lectura — verifica antes de generar.',
+      'No generes el mismo período dos veces — genera deudas duplicadas.',
+    ],
+    queHacerDespues: [
+      'Ir a Cobranzas para registrar el pago de energía.',
+      'Imprimir el detalle de consumo para entregar al inquilino.',
+    ],
+    reporte: 'Reportes → Detalle de Ingresos (filtrar por Energía)',
     pasoAPaso: [
-      'Seleccionar el período (mes y año).',
-      'Ingresar o verificar las lecturas de medidores por piso.',
-      'Hacer clic en "Generar Deuda Energía".',
-      'Revisar el resumen del lote generado.',
-      'Confirmar la generación.',
+      'Registrar lecturas de medidores en Mantenimiento → Lectura de Luz.',
+      'Abrir Deuda Energía Eléctrica.',
+      'Seleccionar el período (mes/año).',
+      'Verificar los consumos calculados.',
+      'Generar las deudas de energía.',
     ],
   },
 
   'deuda-agua': {
     titulo: 'Deuda de Agua',
-    finalidad:
-      'Generar cargos de consumo de agua a las tiendas basándose en las lecturas de medidores ' +
-      'de agua. Calcula el consumo (m³) y genera las deudas correspondientes.',
-    queHacerDespues: [
-      'Ir a Cobranzas para cobrar la deuda de agua generada.',
-      'Revisar el padrón para verificar las lecturas anteriores y actuales.',
+    icono: 'bi-droplet',
+    color: 'info',
+    resumen: 'Genera cobros de agua por tienda según consumo del período.',
+    finalidad: 'Calcular y registrar el cargo de agua para cada tienda activa según el consumo o tarifa fija del período.',
+    pasos: [
+      { titulo: 'Seleccionar período', desc: 'Elige el mes y año del consumo a cobrar.', icono: 'bi-calendar-month' },
+      { titulo: 'Verificar monto', desc: 'Revisa que el monto de agua en Constantes esté vigente.', icono: 'bi-currency-dollar' },
+      { titulo: 'Generar cargos', desc: 'Genera el cargo masivo para todas las tiendas activas.', icono: 'bi-file-earmark-plus' },
     ],
-    reporte: 'Reportes → Detalle de Ingresos (concepto agua)',
-    pasoAPaso: [
-      'Ingresar las lecturas manuales en la columna "Lect. Manual" para cada tienda.',
-      'Hacer clic en "Guardar Lecturas" para registrar las lecturas (L.Actual → L.Anterior).',
-      'Hacer clic en "Generar Deuda" y definir el período y el factor (S/ por m³).',
-      'Revisar y confirmar la generación.',
-    ],
-  },
-
-  'deuda-arbitrios': {
-    titulo: 'Deuda de Arbitrios',
-    finalidad:
-      'Generar los cargos de arbitrios municipales a las tiendas del padrón activo. ' +
-      'Los arbitrios se calculan según el área y categoría de cada puesto.',
-    queHacerDespues: [
-      'Ir a Cobranzas para cobrar los arbitrios generados.',
-    ],
-    reporte: 'Reportes → Detalle de Ingresos (concepto arbitrios)',
-    pasoAPaso: [
-      'Seleccionar el período (mes y año).',
-      'Verificar las tiendas aplicables en la lista.',
-      'Hacer clic en "Generar" para crear los cargos.',
-      'Confirmar la operación.',
-    ],
-  },
-
-  'cobranzas': {
-    titulo: 'Cobranzas',
-    finalidad:
-      'Registrar el pago de todas las deudas pendientes de una tienda: alquiler, mantenimiento, ' +
-      'energía, arbitrios y otras. Emite el recibo de pago al finalizar.',
-    queHacerDespues: [
-      'Imprimir el recibo generado y entregarlo al inquilino.',
-      'Consultar Cuenta Corriente para verificar que el saldo quedó en cero.',
-      'Revisar Control de Cobranza para el cuadre del día.',
-    ],
-    reporte: 'Reportes → Control de Cobranza | Reportes → Detalle de Ingresos',
-    pasoAPaso: [
-      'Buscar la tienda por nombre o código de puesto.',
-      'El sistema carga automáticamente las deudas pendientes.',
-      'Revisar y ajustar los montos si hay pagos parciales o descuentos.',
-      'Ingresar el monto recibido (efectivo y/o banco).',
-      'Hacer clic en "Cobrar" para generar el recibo oficial.',
-    ],
+    tips: ['La tarifa de agua se configura en Mantenimiento → Constantes.', 'Se puede generar en lote para todas las tiendas.'],
+    errores: ['No generes el mismo período dos veces.'],
+    queHacerDespues: ['Ir a Cobranzas para cobrar el cargo de agua.'],
+    reporte: 'Reportes → Detalle de Ingresos',
+    pasoAPaso: ['Seleccionar período.', 'Verificar monto en constantes.', 'Generar cargos masivos.'],
   },
 
   'cta-cte': {
     titulo: 'Cuenta Corriente',
+    icono: 'bi-journal-bookmark',
+    color: 'secondary',
+    resumen: 'Consulta el historial de deudas y pagos de una tienda para ver su saldo actual.',
     finalidad:
-      'Consultar el historial completo de pagos, deudas y saldos de una tienda específica. ' +
-      'Permite ver el estado financiero real del inquilino en cualquier momento.',
-    queHacerDespues: [
-      'Si hay saldo pendiente, ir a Cobranzas para regularizar.',
-      'Imprimir el estado de cuenta para entregar al inquilino si lo solicita.',
+      'Ver el estado de cuenta de una tienda: deudas emitidas, pagos realizados, saldos pendientes y créditos. ' +
+      'Es la vista contable completa del inquilino.',
+    pasos: [
+      { titulo: 'Buscar tienda', desc: 'Ingresa el código o nombre de la tienda.', icono: 'bi-search' },
+      { titulo: 'Revisar movimientos', desc: 'Verás todos los cargos y abonos ordenados por fecha.', icono: 'bi-list-ul' },
+      { titulo: 'Verificar saldo', desc: 'El saldo final muestra si hay deuda pendiente (negativo) o crédito a favor (positivo).', icono: 'bi-calculator' },
     ],
-    reporte: 'Este módulo es en sí mismo el reporte de cuenta corriente por tienda.',
-    pasoAPaso: [
-      'Seleccionar o buscar la tienda/inquilino.',
-      'Definir el rango de fechas a consultar.',
-      'Revisar el detalle de movimientos (cargos y abonos).',
-      'Verificar el saldo final.',
-      'Imprimir si es necesario.',
+    tips: [
+      'Un saldo negativo significa que el inquilino adeuda esa cantidad.',
+      'Un saldo positivo es un crédito que se aplicará al próximo cobro.',
+      'Úsala para resolver disputas con el inquilino — muestra el historial completo.',
     ],
+    errores: [],
+    queHacerDespues: ['Si hay saldo pendiente, ir a Cobranzas para registrar el pago.'],
+    reporte: 'Esta pantalla ES el reporte de cuenta corriente.',
+    pasoAPaso: ['Buscar la tienda.', 'Revisar el listado de movimientos.', 'Verificar el saldo final.'],
   },
 
   'anulacion-recibos': {
     titulo: 'Anulación de Recibos',
+    icono: 'bi-x-circle',
+    color: 'danger',
+    resumen: 'Anula recibos emitidos por error para corregir cobros indebidos.',
     finalidad:
-      'Anular un recibo emitido por error o que requiera corrección. ' +
-      'El recibo queda marcado como anulado en el sistema y se libera el saldo correspondiente.',
-    queHacerDespues: [
-      'Re-emitir el recibo correcto en Cobranzas si corresponde.',
-      'Verificar Reportes → Recibos Anulados para el registro de auditoría.',
+      'Anular comprobantes de cobro emitidos incorrectamente. ' +
+      'La anulación revierte el pago y deja la deuda pendiente nuevamente.',
+    pasos: [
+      { titulo: 'Buscar recibo', desc: 'Ingresa el número de recibo o busca por tienda/fecha.', icono: 'bi-search' },
+      { titulo: 'Verificar datos', desc: 'Confirma que es el recibo correcto antes de anular.', icono: 'bi-eye' },
+      { titulo: 'Anular', desc: 'Clic en "Anular". El sistema pedirá confirmación. La deuda vuelve a estado pendiente.', icono: 'bi-x-circle' },
     ],
+    tips: [
+      'Solo se pueden anular recibos del período actual — los de meses anteriores requieren permiso especial.',
+      'Después de anular, puedes generar un nuevo recibo con los datos correctos.',
+    ],
+    errores: ['No anules recibos que ya fueron conciliados con el banco — consulta al administrador.'],
+    queHacerDespues: ['Emitir el nuevo recibo correcto desde Cobranzas.'],
     reporte: 'Reportes → Recibos Anulados',
+    pasoAPaso: ['Buscar el recibo a anular.', 'Verificar que sea el correcto.', 'Confirmar la anulación.'],
+  },
+
+  'egreso-caja': {
+    titulo: 'Egreso de Caja',
+    icono: 'bi-cash-stack',
+    color: 'danger',
+    resumen: 'Registra salidas de dinero de caja como pagos a proveedores o gastos operativos.',
+    finalidad:
+      'Registrar salidas de dinero de caja: pagos a proveedores, gastos operativos, servicios, etc. ' +
+      'Cada egreso queda asociado a un concepto contable para el control financiero.',
+    pasos: [
+      { titulo: 'Seleccionar concepto', desc: 'Elige el concepto de egreso del desplegable (proveedor, servicio, etc.).', icono: 'bi-tags' },
+      { titulo: 'Ingresar monto', desc: 'Escribe el monto en soles. Agrega observaciones si es necesario.', icono: 'bi-cash' },
+      { titulo: 'Guardar', desc: 'Clic en Guardar. El egreso queda registrado en el movimiento de caja del día.', icono: 'bi-floppy' },
+    ],
+    tips: [
+      'Los conceptos de egreso se configuran en Mantenimiento → Plan de Cuentas.',
+      'Guarda el comprobante físico del gasto para respaldo.',
+    ],
+    errores: ['No registres egresos sin comprobante físico de respaldo.'],
+    queHacerDespues: [
+      'Consultar Reportes → Egreso de Caja para cuadrar los movimientos del día.',
+      'Verificar Reportes → Movimiento de Caja para el balance diario.',
+    ],
+    reporte: 'Reportes → Egreso de Caja | Reportes → Movimiento de Caja',
+    pasoAPaso: ['Seleccionar concepto de egreso.', 'Ingresar monto.', 'Agregar observaciones.', 'Guardar.'],
+  },
+
+  'descuentos': {
+    titulo: 'Descuentos',
+    icono: 'bi-percent',
+    color: 'info',
+    resumen: 'Aplica descuentos pro-rata sobre deudas de alquiler de un período específico.',
+    finalidad:
+      'Aplicar descuentos pro-rata a las deudas de alquiler de un período determinado. ' +
+      'El sistema calcula automáticamente el monto proporcional según los días del período.',
+    pasos: [
+      { titulo: 'Seleccionar período', desc: 'Elige el mes y año sobre el cual aplicar el descuento.', icono: 'bi-calendar' },
+      { titulo: 'Calcular', desc: 'Clic en "Mostrar" para que el sistema calcule el monto pro-rata por tienda.', icono: 'bi-calculator' },
+      { titulo: 'Revisar y grabar', desc: 'Revisa los montos calculados y clic en "Grabar" para aplicarlos.', icono: 'bi-floppy' },
+    ],
+    tips: ['Usa este módulo cuando un inquilino desocupa la tienda a mitad de mes.', 'El cálculo es proporcional a los días ocupados.'],
+    errores: ['Verifica las fechas de inicio/fin antes de calcular el pro-rata.'],
+    queHacerDespues: ['El descuento se aplica en la siguiente cobranza de alquiler.'],
+    reporte: 'Reportes → Detalle de Ingresos (incluye descuentos aplicados)',
+    pasoAPaso: ['Seleccionar período.', 'Clic en Mostrar para calcular.', 'Revisar montos.', 'Grabar.'],
+  },
+
+  'deudas-varias': {
+    titulo: 'Deudas Varias',
+    icono: 'bi-receipt',
+    color: 'secondary',
+    resumen: 'Genera cargos especiales no contemplados en los módulos estándar.',
+    finalidad: 'Registrar deudas atípicas o especiales que no corresponden a alquiler, mantenimiento, agua o energía.',
+    pasos: [
+      { titulo: 'Seleccionar tienda', desc: 'Busca la tienda a la que aplicarás el cargo especial.', icono: 'bi-search' },
+      { titulo: 'Describir cargo', desc: 'Ingresa el concepto, monto y fecha de vencimiento.', icono: 'bi-pencil' },
+      { titulo: 'Generar', desc: 'Confirma y genera el cargo. Aparecerá en las deudas pendientes de la tienda.', icono: 'bi-file-earmark-plus' },
+    ],
+    tips: ['Úsalo para multas, daños, servicios extras o cobros puntuales.', 'Documenta bien el concepto para que el inquilino entienda el cargo.'],
+    errores: [],
+    queHacerDespues: ['Ir a Cobranzas para cobrar la deuda generada.'],
+    reporte: 'Reportes → Detalle de Ingresos',
+    pasoAPaso: ['Seleccionar tienda.', 'Ingresar concepto y monto.', 'Generar cargo.'],
+  },
+
+  // ─── MANTENIMIENTO ───────────────────────────────────────────────────────────
+
+  'ver-padron': {
+    titulo: 'Ver Padrón de Tiendas',
+    icono: 'bi-building',
+    color: 'primary',
+    resumen: 'Vista completa del padrón: quién ocupa qué tienda, contrato, fechas y estado.',
+    finalidad:
+      'Consultar y administrar el padrón completo de tiendas de la galería. ' +
+      'Muestra el estado actual de cada tienda: inquilino, fechas de contrato, situación y datos de contacto.',
+    pasos: [
+      { titulo: 'Consultar padrón', desc: 'La tabla muestra todas las tiendas con su estado actual. Filtra por piso o situación.', icono: 'bi-table' },
+      { titulo: 'Buscar tienda', desc: 'Usa la barra de búsqueda para encontrar por código, nombre, DNI o RUC.', icono: 'bi-search' },
+      { titulo: 'Agregar al padrón', desc: 'Clic en "Agregar" para registrar una nueva asignación de tienda.', icono: 'bi-plus-circle' },
+      { titulo: 'Ver historial', desc: 'Cada tienda tiene un botón de historial para ver los contratos anteriores.', icono: 'bi-clock-history' },
+    ],
+    tips: [
+      'El badge verde ACTUAL = contrato vigente. Amarillo VENCIDO = contrato expirado. Gris LIBRE = sin inquilino.',
+      'Desde aquí puedes ir directo a la cobranza de una tienda con un solo clic.',
+      'El padrón es la fuente de verdad — si algo no cuadra, empieza verificando aquí.',
+    ],
+    errores: [
+      'Una tienda VENCIDA no es lo mismo que LIBRE — actualiza el estado cuando el inquilino desocupe.',
+    ],
+    queHacerDespues: [
+      'Si hay tiendas VENCIDAS, actualizar el contrato o marcarlo como finalizado.',
+      'Ir a Cobranzas para las tiendas que deben pagar este mes.',
+    ],
+    reporte: 'Reportes → Ocupación | Reportes → Fechas de Vencimiento',
     pasoAPaso: [
-      'Seleccionar el piso o buscar la tienda directamente.',
-      'Localizar el recibo a anular en la lista.',
-      'Seleccionar el recibo y hacer clic en "Anular".',
-      'Confirmar la anulación en el diálogo de confirmación.',
+      'Navegar a Mantenimiento → Padrón de Tiendas → Ver Padrón.',
+      'Usar filtros de piso y situación para encontrar tiendas.',
+      'Clic en una tienda para ver sus detalles o ir a cobranza.',
     ],
   },
 
-  'gastos': {
-    titulo: 'Gastos',
+  'tiendas': {
+    titulo: 'Catálogo de Tiendas',
+    icono: 'bi-shop-window',
+    color: 'primary',
+    resumen: 'Administra el catálogo maestro de todas las tiendas físicas de la galería.',
     finalidad:
-      'Registrar los gastos generales de la galería: servicios, suministros, honorarios, etc. ' +
-      'Cada gasto se asocia a un concepto contable, grupo y código para control financiero.',
-    queHacerDespues: [
-      'Consultar Reportes → Detalle de Gastos para revisar los registros del período.',
-      'Verificar Reportes → Acumulado de Egresos para el resumen mensual.',
+      'Gestionar el catálogo de tiendas (locales comerciales). ' +
+      'Aquí se configuran los datos físicos de cada tienda: código, piso, metraje y partida electrónica.',
+    pasos: [
+      { titulo: 'Nueva tienda', desc: 'Clic en "Nueva Tienda". Ingresa el código, piso y metraje.', icono: 'bi-plus-circle' },
+      { titulo: 'Datos físicos', desc: 'Registra la partida electrónica, UPE y metraje. Son datos permanentes de la tienda.', icono: 'bi-geo' },
+      { titulo: 'Guardar', desc: 'La tienda queda disponible en el catálogo para asignarle contratos.', icono: 'bi-floppy' },
     ],
-    reporte: 'Reportes → Detalle de Gastos | Reportes → Acumulado de Egresos',
-    pasoAPaso: [
-      'Seleccionar el tipo de documento (Factura, Boleta, etc.).',
-      'Ingresar el número de recibo/comprobante.',
-      'Seleccionar la fecha del gasto.',
-      'Ingresar el DNI o RUC del proveedor.',
-      'Seleccionar concepto, código y grupo contable.',
-      'Ingresar el monto.',
-      'Definir el mes y año al que corresponde.',
-      'Hacer clic en "Guardar".',
+    tips: [
+      'El código de tienda es único y no debe repetirse — generalmente es el número del local.',
+      'El metraje y la partida electrónica son datos físicos permanentes, no cambian con el inquilino.',
     ],
+    errores: ['No elimines tiendas que tienen contratos históricos — márcalas como inactivas.'],
+    queHacerDespues: ['Ir a Contratos para asignar un inquilino a la tienda nueva.'],
+    reporte: 'Reportes → Ocupación',
+    pasoAPaso: ['Clic en Nueva Tienda.', 'Ingresar código, piso y metraje.', 'Agregar partida electrónica.', 'Guardar.'],
   },
 
-  'recibos-mantenimiento': {
-    titulo: 'Recibos de Mantenimiento',
-    finalidad:
-      'Consultar y reimprimir los recibos de mantenimiento generados en períodos anteriores. ' +
-      'Permite buscar por período y tienda para recuperar comprobantes emitidos.',
-    queHacerDespues: [
-      'Archivar los recibos impresos en el expediente del inquilino.',
+  'pisos': {
+    titulo: 'Pisos del Edificio',
+    icono: 'bi-layers',
+    color: 'secondary',
+    resumen: 'Administra los pisos y niveles del edificio de la galería.',
+    finalidad: 'Configurar los pisos del edificio para organizar las tiendas por nivel.',
+    pasos: [
+      { titulo: 'Agregar piso', desc: 'Clic en "Nuevo Piso". Ingresa el número y nombre descriptivo (ej: "Piso 1 - Principal").', icono: 'bi-plus' },
+      { titulo: 'Ordenar', desc: 'El número de piso define el orden en los listados y filtros del sistema.', icono: 'bi-sort-numeric-up' },
     ],
-    reporte: 'El módulo genera directamente la vista de recibos emitidos.',
-    pasoAPaso: [
-      'Filtrar por período (mes y año) y/o tienda.',
-      'Seleccionar los recibos de la lista.',
-      'Hacer clic en "Imprimir" para generar la impresión.',
-    ],
+    tips: ['Configura los pisos antes de cargar las tiendas.', 'El nombre del piso aparecerá en todos los reportes y filtros.'],
+    errores: [],
+    queHacerDespues: ['Ir a Catálogo de Tiendas para asignar el piso a cada tienda.'],
+    reporte: 'Ninguno directo — se usa en todos los reportes de tiendas.',
+    pasoAPaso: ['Clic en Nuevo Piso.', 'Ingresar número y nombre.', 'Guardar.'],
   },
 
-  'consulta-cobranzas': {
-    titulo: 'Control de Cobranza',
-    finalidad:
-      'Ver el resumen de todas las cobranzas realizadas por período y por usuario cajero. ' +
-      'Permite cuadrar la caja al final del día o del período.',
-    queHacerDespues: [
-      'Usar el cuadre para conciliar con el efectivo en caja.',
-      'Imprimir el reporte para el archivo contable.',
+  'tipo-cambio': {
+    titulo: 'Tipo de Cambio',
+    icono: 'bi-currency-exchange',
+    color: 'success',
+    resumen: 'Registra el tipo de cambio USD/PEN del día para los cobros en dólares.',
+    finalidad: 'Mantener actualizado el tipo de cambio dólar/sol para calcular correctamente los cobros de tiendas que pagan en dólares.',
+    pasos: [
+      { titulo: 'Verificar TC actual', desc: 'El widget en la barra superior muestra el TC del día (fuente: ECB). Clic para actualizar.', icono: 'bi-currency-exchange' },
+      { titulo: 'Registrar TC manual', desc: 'Si necesitas un TC específico (SBS), ingrésalo manualmente en este módulo.', icono: 'bi-pencil' },
     ],
-    reporte: 'Este módulo es el reporte de control de cobranza por período.',
-    pasoAPaso: [
-      'Seleccionar el rango de fechas a consultar.',
-      'Filtrar por usuario cajero si es necesario.',
-      'Revisar el consolidado de cobranzas por concepto.',
-      'Imprimir el reporte de cierre.',
+    tips: [
+      'El TC del widget es referencial (ECB). Para contabilidad formal, usa el TC SBS del día.',
+      'Actualiza el TC antes de generar deudas en dólares para que el equivalente en soles sea correcto.',
     ],
+    errores: ['Un TC desactualizado genera montos incorrectos en los recibos de tiendas en dólares.'],
+    queHacerDespues: ['Con el TC actualizado, generar deudas en Deuda de Alquiler.'],
+    reporte: 'No tiene reporte directo.',
+    pasoAPaso: ['Verificar el TC en el widget de la barra.', 'Si es necesario, registrar TC manual.', 'Guardar.'],
   },
 
-  // ─── IMPUESTOS ───────────────────────────────────────────────────────────────
-
-  'generar': {
-    titulo: 'Generar Impuestos',
-    finalidad:
-      'Calcular y generar los impuestos del período seleccionado para todas las tiendas activas. ' +
-      'El sistema recalcula automáticamente si ya existían impuestos para ese período.',
-    queHacerDespues: [
-      'Ver los impuestos generados en "Por Período" para verificar los cálculos.',
-      'Ir a Cobranzas para cobrar los impuestos si corresponde.',
+  'lectura-luz': {
+    titulo: 'Lectura de Luz',
+    icono: 'bi-speedometer2',
+    color: 'warning',
+    resumen: 'Registra las lecturas mensuales de los medidores eléctricos de cada tienda.',
+    finalidad: 'Ingresar las lecturas de los medidores de energía para calcular el consumo de cada tienda.',
+    pasos: [
+      { titulo: 'Seleccionar mes', desc: 'Elige el mes y año de las lecturas a ingresar.', icono: 'bi-calendar' },
+      { titulo: 'Ingresar lecturas', desc: 'Para cada medidor, ingresa la lectura actual del display del medidor físico.', icono: 'bi-input-cursor-text' },
+      { titulo: 'Guardar', desc: 'El sistema calcula el consumo restando la lectura anterior. Guarda para confirmar.', icono: 'bi-floppy' },
     ],
-    reporte: 'Impuestos → Reporte | Impuestos → Por Período',
-    pasoAPaso: [
-      'Seleccionar el período en el dropdown.',
-      'Revisar el resumen de tiendas incluidas.',
-      'Hacer clic en "Confirmar / Generar" para ejecutar el cálculo.',
-      'Esperar la confirmación del sistema.',
-    ],
+    tips: ['Registra las lecturas el mismo día para todas las tiendas para mayor consistencia.', 'La lectura debe ser igual o mayor a la del mes anterior.'],
+    errores: ['Una lectura menor a la anterior indica error de lectura o cambio de medidor — registra la observación.'],
+    queHacerDespues: ['Ir a Comprobantes → Deuda Energía Eléctrica para generar los cargos.'],
+    reporte: 'Comprobantes → Deuda Energía (genera el reporte de consumo)',
+    pasoAPaso: ['Seleccionar mes y año.', 'Ingresar lectura actual de cada medidor.', 'Verificar que los consumos sean razonables.', 'Guardar.'],
   },
 
-  'periodos': {
-    titulo: 'Períodos de Impuestos',
-    finalidad:
-      'Administrar los períodos fiscales de impuestos: crear nuevos períodos, activarlos o cerrarlos. ' +
-      'Un período debe existir antes de poder generar impuestos en él.',
-    queHacerDespues: [
-      'Con el período creado, usar "Generar" para calcular los impuestos del período.',
+  'constantes-sistema': {
+    titulo: 'Constantes del Sistema',
+    icono: 'bi-sliders',
+    color: 'secondary',
+    resumen: 'Configura las tarifas y valores globales que usa el sistema: agua, mantenimiento, energía.',
+    finalidad: 'Definir los valores base del sistema: tarifas de agua, mantenimiento, precio del kWh y otros parámetros globales.',
+    pasos: [
+      { titulo: 'Identificar constante', desc: 'Busca la constante a modificar (ej: "Tarifa Agua", "kWh precio", "Mant. Mensual").', icono: 'bi-search' },
+      { titulo: 'Actualizar valor', desc: 'Edita el valor y guarda. Afectará a todos los nuevos documentos generados desde ese momento.', icono: 'bi-pencil' },
     ],
-    reporte: 'Lista de períodos creados y su estado.',
-    pasoAPaso: [
-      'Revisar la lista de períodos existentes.',
-      'Hacer clic en "Nuevo Período" si es necesario crear uno.',
-      'Ingresar el mes y año del período.',
-      'Activar el período para habilitarlo en el módulo Generar.',
-      'Cerrar el período cuando ya no deba recibir más movimientos.',
+    tips: [
+      'Actualiza las constantes ANTES de generar los comprobantes del mes.',
+      'Los cambios no afectan comprobantes ya generados — solo los nuevos.',
     ],
+    errores: ['No modifiques constantes con comprobantes del período ya generados — pueden generar inconsistencias.'],
+    queHacerDespues: ['Verificar en Comprobantes que los montos generados reflejen el nuevo valor.'],
+    reporte: 'Ninguno directo.',
+    pasoAPaso: ['Identificar la constante a cambiar.', 'Editar el valor.', 'Guardar.'],
   },
 
   'constantes': {
-    titulo: 'Constantes de Impuestos',
-    finalidad:
-      'Configurar los valores base utilizados en el cálculo de impuestos: tasas porcentuales, ' +
-      'umbrales mínimos, factores de ajuste y otros parámetros fiscales.',
-    queHacerDespues: [
-      'Volver a "Generar" para recalcular los impuestos con los nuevos valores.',
+    titulo: 'Constantes del Sistema',
+    icono: 'bi-sliders',
+    color: 'secondary',
+    resumen: 'Configura las tarifas y valores globales del sistema.',
+    finalidad: 'Definir tarifas de agua, mantenimiento, kWh y otros parámetros globales que usa el sistema.',
+    pasos: [
+      { titulo: 'Buscar constante', desc: 'Localiza la constante a cambiar en el listado.', icono: 'bi-search' },
+      { titulo: 'Editar y guardar', desc: 'Modifica el valor y guarda. Aplica solo a futuros documentos.', icono: 'bi-pencil' },
     ],
-    reporte: 'No genera reporte directamente — los valores se aplican en Generar.',
-    pasoAPaso: [
-      'Revisar los valores actuales de cada constante.',
-      'Hacer clic en el campo a modificar.',
-      'Ingresar el nuevo valor.',
-      'Guardar los cambios.',
-    ],
+    tips: ['Actualiza ANTES de generar comprobantes del mes.', 'Los cambios no afectan recibos ya emitidos.'],
+    errores: [],
+    queHacerDespues: ['Generar comprobantes del mes con las tarifas actualizadas.'],
+    reporte: 'Ninguno.',
+    pasoAPaso: ['Buscar constante.', 'Editar valor.', 'Guardar.'],
   },
 
-  'sunat': {
-    titulo: 'Consulta SUNAT',
-    finalidad:
-      'Consultar el tipo de cambio oficial publicado por SUNAT en tiempo real. ' +
-      'El valor se usa automáticamente en los cálculos de impuestos que involucran moneda extranjera.',
-    queHacerDespues: [
-      'El tipo de cambio actualizado se aplica automáticamente en los cálculos de impuestos.',
+  'plan-cuentas': {
+    titulo: 'Plan de Cuentas',
+    icono: 'bi-diagram-3',
+    color: 'secondary',
+    resumen: 'Define los conceptos contables usados en egresos e ingresos del sistema.',
+    finalidad: 'Administrar el catálogo de cuentas contables para clasificar correctamente ingresos y egresos.',
+    pasos: [
+      { titulo: 'Nueva cuenta', desc: 'Clic en "Nueva Cuenta". Ingresa código, nombre y tipo (ingreso/egreso).', icono: 'bi-plus' },
+      { titulo: 'Activar', desc: 'Asegúrate de que la cuenta quede activa para que aparezca en los módulos de comprobantes.', icono: 'bi-toggle-on' },
     ],
-    reporte: 'Historial de consultas de tipo de cambio SUNAT.',
-    pasoAPaso: [
-      'El sistema consulta SUNAT automáticamente al ingresar al módulo.',
-      'Verificar el tipo de cambio vigente mostrado en pantalla.',
-      'Usar el botón "Refrescar" si el valor no está actualizado.',
-      'El valor queda registrado para los cálculos del día.',
-    ],
+    tips: ['Define las cuentas antes de empezar a registrar egresos.', 'Una cuenta inactiva no aparecerá en los desplegables.'],
+    errores: [],
+    queHacerDespues: ['Las cuentas nuevas estarán disponibles en Egreso de Caja inmediatamente.'],
+    reporte: 'Ninguno directo.',
+    pasoAPaso: ['Clic en Nueva Cuenta.', 'Ingresar código y nombre.', 'Seleccionar tipo.', 'Guardar.'],
   },
 
-  'por-periodo': {
-    titulo: 'Impuestos por Período',
-    finalidad:
-      'Ver el detalle de los impuestos calculados para cada período, desglosado tienda por tienda. ' +
-      'Permite verificar la liquidación antes de presentar la declaración.',
-    queHacerDespues: [
-      'Exportar o imprimir el detalle para la declaración tributaria.',
+  'eliminar-recibos': {
+    titulo: 'Eliminar Recibos',
+    icono: 'bi-trash',
+    color: 'danger',
+    resumen: 'Elimina recibos generados por error antes de ser cobrados.',
+    finalidad: 'Eliminar comprobantes de deuda que fueron generados incorrectamente y no han sido cobrados aún.',
+    pasos: [
+      { titulo: 'Buscar recibo', desc: 'Ingresa el número de recibo o filtra por tienda y período.', icono: 'bi-search' },
+      { titulo: 'Verificar estado', desc: 'Solo puedes eliminar recibos NO cobrados. Los cobrados deben anularse desde Anulación de Recibos.', icono: 'bi-check-circle' },
+      { titulo: 'Eliminar', desc: 'Confirma la eliminación. Esta acción es irreversible.', icono: 'bi-trash' },
     ],
-    reporte: 'Este módulo es el reporte de impuestos por período y tienda.',
-    pasoAPaso: [
-      'Seleccionar el período a consultar.',
-      'Revisar el listado de tiendas con sus montos calculados.',
-      'Filtrar por tienda si es necesario.',
-      'Exportar o imprimir el reporte.',
-    ],
+    tips: ['Úsalo cuando generaste un recibo duplicado o con datos incorrectos.', 'Si ya fue cobrado, usa Anulación de Recibos.'],
+    errores: ['No elimines recibos correctos — solo los generados por error.'],
+    queHacerDespues: ['Generar el recibo correcto si fue un error de datos.'],
+    reporte: 'Ninguno.',
+    pasoAPaso: ['Buscar el recibo.', 'Confirmar que no está cobrado.', 'Eliminar.'],
   },
 
-  'reporte': {
-    titulo: 'Reporte de Impuestos',
-    finalidad:
-      'Generar reportes consolidados de impuestos para un rango de fechas, ' +
-      'listos para la presentación ante SUNAT u otras entidades fiscales.',
-    queHacerDespues: [
-      'Presentar el reporte impreso o exportado ante SUNAT.',
+  'series': {
+    titulo: 'Series de Comprobantes',
+    icono: 'bi-sort-numeric-up',
+    color: 'secondary',
+    resumen: 'Configura las series de numeración para los comprobantes del sistema.',
+    finalidad: 'Definir las series y el correlativo inicial para los diferentes tipos de comprobantes.',
+    pasos: [
+      { titulo: 'Configurar serie', desc: 'Ingresa la serie (ej: T001) y el número inicial para cada tipo de comprobante.', icono: 'bi-input-cursor-text' },
     ],
-    reporte: 'Este módulo genera el reporte consolidado de impuestos.',
+    tips: ['Configura una sola vez al inicio del año.', 'Cambiar la serie en medio del año puede crear problemas de correlatividad.'],
+    errores: [],
+    queHacerDespues: ['Con las series configuradas, el sistema numerará automáticamente los comprobantes.'],
+    reporte: 'Ninguno.',
+    pasoAPaso: ['Ingresar serie y número inicial.', 'Guardar.'],
+  },
+
+  // ─── CLIENTES ────────────────────────────────────────────────────────────────
+
+  'inquilinos': {
+    titulo: 'Inquilinos',
+    icono: 'bi-people',
+    color: 'info',
+    resumen: 'Administra el directorio de inquilinos: personas naturales y jurídicas que alquilan tiendas.',
+    finalidad:
+      'Gestionar el directorio completo de inquilinos de la galería. ' +
+      'Registra sus datos personales, documentos de identidad y contacto.',
+    pasos: [
+      { titulo: 'Nuevo inquilino', desc: 'Clic en "Nuevo Inquilino". Ingresa nombre, DNI o RUC.', icono: 'bi-person-plus' },
+      { titulo: 'Datos de contacto', desc: 'Agrega teléfono, celular, dirección y representante legal si aplica.', icono: 'bi-telephone' },
+      { titulo: 'Guardar', desc: 'El inquilino queda registrado y disponible para asignar a tiendas en Contratos.', icono: 'bi-floppy' },
+    ],
+    tips: [
+      'El DNI (8 dígitos) y RUC (11 dígitos) son únicos por inquilino.',
+      'Un mismo inquilino puede tener varias tiendas — no dupliques el registro.',
+      'Los datos del inquilino se autocompletan al seleccionarlo en Contratos.',
+    ],
+    errores: [
+      'No crees duplicados — busca primero si el inquilino ya existe antes de crear uno nuevo.',
+    ],
+    queHacerDespues: ['Ir a Contratos para asignar la tienda al inquilino registrado.'],
+    reporte: 'Ninguno directo — los inquilinos aparecen en todos los reportes de ocupación.',
+    pasoAPaso: ['Clic en Nuevo Inquilino.', 'Ingresar nombre y documento de identidad.', 'Agregar datos de contacto.', 'Guardar.'],
+  },
+
+  'clientes-mantenimiento': {
+    titulo: 'Mantenimiento de Clientes',
+    icono: 'bi-people-fill',
+    color: 'info',
+    resumen: 'Gestión avanzada del directorio de clientes e inquilinos de la galería.',
+    finalidad: 'Administrar el directorio completo de clientes con funciones avanzadas de búsqueda y actualización masiva.',
+    pasos: [
+      { titulo: 'Buscar cliente', desc: 'Filtra por nombre, DNI, RUC o teléfono.', icono: 'bi-search' },
+      { titulo: 'Actualizar datos', desc: 'Edita los campos necesarios y guarda.', icono: 'bi-pencil' },
+    ],
+    tips: ['Mantén los datos de contacto actualizados para las notificaciones de pago.'],
+    errores: [],
+    queHacerDespues: ['Verificar en Contratos que los datos actualizados se reflejen correctamente.'],
+    reporte: 'Ninguno directo.',
+    pasoAPaso: ['Buscar cliente.', 'Editar datos.', 'Guardar.'],
+  },
+
+  // ─── ACCESOS ─────────────────────────────────────────────────────────────────
+
+  'accesos': {
+    titulo: 'Gestión de Accesos',
+    icono: 'bi-shield-lock',
+    color: 'danger',
+    resumen: 'Administra los usuarios del sistema y sus permisos de acceso a cada módulo.',
+    finalidad:
+      'Crear y gestionar usuarios del sistema, asignar roles y controlar qué módulos puede ver y usar cada persona.',
+    pasos: [
+      { titulo: 'Nuevo usuario', desc: 'Ingresa email, nombre y asigna un rol (Administrador, Cajero, Solo lectura, etc.).', icono: 'bi-person-plus' },
+      { titulo: 'Asignar galería', desc: 'Vincula el usuario a la(s) galería(s) a las que tendrá acceso.', icono: 'bi-buildings' },
+      { titulo: 'Definir permisos', desc: 'Cada rol tiene permisos predefinidos. Puedes ajustarlos individualmente si es necesario.', icono: 'bi-key' },
+      { titulo: 'Activar usuario', desc: 'El usuario recibe sus credenciales por email y puede iniciar sesión.', icono: 'bi-person-check' },
+    ],
+    tips: [
+      'El rol Administrador tiene acceso total — úsalo solo para el personal de confianza.',
+      'El rol Solo Lectura es ideal para auditores o propietarios que solo consultan.',
+      'Desactiva (no elimines) usuarios que ya no trabajan en la galería.',
+    ],
+    errores: [
+      'No compartas credenciales entre usuarios — cada persona debe tener su propio acceso.',
+      'Revisa los permisos periódicamente cuando haya cambios de personal.',
+    ],
+    queHacerDespues: ['Informar al nuevo usuario sus credenciales de acceso.'],
+    reporte: 'Ninguno — los accesos son datos de configuración del sistema.',
     pasoAPaso: [
-      'Seleccionar el rango de fechas del reporte.',
-      'Definir los filtros adicionales si corresponde.',
-      'Hacer clic en "Generar Reporte".',
-      'Exportar a PDF o imprimir directamente.',
+      'Ir a Accesos → Gestión de Usuarios.',
+      'Clic en Nuevo Usuario.',
+      'Ingresar email y nombre.',
+      'Asignar rol y galería.',
+      'Guardar — el usuario puede iniciar sesión.',
     ],
   },
 
@@ -378,519 +627,229 @@ export const AYUDA = {
 
   'ventas': {
     titulo: 'Reporte de Ventas',
-    finalidad:
-      'Ver el resumen de ingresos por cobros realizados en un período determinado. ' +
-      'Muestra el total recaudado por concepto (alquiler, mantenimiento, energía, etc.).',
-    queHacerDespues: [
-      'Comparar con el reporte de egresos para calcular la utilidad del período.',
+    icono: 'bi-graph-up-arrow',
+    color: 'success',
+    resumen: 'Muestra el total de ingresos cobrados por período, desglosado por concepto.',
+    finalidad: 'Visualizar los ingresos totales de la galería: alquiler, mantenimiento, energía, agua y otros conceptos por período.',
+    pasos: [
+      { titulo: 'Seleccionar período', desc: 'Elige el mes, año o rango de fechas a consultar.', icono: 'bi-calendar-range' },
+      { titulo: 'Filtrar', desc: 'Filtra por piso, concepto o tienda específica si necesitas un detalle parcial.', icono: 'bi-funnel' },
+      { titulo: 'Exportar', desc: 'Descarga el reporte en Excel o PDF para compartir.', icono: 'bi-download' },
     ],
-    reporte: 'Este módulo es el reporte de ventas / ingresos totales.',
-    pasoAPaso: [
-      'Seleccionar el mes y año del período.',
-      'Filtrar por concepto si es necesario.',
-      'Ver el resumen de ingresos.',
-      'Exportar o imprimir.',
-    ],
+    tips: ['Compara mes a mes para identificar tiendas con baja cobranza.', 'El total de ventas = suma de todos los recibos cobrados del período.'],
+    errores: [],
+    queHacerDespues: ['Cruzar con Reportes → Deudores para ver quiénes no pagaron.'],
+    reporte: 'Este módulo ES el reporte de ventas.',
+    pasoAPaso: ['Seleccionar período.', 'Aplicar filtros si es necesario.', 'Revisar totales.', 'Exportar.'],
   },
 
   'ocupacion': {
     titulo: 'Reporte de Ocupación',
-    finalidad:
-      'Conocer el índice de ocupación de la galería: tiendas ACTUAL, LIBRE y VENCIDO. ' +
-      'Permite identificar espacios disponibles y la tasa de ocupación real.',
-    queHacerDespues: [
-      'Usar los datos para gestionar la asignación de nuevos inquilinos.',
+    icono: 'bi-pie-chart',
+    color: 'primary',
+    resumen: 'Muestra el porcentaje de tiendas ocupadas vs. libres en un momento dado.',
+    finalidad: 'Ver el estado de ocupación de la galería: cuántas tiendas están activas, libres o con contrato vencido.',
+    pasos: [
+      { titulo: 'Seleccionar fecha', desc: 'Elige la fecha de corte para ver el estado de ocupación en ese momento.', icono: 'bi-calendar' },
+      { titulo: 'Analizar', desc: 'El reporte muestra cada tienda con su situación, inquilino y fechas de contrato.', icono: 'bi-bar-chart' },
     ],
-    reporte: 'Este módulo es el reporte de ocupación de tiendas.',
-    pasoAPaso: [
-      'El sistema muestra automáticamente el estado actual del padrón.',
-      'Filtrar por piso si es necesario.',
-      'Revisar el resumen de ocupación.',
-      'Imprimir o exportar.',
-    ],
-  },
-
-  'ganancias': {
-    titulo: 'Reporte de Ganancias',
-    finalidad:
-      'Ver la utilidad neta de la galería para un período: ingresos totales menos egresos. ' +
-      'Permite evaluar la salud financiera del negocio.',
-    queHacerDespues: [
-      'Comparar con períodos anteriores para analizar tendencias.',
-    ],
-    reporte: 'Este módulo es el reporte financiero de ganancias netas.',
-    pasoAPaso: [
-      'Seleccionar el período (mes y año).',
-      'El sistema calcula automáticamente ingresos, egresos y utilidad.',
-      'Revisar el desglose por concepto.',
-      'Exportar o imprimir.',
-    ],
-  },
-
-  'detalle-ingresos': {
-    titulo: 'Detalle de Ingresos',
-    finalidad:
-      'Ver el detalle transaccional de todos los ingresos registrados en un período, ' +
-      'con información de tienda, concepto, monto y fecha.',
-    queHacerDespues: [
-      'Usar como soporte contable para el período cerrado.',
-    ],
-    reporte: 'Este módulo es el reporte detallado de ingresos.',
-    pasoAPaso: [
-      'Seleccionar el rango de fechas.',
-      'Filtrar por concepto, tienda o cajero si es necesario.',
-      'Revisar el listado de transacciones.',
-      'Exportar o imprimir.',
-    ],
-  },
-
-  'movimiento-caja': {
-    titulo: 'Movimiento de Caja',
-    finalidad:
-      'Ver todos los movimientos de caja (ingresos y egresos) de un día o período, ' +
-      'para el cuadre y control de caja diario.',
-    queHacerDespues: [
-      'Conciliar con el efectivo físico en caja para cerrar el día.',
-    ],
-    reporte: 'Este módulo es el reporte de movimiento de caja.',
-    pasoAPaso: [
-      'Seleccionar la fecha o rango a consultar.',
-      'Revisar los ingresos y egresos registrados.',
-      'Verificar el saldo final de caja.',
-      'Imprimir el reporte de cierre.',
-    ],
-  },
-
-  'recibos-anulados': {
-    titulo: 'Recibos Anulados',
-    finalidad:
-      'Consultar el historial de recibos anulados para auditoría y control de errores. ' +
-      'Muestra el motivo y la fecha de anulación de cada recibo.',
-    queHacerDespues: [
-      'Verificar que los recibos correspondientes hayan sido re-emitidos correctamente.',
-    ],
-    reporte: 'Este módulo es el reporte de auditoría de anulaciones.',
-    pasoAPaso: [
-      'Seleccionar el período a consultar.',
-      'Revisar la lista de recibos anulados.',
-      'Verificar los datos de cada anulación.',
-      'Imprimir el reporte si es necesario.',
-    ],
-  },
-
-  'fechas-vencimiento': {
-    titulo: 'Fechas de Vencimiento',
-    finalidad:
-      'Ver las tiendas con contratos próximos a vencer o ya vencidos. ' +
-      'Permite gestionar con anticipación las renovaciones de contrato.',
-    queHacerDespues: [
-      'Contactar a los inquilinos con contratos por vencer.',
-      'Ir a Ver Padrón para renovar los contratos desde ahí.',
-    ],
-    reporte: 'Este módulo es el reporte de vencimiento de contratos.',
-    pasoAPaso: [
-      'Seleccionar el rango de fechas de vencimiento.',
-      'Revisar la lista de tiendas clasificadas por estado.',
-      'Identificar las prioridades de renovación.',
-      'Imprimir el reporte.',
-    ],
-  },
-
-  'detalle-gastos': {
-    titulo: 'Detalle de Gastos',
-    finalidad:
-      'Ver el detalle de todos los gastos registrados en un período, ' +
-      'desglosados por concepto, proveedor y cuenta contable.',
-    queHacerDespues: [
-      'Usar como soporte para la declaración de impuestos.',
-    ],
-    reporte: 'Este módulo es el reporte detallado de gastos / egresos.',
-    pasoAPaso: [
-      'Seleccionar el rango de fechas.',
-      'Filtrar por concepto o proveedor si es necesario.',
-      'Revisar el listado de gastos.',
-      'Exportar o imprimir.',
-    ],
-  },
-
-  'deudas-mantenimiento': {
-    titulo: 'Deudas de Mantenimiento',
-    finalidad:
-      'Consultar las deudas de mantenimiento pendientes por tienda y período. ' +
-      'Permite identificar morosos y el monto total por cobrar.',
-    queHacerDespues: [
-      'Ir a Cobranzas para cobrar las deudas identificadas.',
-    ],
-    reporte: 'Este módulo es el reporte de deudas de mantenimiento por tienda.',
-    pasoAPaso: [
-      'Seleccionar el período (mes y año).',
-      'Revisar la lista de tiendas con deuda pendiente.',
-      'Identificar los montos por cobrar.',
-      'Imprimir o exportar.',
-    ],
-  },
-
-  'acumulado-ingresos': {
-    titulo: 'Acumulado de Ingresos',
-    finalidad:
-      'Ver el acumulado de ingresos mes a mes para un año fiscal completo. ' +
-      'Permite comparar la recaudación entre meses y analizar tendencias.',
-    queHacerDespues: [
-      'Comparar con el acumulado de egresos para el análisis financiero anual.',
-    ],
-    reporte: 'Este módulo es el reporte acumulado de ingresos por mes.',
-    pasoAPaso: [
-      'Seleccionar el año a consultar.',
-      'Revisar el acumulado mes a mes.',
-      'Comparar con el año anterior si está disponible.',
-      'Exportar o imprimir.',
-    ],
-  },
-
-  'acumulado-egresos': {
-    titulo: 'Acumulado de Egresos',
-    finalidad:
-      'Ver el acumulado de egresos mes a mes para un año fiscal. ' +
-      'Permite controlar el gasto mensual y comparar períodos.',
-    queHacerDespues: [
-      'Comparar con el acumulado de ingresos para el análisis de rentabilidad.',
-    ],
-    reporte: 'Este módulo es el reporte acumulado de egresos por mes.',
-    pasoAPaso: [
-      'Seleccionar el año a consultar.',
-      'Revisar el acumulado mes a mes.',
-      'Exportar o imprimir.',
-    ],
+    tips: ['Úsalo al inicio de cada mes para tener el panorama completo.', 'Las tiendas VENCIDAS son candidatas a renovar o liberar.'],
+    errores: [],
+    queHacerDespues: ['Contactar a inquilinos con contratos próximos a vencer para renovar.'],
+    reporte: 'Este módulo ES el reporte de ocupación.',
+    pasoAPaso: ['Seleccionar fecha.', 'Revisar el resumen de ocupación.', 'Exportar si es necesario.'],
   },
 
   'deudores': {
     titulo: 'Reporte de Deudores',
-    finalidad:
-      'Listar todas las tiendas con deudas pendientes de alquiler o mantenimiento. ' +
-      'Muestra el monto adeudado y los meses en mora de cada inquilino.',
-    queHacerDespues: [
-      'Ir a Cobranzas para gestionar el cobro de los morosos identificados.',
+    icono: 'bi-exclamation-triangle',
+    color: 'danger',
+    resumen: 'Lista las tiendas con deudas pendientes y el monto total que adeudan.',
+    finalidad: 'Identificar inquilinos morosos: tiendas con comprobantes generados pero no cobrados.',
+    pasos: [
+      { titulo: 'Seleccionar corte', desc: 'Elige la fecha de corte para ver deudores al día de hoy o una fecha anterior.', icono: 'bi-calendar' },
+      { titulo: 'Revisar lista', desc: 'Cada fila muestra la tienda, inquilino, concepto y monto adeudado.', icono: 'bi-list' },
+      { titulo: 'Gestionar', desc: 'Desde aquí puedes ir directamente a Cobranzas para esa tienda.', icono: 'bi-cash-coin' },
     ],
-    reporte: 'Este módulo es el reporte de deudores / morosos.',
-    pasoAPaso: [
-      'Seleccionar el período de corte.',
-      'Revisar la lista de deudores con sus saldos.',
-      'Filtrar por piso o monto si es necesario.',
-      'Imprimir o exportar.',
-    ],
+    tips: ['Revisa este reporte al inicio de cada semana para gestionar la morosidad.', 'Un monto muy alto puede indicar que no se han generado cobros en varios meses.'],
+    errores: [],
+    queHacerDespues: ['Contactar a los inquilinos de las tiendas con mayor deuda.', 'Ir a Cobranzas para registrar pagos.'],
+    reporte: 'Este módulo ES el reporte de deudores.',
+    pasoAPaso: ['Seleccionar fecha de corte.', 'Revisar lista de deudores.', 'Coordinar cobros.'],
   },
 
-  'por-concepto': {
-    titulo: 'Reporte por Concepto',
-    finalidad:
-      'Ver el resumen de ingresos agrupados por concepto de cobro (alquiler, mantenimiento, energía, etc.) ' +
-      'para analizar la composición de la recaudación.',
-    queHacerDespues: [
-      'Usar para análisis contable y distribución de ingresos.',
+  'movimiento-caja': {
+    titulo: 'Movimiento de Caja',
+    icono: 'bi-cash-stack',
+    color: 'success',
+    resumen: 'Balance diario de entradas y salidas de caja.',
+    finalidad: 'Ver el movimiento diario de caja: ingresos por cobranzas y egresos, con el saldo de cierre.',
+    pasos: [
+      { titulo: 'Seleccionar fecha', desc: 'Elige el día a consultar.', icono: 'bi-calendar' },
+      { titulo: 'Revisar movimientos', desc: 'Verás todos los ingresos (cobranzas) y egresos del día.', icono: 'bi-list' },
+      { titulo: 'Verificar saldo', desc: 'El saldo de cierre debe coincidir con el efectivo físico en caja.', icono: 'bi-calculator' },
     ],
-    reporte: 'Este módulo es el reporte de ingresos agrupados por concepto.',
-    pasoAPaso: [
-      'Seleccionar el período (mes y año).',
-      'Revisar el desglose por concepto.',
-      'Exportar o imprimir.',
-    ],
+    tips: ['Cuadra la caja al final de cada día.', 'Si hay diferencia, revisa si hay egresos sin registrar.'],
+    errores: [],
+    queHacerDespues: ['Archivo el reporte del día como respaldo.'],
+    reporte: 'Este módulo ES el reporte de movimiento de caja.',
+    pasoAPaso: ['Seleccionar fecha.', 'Revisar ingresos y egresos.', 'Comparar saldo con efectivo físico.'],
   },
 
-  // ─── MANTENIMIENTO ───────────────────────────────────────────────────────────
-
-  'ver-padron': {
-    titulo: 'Ver Padrón de Tiendas',
-    finalidad:
-      'Consultar y gestionar el padrón activo de tiendas (situación ACTUAL y LIBRE). ' +
-      'Desde aquí se puede agregar nuevas tiendas, renovar contratos, ver deudas y acceder a cobranza rápida.',
-    queHacerDespues: [
-      'Seleccionar una tienda y usar "Cobranza 2" para cobrar rápidamente.',
-      'Usar "Gestionar" para cambiar la situación de tiendas (ACTUAL/LIBRE/VENCIDO).',
-      'Usar "CTA. CTE." para revisar el historial de pagos del inquilino.',
+  'ganancias': {
+    titulo: 'Reporte de Ganancias',
+    icono: 'bi-currency-dollar',
+    color: 'success',
+    resumen: 'Calcula las ganancias netas: ingresos por cobranzas menos egresos del período.',
+    finalidad: 'Comparar ingresos cobrados vs. egresos de caja para calcular la ganancia neta de la galería en un período.',
+    pasos: [
+      { titulo: 'Seleccionar período', desc: 'Elige el mes o rango de fechas.', icono: 'bi-calendar-range' },
+      { titulo: 'Analizar', desc: 'El reporte muestra ingresos, egresos y ganancia neta.', icono: 'bi-graph-up' },
     ],
-    reporte: 'Botón "Imprimir" → imprime el padrón filtrado actual.',
-    pasoAPaso: [
-      'Filtrar por piso, situación (ACTUAL/LIBRE) o buscar por nombre/puesto.',
-      'Hacer clic en una fila para seleccionarla (se resalta en azul).',
-      'Con la fila seleccionada, usar los botones de la barra de herramientas.',
-      'Para cobrar: hacer clic en "Cobranza 2" (cobro rápido) o "Cobranza" (módulo completo).',
-      'Para modificar datos: hacer doble clic en la fila o usar el ícono de edición.',
-    ],
+    tips: ['Compara ganancias mes a mes para detectar tendencias.'],
+    errores: [],
+    queHacerDespues: ['Cruzar con Reportes → Egreso de Caja para el detalle de gastos.'],
+    reporte: 'Este módulo ES el reporte de ganancias.',
+    pasoAPaso: ['Seleccionar período.', 'Revisar ingresos vs. egresos.', 'Analizar ganancia neta.'],
   },
 
-  'tipo-cambio': {
-    titulo: 'Tipo de Cambio',
-    finalidad:
-      'Consultar y registrar el tipo de cambio oficial (S/ → $) del día actual. ' +
-      'El valor registrado se aplica automáticamente en los cálculos de cobranza en dólares.',
-    queHacerDespues: [
-      'El tipo de cambio queda disponible para Cobranzas y cálculos del día.',
+  'fechas-vencimiento': {
+    titulo: 'Fechas de Vencimiento',
+    icono: 'bi-calendar-x',
+    color: 'warning',
+    resumen: 'Lista los contratos próximos a vencer en los siguientes meses.',
+    finalidad: 'Identificar contratos que vencen próximamente para gestionar renovaciones a tiempo.',
+    pasos: [
+      { titulo: 'Seleccionar rango', desc: 'Define cuántos meses hacia adelante quieres ver.', icono: 'bi-calendar-range' },
+      { titulo: 'Revisar lista', desc: 'Cada fila muestra la tienda, inquilino y fecha exacta de vencimiento.', icono: 'bi-list' },
     ],
-    reporte: 'Historial de tipos de cambio registrados.',
-    pasoAPaso: [
-      'El sistema consulta SUNAT automáticamente al ingresar.',
-      'Verificar el tipo de cambio mostrado.',
-      'Usar "Refrescar" si el valor no está actualizado.',
-      'Guardar el tipo de cambio del día.',
-    ],
+    tips: ['Revísalo mensualmente para anticipar renovaciones o altas de nuevos inquilinos.'],
+    errores: [],
+    queHacerDespues: ['Contactar inquilinos con vencimiento próximo para coordinar renovación.'],
+    reporte: 'Este módulo ES el reporte de vencimientos.',
+    pasoAPaso: ['Seleccionar rango de meses.', 'Revisar contratos próximos a vencer.', 'Coordinar renovaciones.'],
   },
 
-  'lectura-luz': {
-    titulo: 'Lectura de Luz',
-    finalidad:
-      'Consultar las lecturas de medidores de electricidad precargadas por piso ' +
-      'para el período actual. Sirve como base para generar la deuda de energía.',
-    queHacerDespues: [
-      'Ir a Comprobantes → Deuda Energía Eléctrica para generar los cargos a las tiendas.',
+  // ─── IMPUESTOS ───────────────────────────────────────────────────────────────
+
+  'generar': {
+    titulo: 'Generar Impuestos',
+    icono: 'bi-file-earmark-ruled',
+    color: 'warning',
+    resumen: 'Genera los documentos de impuestos del período actual para declaración.',
+    finalidad: 'Calcular y generar los impuestos correspondientes al período de cobranza para su declaración.',
+    pasos: [
+      { titulo: 'Seleccionar período', desc: 'Elige el mes a declarar.', icono: 'bi-calendar-month' },
+      { titulo: 'Revisar base imponible', desc: 'El sistema calcula la base sobre los ingresos cobrados del período.', icono: 'bi-calculator' },
+      { titulo: 'Generar', desc: 'Confirma y genera el documento de impuestos.', icono: 'bi-file-earmark-plus' },
     ],
-    reporte: 'Impresión de las lecturas del período.',
-    pasoAPaso: [
-      'El sistema muestra las lecturas precargadas por piso.',
-      'Verificar que los valores sean correctos.',
-      'Imprimir el reporte de lecturas si es necesario.',
-      'Ir a Deuda Energía para generar los cargos.',
-    ],
+    tips: ['Genera los impuestos después de cerrar la cobranza del mes.', 'Verifica que todos los pagos del mes estén registrados antes de generar.'],
+    errores: ['No generes impuestos si quedan cobranzas pendientes de registrar en el período.'],
+    queHacerDespues: ['Presentar la declaración en SUNAT con los datos generados.'],
+    reporte: 'Impuestos → Reporte de Impuestos',
+    pasoAPaso: ['Cerrar cobranzas del mes.', 'Seleccionar período.', 'Revisar base imponible.', 'Generar documento.'],
   },
 
-  'pisos': {
-    titulo: 'Gestión de Pisos',
-    finalidad:
-      'Administrar los pisos de la galería: crear, visualizar y editar los rangos de tiendas ' +
-      'que componen cada piso. La configuración de pisos organiza el padrón y los reportes.',
-    queHacerDespues: [
-      'Con los pisos configurados, el padrón de tiendas se organiza correctamente por nivel.',
-    ],
-    reporte: 'No genera reporte directo — organiza la estructura del padrón.',
-    pasoAPaso: [
-      'Revisar la lista de pisos existentes.',
-      'Hacer clic en "Agregar" para crear un nuevo piso.',
-      'Ingresar el número y nombre del piso.',
-      'Definir el rango de tiendas (código inicio / código fin).',
-      'Guardar el piso.',
-    ],
-  },
+  'periodos': { titulo: 'Períodos de Impuestos', icono: 'bi-calendar2-check', color: 'warning', resumen: 'Administra los períodos de declaración de impuestos.', finalidad: 'Gestionar los períodos fiscales para la declaración de impuestos.', pasos: [{ titulo: 'Configurar período', desc: 'Define las fechas de inicio y fin del período fiscal.', icono: 'bi-calendar-range' }], tips: ['Los períodos deben coincidir con los meses de cobranza.'], errores: [], queHacerDespues: ['Generar los impuestos del período configurado.'], reporte: 'Impuestos → Reporte', pasoAPaso: ['Configurar fechas del período.', 'Guardar.'] },
 
-  'plan-cuentas': {
-    titulo: 'Plan de Cuentas',
-    finalidad:
-      'Mantener el catálogo de cuentas contables utilizado en el registro de gastos e ingresos. ' +
-      'Las cuentas configuradas aquí están disponibles en el módulo de Gastos.',
-    queHacerDespues: [
-      'Las cuentas creadas estarán disponibles al registrar gastos en Comprobantes → Gastos.',
-    ],
-    reporte: 'No genera reporte directo — es un catálogo de configuración.',
-    pasoAPaso: [
-      'Revisar el plan de cuentas existente.',
-      'Hacer clic en "Nuevo" para agregar una cuenta.',
-      'Ingresar el código, nombre y tipo de cuenta.',
-      'Guardar.',
-    ],
-  },
+  'sunat': { titulo: 'Declaración SUNAT', icono: 'bi-bank', color: 'danger', resumen: 'Exporta los datos en el formato requerido por SUNAT para la declaración.', finalidad: 'Preparar la información para la declaración tributaria ante SUNAT.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el período a declarar.', icono: 'bi-calendar' }, { titulo: 'Exportar', desc: 'Descarga el archivo en el formato SUNAT para subirlo al portal.', icono: 'bi-download' }], tips: ['Verifica que los datos exportados coincidan con los de la plataforma SUNAT.'], errores: [], queHacerDespues: ['Subir el archivo al portal de SUNAT.'], reporte: 'El archivo exportado es el reporte.', pasoAPaso: ['Seleccionar período.', 'Exportar archivo.', 'Subir a SUNAT.'] },
 
-  'eliminar-recibos': {
-    titulo: 'Eliminar Recibos',
-    finalidad:
-      'Eliminar recibos de un período específico para corregir errores masivos de registro. ' +
-      'Esta es una acción administrativa que no puede deshacerse.',
-    queHacerDespues: [
-      'Volver a generar los comprobantes correctos después de la eliminación.',
-    ],
-    reporte: 'No genera reporte — es una acción de corrección.',
-    pasoAPaso: [
-      'ADVERTENCIA: Esta acción es irreversible. Usarla solo bajo instrucción del administrador.',
-      'Ingresar el período exacto a limpiar (mes y año).',
-      'Revisar el resumen de recibos que serán eliminados.',
-      'Confirmar la eliminación en el diálogo de confirmación.',
-    ],
-  },
+  'por-periodo': { titulo: 'Impuestos por Período', icono: 'bi-calendar3', color: 'warning', resumen: 'Consulta el historial de impuestos generados por período.', finalidad: 'Ver el detalle de impuestos generados y su estado de declaración por cada período.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el mes/año a consultar.', icono: 'bi-calendar' }, { titulo: 'Revisar', desc: 'Verás el monto de impuesto, base imponible y estado.', icono: 'bi-eye' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES la consulta de impuestos por período.', pasoAPaso: ['Seleccionar período.', 'Revisar impuestos.'] },
 
-  // ─── CLIENTES ────────────────────────────────────────────────────────────────
+  'reporte': { titulo: 'Reporte de Impuestos', icono: 'bi-file-earmark-bar-graph', color: 'warning', resumen: 'Reporte detallado de impuestos para el período seleccionado.', finalidad: 'Ver el informe completo de impuestos: base imponible, tasas aplicadas y totales.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el rango a reportar.', icono: 'bi-calendar-range' }, { titulo: 'Exportar', desc: 'Descarga en Excel o PDF.', icono: 'bi-download' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar.', 'Exportar.'] },
 
-  'inquilinos': {
-    titulo: 'Inquilinos',
-    finalidad:
-      'Mantener el registro de personas que arriendan tiendas en la galería. ' +
-      'Incluye datos personales, DNI, RUC, contacto y representante legal.',
-    queHacerDespues: [
-      'Asignar el inquilino a una tienda en Contratos.',
-      'El inquilino también puede asignarse directamente al agregar una tienda en Ver Padrón.',
-    ],
-    reporte: 'Ver Padrón muestra los inquilinos asignados actualmente.',
-    pasoAPaso: [
-      'Buscar si el inquilino ya existe antes de crear uno nuevo.',
-      'Hacer clic en "Nuevo" si no existe.',
-      'Ingresar el DNI (el sistema puede buscar datos en RENIEC si está disponible).',
-      'Completar nombres, dirección y datos de contacto.',
-      'Guardar el registro.',
-    ],
-  },
+  // ─── OTROS REPORTES ──────────────────────────────────────────────────────────
 
-  'contratos': {
-    titulo: 'Contratos de Tienda',
-    finalidad:
-      'Gestionar los contratos de arriendo de tiendas: vincular inquilinos con locales, ' +
-      'definir fechas de inicio/fin, monto mensual y condiciones del contrato.',
-    queHacerDespues: [
-      'Con el contrato activo, ir a Comprobantes → Deuda Alquiler para generar la deuda.',
-      'Ir a Comprobantes → Cobranzas para registrar los pagos.',
-    ],
-    reporte: 'Ver Padrón muestra todos los contratos activos.',
-    pasoAPaso: [
-      'Filtrar por situación (ACTUAL / VENCIDO / LIBRE) para ubicar la tienda.',
-      'Hacer clic en "Nuevo Contrato" para crear un contrato.',
-      'Completar los datos del inquilino y las condiciones (fechas, monto).',
-      'Guardar y verificar en Ver Padrón que la tienda aparece en situación ACTUAL.',
-    ],
-  },
+  'detalle-ingresos': { titulo: 'Detalle de Ingresos', icono: 'bi-list-columns', color: 'success', resumen: 'Desglose detallado de todos los ingresos cobrados por concepto y tienda.', finalidad: 'Ver el detalle de cada cobro realizado: tienda, concepto, monto y fecha.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el mes o rango.', icono: 'bi-calendar-range' }, { titulo: 'Filtrar', desc: 'Filtra por tienda, concepto o piso.', icono: 'bi-funnel' }], tips: ['Útil para auditorías y verificación de pagos específicos.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Aplicar filtros.', 'Exportar.'] },
 
-  'asignaciones': {
-    titulo: 'Contratos de Tienda',
-    finalidad:
-      'Gestionar los contratos de arriendo de tiendas: vincular inquilinos con locales, ' +
-      'definir fechas de inicio/fin, monto mensual y condiciones del contrato.',
-    queHacerDespues: [
-      'Con la asignación activa, ir a Comprobantes → Deuda Alquiler para generar la deuda.',
-      'Ir a Comprobantes → Cobranzas para registrar el primer pago.',
-    ],
-    reporte: 'Ver Padrón muestra todas las asignaciones activas del padrón.',
-    pasoAPaso: [
-      'Filtrar por situación (ACTUAL / LIBRE) para ver las tiendas disponibles.',
-      'Seleccionar la tienda a asignar.',
-      'Buscar y seleccionar el inquilino.',
-      'Ingresar el monto mensual de alquiler.',
-      'Ingresar el monto de mantenimiento si aplica.',
-      'Seleccionar la moneda (S/ o $).',
-      'Guardar el contrato.',
-    ],
-  },
+  'recibos-anulados': { titulo: 'Recibos Anulados', icono: 'bi-x-square', color: 'danger', resumen: 'Historial de todos los recibos que fueron anulados con su motivo.', finalidad: 'Auditar las anulaciones de recibos realizadas en el sistema.', pasos: [{ titulo: 'Seleccionar período', desc: 'Filtra por fecha de anulación.', icono: 'bi-calendar' }, { titulo: 'Revisar', desc: 'Cada fila muestra el recibo original, motivo y usuario que anuló.', icono: 'bi-eye' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar anulaciones.'] },
 
-  // ─── MANTENIMIENTO: páginas individuales adicionales ─────────────────────────
+  'acumulado-ingresos': { titulo: 'Acumulado de Ingresos', icono: 'bi-graph-up', color: 'success', resumen: 'Vista acumulada de ingresos por mes para comparar tendencias anuales.', finalidad: 'Comparar ingresos mes a mes y año a año para analizar tendencias.', pasos: [{ titulo: 'Seleccionar año', desc: 'Elige el año a analizar.', icono: 'bi-calendar' }], tips: ['Útil para presentaciones a directivos o propietarios.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar año.', 'Analizar tendencias mensuales.'] },
 
-  'cobranza2': {
-    titulo: 'Cobranza 2 (Flujo Simplificado)',
-    finalidad:
-      'Registrar pagos de alquiler y mantenimiento de forma rápida para una tienda pre-seleccionada ' +
-      'desde el Padrón. Muestra el monto sugerido a cobrar (saldo pendiente o pago mensual) y separa ' +
-      'alquiler de mantenimiento en secciones distintas.',
-    queHacerDespues: [
-      'Imprimir el recibo generado y entregarlo al inquilino.',
-      'Volver a Ver Padrón para continuar con otra tienda.',
-    ],
-    reporte: 'El sistema emite el recibo de pago al grabar.',
-    pasoAPaso: [
-      'Seleccionar una tienda en Ver Padrón y hacer clic en "Cobranza 2".',
-      'Verificar el monto sugerido en la sección Alquiler (aparece el saldo o el pago mensual).',
-      'Usar "Usar saldo" o "Usar pago mensual" para autocompletar el campo de pago.',
-      'Ajustar el monto si el pago es parcial.',
-      'Hacer clic en "Grabar Alquiler" para registrar el pago de alquiler.',
-      'Repetir el proceso en la sección Mantenimiento si corresponde.',
-    ],
-  },
+  'acumulado-egresos': { titulo: 'Acumulado de Egresos', icono: 'bi-graph-down', color: 'danger', resumen: 'Vista acumulada de egresos por mes para control de gastos anuales.', finalidad: 'Comparar egresos mes a mes para controlar el gasto operativo.', pasos: [{ titulo: 'Seleccionar año', desc: 'Elige el año a analizar.', icono: 'bi-calendar' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar año.', 'Analizar egresos.'] },
 
-  'constantes-sistema': {
-    titulo: 'Constantes del Sistema',
-    finalidad:
-      'Administrar los parámetros globales de configuración del sistema: datos de empresa, ' +
-      'valores tributarios, parámetros operativos y generales. Estos valores se usan en todos los módulos.',
-    queHacerDespues: [
-      'Los cambios se aplican inmediatamente en los módulos que usan cada constante.',
-    ],
-    reporte: 'No genera reporte — es un módulo de configuración.',
-    pasoAPaso: [
-      'Filtrar por grupo (Empresa, Tributos, Operación, General) si es necesario.',
-      'Hacer clic en el ícono de edición junto a la constante a modificar.',
-      'Ingresar el nuevo valor.',
-      'Hacer clic en "Guardar" para aplicar el cambio.',
-      'Para crear una nueva constante, usar el botón "Nueva constante".',
-    ],
-  },
+  'detalle-gastos': { titulo: 'Detalle de Gastos', icono: 'bi-receipt-cutoff', color: 'warning', resumen: 'Desglose de todos los egresos de caja por concepto y fecha.', finalidad: 'Ver el detalle de cada gasto registrado: concepto, monto, proveedor y fecha.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el mes o rango.', icono: 'bi-calendar-range' }], tips: ['Útil para comparar gastos entre meses y detectar gastos inusuales.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar gastos.', 'Exportar.'] },
 
-  'series': {
-    titulo: 'Series de Recibos',
-    finalidad:
-      'Configurar las series de numeración correlativa para cada tipo de comprobante (alquiler, ' +
-      'mantenimiento, egreso, etc.). Cada serie tiene un prefijo y un número actual que avanza automáticamente.',
-    queHacerDespues: [
-      'Con las series configuradas, los comprobantes se numeran automáticamente al generarse.',
-    ],
-    reporte: 'No genera reporte — es un módulo de configuración.',
-    pasoAPaso: [
-      'Revisar las series existentes y su número actual.',
-      'Para crear una nueva serie, hacer clic en "Nueva serie".',
-      'Ingresar código, descripción, prefijo y número inicial.',
-      'Activar la serie con el toggle correspondiente.',
-      'Guardar.',
-    ],
-  },
+  'deudas-mantenimiento': { titulo: 'Deudas de Mantenimiento', icono: 'bi-tools', color: 'warning', resumen: 'Lista las deudas de mantenimiento pendientes de pago por tienda.', finalidad: 'Ver qué tiendas tienen mantenimiento generado pero no cobrado.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el mes del lote de mantenimiento.', icono: 'bi-calendar' }, { titulo: 'Revisar', desc: 'Identifica las tiendas con mantenimiento pendiente.', icono: 'bi-list' }], tips: ['Úsalo después de generar Gastos de Mantenimiento para verificar el lote.'], errores: [], queHacerDespues: ['Ir a Cobranzas para cobrar el mantenimiento pendiente.'], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar deudas.'] },
 
-  'tiendas': {
-    titulo: 'Tiendas (Catálogo)',
-    finalidad:
-      'Mantener el catálogo físico de locales/puestos de la galería: datos del local, metraje, ' +
-      'piso asignado y estado. Este catálogo es la base para el Padrón de Tiendas.',
-    queHacerDespues: [
-      'Con el local registrado, puede asignarse un inquilino en Contratos o en Ver Padrón.',
-    ],
-    reporte: 'Ver Padrón muestra los locales activos del catálogo.',
-    pasoAPaso: [
-      'Buscar si el local ya existe antes de crear uno nuevo.',
-      'Hacer clic en "Nuevo Local" si no existe.',
-      'Ingresar el código de puesto, descripción, piso y metraje.',
-      'Guardar el registro.',
-    ],
-  },
+  'por-concepto': { titulo: 'Ingresos por Concepto', icono: 'bi-pie-chart', color: 'primary', resumen: 'Agrupa los ingresos cobrados por tipo de concepto: alquiler, mantenimiento, energía, etc.', finalidad: 'Ver cuánto representa cada concepto en el total de ingresos del período.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el mes o rango.', icono: 'bi-calendar-range' }], tips: ['Muestra qué concepto genera más ingresos para la galería.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Analizar distribución por concepto.'] },
 
-  'clientes-mantenimiento': {
-    titulo: 'Clientes / Inquilinos',
-    finalidad:
-      'Mantener el registro de personas naturales o jurídicas que arriendan o han arrendado locales ' +
-      'en la galería. Incluye datos personales, DNI/RUC, contacto y representante legal.',
-    queHacerDespues: [
-      'Asignar el cliente a un local en Clientes → Asignaciones.',
-    ],
-    reporte: 'Ver Padrón muestra los clientes/inquilinos asignados activamente.',
-    pasoAPaso: [
-      'Buscar si el cliente ya existe por nombre, RUC o DNI.',
-      'Si no existe, hacer clic en "Nuevo Cliente".',
-      'Completar los datos personales y de contacto.',
-      'Guardar el registro.',
-    ],
-  },
+  'reporte-egreso-caja': { titulo: 'Reporte de Egreso de Caja', icono: 'bi-cash-stack', color: 'danger', resumen: 'Detalle de todos los egresos de caja del período seleccionado.', finalidad: 'Auditar y revisar los egresos de caja registrados en el período.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el día, semana o mes.', icono: 'bi-calendar' }, { titulo: 'Revisar', desc: 'Verás cada egreso con su concepto, monto y usuario que lo registró.', icono: 'bi-list' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar egresos.', 'Exportar.'] },
 
-  'reporte-egreso-caja': {
-    titulo: 'Reporte de Egreso de Caja',
-    finalidad:
-      'Consultar el historial detallado de egresos de caja para un período, filtrado por concepto ' +
-      'y rango de fechas. Permite exportar el detalle en CSV para contabilidad.',
-    queHacerDespues: [
-      'Usar para cuadre contable y declaración de gastos del período.',
-    ],
-    reporte: 'Este módulo ES el reporte — muestra y exporta los egresos filtrados.',
-    pasoAPaso: [
-      'Seleccionar el rango de fechas Desde / Hasta.',
-      'Filtrar por concepto si es necesario.',
-      'Hacer clic en "Buscar" para cargar los resultados.',
-      'Revisar el total en soles y dólares.',
-      'Exportar a CSV con el botón "Exportar" si necesita el archivo.',
-    ],
-  },
+  'consulta-cobranzas': { titulo: 'Consulta de Cobranzas', icono: 'bi-search', color: 'primary', resumen: 'Busca y consulta cobranzas realizadas por tienda, fecha o concepto.', finalidad: 'Consultar el historial de cobranzas para verificar pagos anteriores.', pasos: [{ titulo: 'Filtrar', desc: 'Filtra por tienda, fecha, concepto o número de recibo.', icono: 'bi-funnel' }, { titulo: 'Revisar', desc: 'Cada fila muestra el detalle del cobro realizado.', icono: 'bi-eye' }], tips: ['Úsala para verificar si un inquilino pagó un recibo específico.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES la consulta.', pasoAPaso: ['Aplicar filtros.', 'Revisar resultados.'] },
 
-  // ─── ACCESOS ─────────────────────────────────────────────────────────────────
+  'gastos': { titulo: 'Registro de Gastos', icono: 'bi-receipt', color: 'warning', resumen: 'Registra gastos operativos de la galería.', finalidad: 'Ingresar gastos operativos asociados al funcionamiento de la galería.', pasos: [{ titulo: 'Nuevo gasto', desc: 'Ingresa concepto, monto y fecha.', icono: 'bi-plus' }], tips: [], errores: [], queHacerDespues: ['Ver en Reportes → Detalle de Gastos.'], reporte: 'Reportes → Detalle de Gastos', pasoAPaso: ['Nuevo gasto.', 'Ingresar datos.', 'Guardar.'] },
 
-  'accesos': {
-    titulo: 'Control de Accesos',
-    finalidad:
-      'Administrar usuarios del sistema, sus roles y los permisos por módulo. ' +
-      'Solo accesible para administradores. Incluye auditoría de actividad del sistema.',
-    queHacerDespues: [
-      'Una vez configurados los accesos, los usuarios pueden iniciar sesión con su nuevo rol.',
-    ],
-    reporte: 'Pestaña Auditoría: registro de todas las acciones realizadas en el sistema.',
-    pasoAPaso: [
-      'Pestaña "Usuarios": crear o editar usuarios, asignar roles y empresa.',
-      'Pestaña "Roles": definir qué módulos puede ver y usar cada rol.',
-      'Pestaña "Auditoría": revisar el log de actividad del sistema.',
-      'Al crear un usuario: ingresar nombre, email, contraseña temporal y asignar rol.',
-    ],
-  },
+  'recibos-mantenimiento': { titulo: 'Recibos de Mantenimiento', icono: 'bi-file-earmark-check', color: 'secondary', resumen: 'Consulta los recibos de mantenimiento emitidos por período.', finalidad: 'Ver el historial de recibos de mantenimiento generados y su estado de cobro.', pasos: [{ titulo: 'Seleccionar período', desc: 'Filtra por mes y año.', icono: 'bi-calendar' }, { titulo: 'Revisar', desc: 'Verás cada recibo con su estado: pagado, pendiente o anulado.', icono: 'bi-list' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar recibos.'] },
+
+  'deuda-arbitrios': { titulo: 'Deuda de Arbitrios', icono: 'bi-building-check', color: 'secondary', resumen: 'Genera cargos de arbitrios municipales para las tiendas de la galería.', finalidad: 'Registrar los cargos de arbitrios municipales proporcionales a cada tienda.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el período tributario.', icono: 'bi-calendar' }, { titulo: 'Generar', desc: 'Crea los cargos para las tiendas activas.', icono: 'bi-file-earmark-plus' }], tips: ['La base de cálculo viene del autovalúo de cada tienda.'], errores: [], queHacerDespues: ['Ir a Cobranzas para cobrar los arbitrios.'], reporte: 'Reportes → Detalle de Ingresos', pasoAPaso: ['Seleccionar período.', 'Generar cargos.', 'Cobrar en Cobranzas.'] },
+
+  'cobranza2': { titulo: 'Cobranzas (Padrón)', icono: 'bi-cash-coin', color: 'success', resumen: 'Cobranza directa desde el padrón de tiendas.', finalidad: 'Registrar pagos directamente desde la vista del padrón de tiendas.', pasos: [{ titulo: 'Seleccionar tienda', desc: 'Desde el padrón, clic en el botón de cobranza de la tienda.', icono: 'bi-shop' }, { titulo: 'Registrar pago', desc: 'Sigue el mismo proceso que en Comprobantes → Cobranzas.', icono: 'bi-cash-coin' }], tips: ['Es un acceso rápido desde el padrón — el proceso es igual a Cobranzas.'], errores: [], queHacerDespues: ['Verificar en Cuenta Corriente.'], reporte: 'Reportes → Movimiento de Caja', pasoAPaso: ['Ir al Padrón.', 'Clic en botón Cobranza de la tienda.', 'Registrar pago.'] },
 };
+
+// ─── FLUJOS DE TRABAJO ───────────────────────────────────────────────────────
+// Procesos de negocio de principio a fin para usuarios nuevos
+
+export const FLUJOS = [
+  {
+    id: 'alta-inquilino',
+    titulo: 'Alta de Nuevo Inquilino',
+    descripcion: 'Proceso completo para incorporar a un nuevo arrendatario a la galería.',
+    color: 'primary',
+    icono: 'bi-person-plus',
+    pasos: [
+      { modulo: 'Inquilinos', accion: 'Registrar datos del nuevo inquilino (DNI/RUC, contacto)', icono: 'bi-people', ruta: '/clientes/inquilinos' },
+      { modulo: 'Catálogo de Tiendas', accion: 'Verificar que la tienda esté registrada y libre', icono: 'bi-shop-window', ruta: '/mantenimiento/tiendas' },
+      { modulo: 'Contratos', accion: 'Crear el contrato vinculando inquilino → tienda → fechas → monto', icono: 'bi-file-earmark-text', ruta: '/contratos' },
+      { modulo: 'Deuda de Alquiler', accion: 'Generar el primer recibo de alquiler', icono: 'bi-house-door', ruta: null },
+      { modulo: 'Cobranzas', accion: 'Cobrar el primer mes si aplica', icono: 'bi-cash-coin', ruta: null },
+    ],
+  },
+  {
+    id: 'cobranza-mensual',
+    titulo: 'Cobranza Mensual',
+    descripcion: 'Proceso estándar de facturación y cobro a realizar cada mes.',
+    color: 'success',
+    icono: 'bi-calendar-check',
+    pasos: [
+      { modulo: 'Lectura de Luz', accion: 'Registrar lecturas de medidores de energía', icono: 'bi-speedometer2', ruta: '/mantenimiento/lectura-luz' },
+      { modulo: 'Gastos de Mantenimiento', accion: 'Generar cargos de mantenimiento en lote', icono: 'bi-tools', ruta: null },
+      { modulo: 'Deuda de Alquiler', accion: 'Generar recibos de alquiler por tienda', icono: 'bi-house-door', ruta: null },
+      { modulo: 'Deuda Energía', accion: 'Generar cargos de energía eléctrica', icono: 'bi-lightning-charge', ruta: null },
+      { modulo: 'Deuda Agua', accion: 'Generar cargos de agua', icono: 'bi-droplet', ruta: null },
+      { modulo: 'Cobranzas', accion: 'Cobrar a cada inquilino y emitir recibos', icono: 'bi-cash-coin', ruta: null },
+      { modulo: 'Movimiento de Caja', accion: 'Cuadrar la caja al cierre del día', icono: 'bi-cash-stack', ruta: null },
+    ],
+  },
+  {
+    id: 'cierre-mes',
+    titulo: 'Cierre Mensual',
+    descripcion: 'Verificaciones y reportes al cerrar el mes de operaciones.',
+    color: 'warning',
+    icono: 'bi-check2-all',
+    pasos: [
+      { modulo: 'Deudores', accion: 'Revisar quiénes no pagaron este mes', icono: 'bi-exclamation-triangle', ruta: null },
+      { modulo: 'Movimiento de Caja', accion: 'Cuadrar el total de ingresos del mes', icono: 'bi-cash-stack', ruta: null },
+      { modulo: 'Ventas', accion: 'Verificar el total de ventas del mes', icono: 'bi-graph-up-arrow', ruta: null },
+      { modulo: 'Ganancias', accion: 'Calcular ganancia neta (ingresos − egresos)', icono: 'bi-currency-dollar', ruta: null },
+      { modulo: 'Generar Impuestos', accion: 'Calcular y generar impuestos del período', icono: 'bi-file-earmark-ruled', ruta: null },
+    ],
+  },
+  {
+    id: 'configuracion-inicial',
+    titulo: 'Configuración Inicial del Sistema',
+    descripcion: 'Pasos para poner en marcha el sistema desde cero en una galería nueva.',
+    color: 'secondary',
+    icono: 'bi-gear',
+    pasos: [
+      { modulo: 'Accesos', accion: 'Crear usuarios y asignar roles', icono: 'bi-shield-lock', ruta: '/accesos' },
+      { modulo: 'Pisos', accion: 'Registrar los pisos del edificio', icono: 'bi-layers', ruta: '/mantenimiento/pisos' },
+      { modulo: 'Constantes', accion: 'Configurar tarifas: agua, mantenimiento, energía', icono: 'bi-sliders', ruta: '/mantenimiento/constantes' },
+      { modulo: 'Plan de Cuentas', accion: 'Definir conceptos de egreso contable', icono: 'bi-diagram-3', ruta: '/mantenimiento/plan-cuentas' },
+      { modulo: 'Series', accion: 'Configurar numeración de comprobantes', icono: 'bi-sort-numeric-up', ruta: '/mantenimiento/series' },
+      { modulo: 'Catálogo de Tiendas', accion: 'Registrar todas las tiendas físicas', icono: 'bi-shop-window', ruta: '/mantenimiento/tiendas' },
+      { modulo: 'Inquilinos', accion: 'Cargar el padrón inicial de inquilinos', icono: 'bi-people', ruta: '/clientes/inquilinos' },
+      { modulo: 'Contratos', accion: 'Crear los contratos vigentes', icono: 'bi-file-earmark-text', ruta: '/contratos' },
+    ],
+  },
+];

@@ -263,6 +263,11 @@ export const CONFIGURACION_GALERIA_ENDPOINTS = {
   UPDATE: '/api/configuracion-galeria',
 };
 
+// Endpoints de Salud del Sistema
+export const SALUD_SISTEMA_ENDPOINTS = {
+  GET: '/api/salud-sistema',
+};
+
 // Endpoints de Utilidades
 export const UTIL_ENDPOINTS = {
   NUMERO_A_LETRAS: (numero, moneda = 'S/.') =>
