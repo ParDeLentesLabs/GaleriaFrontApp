@@ -172,6 +172,7 @@ function CobranzasPage({ onBack, tiendaData }) {
       {/* Modal de confirmación */}
       <ModalConfirmar
         show={hooks.confirmarModal.show}
+        disabled={hooks.grabando}
         titulo={<><i className="bi bi-shield-check me-2" />
           {hooks.confirmarModal.tipo === 'alquiler' && (parseFloat(hooks.rows[1]?.pagos) || 0) > 0
             ? 'Confirmar — Alquileres + Mantenimiento'

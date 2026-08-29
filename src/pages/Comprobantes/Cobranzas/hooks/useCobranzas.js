@@ -1,4 +1,4 @@
-﻿import { useState, useCallback, useEffect } from 'react';
+﻿import { useState, useCallback, useEffect, useRef } from 'react';
 import * as XLSX from 'xlsx';
 import { mantenimientoService } from '../../../../api/services';
 import cobranzasService from '../../../../api/services/cobranzasService';
@@ -74,6 +74,8 @@ export const useCobranzas = (tiendaData) => {
   const [chkResumenCancelados, setChkResumenCancelados] = useState(false);
   const [buscando, setBuscando] = useState(false);
   const [grabando, setGrabando] = useState(false);
+  // Guard síncrono contra doble-click mientras setGrabando(true) es async
+  const submittingRef = useRef(false);
 
   // ── Modal de recibo (impresión) ──────────────────────────────────────────────
   const [reciboModal, setReciboModal] = useState({ show: false, data: null });
@@ -695,6 +697,7 @@ export const useCobranzas = (tiendaData) => {
   };
 
   const handleGrabarAlquileres = useCallback(async () => {
+    if (submittingRef.current) return;
     const pagos  = parseNumber(rows[0].pagos);
     const saldo  = parseNumber(rows[0].saldo);
     const moneda = rows[0].moneda;
@@ -712,6 +715,7 @@ export const useCobranzas = (tiendaData) => {
       return;
     }
 
+    submittingRef.current = true;
     setGrabando(true);
     try {
       const result = await cobranzasService.registrarPago({
@@ -771,11 +775,13 @@ export const useCobranzas = (tiendaData) => {
       logError({ module: 'Cobranzas', message: msg, error: err });
       return { cleared: false };
     } finally {
+      submittingRef.current = false;
       setGrabando(false);
     }
   }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal]);
 
   const handleGrabarMantenimiento = useCallback(async () => {
+    if (submittingRef.current) return;
     const pagos = parseNumber(rows[1].pagos);
     const saldo = parseNumber(rows[1].saldo);
 
@@ -792,6 +798,7 @@ export const useCobranzas = (tiendaData) => {
       return;
     }
 
+    submittingRef.current = true;
     setGrabando(true);
     try {
       const result = await cobranzasService.registrarPago({
@@ -850,6 +857,7 @@ export const useCobranzas = (tiendaData) => {
       logError({ module: 'Cobranzas', message: msg, error: err });
       return { cleared: false };
     } finally {
+      submittingRef.current = false;
       setGrabando(false);
     }
   }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal]);
