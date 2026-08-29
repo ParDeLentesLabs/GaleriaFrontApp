@@ -65,10 +65,10 @@ export default function AsignacionesPage() {
       {/* ── KPIs ── */}
       <div className="row g-2 mb-3">
         {[
-          { label: 'Total en DB', val: h.total, sub: 'registros en base de datos', icon: 'bi-building', color: 'primary' },
-          { label: 'Actuales',    val: h.kpi.actuales, sub: 'en esta página', icon: 'bi-check-circle', color: 'success' },
-          { label: 'Vencidas',    val: h.kpi.vencidos, sub: 'en esta página', icon: 'bi-exclamation-circle', color: 'danger' },
-          { label: 'Libres',      val: h.kpi.libres,   sub: 'en esta página', icon: 'bi-door-open', color: 'info' },
+          { label: 'Total',     val: h.kpi.total,    sub: 'todos los contratos', icon: 'bi-building', color: 'primary' },
+          { label: 'Actuales',  val: h.kpi.actuales, sub: 'contratos vigentes',  icon: 'bi-check-circle', color: 'success' },
+          { label: 'Vencidas',  val: h.kpi.vencidos, sub: 'contratos vencidos',  icon: 'bi-exclamation-circle', color: 'danger' },
+          { label: 'Libres',    val: h.kpi.libres,   sub: 'tiendas sin contrato',icon: 'bi-door-open', color: 'info' },
         ].map(k => (
           <div className="col-6 col-md-3" key={k.label}>
             <div className={`card border-${k.color} shadow-sm h-100`}>
@@ -247,7 +247,9 @@ export default function AsignacionesPage() {
         onChange={h.handleFormChange}
         error={h.formErr}
         saving={h.saving}
-        inquilinos={h.inquilinos}
+        inquilinos={h.filteredInquilinos}
+        inquilinoFilter={h.inquilinoFilter}
+        onInquilinoFilterChange={e => h.setInquilinoFilter(e.target.value)}
         editRow={h.editRow}
         tiendaFilter={h.tiendaFilter}
         onTiendaFilterChange={e => h.setTiendaFilter(e.target.value)}

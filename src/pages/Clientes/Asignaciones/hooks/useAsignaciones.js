@@ -39,21 +39,27 @@ const EMPTY_FORM = {
   activo:             '',
 };
 
+// Parse YYYY-MM-DD as local date parts to avoid UTC-shift bugs
+const parseDateParts = (dateStr) => {
+  const p = (dateStr ?? '').split('-').map(Number);
+  return p.length === 3 && p[0] && p[1] && p[2] ? p : null;
+};
+
 const calcMeses = (inicio, fin) => {
-  if (!inicio || !fin) return '';
-  const d1 = new Date(inicio);
-  const d2 = new Date(fin);
-  if (isNaN(d1) || isNaN(d2) || d2 <= d1) return '';
-  const m = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+  const p1 = parseDateParts(inicio);
+  const p2 = parseDateParts(fin);
+  if (!p1 || !p2) return '';
+  const m = (p2[0] - p1[0]) * 12 + (p2[1] - p1[1]);
   return String(Math.max(0, m));
 };
 
 const addMonths = (dateStr, months) => {
-  if (!dateStr || !months || Number(months) <= 0) return '';
-  const d = new Date(dateStr);
-  if (isNaN(d)) return '';
+  const p = parseDateParts(dateStr);
+  if (!p || !months || Number(months) <= 0) return '';
+  // Work in local date space to avoid timezone offset shifting the day
+  const d = new Date(p[0], p[1] - 1, p[2]);
   d.setMonth(d.getMonth() + Number(months));
-  return d.toISOString().slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
 const sanitizeField = (name, value) => {
@@ -102,10 +108,11 @@ export function useAsignaciones() {
   const [delTarget, setDelTarget] = useState(null);
 
   // --- catálogo de tiendas para el modal ---
-  const [tiendas,         setTiendas]         = useState([]);
-  const [tiendaFilter,    setTiendaFilter]    = useState('');
-  const [filteredTiendas, setFilteredTiendas] = useState([]);
-  const [pisosOptions,    setPisosOptions]    = useState([]);
+  const [tiendas,           setTiendas]           = useState([]);
+  const [tiendaFilter,      setTiendaFilter]      = useState('');
+  const [filteredTiendas,   setFilteredTiendas]   = useState([]);
+  const [inquilinoFilter,   setInquilinoFilter]   = useState('');
+  const [pisosOptions,      setPisosOptions]      = useState([]);
   const [isInquilinoReadOnly, setIsInquilinoReadOnly] = useState(false);
   const [searchingPadron,     setSearchingPadron]     = useState(false);
   const [tiendaOcupada,       setTiendaOcupada]       = useState(null);
@@ -144,28 +151,27 @@ export function useAsignaciones() {
   }, [tiendas, tiendaFilter]);
 
   // ── carga datos de lista ─────────────────────────────────────────────────────
+  const [conteosSituacion, setConteosSituacion] = useState({});
+
   const cargar = useCallback(async (overrides = {}) => {
     setLoading(true);
     try {
       const params = {
-        busqueda:            busqueda || undefined,
-        piso:                filtroPiso || undefined,
-        incluirInactivas:    true,
-        soloMostrarActuales: filtroSit === 'ACTUAL',
+        busqueda:         busqueda || undefined,
+        piso:             filtroPiso || undefined,
+        incluirInactivas: true,
+        situacion:        filtroSit || undefined,
         page,
-        pageSize:            PAGE_SIZE,
-        orderMode:           'TIENDA',
+        pageSize:         PAGE_SIZE,
+        orderMode:        'TIENDA',
         ...overrides,
       };
       const data = await padronService.getPaged(params);
-      let filas = data.items ?? [];
-      if (filtroSit && filtroSit !== 'ACTUAL') {
-        filas = filas.filter(r => (r.situacion ?? '').toUpperCase() === filtroSit);
-      }
-      setItems(filas);
-      setTotal(data.totalCount ?? filas.length);
+      setItems(data.items ?? []);
+      setTotal(data.totalCount ?? 0);
       setTotalPages(data.totalPages ?? 1);
       if (data.pisos?.length) setPisos(data.pisos);
+      setConteosSituacion(data.conteosSituacion ?? {});
     } catch (e) {
       const msg = e?.response?.data?.message ?? e?.message ?? 'Error al cargar los contratos.';
       notify(msg, 'danger');
@@ -193,6 +199,7 @@ export function useAsignaciones() {
     setForm({ ...EMPTY_FORM, fechaInicio: today() });
     setFormErr('');
     setTiendaFilter('');
+    setInquilinoFilter('');
     setIsInquilinoReadOnly(false);
     setTiendaOcupada(null);
     setShowModal(true);
@@ -230,6 +237,7 @@ export function useAsignaciones() {
     });
     setFormErr('');
     setTiendaFilter('');
+    setInquilinoFilter('');
     setIsInquilinoReadOnly(false);
     setTiendaOcupada(null);
     setShowModal(true);
@@ -308,12 +316,10 @@ export function useAsignaciones() {
       return;
     }
 
-    // Detectar si la tienda ya tiene contrato activo con alguien
-    const nombreNorm = (t.nombre ?? '').trim().toUpperCase();
-    const estaOcupada = (t.situacion ?? '').toUpperCase() === 'ACTUAL'
-      && nombreNorm !== ''
-      && nombreNorm !== 'LIBRE'
-      && t.tiendaLibre !== 'S';
+    // Tienda ocupada: solo si tiendaLibre es explícitamente 'N' (FoxPro semántica).
+    // Las tiendas nuevas creadas en web tienen tiendaLibre null/vacío → no se consideran ocupadas
+    // aunque su campo Situacion pueda ser 'ACTUAL' por defecto.
+    const estaOcupada = t.tiendaLibre === 'N';
     setTiendaOcupada(estaOcupada ? { nombre: t.nombre, situacion: t.situacion } : null);
 
     const inicio    = fmtDate(t.fechaInicio);
@@ -469,12 +475,21 @@ export function useAsignaciones() {
     }
   };
 
-  // ── KPIs ─────────────────────────────────────────────────────────────────────
+  // ── filtrado de inquilinos ────────────────────────────────────────────────────
+  const filteredInquilinos = inquilinoFilter.trim()
+    ? inquilinos.filter(i => {
+        const q = inquilinoFilter.trim().toLowerCase();
+        return [i.nombre, i.ruc, i.dni, i.ce]
+          .some(v => String(v ?? '').toLowerCase().includes(q));
+      })
+    : inquilinos;
+
+  // ── KPIs — from backend conteosSituacion (global, not page-limited) ──────────
   const kpi = {
-    total:    total,
-    actuales: items.filter(r => (r.situacion ?? '').toUpperCase() === 'ACTUAL').length,
-    libres:   items.filter(r => (r.nombre    ?? '').toUpperCase() === 'LIBRE').length,
-    vencidos: items.filter(r => (r.situacion ?? '').toUpperCase() === 'VENCIDO').length,
+    total:    Object.values(conteosSituacion).reduce((s, v) => s + v, 0),
+    actuales: conteosSituacion['ACTUAL']  ?? 0,
+    libres:   conteosSituacion['LIBRE']   ?? 0,
+    vencidos: conteosSituacion['VENCIDO'] ?? 0,
   };
 
   return {
@@ -489,12 +504,13 @@ export function useAsignaciones() {
     showDel,  setShowDel,  delTarget,
     // catálogos modal
     tiendaFilter, setTiendaFilter, filteredTiendas,
+    inquilinoFilter, setInquilinoFilter, filteredInquilinos,
     pisosOptions, isInquilinoReadOnly, searchingPadron, tiendaOcupada,
     // handlers modal
     openNuevo, openEdit, handleFormChange, handleSave,
     handleTiendaSelect, handleBuscarPadron, handlePisoChange,
     openDel, handleDelConfirm,
     // kpis
-    kpi,
+    kpi, conteosSituacion,
   };
 }

@@ -6,7 +6,7 @@ const MONEDAS = ['Soles', 'Dólares'];
 export default function ModalAsignacion({
   show, onHide, onSave,
   form, onChange, error, saving,
-  inquilinos, editRow,
+  inquilinos, inquilinoFilter, onInquilinoFilterChange, editRow,
   tiendaFilter, onTiendaFilterChange, filteredTiendas, onTiendaSelect,
   pisosOptions, onPisoChange,
   onBuscarPadron, searchingPadron,
@@ -74,7 +74,7 @@ export default function ModalAsignacion({
                       {(filteredTiendas || []).map(t => (
                         <option key={t.tiendaId} value={String(t.tiendaId)}>
                           {t.codigo} — {t.nombre || t.codigo}{t.pisoTexto ? ` (${t.pisoTexto})` : ''}
-                          {(t.situacion ?? '').toUpperCase() === 'ACTUAL' && t.nombre?.toUpperCase() !== 'LIBRE' ? ' ●' : ''}
+                          {t.tiendaLibre === 'N' ? ' ●' : ''}
                         </option>
                       ))}
                     </select>
@@ -85,12 +85,19 @@ export default function ModalAsignacion({
                 {/* Selector inquilino */}
                 <div className={`col-12 ${!editRow ? 'col-md-6' : 'col-md-8'}`}>
                   <label className="form-label fw-semibold small mb-1">INQUILINO:</label>
+                  <input
+                    type="search"
+                    className="form-control form-control-sm mb-1"
+                    placeholder="Filtrar por nombre, RUC o DNI..."
+                    value={inquilinoFilter ?? ''}
+                    onChange={onInquilinoFilterChange}
+                    style={!editRow ? { marginTop: '1.55rem' } : {}}
+                  />
                   <select
                     name="inquilinoId"
                     className="form-select form-select-sm"
                     value={form.inquilinoId}
                     onChange={onChange}
-                    style={!editRow ? { marginTop: '1.55rem' } : {}}
                   >
                     <option value="">— Sin asignar —</option>
                     {(inquilinos || []).map(i => (
