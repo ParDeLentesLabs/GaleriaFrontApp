@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
+import CobranzasDeudasList from './CobranzasDeudasList';
 
 function CobranzasPagos({
   rows,
@@ -12,6 +13,11 @@ function CobranzasPagos({
   setDetalleModal,
   grabando,
   pedirConfirmacion,
+  deudasPendientes,
+  deudasSeleccionadas,
+  cargandoDeudas,
+  handleToggleDeuda,
+  handleToggleTodasDeudas,
 }) {
   const pagosAlqRef = useRef(null);
 
@@ -76,6 +82,15 @@ function CobranzasPagos({
                 <i className="bi bi-list-ul me-1"></i>Ver detalle
               </button>
             </div>
+
+            {/* Lista de cuotas pendientes */}
+            <CobranzasDeudasList
+              deudas={deudasPendientes}
+              seleccionadas={deudasSeleccionadas}
+              onToggle={handleToggleDeuda}
+              onToggleAll={handleToggleTodasDeudas}
+              cargando={cargandoDeudas}
+            />
 
             {/* Resumen: Total / A Cta / Saldo */}
             <div className="row g-2 mb-3">

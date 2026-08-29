@@ -5,6 +5,7 @@ import { useCobranzas } from '../../../../Comprobantes/Cobranzas/hooks/useCobran
 import ModalAyuda from '../../../../../components/ModalAyuda';
 import { AYUDA } from '../../../../../data/ayudaContent';
 import ModalReciboCobranza from '../../../../Comprobantes/Cobranzas/components/Modals/ModalReciboCobranza';
+import CobranzasDeudasList from '../../../../Comprobantes/Cobranzas/components/CobranzasDeudasList';
 import { mantenimientoService } from '../../../../../api/services';
 import './Cobranza2.css';
 import { ButtonSpinner } from '../../../../../components/Spinner';
@@ -41,6 +42,8 @@ function Cobranza2Page() {
     handleGrabarMantenimiento, setObs, setNota, grabando, buscando,
     updateRow, fechaVencMant, setFechaVencMant, pagoMensual,
     toast, hideToast, reciboModal, setReciboModal,
+    deudasPendientes, deudasSeleccionadas, cargandoDeudas,
+    handleToggleDeuda, handleToggleTodasDeudas,
   } = hooks;
 
   const alquilerRow  = rows[0] || {};
@@ -401,6 +404,15 @@ function Cobranza2Page() {
                     label="Deuda pendiente de alquiler"
                     value={alquilerRow.saldo ? `${monedaLabel} ${fmt(alquilerRow.saldo)}` : null}
                     hint="Calculado desde cuenta corriente."
+                  />
+
+                  {/* Cuotas mensuales generadas — seleccionables para pago */}
+                  <CobranzasDeudasList
+                    deudas={deudasPendientes}
+                    seleccionadas={deudasSeleccionadas}
+                    onToggle={handleToggleDeuda}
+                    onToggleAll={handleToggleTodasDeudas}
+                    cargando={cargandoDeudas}
                   />
 
                   <div className="mb-3">
