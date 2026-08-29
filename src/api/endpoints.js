@@ -134,6 +134,8 @@ export const COBRANZAS_ENDPOINTS = {
     return `/api/cobranzas/historial?${q.toString()}`;
   },
   ANULAR_RECIBO: (recibo) => `/api/cobranzas/recibo/${encodeURIComponent(recibo)}`,
+  GET_DEUDAS_PENDIENTES: (tienda, reg, grupo = 'ALQUILER') =>
+    `/api/cobranzas/deudas-pendientes?tienda=${encodeURIComponent(tienda)}${reg != null ? `&reg=${reg}` : ''}&grupo=${encodeURIComponent(grupo)}`,
 };
 
 // Endpoints de Gastos de Mantenimiento

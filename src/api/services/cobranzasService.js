@@ -106,6 +106,19 @@ const cobranzasService = {
   },
 
   /**
+   * Deudas mensuales pendientes de cobro (Movimiento sin recibo, Estado=0, Op='I').
+   * @param {string} tienda
+   * @param {number|null} reg
+   * @param {string} grupo - 'ALQUILER' | 'MANTENIMIENTO'
+   */
+  getDeudasPendientes: async (tienda, reg = null, grupo = 'ALQUILER') => {
+    const response = await mantenimientoApi.get(
+      COBRANZAS_ENDPOINTS.GET_DEUDAS_PENDIENTES(tienda, reg, grupo)
+    );
+    return response.data;
+  },
+
+  /**
    * Anula un recibo: Estado=0 y revierte SituacionActual.
    * @param {string} recibo - número de recibo a anular
    * @returns {Promise<{recibo, tienda, grupo, monto, moneda, mensaje}>}
