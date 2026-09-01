@@ -34,25 +34,34 @@ const createApiInstance = (baseURL, timeout = 20000) => {
     },
     (error) => {
       if (error.response) {
-        switch (error.response.status) {
+        const { status, data, config } = error.response;
+        switch (status) {
           case 401:
             localStorage.removeItem('authToken');
             localStorage.removeItem('user');
             window.location.href = '/';
             break;
           case 403:
-            console.error('Acceso prohibido');
+            console.warn(`[API 403] Acceso prohibido — ${config?.method?.toUpperCase()} ${config?.url}`);
             break;
-          case 500:
-            console.error('Error del servidor');
+          case 500: {
+            const label = `[API 500] ${config?.method?.toUpperCase()} ${config?.url}`;
+            console.group(label);
+            if (data?.type)        console.error('Tipo:           ', data.type);
+            if (data?.message)     console.error('Mensaje:        ', data.message);
+            if (data?.innerException) console.error('InnerException: ', data.innerException);
+            if (data?.stackTrace)  console.error('Stack trace:\n'  , data.stackTrace);
+            if (!data?.type)       console.error('Respuesta:      ', data);
+            console.groupEnd();
             break;
+          }
           default:
-            console.error('Error en la petición:', error.response.status);
+            console.error(`[API ${status}] ${config?.method?.toUpperCase()} ${config?.url}`, data);
         }
       } else if (error.request) {
-        console.error('No se recibió respuesta del servidor');
+        console.error('[API] Sin respuesta del servidor:', error.request);
       } else {
-        console.error('Error al configurar la petición:', error.message);
+        console.error('[API] Error al configurar petición:', error.message);
       }
       return Promise.reject(error);
     }
