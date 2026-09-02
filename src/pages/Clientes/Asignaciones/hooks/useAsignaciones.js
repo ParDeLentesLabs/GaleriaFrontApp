@@ -99,6 +99,11 @@ export function useAsignaciones() {
   const [loading, setLoading] = useState(false);
   const [saving,  setSaving]  = useState(false);
 
+  // --- modal descarga contrato (post-creación) ---
+  const [showDescarga,    setShowDescarga]    = useState(false);
+  const [descargaPadronId, setDescargaPadronId] = useState(null);
+  const [descargaNombre,   setDescargaNombre]   = useState('');
+
   // --- modal ---
   const [showModal, setShowModal] = useState(false);
   const [editRow,   setEditRow]   = useState(null);
@@ -440,11 +445,20 @@ export function useAsignaciones() {
       if (editRow) {
         await padronService.update(editRow.id, payload);
         notify('Contrato actualizado correctamente.', 'success');
+        setShowModal(false);
       } else {
-        await padronService.create(payload);
-        notify('Contrato creado correctamente.', 'success');
+        const resp = await padronService.create(payload);
+        // Algunos backends devuelven { id, padronId } u object con el ID
+        const newId = resp?.data?.id ?? resp?.data?.padronId ?? resp?.id ?? resp?.padronId ?? null;
+        setShowModal(false);
+        if (newId) {
+          setDescargaPadronId(newId);
+          setDescargaNombre(payload.nombre);
+          setShowDescarga(true);
+        } else {
+          notify('Contrato creado correctamente.', 'success');
+        }
       }
-      setShowModal(false);
       cargar();
     } catch (err) {
       setFormErr(err?.response?.data?.message ?? err?.message ?? 'Error al guardar.');
@@ -483,6 +497,8 @@ export function useAsignaciones() {
   return {
     // datos
     items, pisos, inquilinos, total, totalPages,
+    // modal descarga
+    showDescarga, setShowDescarga, descargaPadronId, descargaNombre,
     // filtros lista
     busqueda, filtroPiso, filtroSit, page, setPage,
     handleBusquedaChange, handleFiltroPiso, handleFiltroSit,

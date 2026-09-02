@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Breadcrumb from '../../../components/Breadcrumb';
 import ModalAsignacion from './components/ModalAsignacion';
+import ModalDescargaContrato from './components/ModalDescargaContrato';
 import { useAsignaciones } from './hooks/useAsignaciones';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
@@ -286,6 +287,15 @@ export default function AsignacionesPage() {
       )}
 
       <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['contratos'] ?? AYUDA['asignaciones']} />
+
+      {/* ── Modal descarga contrato (post-creación) ── */}
+      {h.showDescarga && (
+        <ModalDescargaContrato
+          padronId={h.descargaPadronId}
+          nombre={h.descargaNombre}
+          onClose={() => h.setShowDescarga(false)}
+        />
+      )}
     </div>
   );
 }
