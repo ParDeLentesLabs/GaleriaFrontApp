@@ -94,6 +94,7 @@ function Tiendas() {
               <option value="">Situación</option>
               <option value="ACTUAL">ACTUAL</option>
               <option value="VENCIDO">VENCIDO</option>
+              <option value="LIBRE">LIBRE</option>
             </select>
           </div>
           <div className="col-12 col-sm-6 col-md-2">

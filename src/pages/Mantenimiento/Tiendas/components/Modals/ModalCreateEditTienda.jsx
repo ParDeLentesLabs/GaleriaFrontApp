@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ButtonSpinner } from '../../../../../components/Spinner';
-import { MONEDAS, SITUACIONES } from '../../hooks/useTiendas';
+import { MONEDAS } from '../../hooks/useTiendas';
 import DocumentosTiendaTab from '../DocumentosTiendaTab';
 
 export default function ModalCreateEditTienda({
@@ -132,12 +132,6 @@ export default function ModalCreateEditTienda({
 
               {/* ── Estado y vigencia ── */}
               <div className="row g-2 mb-3">
-                <div className="col-md-3">
-                  <label className="form-label form-label-sm">Situación</label>
-                  <select className="form-select form-select-sm" name="situacion" value={form.situacion} onChange={handleChange}>
-                    {SITUACIONES.map((s) => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </div>
                 <div className="col-md-3">
                   <label className="form-label form-label-sm">Activo</label>
                   <select className="form-select form-select-sm" name="activo" value={form.activo} onChange={handleChange}>
