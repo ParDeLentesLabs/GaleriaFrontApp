@@ -93,10 +93,17 @@ export default function DocumentosTiendaTab({ tiendaId, mode }) {
     };
   }, []);
 
+  const MAX_UPLOAD_MB = 10;
+
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadError(null);
+    if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+      setUploadError(`El archivo supera el límite de ${MAX_UPLOAD_MB} MB. Tamaño actual: ${formatBytes(file.size)}.`);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
     setUploading(true);
     try {
       const formData = new FormData();
