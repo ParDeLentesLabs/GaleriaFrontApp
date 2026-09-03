@@ -6,8 +6,8 @@ const formatAmount = (value) => formatNumber(value, 2);
 function PadronTiendasTabla({ isLoading, loadError, paginatedRows, totals }) {
   return (
     <div className="table-responsive">
-      <table className="table table-bordered table-sm mb-0 padron-table" style={{ fontSize: '10px' }}>
-        <thead className="table-light" style={{ fontSize: '10px' }}>
+      <table className="table table-bordered table-sm mb-0 padron-table" style={{ fontSize: '0.75rem' }}>
+        <thead className="table-light" style={{ fontSize: '0.75rem' }}>
           <tr>
             <th rowSpan="2" className="align-middle">Tienda</th>
             <th rowSpan="2" className="align-middle">Reg.</th>
@@ -81,7 +81,7 @@ function PadronTiendasTabla({ isLoading, loadError, paginatedRows, totals }) {
             ))
           )}
         </tbody>
-        <tfoot className="table-secondary fw-bold" style={{ fontSize: '10px' }}>
+        <tfoot className="table-secondary fw-bold" style={{ fontSize: '0.75rem' }}>
           <tr>
             <td colSpan="9" className="text-end">TOTALES:</td>
             <td className="text-end">{totals.aCuenta.toFixed(2)}</td>

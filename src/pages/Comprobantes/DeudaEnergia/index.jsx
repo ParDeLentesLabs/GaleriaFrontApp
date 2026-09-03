@@ -17,6 +17,7 @@ export default function DeudaEnergiaView({ onBack }) {
   const [showModalImprimir,setShowModalImprimir]= useState(false);
   const [toast,            setToast]            = useState(null);
   const [dirty,            setDirty]            = useState(false);
+  const [loadError,        setLoadError]        = useState(null);
 
   const showToast = (type, msg) => {
     setToast({ type, msg });
@@ -25,6 +26,7 @@ export default function DeudaEnergiaView({ onBack }) {
 
   const cargarPadron = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const data = await gastosMantenimientoService.getPadronLuz();
       setRows(data.map(r => ({
@@ -36,7 +38,7 @@ export default function DeudaEnergiaView({ onBack }) {
       })));
       setDirty(false);
     } catch (e) {
-      showToast('danger', e?.response?.data?.message ?? e?.message ?? 'Error al cargar el padrón de lecturas.');
+      setLoadError(e?.response?.data?.message ?? e?.message ?? 'Error al cargar el padrón de lecturas.');
     } finally {
       setLoading(false);
     }
@@ -62,7 +64,7 @@ export default function DeudaEnergiaView({ onBack }) {
 
   // Guardar: el backend hace shift L.Anterior←L.Actual, luego L.Actual←Lect.Manual
   const handleGuardarLecturas = async (factor = 1) => {
-    const conLectura = rows.filter(r => r.lecturaManualEdit !== '' && r.lecturaManualEdit !== '0');
+    const conLectura = rows.filter(r => r.lecturaManualEdit !== '');
     if (conLectura.length === 0) {
       showToast('warning', 'Ingrese al menos una lectura manual antes de guardar.');
       return;
@@ -87,7 +89,7 @@ export default function DeudaEnergiaView({ onBack }) {
     setLoadingGenerar(true);
     try {
       // Si hay lecturas manuales pendientes, guardarlas primero
-      const conLectura = rows.filter(r => r.lecturaManualEdit !== '' && r.lecturaManualEdit !== '0');
+      const conLectura = rows.filter(r => r.lecturaManualEdit !== '');
       if (conLectura.length > 0) {
         const lineas = conLectura.map(r => ({
           puesto:        r.puesto,
@@ -138,6 +140,18 @@ export default function DeudaEnergiaView({ onBack }) {
 
   if (loading) return <div className="p-4"><Spinner /></div>;
 
+  if (loadError && rows.length === 0) return (
+    <div className="p-4">
+      <div className="alert alert-danger d-flex align-items-center gap-3 mb-0">
+        <i className="bi bi-exclamation-triangle-fill fs-5" />
+        <span className="flex-grow-1">{loadError}</span>
+        <button className="btn btn-sm btn-outline-danger" onClick={cargarPadron}>
+          <i className="bi bi-arrow-clockwise me-1" />Reintentar
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="container-fluid px-0">
       {toast && (
@@ -166,7 +180,7 @@ export default function DeudaEnergiaView({ onBack }) {
       <div className="card shadow-sm mb-3 border-0">
         <div className="card-body p-3">
           <div className="d-flex flex-wrap gap-2 align-items-center mb-2">
-            <button className="btn btn-danger btn-sm d-flex align-items-center fw-medium"
+            <button className="btn btn-primary btn-sm d-flex align-items-center fw-medium"
                     onClick={() => setShowModalGenerar(true)} disabled={loadingGenerar}>
               <i className="bi bi-gear-fill me-2 fs-6"></i>Generar Deuda
             </button>

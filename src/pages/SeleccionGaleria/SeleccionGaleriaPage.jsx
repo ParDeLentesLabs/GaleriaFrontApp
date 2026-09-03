@@ -18,7 +18,8 @@ const SeleccionGaleriaPage = () => {
     galeriaPrevia,
     handleSelectGaleria,
     handleLogout,
-    handleGoBack
+    handleGoBack,
+    loadEmpresas,
   } = useSeleccionGaleria();
 
   return (
@@ -60,9 +61,12 @@ const SeleccionGaleriaPage = () => {
 
         {/* Error */}
         {error && (
-          <div className="alert alert-danger" role="alert">
-            <i className="bi bi-exclamation-triangle-fill me-2"></i>
-            {error}
+          <div className="alert alert-danger d-flex align-items-center gap-3" role="alert">
+            <i className="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+            <span className="flex-grow-1">{error}</span>
+            <button className="btn btn-sm btn-outline-danger flex-shrink-0" onClick={loadEmpresas}>
+              <i className="bi bi-arrow-clockwise me-1" />Reintentar
+            </button>
           </div>
         )}
 

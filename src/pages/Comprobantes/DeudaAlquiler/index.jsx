@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import deudasService from '../../../api/services/deudasService';
 import ModalBuscarTienda from './components/ModalBuscarTienda';
 import QuickReportLink from '../../../components/QuickReportLink';
+import ModalConfirmar from '../../../components/ModalConfirmar';
 
 const getCurrentMonthStart = () => {
   const d = new Date();
@@ -16,8 +17,9 @@ function DeudaAlquilerView() {
   const [meses, setMeses]           = useState('3');
   const [desde, setDesde]           = useState(getCurrentMonthStart());
   const [hasta, setHasta]           = useState('');
-  const [saving, setSaving]         = useState(false);
-  const [saveResult, setSaveResult] = useState(null);
+  const [saving, setSaving]               = useState(false);
+  const [saveResult, setSaveResult]       = useState(null);
+  const [showConfirmGuardar, setShowConfirmGuardar] = useState(false);
 
   // ── Seleccionar tienda desde modal ───────────────────────────────────────
   const handleSeleccionar = (item) => {
@@ -443,7 +445,7 @@ function DeudaAlquilerView() {
                   </button>
                   <button
                     className="btn btn-side-action"
-                    onClick={handleGuardar}
+                    onClick={() => setShowConfirmGuardar(true)}
                     disabled={saving || lineas.length === 0}
                   >
                     <i className={`bi ${saving ? 'bi-hourglass-split text-secondary' : 'bi-floppy-fill text-primary'}`} />
@@ -468,6 +470,24 @@ function DeudaAlquilerView() {
         onClose={() => setShowBuscar(false)}
         onSelect={handleSeleccionar}
       />
+
+      <ModalConfirmar
+        show={showConfirmGuardar}
+        titulo="Guardar Deudas de Alquiler"
+        confirmLabel="Guardar"
+        onConfirm={() => { setShowConfirmGuardar(false); handleGuardar(); }}
+        onCancel={() => setShowConfirmGuardar(false)}
+        disabled={saving}
+      >
+        <p className="mb-2">
+          ¿Confirmar el guardado de <strong>{lineas.length}</strong> línea(s) de deuda?
+        </p>
+        {padron && (
+          <p className="mb-0 small text-muted">
+            Tienda: <strong>{padron.nombre ?? padron.tienda}</strong>
+          </p>
+        )}
+      </ModalConfirmar>
     </>
   );
 }

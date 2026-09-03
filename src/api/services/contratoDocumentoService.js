@@ -1,20 +1,20 @@
-import api from '../axios.config';
+import { mantenimientoApi } from '../axios.config';
 
 const contratoDocumentoService = {
   descargarWord: (padronId) =>
-    api.get(`/padron/${padronId}/contrato/word`, { responseType: 'blob' }),
+    mantenimientoApi.get(`/api/padron/${padronId}/contrato/word`, { responseType: 'blob' }),
 
   descargarPdf: (padronId) =>
-    api.get(`/padron/${padronId}/contrato/pdf`, { responseType: 'blob' }),
+    mantenimientoApi.get(`/api/padron/${padronId}/contrato/pdf`, { responseType: 'blob' }),
 
   listarDescargas: (padronId) =>
-    api.get(`/padron/${padronId}/contrato/descargas`).then(r => r.data),
+    mantenimientoApi.get(`/api/padron/${padronId}/contrato/descargas`).then(r => r.data),
 
   obtenerPlantilla: () =>
-    api.get('/configuracion/plantilla-contrato').then(r => r.data),
+    mantenimientoApi.get('/api/configuracion/plantilla-contrato').then(r => r.data),
 
   guardarPlantilla: (clausulas) =>
-    api.put('/configuracion/plantilla-contrato', { clausulas }),
+    mantenimientoApi.put('/api/configuracion/plantilla-contrato', { clausulas }),
 };
 
 // Helper: dispara descarga del blob en el navegador

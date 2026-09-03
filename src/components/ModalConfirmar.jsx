@@ -1,4 +1,16 @@
+import { useEffect, useRef } from 'react';
+
 function ModalConfirmar({ show, titulo, mensaje, children, onConfirm, onCancel, confirmLabel = 'Confirmar', cancelLabel = 'Cancelar', danger = false, maxWidth = '440px', headerClass, disabled = false }) {
+  const cancelRef = useRef(null);
+
+  useEffect(() => {
+    if (!show) return;
+    cancelRef.current?.focus();
+    const handleKey = (e) => { if (e.key === 'Escape') onCancel?.(); };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [show, onCancel]);
+
   if (!show) return null;
   const darkHeader = danger || !!headerClass;
 
@@ -14,7 +26,7 @@ function ModalConfirmar({ show, titulo, mensaje, children, onConfirm, onCancel, 
             {children ?? <p className="mb-0">{mensaje}</p>}
           </div>
           <div className="modal-footer">
-            <button type="button" className="btn btn-secondary" onClick={onCancel}>{cancelLabel}</button>
+            <button ref={cancelRef} type="button" className="btn btn-secondary" onClick={onCancel}>{cancelLabel}</button>
             <button type="button" className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} onClick={onConfirm} disabled={disabled}>{confirmLabel}</button>
           </div>
         </div>

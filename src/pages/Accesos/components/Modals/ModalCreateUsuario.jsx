@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { normalizeGaleriaId } from '../../utils';
 import { SectionSpinner, ButtonSpinner } from '../../../../components/Spinner';
 
@@ -8,6 +8,8 @@ export default function ModalCreateUsuario({
   handleCreateRoleChange, assignableRoles, isCreateRoleSuperAdmin,
   catalogoGaleriasCrear, handleCreateEmpresaToggle, handleCrearUsuario
 }) {
+  const [showPwd, setShowPwd] = useState(false);
+
   if (!showCreateUsuarioModal) return null;
 
   const passwordMismatch = createUsuarioForm.confirmPassword.length > 0 &&
@@ -66,25 +68,37 @@ export default function ModalCreateUsuario({
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">Contraseña <span className="text-danger">*</span></label>
-                  <input
-                    type="password"
-                    className="form-control"
-                    value={createUsuarioForm.password}
-                    onChange={(e) => handleCreateInputChange('password', e.target.value)}
-                    autoComplete="new-password"
-                  />
+                  <div className="input-group">
+                    <input
+                      type={showPwd ? 'text' : 'password'}
+                      className="form-control"
+                      value={createUsuarioForm.password}
+                      onChange={(e) => handleCreateInputChange('password', e.target.value)}
+                      autoComplete="new-password"
+                    />
+                    <button type="button" className="btn btn-outline-secondary" onClick={() => setShowPwd(p => !p)}
+                            tabIndex={-1} aria-label={showPwd ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+                      <i className={`bi ${showPwd ? 'bi-eye-slash' : 'bi-eye'}`} />
+                    </button>
+                  </div>
                   <div className="form-text">Mínimo 6 caracteres</div>
                 </div>
                 <div className="col-md-6">
                   <label className="form-label">Confirmar contraseña <span className="text-danger">*</span></label>
-                  <input
-                    type="password"
-                    className={`form-control${passwordMismatch ? ' is-invalid' : ''}`}
-                    value={createUsuarioForm.confirmPassword}
-                    onChange={(e) => handleCreateInputChange('confirmPassword', e.target.value)}
-                    autoComplete="new-password"
-                  />
-                  {passwordMismatch && <div className="invalid-feedback">Las contraseñas no coinciden</div>}
+                  <div className="input-group">
+                    <input
+                      type={showPwd ? 'text' : 'password'}
+                      className={`form-control${passwordMismatch ? ' is-invalid' : ''}`}
+                      value={createUsuarioForm.confirmPassword}
+                      onChange={(e) => handleCreateInputChange('confirmPassword', e.target.value)}
+                      autoComplete="new-password"
+                    />
+                    <button type="button" className="btn btn-outline-secondary" onClick={() => setShowPwd(p => !p)}
+                            tabIndex={-1} aria-label={showPwd ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+                      <i className={`bi ${showPwd ? 'bi-eye-slash' : 'bi-eye'}`} />
+                    </button>
+                    {passwordMismatch && <div className="invalid-feedback">Las contraseñas no coinciden</div>}
+                  </div>
                 </div>
                 <div className="col-12">
                   <label className="form-label mb-1">Galerías</label>
