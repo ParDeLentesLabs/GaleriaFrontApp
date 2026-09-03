@@ -1,7 +1,5 @@
 import React from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
-import TiendaSelector from './TiendaSelector';
-import InquilinoSelector from './InquilinoSelector';
 
 const MONEDAS = ['Soles', 'Dólares'];
 
@@ -58,41 +56,50 @@ export default function ModalAsignacion({
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">
                 <i className="bi bi-shop me-2" />TIENDA E INQUILINO
               </h6>
-              <div className="row g-3">
+              <div className="row g-2">
 
-                {/* Selector de tienda — solo en nuevo */}
+                {/* Catálogo tiendas — solo en nuevo */}
                 {!editRow && (
-                  <div className="col-12">
-                    <label className="form-label fw-semibold small mb-2">
-                      <i className="bi bi-shop me-1 text-primary" />
-                      SELECCIONAR TIENDA
-                      {form.tiendaId && <span className="badge bg-primary ms-2" style={{ fontSize: '0.65rem' }}>SELECCIONADA</span>}
-                    </label>
-                    <TiendaSelector
-                      value={form.tiendaId}
-                      filter={tiendaFilter}
-                      onFilterChange={onTiendaFilterChange}
-                      filteredTiendas={filteredTiendas}
-                      onSelect={onTiendaSelect}
+                  <div className="col-12 col-md-6">
+                    <label className="form-label fw-semibold small mb-1">SELECCIONAR TIENDA DEL CATÁLOGO:</label>
+                    <input
+                      type="search"
+                      className="form-control form-control-sm mb-1"
+                      placeholder="Filtrar por código, nombre, DNI, RUC o piso..."
+                      value={tiendaFilter}
+                      onChange={onTiendaFilterChange}
                     />
+                    <select className="form-select form-select-sm" value={form.tiendaId} onChange={onTiendaSelect}>
+                      <option value="">— Seleccionar tienda (autocompleta campos) —</option>
+                      {(filteredTiendas || []).map(t => (
+                        <option key={t.tiendaId} value={String(t.tiendaId)}>
+                          {t.codigo} — {t.nombre || t.codigo}{t.pisoTexto ? ` (${t.pisoTexto})` : ''}
+                          {(t.situacion ?? '').toUpperCase() === 'ACTUAL' && t.nombre?.toUpperCase() !== 'LIBRE' ? ' ●' : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <small className="text-muted">Las tiendas con ● tienen contrato activo.</small>
                   </div>
                 )}
 
                 {/* Selector inquilino */}
-                <div className="col-12">
-                  <label className="form-label fw-semibold small mb-2">
-                    <i className="bi bi-person me-1 text-success" />
-                    INQUILINO
-                    {form.inquilinoId && <span className="badge bg-success ms-2" style={{ fontSize: '0.65rem' }}>SELECCIONADO</span>}
-                    {!editRow && !form.inquilinoId && (
-                      <small className="text-muted fw-normal ms-2">— Al seleccionar se autocompletan sus datos</small>
-                    )}
-                  </label>
-                  <InquilinoSelector
+                <div className={`col-12 ${!editRow ? 'col-md-6' : 'col-md-8'}`}>
+                  <label className="form-label fw-semibold small mb-1">INQUILINO:</label>
+                  <select
+                    name="inquilinoId"
+                    className="form-select form-select-sm"
                     value={form.inquilinoId}
-                    inquilinos={inquilinos}
                     onChange={onChange}
-                  />
+                    style={!editRow ? { marginTop: '1.55rem' } : {}}
+                  >
+                    <option value="">— Sin asignar —</option>
+                    {(inquilinos || []).map(i => (
+                      <option key={i.id} value={i.id}>
+                        {i.nombre}{i.ruc ? ` · RUC ${i.ruc}` : ''}{i.dni ? ` · DNI ${i.dni}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  {!editRow && <small className="text-muted">Al seleccionar un inquilino se autocompletan sus datos.</small>}
                 </div>
 
                 {/* Código tienda */}
