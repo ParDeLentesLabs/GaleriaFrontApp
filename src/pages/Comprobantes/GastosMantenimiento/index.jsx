@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import gastosMantenimientoService from '../../../api/services/gastosMantenimientoService';
 import Spinner, { ButtonSpinner } from '../../../components/Spinner';
 import QuickReportLink from '../../../components/QuickReportLink';
+import ModalConfirmar from '../../../components/ModalConfirmar';
 
 const MESES_NOMBRE = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                       'Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
@@ -44,6 +45,7 @@ export default function GastosMantenimientoView() {
   const [loadingBuscar,   setLoadingBuscar]   = useState(false);
   const [toast,           setToast]           = useState(null);
   const [selectedIdx,     setSelectedIdx]     = useState(null); // stores reg (unique per row)
+  const [showConfirmGen,  setShowConfirmGen]  = useState(false);
   const tableRef = useRef(null);
 
   /* Carga inicial */
@@ -356,7 +358,7 @@ export default function GastosMantenimientoView() {
       <div className="d-flex flex-wrap gap-2 mb-3">
         <button className={`btn btn-sm d-flex align-items-center gap-2 ${listos > 0 ? 'btn-primary' : 'btn-outline-primary'}`}
                 style={{ fontSize: '0.82rem', height: 38 }}
-                onClick={handleGenerarDeuda} disabled={loadingGen}>
+                onClick={() => setShowConfirmGen(true)} disabled={loadingGen}>
           {loadingGen ? <ButtonSpinner /> : <i className="bi bi-gear-fill fs-6" />}
           Generar Deuda
           {listos > 0
@@ -467,8 +469,8 @@ export default function GastosMantenimientoView() {
                     onClick={e => e.stopPropagation()}
                   />
                 </td>
-                <td className="text-center fw-bold text-danger" style={{ fontSize: '1rem' }}>
-                  {row.marcado ? 'X' : ''}
+                <td className="text-center" style={{ fontSize: '1rem' }}>
+                  {row.marcado ? <i className="bi bi-check-lg text-success" /> : ''}
                 </td>
                 <td className="text-muted small">{row.libre || ''}</td>
               </tr>
@@ -481,6 +483,24 @@ export default function GastosMantenimientoView() {
         <i className="bi bi-info-circle me-1" />
         Clic para seleccionar · <kbd>Espacio</kbd> marca/desmarca · <kbd>↑↓</kbd> navegar · Doble clic marca/desmarca
       </p>
+
+      <ModalConfirmar
+        show={showConfirmGen}
+        titulo="Generar Deuda de Mantenimiento"
+        confirmLabel="Generar"
+        onConfirm={() => { setShowConfirmGen(false); handleGenerarDeuda(); }}
+        onCancel={() => setShowConfirmGen(false)}
+        disabled={loadingGen}
+      >
+        <p className="mb-2">
+          ¿Confirmar generación de deuda para <strong>{listos}</strong> tienda(s)?
+        </p>
+        <ul className="mb-0 ps-3 small text-muted">
+          <li>Concepto: <strong>{concepto}</strong></li>
+          <li>Período: <strong>{MESES_NOMBRE[mes-1]} {anno}</strong></li>
+          <li>Total S/: <strong>{totalMonto.toFixed(2)}</strong></li>
+        </ul>
+      </ModalConfirmar>
     </div>
   );
 }
