@@ -498,7 +498,7 @@ export function useAsignaciones() {
     // datos
     items, pisos, inquilinos, total, totalPages,
     // modal descarga
-    showDescarga, setShowDescarga, descargaPadronId, descargaNombre,
+    showDescarga, setShowDescarga, descargaPadronId, setDescargaPadronId, descargaNombre, setDescargaNombre,
     // filtros lista
     busqueda, filtroPiso, filtroSit, page, setPage,
     handleBusquedaChange, handleFiltroPiso, handleFiltroSit,
