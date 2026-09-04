@@ -44,6 +44,8 @@ function Cobranza2Page() {
     toast, hideToast, reciboModal, setReciboModal,
     deudasPendientes, deudasSeleccionadas, cargandoDeudas,
     handleToggleDeuda, handleToggleTodasDeudas,
+    deudasPendientesMant, deudasSeleccionadasMant, cargandoDeudasMant,
+    handleToggleDeudaMant, handleToggleTodasDeudasMant,
   } = hooks;
 
   const alquilerRow  = rows[0] || {};
@@ -529,6 +531,15 @@ function Cobranza2Page() {
                     label="Deuda pendiente de mantenimiento"
                     value={mantRow.saldo ? `S/ ${fmt(mantRow.saldo)}` : null}
                     hint="Calculado desde cuenta corriente."
+                  />
+
+                  {/* Cuotas de mantenimiento — seleccionables para pago parcial */}
+                  <CobranzasDeudasList
+                    deudas={deudasPendientesMant}
+                    seleccionadas={deudasSeleccionadasMant}
+                    onToggle={handleToggleDeudaMant}
+                    onToggleAll={handleToggleTodasDeudasMant}
+                    cargando={cargandoDeudasMant}
                   />
 
                   <div className="mb-3">

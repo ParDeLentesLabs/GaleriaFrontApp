@@ -137,6 +137,10 @@ export const useCobranzas = (tiendaData) => {
   const [deudasSeleccionadas, setDeudasSeleccionadas] = useState(new Set());
   const [cargandoDeudas, setCargandoDeudas] = useState(false);
 
+  const [deudasPendientesMant, setDeudasPendientesMant] = useState([]);
+  const [deudasSeleccionadasMant, setDeudasSeleccionadasMant] = useState(new Set());
+  const [cargandoDeudasMant, setCargandoDeudasMant] = useState(false);
+
   // Movimientos para ModalCobranzasDetalle
   const [movimientos, setMovimientos] = useState([]);
   const [cargandoMovimientos, setCargandoMovimientos] = useState(false);
@@ -376,6 +380,26 @@ export const useCobranzas = (tiendaData) => {
     cargarDeudasPendientes(tienda.trim(), regNum);
   }, [tienda, reg, cargarDeudasPendientes]);
 
+  const cargarDeudasPendientesMant = useCallback(async (tiendaKey, regNum) => {
+    if (!tiendaKey) { setDeudasPendientesMant([]); setDeudasSeleccionadasMant(new Set()); return; }
+    setCargandoDeudasMant(true);
+    try {
+      const data = await cobranzasService.getDeudasPendientes(tiendaKey, regNum || null, 'MANTENIMIENTO');
+      setDeudasPendientesMant(Array.isArray(data) ? data : []);
+      setDeudasSeleccionadasMant(new Set());
+    } catch {
+      setDeudasPendientesMant([]);
+    } finally {
+      setCargandoDeudasMant(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!tienda) { setDeudasPendientesMant([]); setDeudasSeleccionadasMant(new Set()); return; }
+    const regNum = parseInt(reg) || null;
+    cargarDeudasPendientesMant(tienda.trim(), regNum);
+  }, [tienda, reg, cargarDeudasPendientesMant]);
+
   const handleToggleDeuda = useCallback((movimientoId, monto, moneda) => {
     setDeudasSeleccionadas(prev => {
       const next = new Set(prev);
@@ -391,6 +415,22 @@ export const useCobranzas = (tiendaData) => {
       return new Set(deudasPendientes.map(d => d.movimientoId));
     });
   }, [deudasPendientes]);
+
+  const handleToggleDeudaMant = useCallback((movimientoId) => {
+    setDeudasSeleccionadasMant(prev => {
+      const next = new Set(prev);
+      if (next.has(movimientoId)) next.delete(movimientoId);
+      else next.add(movimientoId);
+      return next;
+    });
+  }, []);
+
+  const handleToggleTodasDeudasMant = useCallback(() => {
+    setDeudasSeleccionadasMant(prev => {
+      if (deudasPendientesMant.every(d => prev.has(d.movimientoId))) return new Set();
+      return new Set(deudasPendientesMant.map(d => d.movimientoId));
+    });
+  }, [deudasPendientesMant]);
 
   // Actualizar pagos[0] cuando cambia la selección de deudas
   useEffect(() => {
@@ -409,6 +449,15 @@ export const useCobranzas = (tiendaData) => {
       : r
     ));
   }, [deudasSeleccionadas, deudasPendientes]);
+
+  // Auto-actualizar monto mantenimiento (rows[1]) cuando cambia selección mant
+  useEffect(() => {
+    if (deudasSeleccionadasMant.size === 0) return;
+    const seleccionadas = deudasPendientesMant.filter(d => deudasSeleccionadasMant.has(d.movimientoId));
+    if (seleccionadas.length === 0) return;
+    const total = seleccionadas.reduce((sum, d) => sum + Number(d.montoS ?? 0), 0);
+    setRows(prev => prev.map((r, i) => i === 1 ? { ...r, pagos: total.toFixed(2) } : r));
+  }, [deudasSeleccionadasMant, deudasPendientesMant]);
 
   const handleTiendaKeyDown = useCallback(async (e) => {
     if (e.key !== 'Enter') return;
@@ -913,9 +962,9 @@ export const useCobranzas = (tiendaData) => {
         fInicio:    fInicio || null,
         fFinal:     fFinal || null,
         fechaMod:   fechaVencMant || null,
-        deudaIds:   deudasPendientes
-          .filter(d => d.grupo?.toUpperCase().includes('MANTEN') || d.grupo?.toUpperCase().includes('AGUA'))
-          .map(d => d.movimientoId),
+        deudaIds:   deudasSeleccionadasMant.size > 0
+          ? [...deudasSeleccionadasMant]
+          : deudasPendientesMant.map(d => d.movimientoId),
       });
 
       showToast('success', 'Pago MANTENIMIENTO grabado.', result.recibo);
@@ -957,6 +1006,9 @@ export const useCobranzas = (tiendaData) => {
       } else {
         debtCleared = true;
       }
+      // Re-fetch deudas pendientes de mantenimiento para que las cuotas pagadas desaparezcan
+      const regNum2 = parseInt(reg) || null;
+      cargarDeudasPendientesMant(tienda.trim(), regNum2);
       return { cleared: debtCleared };
     } catch (err) {
       const msg = 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido');
@@ -967,7 +1019,7 @@ export const useCobranzas = (tiendaData) => {
       submittingRef.current = false;
       setGrabando(false);
     }
-  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasPendientes]);
+  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasPendientesMant, deudasSeleccionadasMant, cargarDeudasPendientesMant]);
 
   return {
     recibo, setRecibo,
@@ -1046,5 +1098,10 @@ export const useCobranzas = (tiendaData) => {
     cargandoDeudas,
     handleToggleDeuda,
     handleToggleTodasDeudas,
+    deudasPendientesMant,
+    deudasSeleccionadasMant,
+    cargandoDeudasMant,
+    handleToggleDeudaMant,
+    handleToggleTodasDeudasMant,
   };
 };
