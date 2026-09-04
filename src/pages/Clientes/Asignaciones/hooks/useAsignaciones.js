@@ -236,7 +236,7 @@ export function useAsignaciones() {
       carnetExtra:        row.carnetExtra        ?? row.numeroCarnet ?? '',
       upe:                row.upe                ?? '',
       tiendaLibre:        row.tiendaLibre        ?? '',
-      activo:             row.activo             ?? '',
+      activo:             typeof row.activo === 'boolean' ? (row.activo ? 'S' : 'N') : (row.activo ?? ''),
     });
     setFormErr('');
     setTiendaFilter('');
