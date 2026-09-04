@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useContext } from 'react';
 import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 import { AuthContext } from '../../../../../context/AuthContext';
 import cobranzasService from '../../../../../api/services/cobranzasService';
 import utilService from '../../../../../api/services/utilService';
@@ -350,12 +351,18 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
         backgroundColor: '#ffffff',
         logging: false,
       });
-      const link = document.createElement('a');
-      link.download = `recibo_${recibo.numero}_${tipo === 'interno' ? 'interno' : 'cliente'}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      const imgData = canvas.toDataURL('image/png');
+      const pxW = canvas.width / 2;
+      const pxH = canvas.height / 2;
+      const pdf = new jsPDF({
+        orientation: pxH >= pxW ? 'portrait' : 'landscape',
+        unit: 'px',
+        format: [pxW, pxH],
+      });
+      pdf.addImage(imgData, 'PNG', 0, 0, pxW, pxH);
+      pdf.save(`recibo_${recibo.numero}_${tipo === 'interno' ? 'interno' : 'cliente'}.pdf`);
     } catch {
-      setPrintError('Error al generar la imagen. Intente de nuevo.');
+      setPrintError('Error al generar el PDF. Intente de nuevo.');
     } finally {
       setLoadingImg(prev => ({ ...prev, [tipo]: false }));
     }
@@ -456,7 +463,7 @@ ${letras ? `<div style="font-size:8pt">Son : ${letras}</div>` : ''}
                   className="btn btn-outline-dark btn-sm d-flex align-items-center gap-1"
                   onClick={() => handleDescargar('interno')}
                   disabled={loadingImg.interno}
-                  title="Descargar imagen para uso interno (Control Interno)"
+                  title="Descargar PDF para uso interno (Control Interno)"
                 >
                   {loadingImg.interno
                     ? <span className="spinner-border spinner-border-sm" />
@@ -467,7 +474,7 @@ ${letras ? `<div style="font-size:8pt">Son : ${letras}</div>` : ''}
                   className="btn btn-outline-primary btn-sm d-flex align-items-center gap-1"
                   onClick={() => handleDescargar('cliente')}
                   disabled={loadingImg.cliente || loadingHist}
-                  title="Descargar imagen para el cliente (con historial de pagos)"
+                  title="Descargar PDF para el cliente (con historial de pagos)"
                 >
                   {loadingImg.cliente
                     ? <span className="spinner-border spinner-border-sm" />
