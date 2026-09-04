@@ -159,8 +159,10 @@ function ReciboCliente({ recibo, galeria, usuario, letras, historial }) {
 
   // Calcular saldo corrido a partir de cobros
   const cobros = historial
-    .filter(h => h.op === 'COBRO' || h.op === 'PAGO' || (h.monto > 0 && h.recibo))
-    .sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+    .filter(h => h.recibo && Number(h.monto) > 0)
+    .sort((a, b) =>
+      (new Date(a.fecha) - new Date(b.fecha)) || ((a.movimientoId ?? 0) - (b.movimientoId ?? 0))
+    );
 
   const totalContrato = recibo.nMeses && recibo.pagoMensual
     ? recibo.nMeses * recibo.pagoMensual
@@ -316,7 +318,7 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
   const [letras, setLetras] = useState('');
   const [historial, setHistorial] = useState([]);
   const [loadingHist, setLoadingHist] = useState(false);
-  const [loadingImg, setLoadingImg] = useState({ interno: false, cliente: false });
+  const [loadingImg, setLoadingImg] = useState({ completo: false, cliente: false });
   const [printError, setPrintError] = useState('');
 
   const refInterno = useRef(null);
@@ -329,38 +331,54 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
     utilService.numeroALetras(recibo.monto, moneda).then(setLetras).catch(() => setLetras(''));
   }, [show, recibo]);
 
-  // Historial de pagos para el recibo cliente
+  // Historial de pagos del contrato: recibos válidos de la tienda (mismo grupo y Reg).
+  // No se usa el estado de cuenta porque filtra por DNI y excluye contratos CANCELADOS,
+  // con lo que el último recibo (el que cancela) salía sin historial.
   useEffect(() => {
     if (!show || !recibo?.tienda) { setHistorial([]); return; }
     setLoadingHist(true);
     cobranzasService
-      .getEstadoCuenta(recibo.tienda, recibo.reg ?? 0, recibo.grupo || 'ALQUILER')
-      .then(res => setHistorial(Array.isArray(res.data) ? res.data : []))
+      .getHistorial({ tienda: recibo.tienda, grupo: recibo.grupo || 'ALQUILER' })
+      .then(data => {
+        const lista = Array.isArray(data) ? data : [];
+        const regNum = recibo.reg ? Number(recibo.reg) : null;
+        setHistorial(lista.filter(h =>
+          h.estado !== false &&
+          h.recibo &&
+          (regNum == null || h.reg == null || Number(h.reg) === regNum)
+        ));
+      })
       .catch(() => setHistorial([]))
       .finally(() => setLoadingHist(false));
   }, [show, recibo]);
 
+  const capturar = (el) => html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+
+  /**
+   * PDF en A4 con el mismo formato que el talonario FoxPro:
+   *  - 'completo': recuadro CONTROL INTERNO arriba + copia para el cliente (con historial) abajo
+   *  - 'cliente' : solo la copia para el cliente
+   */
   const handleDescargar = async (tipo) => {
-    const ref = tipo === 'interno' ? refInterno : refCliente;
-    if (!ref.current) return;
+    if (!refInterno.current || !refCliente.current) return;
     setLoadingImg(prev => ({ ...prev, [tipo]: true }));
     try {
-      const canvas = await html2canvas(ref.current, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        logging: false,
-      });
-      const imgData = canvas.toDataURL('image/png');
-      const pxW = canvas.width / 2;
-      const pxH = canvas.height / 2;
-      const pdf = new jsPDF({
-        orientation: pxH >= pxW ? 'portrait' : 'landscape',
-        unit: 'px',
-        format: [pxW, pxH],
-      });
-      pdf.addImage(imgData, 'PNG', 0, 0, pxW, pxH);
-      pdf.save(`recibo_${recibo.numero}_${tipo === 'interno' ? 'interno' : 'cliente'}.pdf`);
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 36;
+      const imgW = 480 * 0.75;               // recibo de 480px CSS → puntos
+      const x = (pageW - imgW) / 2;
+      let y = margin;
+      const bloques = tipo === 'cliente' ? [refCliente.current] : [refInterno.current, refCliente.current];
+      for (const el of bloques) {
+        const canvas = await capturar(el);
+        const imgH = (canvas.height / canvas.width) * imgW;
+        if (y + imgH > pageH - margin) { pdf.addPage(); y = margin; }
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', x, y, imgW, imgH);
+        y += imgH + 18;
+      }
+      pdf.save(`recibo_${recibo.numero}${tipo === 'cliente' ? '_cliente' : ''}.pdf`);
     } catch {
       setPrintError('Error al generar el PDF. Intente de nuevo.');
     } finally {
@@ -368,60 +386,30 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
     }
   };
 
+  /**
+   * Impresión con el mismo formato que el talonario FoxPro: recuadro CONTROL INTERNO
+   * arriba y copia para el cliente (con historial) abajo, separados por una línea de corte.
+   * Se reutiliza el HTML ya renderizado (estilos inline) para que impresión, PDF y
+   * vista previa sean idénticos.
+   */
   const handlePrint = () => {
     setPrintError('');
-    const win = window.open('', '_blank', 'width=760,height=620');
+    const win = window.open('', '_blank', 'width=760,height=900');
     if (!win) {
       setPrintError('El navegador bloqueó la ventana emergente.');
       return;
     }
-    const simbolo = recibo.moneda === 'DOLARES' ? 'US$.' : 'S/.';
-    const grupo = recibo.grupo || 'ALQUILERES';
+    const interno = refInterno.current?.innerHTML ?? '';
+    const cliente = refCliente.current?.innerHTML ?? '';
     win.document.write(`<!doctype html><html><head><meta charset="utf-8"/>
 <title>Recibo ${recibo.numero}</title>
 <style>
-  body{font-family:Arial,sans-serif;font-size:9pt;margin:20px}
-  .r{border:1.5px solid #000;padding:8px 10px;max-width:480px;margin:0 auto}
-  table{width:100%;border-collapse:collapse}
-  .fn{font-weight:bold;font-size:14pt}
-  .ci{border:1px solid #000;text-align:center;padding:2px 8px;vertical-align:top}
-  .sec{border-top:1px solid #000;border-bottom:1px solid #000;display:flex}
-  .cd{flex:1;font-weight:bold;font-size:8pt;padding:2px 0;border-right:1px solid #666}
-  .cm{width:90px;font-weight:bold;font-size:8pt;padding:2px 4px;text-align:right}
-  .cr{display:flex;border-bottom:1px solid #eee}
-  .cv{flex:1;font-size:8.5pt;padding:3px 0;border-right:1px solid #666;padding-right:4px}
-  .cv2{width:90px;font-size:8.5pt;font-weight:bold;padding:3px 4px;text-align:right}
-  .ft{display:flex;border-top:1px solid #000;margin-top:3px;padding-top:3px;font-size:8pt}
+  @page { size: A4 portrait; margin: 12mm; }
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #fff; }
+  .hoja { width: 480px; margin: 0 auto; }
+  .corte { border-top: 1px dashed #999; margin: 14px 0; }
 </style></head><body>
-<div class="r">
-<table style="border-bottom:1px solid #666;margin-bottom:5px"><tr>
-<td style="vertical-align:top;padding-right:8px"><div class="fn">${galeria}</div></td>
-<td class="ci"><div style="font-weight:bold;font-size:7.5pt">CONTROL INTERNO</div>
-<div style="font-weight:bold;font-size:12pt">${recibo.numero}</div>
-<div style="font-weight:bold;font-size:9pt">${grupo}</div></td>
-</tr></table>
-<table style="font-size:8.5pt;margin-bottom:3px">
-${recibo.tienda ? `<tr><td style="font-weight:bold;min-width:80px">Tienda :</td><td>${recibo.tienda}${recibo.piso ? ' - ' + recibo.piso : ''}</td></tr>` : ''}
-${recibo.inquilino ? `<tr><td style="font-weight:bold">Nombre :</td><td style="font-weight:bold">${recibo.inquilino}</td></tr>` : ''}
-<tr><td style="font-weight:bold">RUC :</td><td>${recibo.ruc || ''}</td></tr>
-<tr><td style="font-weight:bold">Rep. Legal :</td><td>${recibo.repLegal || ''}</td></tr>
-<tr><td style="font-weight:bold">Concepto :</td><td>${grupo} &nbsp;&nbsp; Fecha Emision : ${recibo.fecha ? recibo.fecha.split('T')[0].split('-').reverse().join('/') : ''}</td></tr>
-</table>
-<div class="sec"><div class="cd">DESCRIPCION</div><div class="cm">MONTO</div></div>
-<div class="cr">
-<div class="cv">
-<div style="font-weight:bold;margin-bottom:3px">PAGO RECIBIDO ${grupo}</div>
-${recibo.fInicio || recibo.fFinal ? `<div style="font-size:8pt">Fecha de Contrato : ${recibo.fInicio?.split('T')[0].split('-').reverse().join('/')} - ${recibo.fFinal?.split('T')[0].split('-').reverse().join('/')}</div>` : ''}
-${letras ? `<div style="font-size:8pt">Son : ${letras}</div>` : ''}
-<div style="font-size:8pt">Obs.: ${recibo.obs || ''}</div>
-</div>
-<div class="cv2">${simbolo} ${fmt2(recibo.monto)}</div>
-</div>
-<div class="ft">
-<div style="flex:1"><div>Usuario : ${usuario}</div><div>Hora : ${new Date(recibo.fecha || Date.now()).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}</div></div>
-<div style="text-align:right"><div style="font-weight:bold">${simbolo} ${fmt2(recibo.monto)}</div><div style="font-weight:bold">CONTROL INTERNO</div></div>
-</div>
-</div>
+<div class="hoja">${interno}<div class="corte"></div>${cliente}</div>
 <script>window.onload=()=>{window.print();}<\/script></body></html>`);
     win.document.close();
   };
@@ -460,30 +448,33 @@ ${letras ? `<div style="font-size:8pt">Son : ${letras}</div>` : ''}
               </h6>
               <div className="d-flex gap-2 align-items-center flex-wrap">
                 <button
-                  className="btn btn-outline-dark btn-sm d-flex align-items-center gap-1"
-                  onClick={() => handleDescargar('interno')}
-                  disabled={loadingImg.interno}
-                  title="Descargar PDF para uso interno (Control Interno)"
+                  className="btn btn-primary btn-sm d-flex align-items-center gap-1"
+                  onClick={() => handleDescargar('completo')}
+                  disabled={loadingImg.completo || loadingHist}
+                  title="PDF con los dos recuadros: control interno y copia para el cliente (con historial)"
                 >
-                  {loadingImg.interno
+                  {(loadingImg.completo || loadingHist)
                     ? <span className="spinner-border spinner-border-sm" />
-                    : <i className="bi bi-download" />}
-                  <span>Interno</span>
+                    : <i className="bi bi-file-earmark-pdf" />}
+                  <span>PDF</span>
                 </button>
                 <button
                   className="btn btn-outline-primary btn-sm d-flex align-items-center gap-1"
                   onClick={() => handleDescargar('cliente')}
                   disabled={loadingImg.cliente || loadingHist}
-                  title="Descargar PDF para el cliente (con historial de pagos)"
+                  title="PDF solo con la copia para el cliente (con historial de pagos)"
                 >
                   {loadingImg.cliente
                     ? <span className="spinner-border spinner-border-sm" />
-                    : loadingHist
-                      ? <span className="spinner-border spinner-border-sm text-secondary" />
-                      : <i className="bi bi-download" />}
-                  <span>Cliente</span>
+                    : <i className="bi bi-person" />}
+                  <span>Solo cliente</span>
                 </button>
-                <button className="btn btn-success btn-sm d-flex align-items-center gap-1" onClick={handlePrint}>
+                <button
+                  className="btn btn-success btn-sm d-flex align-items-center gap-1"
+                  onClick={handlePrint}
+                  disabled={loadingHist}
+                  title="Imprimir los dos recuadros (interno arriba, cliente abajo)"
+                >
                   <i className="bi bi-printer" /><span>Imprimir</span>
                 </button>
                 <button className="btn btn-outline-secondary btn-sm" onClick={onClose}>
@@ -493,16 +484,26 @@ ${letras ? `<div style="font-size:8pt">Son : ${letras}</div>` : ''}
             </div>
 
             {/* Vista previa */}
-            <div className="modal-body p-3">
+            <div className="modal-body p-3" style={{ maxHeight: '78vh', overflowY: 'auto' }}>
               {printError && (
                 <div className="alert alert-warning alert-dismissible py-2 mb-3">
                   <i className="bi bi-exclamation-triangle-fill me-1" />{printError}
                   <button type="button" className="btn-close" onClick={() => setPrintError('')} />
                 </div>
               )}
-              {/* Preview del recibo interno */}
-              <div className="d-flex justify-content-center">
-                <ReciboInterno {...props} />
+              {/* Vista previa en el mismo orden que la impresión: interno arriba, cliente abajo */}
+              <div className="d-flex flex-column align-items-center gap-3">
+                <div className="d-flex flex-column align-items-center">
+                  <div className="small text-muted mb-1"><i className="bi bi-building me-1" />Control interno (para la galería)</div>
+                  <ReciboInterno {...props} />
+                </div>
+                <div className="d-flex flex-column align-items-center">
+                  <div className="small text-muted mb-1">
+                    <i className="bi bi-person me-1" />Copia para el cliente (con historial)
+                    {loadingHist && <span className="spinner-border spinner-border-sm ms-2" />}
+                  </div>
+                  <ReciboCliente {...props} historial={historial} />
+                </div>
               </div>
             </div>
           </div>

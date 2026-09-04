@@ -56,8 +56,12 @@ function CobranzasDeudasList({ deudas, seleccionadas, onToggle, onToggleAll, car
           <tbody>
             {deudas.map(d => {
               const isChecked = seleccionadas.has(d.movimientoId);
-              const monto = d.montoD != null && d.montoD !== 0 ? d.montoD : (d.montoS ?? 0);
-              const moneda = d.moneda === 'SOLES' ? 'S/' : '$';
+              // La DB puede guardar 'Soles'/'SOLES' — comparar sin distinguir mayúsculas
+              const esSoles = String(d.moneda || 'SOLES').toUpperCase() === 'SOLES';
+              const monto = esSoles
+                ? (d.montoS != null ? d.montoS : (d.montoD ?? 0))
+                : (d.montoD != null && d.montoD !== 0 ? d.montoD : (d.montoS ?? 0));
+              const moneda = esSoles ? 'S/' : '$';
               return (
                 <tr
                   key={d.movimientoId}
