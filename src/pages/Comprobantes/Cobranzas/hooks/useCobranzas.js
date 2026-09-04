@@ -180,11 +180,8 @@ export const useCobranzas = (tiendaData) => {
 
     // Pick saldo/total by moneda — backend sends both fields but only one is populated
     const saldoDol = parseFloat(found.saldoDolares) || 0;
-    const saldoSol = parseFloat(found.saldoSoles) || 0;   // was incorrectly "saldosSoles" (typo)
+    const saldoSol = parseFloat(found.saldoSoles) || 0;
     const esSoles = moneda.toUpperCase() === 'SOLES';
-    const saldoAlq = esSoles
-      ? (saldoSol > 0 ? String(saldoSol) : saldoDol > 0 ? String(saldoDol) : '')
-      : (saldoDol > 0 ? String(saldoDol) : saldoSol > 0 ? String(saldoSol) : '');
 
     const totalDol = parseFloat(found.totalDolares) || parseFloat(found.dolares) || 0;
     const totalSol = parseFloat(found.totalSoles) || parseFloat(found.soles) || 0;
@@ -195,7 +192,15 @@ export const useCobranzas = (tiendaData) => {
     const aCta = parseFloat(found.aCuenta) || 0;
     const aCtaAlq = aCta > 0 ? String(aCta) : '';
 
-    const saldoMant = parseFloat(found.saldoSoles) || 0;
+    // Alquiler saldo: TotalSoles-ACuenta (Soles) o SaldoDolares (Dolares).
+    // SaldoSoles en DB combina alquiler+mantenimiento, por eso usamos TotalSoles-ACuenta.
+    const alqRestante = esSoles ? Math.max(0, totalSol - aCta) : 0;
+    const saldoAlq = esSoles
+      ? (alqRestante > 0 ? String(alqRestante) : saldoDol > 0 ? String(saldoDol) : '')
+      : (saldoDol > 0 ? String(saldoDol) : saldoSol > 0 ? String(saldoSol) : '');
+
+    // Mantenimiento saldo: SaldoSoles - alqRestante (lo que queda tras descontar alquiler pendiente).
+    const saldoMant = esSoles ? Math.max(0, saldoSol - alqRestante) : Math.max(0, saldoSol);
     const totalMant = parseFloat(found.totalSoles) || 0;
 
     setRows([
@@ -805,7 +810,11 @@ export const useCobranzas = (tiendaData) => {
         piso:        piso || null,
         fInicio:     fInicio || null,
         fFinal:      fFinal || null,
-        deudaIds:    deudasSeleccionadas.size > 0 ? [...deudasSeleccionadas] : undefined,
+        deudaIds:    deudasSeleccionadas.size > 0
+          ? [...deudasSeleccionadas]
+          : deudasPendientes
+              .filter(d => d.grupo?.toUpperCase().includes('ALQUILER'))
+              .map(d => d.movimientoId),
       });
 
       showToast('success', 'Pago ALQUILERES grabado.', result.recibo);
@@ -866,7 +875,7 @@ export const useCobranzas = (tiendaData) => {
       submittingRef.current = false;
       setGrabando(false);
     }
-  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasSeleccionadas, cargarDeudasPendientes]);
+  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasSeleccionadas, deudasPendientes, cargarDeudasPendientes]);
 
   const handleGrabarMantenimiento = useCallback(async () => {
     if (submittingRef.current) return;
@@ -904,6 +913,9 @@ export const useCobranzas = (tiendaData) => {
         fInicio:    fInicio || null,
         fFinal:     fFinal || null,
         fechaMod:   fechaVencMant || null,
+        deudaIds:   deudasPendientes
+          .filter(d => d.grupo?.toUpperCase().includes('MANTEN') || d.grupo?.toUpperCase().includes('AGUA'))
+          .map(d => d.movimientoId),
       });
 
       showToast('success', 'Pago MANTENIMIENTO grabado.', result.recibo);
@@ -955,7 +967,7 @@ export const useCobranzas = (tiendaData) => {
       submittingRef.current = false;
       setGrabando(false);
     }
-  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual]);
+  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasPendientes]);
 
   return {
     recibo, setRecibo,
