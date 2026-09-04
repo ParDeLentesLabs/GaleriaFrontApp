@@ -23,62 +23,73 @@ export default function ModalDescargaContrato({ padronId, nombre, onClose, titul
     }
   };
 
+  const icono = titulo ? 'bi-file-earmark-text' : 'bi-check-circle-fill';
+  const colorIcono = titulo ? 'text-primary' : 'text-success';
+
   return (
-    <div className="modal-overlay" style={{ zIndex: 1100 }} onClick={onClose}>
+    <div
+      className="modal show d-block"
+      tabIndex="-1"
+      style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
+      onClick={onClose}
+    >
       <div
-        className="modal-box"
+        className="modal-dialog modal-dialog-centered"
         style={{ maxWidth: 460 }}
         onClick={e => e.stopPropagation()}
       >
-        <div style={{ textAlign: 'center', marginBottom: 8 }}>
-          <span style={{ fontSize: 40 }}>{titulo ? '📄' : '✅'}</span>
-        </div>
+        <div className="modal-content">
+          <div className="modal-header border-0 pb-0 justify-content-end">
+            <button type="button" className="btn-close" onClick={onClose} aria-label="Cerrar" />
+          </div>
 
-        <h2 className="modal-title" style={{ textAlign: 'center' }}>
-          {titulo ?? 'Contrato creado exitosamente'}
-        </h2>
+          <div className="modal-body pt-0 text-center px-4">
+            <i className={`bi ${icono} ${colorIcono}`} style={{ fontSize: 48 }} />
 
-        {nombre && (
-          <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)', marginBottom: 16 }}>
-            Tienda: <strong>{nombre}</strong>
-          </p>
-        )}
+            <h5 className="fw-bold mt-2 mb-1">
+              {titulo ?? 'Contrato creado exitosamente'}
+            </h5>
 
-        <p style={{ textAlign: 'center', marginBottom: 20 }}>
-          Puedes descargar el contrato ahora o más adelante desde la lista.
-        </p>
+            {nombre && (
+              <p className="text-muted small mb-3">
+                Tienda: <strong>{nombre}</strong>
+              </p>
+            )}
 
-        {/* Botones de descarga */}
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 16 }}>
-          <button
-            className="btn btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: 8 }}
-            onClick={() => descargar('word')}
-            disabled={loadingWord || loadingPdf}
-          >
-            {loadingWord
-              ? <span className="spinner-sm" />
-              : <span>📄</span>}
-            Descargar Word
-          </button>
+            <p className="text-muted small mb-4">
+              Puedes descargar el contrato ahora o más adelante desde la lista.
+            </p>
 
-          <button
-            className="btn btn-danger"
-            style={{ display: 'flex', alignItems: 'center', gap: 8 }}
-            onClick={() => descargar('pdf')}
-            disabled={loadingWord || loadingPdf}
-          >
-            {loadingPdf
-              ? <span className="spinner-sm" />
-              : <span>📕</span>}
-            Descargar PDF
-          </button>
-        </div>
+            <div className="d-flex gap-2 justify-content-center mb-3">
+              <button
+                className="btn btn-primary d-flex align-items-center gap-2"
+                onClick={() => descargar('word')}
+                disabled={loadingWord || loadingPdf}
+              >
+                {loadingWord
+                  ? <span className="spinner-border spinner-border-sm" />
+                  : <i className="bi bi-file-earmark-word" />}
+                Word
+              </button>
 
-        <div style={{ textAlign: 'center' }}>
-          <button className="btn btn-secondary" onClick={onClose}>
-            Cerrar
-          </button>
+              <button
+                className="btn btn-danger d-flex align-items-center gap-2"
+                onClick={() => descargar('pdf')}
+                disabled={loadingWord || loadingPdf}
+              >
+                {loadingPdf
+                  ? <span className="spinner-border spinner-border-sm" />
+                  : <i className="bi bi-file-earmark-pdf" />}
+                PDF
+              </button>
+            </div>
+          </div>
+
+          <div className="modal-footer border-0 pt-0 justify-content-center">
+            <button className="btn btn-secondary btn-sm" onClick={onClose}>
+              Cerrar
+            </button>
+          </div>
         </div>
       </div>
     </div>
