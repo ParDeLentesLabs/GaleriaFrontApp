@@ -12,7 +12,8 @@ const LoginForm = ({
   errorMessage,
   googleReady,
   handleGoogleButtonClick,
-  handleSubmit
+  handleSubmit,
+  isLoading
 }) => {
   return (
     <div className="login-form-section">
@@ -72,8 +73,8 @@ const LoginForm = ({
           </label>
         </div>
 
-        <button type="submit" className="login-button">
-          Login
+        <button type="submit" className="login-button" disabled={isLoading}>
+          {isLoading ? 'Iniciando sesión...' : 'Login'}
         </button>
 
         <div className="login-divider">

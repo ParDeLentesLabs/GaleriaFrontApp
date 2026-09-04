@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext, useRef } from 'react';
+import { useState, useEffect, useCallback, useContext, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../../../api/services';
 import { AuthContext } from '../../../context/AuthContext';
@@ -26,41 +26,41 @@ export const useSeleccionGaleria = () => {
     };
   }, []);
 
-  useEffect(() => {
-    const loadEmpresas = async () => {
-      try {
-        const response = await authService.selectEmpresa();
+  const loadEmpresas = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await authService.selectEmpresa();
 
-        if (!response?.success) {
-          setError('No se pudo cargar la lista de galerías.');
-          return;
-        }
-
-        const empresas = (response.empresasDisponibles || []).map((empresa) => ({
-          id: empresa.empresaId,
-          nombre: empresa.nombreComercial || empresa.razonSocial,
-          ubicacion: empresa.direccion || 'Sin dirección registrada',
-          ruc: empresa.ruc || 'Sin RUC',
-          telefono: empresa.telefono || 'Sin teléfono',
-          imagen: empresa.logo || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
-          estado: 'activo',
-          source: empresa,
-        }));
-
-        setGalerias(empresas);
-        if (response.email) {
-          setUserEmail(response.email);
-          localStorage.setItem('preAuthEmail', response.email);
-        }
-      } catch (e) {
-        setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo cargar la lista de galerías. Inicia sesión nuevamente.');
-      } finally {
-        setIsLoading(false);
+      if (!response?.success) {
+        setError('No se pudo cargar la lista de galerías.');
+        return;
       }
-    };
 
-    loadEmpresas();
+      const empresas = (response.empresasDisponibles || []).map((empresa) => ({
+        id: empresa.empresaId,
+        nombre: empresa.nombreComercial || empresa.razonSocial,
+        ubicacion: empresa.direccion || 'Sin dirección registrada',
+        ruc: empresa.ruc || 'Sin RUC',
+        telefono: empresa.telefono || 'Sin teléfono',
+        imagen: empresa.logo || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+        estado: 'activo',
+        source: empresa,
+      }));
+
+      setGalerias(empresas);
+      if (response.email) {
+        setUserEmail(response.email);
+        localStorage.setItem('preAuthEmail', response.email);
+      }
+    } catch (e) {
+      setError(e?.response?.data?.message ?? e?.message ?? 'No se pudo cargar la lista de galerías. Inicia sesión nuevamente.');
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => { loadEmpresas(); }, [loadEmpresas]);
 
   const handleSelectGaleria = async (galeria) => {
     setIsNavigating(true);
@@ -110,6 +110,7 @@ export const useSeleccionGaleria = () => {
     galeriaPrevia,
     handleSelectGaleria,
     handleLogout,
-    handleGoBack
+    handleGoBack,
+    loadEmpresas,
   };
 };

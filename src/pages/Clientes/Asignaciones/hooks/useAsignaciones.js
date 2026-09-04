@@ -99,6 +99,11 @@ export function useAsignaciones() {
   const [loading, setLoading] = useState(false);
   const [saving,  setSaving]  = useState(false);
 
+  // --- modal descarga contrato (post-creación) ---
+  const [showDescarga,    setShowDescarga]    = useState(false);
+  const [descargaPadronId, setDescargaPadronId] = useState(null);
+  const [descargaNombre,   setDescargaNombre]   = useState('');
+
   // --- modal ---
   const [showModal, setShowModal] = useState(false);
   const [editRow,   setEditRow]   = useState(null);
@@ -231,7 +236,7 @@ export function useAsignaciones() {
       carnetExtra:        row.carnetExtra        ?? row.numeroCarnet ?? '',
       upe:                row.upe                ?? '',
       tiendaLibre:        row.tiendaLibre        ?? '',
-      activo:             row.activo             ?? '',
+      activo:             typeof row.activo === 'boolean' ? (row.activo ? 'S' : 'N') : (row.activo ?? ''),
     });
     setFormErr('');
     setTiendaFilter('');
@@ -336,7 +341,9 @@ export function useAsignaciones() {
       metraje:            t.metraje != null ? String(t.metraje) : p.metraje,
       pagoMensual:        t.pagoMensual != null && Number(t.pagoMensual) > 0 ? String(t.pagoMensual) : p.pagoMensual,
       upe:                t.upe             || p.upe,
-      moneda:             t.moneda          || p.moneda,
+      moneda:             t.moneda
+                          ? (t.moneda.toUpperCase().includes('DOLAR') ? 'Dólares' : 'Soles')
+                          : p.moneda,
       telefono:           estaOcupada ? p.telefono   : (t.telefono   || p.telefono),
       celular:            estaOcupada ? p.celular    : (t.celular    || p.celular),
       fax:                p.fax,  // fax no existe en LocalComercial — viene del inquilino
@@ -440,11 +447,20 @@ export function useAsignaciones() {
       if (editRow) {
         await padronService.update(editRow.id, payload);
         notify('Contrato actualizado correctamente.', 'success');
+        setShowModal(false);
       } else {
-        await padronService.create(payload);
-        notify('Contrato creado correctamente.', 'success');
+        const resp = await padronService.create(payload);
+        // Algunos backends devuelven { id, padronId } u object con el ID
+        const newId = resp?.data?.id ?? resp?.data?.padronId ?? resp?.id ?? resp?.padronId ?? null;
+        setShowModal(false);
+        if (newId) {
+          setDescargaPadronId(newId);
+          setDescargaNombre(payload.nombre);
+          setShowDescarga(true);
+        } else {
+          notify('Contrato creado correctamente.', 'success');
+        }
       }
-      setShowModal(false);
       cargar();
     } catch (err) {
       setFormErr(err?.response?.data?.message ?? err?.message ?? 'Error al guardar.');
@@ -483,6 +499,8 @@ export function useAsignaciones() {
   return {
     // datos
     items, pisos, inquilinos, total, totalPages,
+    // modal descarga
+    showDescarga, setShowDescarga, descargaPadronId, setDescargaPadronId, descargaNombre, setDescargaNombre,
     // filtros lista
     busqueda, filtroPiso, filtroSit, page, setPage,
     handleBusquedaChange, handleFiltroPiso, handleFiltroSit,

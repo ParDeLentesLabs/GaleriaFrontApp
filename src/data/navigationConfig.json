@@ -111,6 +111,14 @@
           "icon": "bi-cloud-arrow-down",
           "roles": ["Admin", "AdministradorGaleria"],
           "description": "Restaurar desde copia de seguridad"
+        },
+        {
+          "id": "plantilla-contrato",
+          "label": "Plantilla de Contrato",
+          "path": "/mantenimiento/plantilla-contrato",
+          "icon": "bi-file-earmark-ruled",
+          "roles": ["Admin", "AdministradorGaleria"],
+          "description": "Editar las cláusulas de la plantilla de contrato de arrendamiento"
         }
       ]
     },

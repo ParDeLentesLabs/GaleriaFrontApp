@@ -55,6 +55,8 @@ export const useCobranzas = (tiendaData) => {
   const [inquilino, setInquilino] = useState('');
   const [reg, setReg] = useState('');
   const [piso, setPiso] = useState('');
+  const [ruc, setRuc] = useState('');
+  const [repLegal, setRepLegal] = useState('');
   const [fInicio, setFInicio] = useState('');
   const [fFinal, setFFinal] = useState('');
   const [hasta, setHasta] = useState('');
@@ -135,6 +137,10 @@ export const useCobranzas = (tiendaData) => {
   const [deudasSeleccionadas, setDeudasSeleccionadas] = useState(new Set());
   const [cargandoDeudas, setCargandoDeudas] = useState(false);
 
+  const [deudasPendientesMant, setDeudasPendientesMant] = useState([]);
+  const [deudasSeleccionadasMant, setDeudasSeleccionadasMant] = useState(new Set());
+  const [cargandoDeudasMant, setCargandoDeudasMant] = useState(false);
+
   // Movimientos para ModalCobranzasDetalle
   const [movimientos, setMovimientos] = useState([]);
   const [cargandoMovimientos, setCargandoMovimientos] = useState(false);
@@ -153,6 +159,8 @@ export const useCobranzas = (tiendaData) => {
     setReg(String(found.reg ?? ''));
     setPiso(found.piso ?? found.Piso ?? found.nivel ?? found.Nivel ?? found.pisoNombre ?? '');
     setDni(found.dni ?? found.DNI ?? '');
+    setRuc(found.ruc ?? found.Ruc ?? '');
+    setRepLegal(found.representanteLegal ?? found.repLegal ?? '');
     setNMeses(String(found.meses ?? found.N_MESES ?? ''));
 
     // Backend sends unused numeric fields as 0, not null — use || (skips 0) not ?? (only skips null)
@@ -166,25 +174,37 @@ export const useCobranzas = (tiendaData) => {
     setFFinal(fiFinal);
     setHasta(fiHasta);
 
-    const moneda = found.moneda || 'DOLARES';
+    // Use explicit moneda if provided; otherwise infer from totals (Soles contract when TotalDolares=0 and TotalSoles>0)
+    const rawMoneda = (found.moneda || 'DOLARES').toUpperCase();
+    const infTotalDol = parseFloat(found.totalDolares) || parseFloat(found.dolares) || 0;
+    const infTotalSol = parseFloat(found.totalSoles) || parseFloat(found.soles) || 0;
+    const moneda = (rawMoneda === 'DOLARES' && infTotalDol === 0 && infTotalSol > 0)
+      ? 'SOLES'
+      : rawMoneda;
 
     // Pick saldo/total by moneda — backend sends both fields but only one is populated
     const saldoDol = parseFloat(found.saldoDolares) || 0;
-    const saldoSol = parseFloat(found.saldoSoles) || 0;   // was incorrectly "saldosSoles" (typo)
-    const saldoAlq = moneda === 'SOLES'
-      ? (saldoSol > 0 ? String(saldoSol) : saldoDol > 0 ? String(saldoDol) : '')
-      : (saldoDol > 0 ? String(saldoDol) : saldoSol > 0 ? String(saldoSol) : '');
+    const saldoSol = parseFloat(found.saldoSoles) || 0;
+    const esSoles = moneda.toUpperCase() === 'SOLES';
 
     const totalDol = parseFloat(found.totalDolares) || parseFloat(found.dolares) || 0;
     const totalSol = parseFloat(found.totalSoles) || parseFloat(found.soles) || 0;
-    const totalAlq = moneda === 'SOLES'
+    const totalAlq = esSoles
       ? (totalSol > 0 ? String(totalSol) : totalDol > 0 ? String(totalDol) : '')
       : (totalDol > 0 ? String(totalDol) : totalSol > 0 ? String(totalSol) : '');
 
     const aCta = parseFloat(found.aCuenta) || 0;
     const aCtaAlq = aCta > 0 ? String(aCta) : '';
 
-    const saldoMant = parseFloat(found.saldoSoles) || 0;
+    // Alquiler saldo: TotalSoles-ACuenta (Soles) o SaldoDolares (Dolares).
+    // SaldoSoles en DB combina alquiler+mantenimiento, por eso usamos TotalSoles-ACuenta.
+    const alqRestante = esSoles ? Math.max(0, totalSol - aCta) : 0;
+    const saldoAlq = esSoles
+      ? (alqRestante > 0 ? String(alqRestante) : saldoDol > 0 ? String(saldoDol) : '')
+      : (saldoDol > 0 ? String(saldoDol) : saldoSol > 0 ? String(saldoSol) : '');
+
+    // Mantenimiento saldo: SaldoSoles - alqRestante (lo que queda tras descontar alquiler pendiente).
+    const saldoMant = esSoles ? Math.max(0, saldoSol - alqRestante) : Math.max(0, saldoSol);
     const totalMant = parseFloat(found.totalSoles) || 0;
 
     setRows([
@@ -360,6 +380,26 @@ export const useCobranzas = (tiendaData) => {
     cargarDeudasPendientes(tienda.trim(), regNum);
   }, [tienda, reg, cargarDeudasPendientes]);
 
+  const cargarDeudasPendientesMant = useCallback(async (tiendaKey, regNum) => {
+    if (!tiendaKey) { setDeudasPendientesMant([]); setDeudasSeleccionadasMant(new Set()); return; }
+    setCargandoDeudasMant(true);
+    try {
+      const data = await cobranzasService.getDeudasPendientes(tiendaKey, regNum || null, 'MANTENIMIENTO');
+      setDeudasPendientesMant(Array.isArray(data) ? data : []);
+      setDeudasSeleccionadasMant(new Set());
+    } catch {
+      setDeudasPendientesMant([]);
+    } finally {
+      setCargandoDeudasMant(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!tienda) { setDeudasPendientesMant([]); setDeudasSeleccionadasMant(new Set()); return; }
+    const regNum = parseInt(reg) || null;
+    cargarDeudasPendientesMant(tienda.trim(), regNum);
+  }, [tienda, reg, cargarDeudasPendientesMant]);
+
   const handleToggleDeuda = useCallback((movimientoId, monto, moneda) => {
     setDeudasSeleccionadas(prev => {
       const next = new Set(prev);
@@ -375,6 +415,22 @@ export const useCobranzas = (tiendaData) => {
       return new Set(deudasPendientes.map(d => d.movimientoId));
     });
   }, [deudasPendientes]);
+
+  const handleToggleDeudaMant = useCallback((movimientoId) => {
+    setDeudasSeleccionadasMant(prev => {
+      const next = new Set(prev);
+      if (next.has(movimientoId)) next.delete(movimientoId);
+      else next.add(movimientoId);
+      return next;
+    });
+  }, []);
+
+  const handleToggleTodasDeudasMant = useCallback(() => {
+    setDeudasSeleccionadasMant(prev => {
+      if (deudasPendientesMant.every(d => prev.has(d.movimientoId))) return new Set();
+      return new Set(deudasPendientesMant.map(d => d.movimientoId));
+    });
+  }, [deudasPendientesMant]);
 
   // Actualizar pagos[0] cuando cambia la selección de deudas
   useEffect(() => {
@@ -393,6 +449,15 @@ export const useCobranzas = (tiendaData) => {
       : r
     ));
   }, [deudasSeleccionadas, deudasPendientes]);
+
+  // Auto-actualizar monto mantenimiento (rows[1]) cuando cambia selección mant
+  useEffect(() => {
+    if (deudasSeleccionadasMant.size === 0) return;
+    const seleccionadas = deudasPendientesMant.filter(d => deudasSeleccionadasMant.has(d.movimientoId));
+    if (seleccionadas.length === 0) return;
+    const total = seleccionadas.reduce((sum, d) => sum + Number(d.montoS ?? 0), 0);
+    setRows(prev => prev.map((r, i) => i === 1 ? { ...r, pagos: total.toFixed(2) } : r));
+  }, [deudasSeleccionadasMant, deudasPendientesMant]);
 
   const handleTiendaKeyDown = useCallback(async (e) => {
     if (e.key !== 'Enter') return;
@@ -794,7 +859,11 @@ export const useCobranzas = (tiendaData) => {
         piso:        piso || null,
         fInicio:     fInicio || null,
         fFinal:      fFinal || null,
-        deudaIds:    deudasSeleccionadas.size > 0 ? [...deudasSeleccionadas] : undefined,
+        deudaIds:    deudasSeleccionadas.size > 0
+          ? [...deudasSeleccionadas]
+          : deudasPendientes
+              .filter(d => d.grupo?.toUpperCase().includes('ALQUILER'))
+              .map(d => d.movimientoId),
       });
 
       showToast('success', 'Pago ALQUILERES grabado.', result.recibo);
@@ -803,15 +872,22 @@ export const useCobranzas = (tiendaData) => {
       setReciboModal({
         show: true,
         data: {
-          numero:    result.recibo,
-          fecha:     fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
-          tienda:    tienda.trim(),
-          inquilino: inquilino || null,
-          piso:      piso || null,
-          grupo:     'ALQUILER',
-          monto:     pagos,
-          moneda:    rows[0].moneda,
-          obs:       obs || null,
+          numero:      result.recibo,
+          fecha:       fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
+          tienda:      tienda.trim(),
+          inquilino:   inquilino || null,
+          piso:        piso || null,
+          grupo:       'ALQUILER',
+          monto:       pagos,
+          moneda:      rows[0].moneda,
+          obs:         obs || null,
+          fInicio:     fInicio || null,
+          fFinal:      fFinal || null,
+          reg:         reg ? Number(reg) : null,
+          nMeses:      nMeses ? Number(nMeses) : null,
+          pagoMensual: pagoMensual ? Number(pagoMensual) : null,
+          ruc:         ruc || null,
+          repLegal:    repLegal || null,
         },
       });
 
@@ -848,7 +924,7 @@ export const useCobranzas = (tiendaData) => {
       submittingRef.current = false;
       setGrabando(false);
     }
-  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, deudasSeleccionadas, cargarDeudasPendientes]);
+  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasSeleccionadas, deudasPendientes, cargarDeudasPendientes]);
 
   const handleGrabarMantenimiento = useCallback(async () => {
     if (submittingRef.current) return;
@@ -886,6 +962,9 @@ export const useCobranzas = (tiendaData) => {
         fInicio:    fInicio || null,
         fFinal:     fFinal || null,
         fechaMod:   fechaVencMant || null,
+        deudaIds:   deudasSeleccionadasMant.size > 0
+          ? [...deudasSeleccionadasMant]
+          : deudasPendientesMant.map(d => d.movimientoId),
       });
 
       showToast('success', 'Pago MANTENIMIENTO grabado.', result.recibo);
@@ -894,15 +973,22 @@ export const useCobranzas = (tiendaData) => {
       setReciboModal({
         show: true,
         data: {
-          numero:    result.recibo,
-          fecha:     fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
-          tienda:    tienda.trim(),
-          inquilino: inquilino || null,
-          piso:      piso || null,
-          grupo:     'MANTENIMIENTO',
-          monto:     pagos,
-          moneda:    'SOLES',
-          obs:       obs || null,
+          numero:      result.recibo,
+          fecha:       fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
+          tienda:      tienda.trim(),
+          inquilino:   inquilino || null,
+          piso:        piso || null,
+          grupo:       'MANTENIMIENTO',
+          monto:       pagos,
+          moneda:      'SOLES',
+          obs:         obs || null,
+          fInicio:     fInicio || null,
+          fFinal:      fFinal || null,
+          reg:         reg ? Number(reg) : null,
+          nMeses:      nMeses ? Number(nMeses) : null,
+          pagoMensual: pagoMensual ? Number(pagoMensual) : null,
+          ruc:         ruc || null,
+          repLegal:    repLegal || null,
         },
       });
 
@@ -920,6 +1006,9 @@ export const useCobranzas = (tiendaData) => {
       } else {
         debtCleared = true;
       }
+      // Re-fetch deudas pendientes de mantenimiento para que las cuotas pagadas desaparezcan
+      const regNum2 = parseInt(reg) || null;
+      cargarDeudasPendientesMant(tienda.trim(), regNum2);
       return { cleared: debtCleared };
     } catch (err) {
       const msg = 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido');
@@ -930,7 +1019,7 @@ export const useCobranzas = (tiendaData) => {
       submittingRef.current = false;
       setGrabando(false);
     }
-  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal]);
+  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasPendientesMant, deudasSeleccionadasMant, cargarDeudasPendientesMant]);
 
   return {
     recibo, setRecibo,
@@ -1009,5 +1098,10 @@ export const useCobranzas = (tiendaData) => {
     cargandoDeudas,
     handleToggleDeuda,
     handleToggleTodasDeudas,
+    deudasPendientesMant,
+    deudasSeleccionadasMant,
+    cargandoDeudasMant,
+    handleToggleDeudaMant,
+    handleToggleTodasDeudasMant,
   };
 };

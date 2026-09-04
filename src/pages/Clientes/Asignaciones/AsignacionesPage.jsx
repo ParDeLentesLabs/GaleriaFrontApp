@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Breadcrumb from '../../../components/Breadcrumb';
 import ModalAsignacion from './components/ModalAsignacion';
+import ModalDescargaContrato from './components/ModalDescargaContrato';
 import { useAsignaciones } from './hooks/useAsignaciones';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
@@ -35,6 +36,7 @@ function fmtNum(v, dec = 2) {
 export default function AsignacionesPage() {
   const h = useAsignaciones();
   const [showAyuda, setShowAyuda] = useState(false);
+  const [descargaTitulo, setDescargaTitulo] = useState(undefined);
   const location = useLocation();
 
   const isTopLevel = location.pathname === '/contratos';
@@ -187,6 +189,18 @@ export default function AsignacionesPage() {
                       <td className="text-center">{sitBadge(row.situacion)}</td>
                       <td className="text-center">
                         <button
+                          className="btn btn-sm btn-outline-secondary py-0 px-1 me-1"
+                          title="Descargar contrato (Word / PDF)"
+                          onClick={() => {
+                            h.setDescargaPadronId(row.id);
+                            h.setDescargaNombre(row.nombre);
+                            setDescargaTitulo('Descargar contrato');
+                            h.setShowDescarga(true);
+                          }}
+                        >
+                          <i className="bi bi-file-earmark-arrow-down" />
+                        </button>
+                        <button
                           className="btn btn-sm btn-outline-primary py-0 px-1 me-1"
                           title="Editar contrato"
                           onClick={() => h.openEdit(row)}
@@ -286,6 +300,16 @@ export default function AsignacionesPage() {
       )}
 
       <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['contratos'] ?? AYUDA['asignaciones']} />
+
+      {/* ── Modal descarga contrato (post-creación) ── */}
+      {h.showDescarga && (
+        <ModalDescargaContrato
+          padronId={h.descargaPadronId}
+          nombre={h.descargaNombre}
+          titulo={descargaTitulo}
+          onClose={() => { h.setShowDescarga(false); setDescargaTitulo(undefined); }}
+        />
+      )}
     </div>
   );
 }
