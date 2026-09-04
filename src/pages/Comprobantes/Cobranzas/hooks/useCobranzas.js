@@ -55,6 +55,8 @@ export const useCobranzas = (tiendaData) => {
   const [inquilino, setInquilino] = useState('');
   const [reg, setReg] = useState('');
   const [piso, setPiso] = useState('');
+  const [ruc, setRuc] = useState('');
+  const [repLegal, setRepLegal] = useState('');
   const [fInicio, setFInicio] = useState('');
   const [fFinal, setFFinal] = useState('');
   const [hasta, setHasta] = useState('');
@@ -153,6 +155,8 @@ export const useCobranzas = (tiendaData) => {
     setReg(String(found.reg ?? ''));
     setPiso(found.piso ?? found.Piso ?? found.nivel ?? found.Nivel ?? found.pisoNombre ?? '');
     setDni(found.dni ?? found.DNI ?? '');
+    setRuc(found.ruc ?? found.Ruc ?? '');
+    setRepLegal(found.representanteLegal ?? found.repLegal ?? '');
     setNMeses(String(found.meses ?? found.N_MESES ?? ''));
 
     // Backend sends unused numeric fields as 0, not null — use || (skips 0) not ?? (only skips null)
@@ -803,15 +807,22 @@ export const useCobranzas = (tiendaData) => {
       setReciboModal({
         show: true,
         data: {
-          numero:    result.recibo,
-          fecha:     fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
-          tienda:    tienda.trim(),
-          inquilino: inquilino || null,
-          piso:      piso || null,
-          grupo:     'ALQUILER',
-          monto:     pagos,
-          moneda:    rows[0].moneda,
-          obs:       obs || null,
+          numero:      result.recibo,
+          fecha:       fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
+          tienda:      tienda.trim(),
+          inquilino:   inquilino || null,
+          piso:        piso || null,
+          grupo:       'ALQUILER',
+          monto:       pagos,
+          moneda:      rows[0].moneda,
+          obs:         obs || null,
+          fInicio:     fInicio || null,
+          fFinal:      fFinal || null,
+          reg:         reg ? Number(reg) : null,
+          nMeses:      nMeses ? Number(nMeses) : null,
+          pagoMensual: pagoMensual ? Number(pagoMensual) : null,
+          ruc:         ruc || null,
+          repLegal:    repLegal || null,
         },
       });
 
@@ -848,7 +859,7 @@ export const useCobranzas = (tiendaData) => {
       submittingRef.current = false;
       setGrabando(false);
     }
-  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, deudasSeleccionadas, cargarDeudasPendientes]);
+  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasSeleccionadas, cargarDeudasPendientes]);
 
   const handleGrabarMantenimiento = useCallback(async () => {
     if (submittingRef.current) return;
@@ -894,15 +905,22 @@ export const useCobranzas = (tiendaData) => {
       setReciboModal({
         show: true,
         data: {
-          numero:    result.recibo,
-          fecha:     fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
-          tienda:    tienda.trim(),
-          inquilino: inquilino || null,
-          piso:      piso || null,
-          grupo:     'MANTENIMIENTO',
-          monto:     pagos,
-          moneda:    'SOLES',
-          obs:       obs || null,
+          numero:      result.recibo,
+          fecha:       fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
+          tienda:      tienda.trim(),
+          inquilino:   inquilino || null,
+          piso:        piso || null,
+          grupo:       'MANTENIMIENTO',
+          monto:       pagos,
+          moneda:      'SOLES',
+          obs:         obs || null,
+          fInicio:     fInicio || null,
+          fFinal:      fFinal || null,
+          reg:         reg ? Number(reg) : null,
+          nMeses:      nMeses ? Number(nMeses) : null,
+          pagoMensual: pagoMensual ? Number(pagoMensual) : null,
+          ruc:         ruc || null,
+          repLegal:    repLegal || null,
         },
       });
 
@@ -930,7 +948,7 @@ export const useCobranzas = (tiendaData) => {
       submittingRef.current = false;
       setGrabando(false);
     }
-  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal]);
+  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual]);
 
   return {
     recibo, setRecibo,
