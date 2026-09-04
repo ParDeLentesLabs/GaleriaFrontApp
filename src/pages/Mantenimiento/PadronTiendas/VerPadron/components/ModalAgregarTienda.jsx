@@ -185,8 +185,10 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
       && nombreNorm !== '' && nombreNorm !== 'LIBRE' && t.tiendaLibre !== 'S';
     setTiendaOcupada(estaOcupada ? { nombre: t.nombre, situacion: t.situacion } : null);
 
-    const pisoId   = t.pisoId ?? t.piso_id ?? null;
-    const pisoTexto = t.pisoTexto || t.piso || '';
+    const pisoId    = t.pisoId ?? t.piso_id ?? null;
+    const pisoIdStr = pisoId ? String(pisoId) : null;
+    const pisoOpt   = pisoIdStr ? pisosOptions.find(p => p.value === pisoIdStr) : null;
+    const pisoTexto = t.pisoTexto || pisoOpt?.label || '';
 
     setForm(p => ({
       ...p,
