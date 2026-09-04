@@ -29,6 +29,8 @@ function Cobranza2Page() {
   const [clearedOnPay, setClearedOnPay] = useState(null);
   const tiendaData = location.state?.tiendaData;
   const hooks = useCobranzas(tiendaData);
+  // Item seleccionado (ver-padron o búsqueda inline): trae flags CANCELADO/PENDIENTE del padrón
+  const [tiendaSel, setTiendaSel] = useState(tiendaData ?? null);
 
   // ── Búsqueda inline de tienda (cuando se entra sin tiendaData) ──────────
   const [padronLista, setPadronLista] = useState([]);
@@ -59,16 +61,32 @@ function Cobranza2Page() {
   const hasSelection = Boolean(tienda?.trim() || tiendaData);
   const sinDatos     = hasSelection && !buscando && !hasSaldo && !hasPagoMensual;
 
+  // Flags del padrón — solo si el item seleccionado coincide con la tienda activa
+  const selMatches = Boolean(tiendaSel)
+    && String(tiendaSel.tienda ?? tiendaSel.puesto ?? '').trim() === String(tienda ?? '').trim();
+  const flagAlq  = selMatches ? String(tiendaSel.alquileres ?? tiendaSel.cancelaAlquiler ?? '').toUpperCase() : '';
+  const flagMant = selMatches ? String(tiendaSel.mantenimiento ?? tiendaSel.cancelaMantenimiento ?? '').toUpperCase() : '';
+
+  // "Sin deuda": sin saldo ni cuotas pendientes, y con evidencia de que ya se cobró
+  // (cta. cte. con total conocido, o flag CANCELADO en el padrón). Así no se
+  // habilita "Grabar" para una tienda que ya terminó de pagar.
+  const alqSinDeuda  = hasSelection && !buscando && !cargandoDeudas && deudasPendientes.length === 0
+    && !alquilerRow.saldo && (Boolean(alquilerRow.total) || flagAlq === 'CANCELADO');
+  const mantSinDeuda = hasSelection && !buscando && !cargandoDeudasMant && deudasPendientesMant.length === 0
+    && !mantRow.saldo && (Boolean(mantRow.total) || flagMant === 'CANCELADO');
+
   useEffect(() => {
     if (!hasSelection || buscando) return;
     if (!alquilerRow.pagos || alquilerRow.pagos === '0.00') {
       if (alquilerRow.saldo)                 updateRow(0, 'pagos', String(alquilerRow.saldo));
-      else if (parseNumber(pagoMensual) > 0) updateRow(0, 'pagos', String(pagoMensual));
+      // Sugerir el pago mensual solo si aún no existe cta. cte. (contrato nuevo sin SA);
+      // si la cta. cte. existe y está en cero, la tienda está al día y no se sugiere nada.
+      else if (!alquilerRow.total && parseNumber(pagoMensual) > 0) updateRow(0, 'pagos', String(pagoMensual));
     }
     if (mantRow.saldo && (!mantRow.pagos || mantRow.pagos === '0.00')) {
       updateRow(1, 'pagos', String(mantRow.saldo));
     }
-  }, [hasSelection, buscando, alquilerRow.saldo, alquilerRow.pagos, mantRow.saldo, mantRow.pagos, pagoMensual, updateRow]);
+  }, [hasSelection, buscando, alquilerRow.saldo, alquilerRow.total, alquilerRow.pagos, mantRow.saldo, mantRow.pagos, pagoMensual, updateRow]);
 
   // Cargar padrón una vez cuando no hay tienda seleccionada
   useEffect(() => {
@@ -80,18 +98,42 @@ function Cobranza2Page() {
     ]).then(([situacion, padron]) => {
       const sArr = Array.isArray(situacion) ? situacion : [];
       const pArr = Array.isArray(padron) ? padron : [];
+      // Índice del padrón por puesto: enriquece los items de SituacionActual con la
+      // moneda del contrato y los flags CANCELADO/PENDIENTE (SA no los tiene).
+      const padronByPuesto = new Map(
+        pArr.map(p => [String(p?.puesto ?? '').trim().toLowerCase(), p])
+      );
       const seen = new Set();
       const merged = [];
       for (const item of sArr) {
         const k = String(item?.tienda ?? item?.puesto ?? '').trim().toLowerCase();
         if (!k || seen.has(k)) continue;
         seen.add(k);
-        merged.push(item);
+        const pf = padronByPuesto.get(k);
+        merged.push(pf ? {
+          ...item,
+          // Nombre del cliente (inquilino) desde el padrón; SA puede traer el nombre del local
+          nombre:               pf.nombre ?? item.nombre,
+          inquilino:            pf.nombre ?? item.inquilino ?? item.nombre,
+          moneda:               item.moneda ?? pf.moneda,
+          dni:                  item.dni ?? pf.dni,
+          ruc:                  item.ruc ?? pf.ruc,
+          cancelaAlquiler:      pf.cancelaAlquiler,
+          cancelaMantenimiento: pf.cancelaMantenimiento,
+        } : item);
       }
       for (const p of pArr) {
         const k = String(p?.puesto ?? '').trim().toLowerCase();
         if (!k || seen.has(k)) continue;
-        merged.push({ tienda: p.puesto, nombre: p.nombre, piso: p.pisoNombre ?? '', reg: p.reg ?? 0, situacion: 'ACTUAL', saldoDolares: null, totalDolares: null });
+        merged.push({
+          tienda: p.puesto, nombre: p.nombre, piso: p.pisoNombre ?? '', reg: p.reg ?? 0,
+          situacion: 'ACTUAL', saldoDolares: null, totalDolares: null,
+          // Datos del contrato: sin esto la moneda del pago quedaba en DÓLARES por defecto
+          moneda: p.moneda, pagoMensual: p.pagoMensual, meses: p.numeroMeses,
+          fechaInicio: p.fechaInicio, fechaFin: p.fechaFin,
+          dni: p.dni, ruc: p.ruc, representanteLegal: p.representanteLegal,
+          cancelaAlquiler: p.cancelaAlquiler, cancelaMantenimiento: p.cancelaMantenimiento,
+        });
       }
       setPadronLista(merged);
     }).finally(() => setPadronCargando(false));
@@ -173,7 +215,7 @@ function Cobranza2Page() {
           <button className="btn btn-sm btn-outline-light" onClick={() => setShowAyuda(true)}>
             <i className="bi bi-question-circle me-1" /><span className="d-none d-sm-inline">Ayuda</span>
           </button>
-          <button className="btn btn-sm btn-outline-light" onClick={handleNuevo}>
+          <button className="btn btn-sm btn-outline-light" onClick={() => { setTiendaSel(null); handleNuevo(); }}>
             <i className="bi bi-arrow-counterclockwise me-1" /><span className="d-none d-sm-inline">Reiniciar</span>
           </button>
         </div>
@@ -207,7 +249,7 @@ function Cobranza2Page() {
           <span><strong>Cargando datos de la tienda...</strong></span>
         </div>
       )}
-      {!buscando && hasSelection && !hasSaldo && hasPagoMensual && (
+      {!buscando && hasSelection && !hasSaldo && hasPagoMensual && !alqSinDeuda && (
         <div className="alert alert-info d-flex align-items-center gap-2 mb-3 rounded-4 py-2">
           <i className="bi bi-info-circle-fill flex-shrink-0" />
           <span className="small">Sin saldo en cta. cte. Se usó el <strong>pago mensual ({monedaLabel} {fmt(pagoMensual)})</strong> como monto sugerido.</span>
@@ -304,7 +346,7 @@ function Cobranza2Page() {
                       <tr
                         key={`${item.tienda ?? 'x'}-${item.reg ?? idx}-${idx}`}
                         style={{ cursor: 'pointer' }}
-                        onClick={() => hooks.handleSelectTiendaFromModal(item)}
+                        onClick={() => { setTiendaSel(item); hooks.handleSelectTiendaFromModal(item); }}
                         className="align-middle"
                         title="Clic para seleccionar esta tienda"
                       >
@@ -408,6 +450,13 @@ function Cobranza2Page() {
                     hint="Calculado desde cuenta corriente."
                   />
 
+                  {alqSinDeuda && (
+                    <div className="alert alert-success d-flex align-items-center gap-2 py-2 mb-3 rounded-3">
+                      <i className="bi bi-check-circle-fill flex-shrink-0" />
+                      <span className="small"><strong>Alquiler al día.</strong> No hay saldo ni cuotas pendientes; no corresponde registrar pagos.</span>
+                    </div>
+                  )}
+
                   {/* Cuotas mensuales generadas — seleccionables para pago */}
                   <CobranzasDeudasList
                     deudas={deudasPendientes}
@@ -417,16 +466,14 @@ function Cobranza2Page() {
                     cargando={cargandoDeudas}
                   />
 
+                  {/* La moneda NO se elige: la define el contrato (el backend también la impone) */}
                   <div className="mb-3">
-                    <label className="form-label small fw-semibold text-secondary mb-1">Moneda del pago</label>
-                    <select
-                      className="form-select form-select-sm"
-                      value={alquilerRow.moneda || 'DOLARES'}
-                      onChange={(e) => updateRow(0, 'moneda', e.target.value)}
-                    >
-                      <option value="DOLARES">Dólares ($)</option>
-                      <option value="SOLES">Soles (S/)</option>
-                    </select>
+                    <label className="form-label small fw-semibold text-secondary mb-1">Moneda del contrato</label>
+                    <div className="c2-info-field d-flex align-items-center justify-content-between px-3 py-2 rounded-3">
+                      <span className="text-muted small"><i className="bi bi-lock-fill me-1 opacity-50" />Definida en el contrato</span>
+                      <span className="fw-bold" data-testid="moneda-contrato">{esDolares ? 'Dólares ($)' : 'Soles (S/)'}</span>
+                    </div>
+                    <div className="form-text">El cobro se registra en esta moneda.</div>
                   </div>
 
                   <div className="mb-3">
@@ -508,7 +555,8 @@ function Cobranza2Page() {
                       if (result?.cleared)
                         setClearedOnPay(`Pago de alquiler registrado. Tienda ${tienda}${reg ? ` — Reg. ${reg}` : ''} marcada como CANCELADA.`);
                     }}
-                    disabled={grabando || !hasSelection}
+                    disabled={grabando || !hasSelection || alqSinDeuda}
+                    title={alqSinDeuda ? 'La tienda no tiene deuda de alquiler pendiente' : undefined}
                   >
                     {grabando
                       ? <><ButtonSpinner />Guardando...</>
@@ -532,6 +580,13 @@ function Cobranza2Page() {
                     value={mantRow.saldo ? `S/ ${fmt(mantRow.saldo)}` : null}
                     hint="Calculado desde cuenta corriente."
                   />
+
+                  {mantSinDeuda && (
+                    <div className="alert alert-success d-flex align-items-center gap-2 py-2 mb-3 rounded-3">
+                      <i className="bi bi-check-circle-fill flex-shrink-0" />
+                      <span className="small"><strong>Mantenimiento al día.</strong> No hay saldo ni cuotas pendientes; no corresponde registrar pagos.</span>
+                    </div>
+                  )}
 
                   {/* Cuotas de mantenimiento — seleccionables para pago parcial */}
                   <CobranzasDeudasList
@@ -580,7 +635,8 @@ function Cobranza2Page() {
                       if (result?.cleared)
                         setClearedOnPay(`Pago de mantenimiento registrado. Tienda ${tienda}${reg ? ` — Reg. ${reg}` : ''} marcada como CANCELADA.`);
                     }}
-                    disabled={grabando || !hasSelection}
+                    disabled={grabando || !hasSelection || mantSinDeuda}
+                    title={mantSinDeuda ? 'La tienda no tiene deuda de mantenimiento pendiente' : undefined}
                   >
                     {grabando
                       ? <><ButtonSpinner />Guardando...</>

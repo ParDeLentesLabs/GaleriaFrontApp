@@ -367,6 +367,12 @@ export const useCobranzas = (tiendaData) => {
       const lista = Array.isArray(data) ? data : [];
       setDeudasPendientes(lista);
       setDeudasSeleccionadas(new Set());
+      // La moneda de las cuotas generadas es la del contrato: usarla como moneda del pago
+      // (evita que el selector quede en DÓLARES por defecto en contratos en soles).
+      if (lista.length > 0) {
+        const monedaCuotas = String(lista[0].moneda || '').toUpperCase() === 'SOLES' ? 'SOLES' : 'DOLARES';
+        setRows(prev => prev.map((r, i) => i === 0 ? { ...r, moneda: monedaCuotas } : r));
+      }
     } catch {
       setDeudasPendientes([]);
     } finally {
@@ -437,15 +443,17 @@ export const useCobranzas = (tiendaData) => {
     if (deudasSeleccionadas.size === 0) return;
     const seleccionadas = deudasPendientes.filter(d => deudasSeleccionadas.has(d.movimientoId));
     if (seleccionadas.length === 0) return;
-    const monedaRef = seleccionadas[0].moneda;
+    // La DB puede guardar 'Soles'/'SOLES'/'Dolares' — normalizar antes de comparar
+    const monedaRef = String(seleccionadas[0].moneda || 'SOLES').toUpperCase();
+    const esSoles = monedaRef === 'SOLES';
     const total = seleccionadas.reduce((sum, d) => {
-      const monto = monedaRef === 'SOLES'
+      const monto = esSoles
         ? (d.montoS != null ? d.montoS : (d.montoD ?? 0))
         : (d.montoD != null && d.montoD !== 0 ? d.montoD : (d.montoS ?? 0));
       return sum + Number(monto);
     }, 0);
     setRows(prev => prev.map((r, i) => i === 0
-      ? { ...r, pagos: total.toFixed(2), moneda: monedaRef === 'SOLES' ? 'SOLES' : 'DOLARES' }
+      ? { ...r, pagos: total.toFixed(2), moneda: esSoles ? 'SOLES' : 'DOLARES' }
       : r
     ));
   }, [deudasSeleccionadas, deudasPendientes]);
@@ -467,21 +475,38 @@ export const useCobranzas = (tiendaData) => {
     try {
       const data = await mantenimientoService.getSituacionActualByTienda(busq);
       const lista = Array.isArray(data) ? data : (data?.data ?? []);
+      // Padrón = fuente de verdad del contrato (nombre del inquilino, moneda, flags).
+      // SituacionActual.Nombre puede traer el nombre del local ("LOCAL 1101"), no del cliente.
+      const padron = await mantenimientoService.getPadron().catch(() => []);
+      const padronList = Array.isArray(padron) ? padron : [];
+      const found = padronList.find(
+        p => String(p.puesto ?? '').trim().toLowerCase() === busq.toLowerCase()
+      );
       if (!lista.length) {
-        // Fallback: buscar en padrón completo de tiendas (tiendas sin contrato de alquiler también)
-        const padron = await mantenimientoService.getPadron().catch(() => []);
-        const padronList = Array.isArray(padron) ? padron : [];
-        const found = padronList.find(
-          p => String(p.puesto ?? '').trim().toLowerCase() === busq.toLowerCase()
-        );
         if (!found) {
           showToast('error', 'No se encontró la tienda: ' + busq);
           return;
         }
-        cargarDatosTienda({ tienda: found.puesto, nombre: found.nombre, reg: found.reg ?? 0, piso: found.pisoNombre ?? '' });
+        cargarDatosTienda({
+          tienda: found.puesto, nombre: found.nombre, reg: found.reg ?? 0, piso: found.pisoNombre ?? '',
+          moneda: found.moneda, pagoMensual: found.pagoMensual, meses: found.numeroMeses,
+          fechaInicio: found.fechaInicio, fechaFin: found.fechaFin,
+          dni: found.dni, ruc: found.ruc, representanteLegal: found.representanteLegal,
+        });
         return;
       }
-      cargarDatosTienda(lista[0]);
+      const sa = lista[0];
+      cargarDatosTienda(found ? {
+        ...sa,
+        nombre:               found.nombre ?? sa.nombre,
+        inquilino:            found.nombre ?? sa.inquilino ?? sa.nombre,
+        moneda:               sa.moneda ?? found.moneda,
+        dni:                  sa.dni ?? found.dni,
+        ruc:                  sa.ruc ?? found.ruc,
+        representanteLegal:   sa.representanteLegal ?? found.representanteLegal,
+        cancelaAlquiler:      found.cancelaAlquiler,
+        cancelaMantenimiento: found.cancelaMantenimiento,
+      } : sa);
     } catch (e) {
       const msg = e?.response?.data?.message ?? e?.message ?? 'Error al buscar la tienda.';
       showToast('error', msg);
@@ -834,7 +859,7 @@ export const useCobranzas = (tiendaData) => {
       return;
     }
     if (pagos < 0 || !moneda) {
-      showToast('error', 'Ingrese un monto válido en Pagos y seleccione la Moneda.');
+      showToast('error', 'Ingrese un monto válido en Pagos.');
       return;
     }
     if (!tienda.trim()) {
@@ -875,11 +900,11 @@ export const useCobranzas = (tiendaData) => {
           numero:      result.recibo,
           fecha:       fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
           tienda:      tienda.trim(),
-          inquilino:   inquilino || null,
+          inquilino:   result.afiliado || inquilino || null,
           piso:        piso || null,
           grupo:       'ALQUILER',
           monto:       pagos,
-          moneda:      rows[0].moneda,
+          moneda:      result.moneda || rows[0].moneda,
           obs:         obs || null,
           fInicio:     fInicio || null,
           fFinal:      fFinal || null,
@@ -976,11 +1001,11 @@ export const useCobranzas = (tiendaData) => {
           numero:      result.recibo,
           fecha:       fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
           tienda:      tienda.trim(),
-          inquilino:   inquilino || null,
+          inquilino:   result.afiliado || inquilino || null,
           piso:        piso || null,
           grupo:       'MANTENIMIENTO',
           monto:       pagos,
-          moneda:      'SOLES',
+          moneda:      result.moneda || 'SOLES',
           obs:         obs || null,
           fInicio:     fInicio || null,
           fFinal:      fFinal || null,
