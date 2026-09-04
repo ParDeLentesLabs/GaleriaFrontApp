@@ -2,7 +2,7 @@ import { useState } from 'react';
 import contratoDocumentoService, { descargarBlob } from '../../../../api/services/contratoDocumentoService';
 import { useToast } from '../../../../context/ToastContext';
 
-export default function ModalDescargaContrato({ padronId, nombre, onClose }) {
+export default function ModalDescargaContrato({ padronId, nombre, onClose, titulo }) {
   const { notify } = useToast();
   const [loadingWord, setLoadingWord] = useState(false);
   const [loadingPdf,  setLoadingPdf]  = useState(false);
@@ -30,13 +30,12 @@ export default function ModalDescargaContrato({ padronId, nombre, onClose }) {
         style={{ maxWidth: 460 }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Icono éxito */}
         <div style={{ textAlign: 'center', marginBottom: 8 }}>
-          <span style={{ fontSize: 40 }}>✅</span>
+          <span style={{ fontSize: 40 }}>{titulo ? '📄' : '✅'}</span>
         </div>
 
         <h2 className="modal-title" style={{ textAlign: 'center' }}>
-          Contrato creado exitosamente
+          {titulo ?? 'Contrato creado exitosamente'}
         </h2>
 
         {nombre && (
