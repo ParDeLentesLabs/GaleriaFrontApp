@@ -170,18 +170,25 @@ export const useCobranzas = (tiendaData) => {
     setFFinal(fiFinal);
     setHasta(fiHasta);
 
-    const moneda = found.moneda || 'DOLARES';
+    // Use explicit moneda if provided; otherwise infer from totals (Soles contract when TotalDolares=0 and TotalSoles>0)
+    const rawMoneda = (found.moneda || 'DOLARES').toUpperCase();
+    const infTotalDol = parseFloat(found.totalDolares) || parseFloat(found.dolares) || 0;
+    const infTotalSol = parseFloat(found.totalSoles) || parseFloat(found.soles) || 0;
+    const moneda = (rawMoneda === 'DOLARES' && infTotalDol === 0 && infTotalSol > 0)
+      ? 'SOLES'
+      : rawMoneda;
 
     // Pick saldo/total by moneda — backend sends both fields but only one is populated
     const saldoDol = parseFloat(found.saldoDolares) || 0;
     const saldoSol = parseFloat(found.saldoSoles) || 0;   // was incorrectly "saldosSoles" (typo)
-    const saldoAlq = moneda === 'SOLES'
+    const esSoles = moneda.toUpperCase() === 'SOLES';
+    const saldoAlq = esSoles
       ? (saldoSol > 0 ? String(saldoSol) : saldoDol > 0 ? String(saldoDol) : '')
       : (saldoDol > 0 ? String(saldoDol) : saldoSol > 0 ? String(saldoSol) : '');
 
     const totalDol = parseFloat(found.totalDolares) || parseFloat(found.dolares) || 0;
     const totalSol = parseFloat(found.totalSoles) || parseFloat(found.soles) || 0;
-    const totalAlq = moneda === 'SOLES'
+    const totalAlq = esSoles
       ? (totalSol > 0 ? String(totalSol) : totalDol > 0 ? String(totalDol) : '')
       : (totalDol > 0 ? String(totalDol) : totalSol > 0 ? String(totalSol) : '');
 

@@ -341,7 +341,9 @@ export function useAsignaciones() {
       metraje:            t.metraje != null ? String(t.metraje) : p.metraje,
       pagoMensual:        t.pagoMensual != null && Number(t.pagoMensual) > 0 ? String(t.pagoMensual) : p.pagoMensual,
       upe:                t.upe             || p.upe,
-      moneda:             t.moneda          || p.moneda,
+      moneda:             t.moneda
+                          ? (t.moneda.toUpperCase().includes('DOLAR') ? 'Dólares' : 'Soles')
+                          : p.moneda,
       telefono:           estaOcupada ? p.telefono   : (t.telefono   || p.telefono),
       celular:            estaOcupada ? p.celular    : (t.celular    || p.celular),
       fax:                p.fax,  // fax no existe en LocalComercial — viene del inquilino
