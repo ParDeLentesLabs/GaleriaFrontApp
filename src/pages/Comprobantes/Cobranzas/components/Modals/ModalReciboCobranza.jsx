@@ -1,22 +1,303 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useState, useEffect, useRef, useContext } from 'react';
+import html2canvas from 'html2canvas';
 import { AuthContext } from '../../../../../context/AuthContext';
+import cobranzasService from '../../../../../api/services/cobranzasService';
 import utilService from '../../../../../api/services/utilService';
 import { formatNumber } from '../../../../../utils/formatters';
 
-const fmtDate = (iso) => {
-  const d = iso ? new Date(iso) : new Date();
-  return d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-};
-
 const fmt2 = (n) => formatNumber(n, 2);
 
-const escHtml = (s) =>
-  String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+const fmtFecha = (iso) => {
+  if (!iso) return '';
+  const d = typeof iso === 'string' ? iso.split('T')[0] : String(iso);
+  const [y, m, day] = d.split('-');
+  return `${day}/${m}/${y}`;
+};
 
+const fmtHora = (iso) => {
+  if (!iso) return new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  try {
+    return new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  } catch { return ''; }
+};
+
+// ── Estilos inline para los recibos (html2canvas necesita inline styles) ──────
+const S = {
+  wrap: {
+    fontFamily: 'Arial, Helvetica, sans-serif',
+    fontSize: '9pt',
+    color: '#000',
+    backgroundColor: '#fff',
+    border: '1.5px solid #000',
+    padding: '8px 10px',
+    width: 480,
+    boxSizing: 'border-box',
+  },
+  headerTable: { width: '100%', borderCollapse: 'collapse', borderBottom: '1px solid #666', marginBottom: 5 },
+  galariaName: { fontWeight: 'bold', fontSize: '14pt', letterSpacing: 0.5 },
+  ciBox: { border: '1px solid #000', textAlign: 'center', padding: '2px 8px', verticalAlign: 'top' },
+  ciLabel: { fontWeight: 'bold', fontSize: '7.5pt' },
+  ciNum: { fontWeight: 'bold', fontSize: '12pt', letterSpacing: 1 },
+  ciConcepto: { fontWeight: 'bold', fontSize: '9pt' },
+  row: { display: 'flex', gap: 6 },
+  label: { fontWeight: 'bold', fontSize: '8pt', color: '#333', minWidth: 80 },
+  value: { fontSize: '8.5pt' },
+  sectionHeader: { display: 'flex', borderTop: '1px solid #000', borderBottom: '1px solid #000', marginTop: 5, marginBottom: 0 },
+  colDesc: { flex: 1, fontWeight: 'bold', fontSize: '8pt', padding: '2px 0', borderRight: '1px solid #666' },
+  colMonto: { width: 90, fontWeight: 'bold', fontSize: '8pt', padding: '2px 4px', textAlign: 'right' },
+  contentRow: { display: 'flex', borderBottom: '1px solid #eee' },
+  descContent: { flex: 1, fontSize: '8.5pt', padding: '3px 0', borderRight: '1px solid #666', paddingRight: 4 },
+  montoContent: { width: 90, fontSize: '8.5pt', fontWeight: 'bold', padding: '3px 4px', textAlign: 'right' },
+  footer: { display: 'flex', borderTop: '1px solid #000', marginTop: 3, paddingTop: 3, fontSize: '8pt' },
+  histTable: { width: '100%', borderCollapse: 'collapse', marginTop: 5, fontSize: '8pt' },
+  histTh: { border: '1px solid #666', padding: '2px 4px', textAlign: 'center', fontWeight: 'bold', backgroundColor: '#f5f5f5' },
+  histTd: { border: '1px solid #ccc', padding: '2px 4px', textAlign: 'right' },
+  histTdL: { border: '1px solid #ccc', padding: '2px 4px', textAlign: 'left' },
+};
+
+// ── Recibo Interno (talonario para la galería) ─────────────────────────────
+function ReciboInterno({ recibo, galeria, usuario, letras }) {
+  const hora = fmtHora(recibo.fecha);
+  const simbolo = recibo.moneda === 'DOLARES' ? 'US$.' : 'S/.';
+  const grupo = recibo.grupo || 'ALQUILERES';
+  const descripcion = `PAGO RECIBIDO ${grupo}`;
+
+  return (
+    <div style={S.wrap}>
+      {/* Cabecera */}
+      <table style={S.headerTable}>
+        <tbody>
+          <tr>
+            <td style={{ verticalAlign: 'top', paddingRight: 8 }}>
+              <div style={S.galariaName}>{galeria}</div>
+            </td>
+            <td style={S.ciBox}>
+              <div style={S.ciLabel}>CONTROL INTERNO</div>
+              <div style={S.ciNum}>{recibo.numero}</div>
+              <div style={S.ciConcepto}>{grupo}</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      {/* Datos de tienda/inquilino */}
+      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 3, fontSize: '8.5pt' }}>
+        <tbody>
+          {recibo.tienda && (
+            <tr>
+              <td style={S.label}>Tienda :</td>
+              <td>{recibo.tienda}{recibo.piso ? ` - ${recibo.piso}` : ''}</td>
+            </tr>
+          )}
+          {recibo.inquilino && (
+            <tr>
+              <td style={S.label}>Nombre :</td>
+              <td style={{ fontWeight: 'bold' }}>{recibo.inquilino}</td>
+            </tr>
+          )}
+          <tr>
+            <td style={S.label}>RUC :</td>
+            <td>{recibo.ruc || ''}</td>
+          </tr>
+          <tr>
+            <td style={S.label}>Rep. Legal :</td>
+            <td>{recibo.repLegal || ''}</td>
+          </tr>
+          <tr>
+            <td style={S.label}>Concepto :</td>
+            <td style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>{grupo}</span>
+              <span style={{ fontSize: '8pt', color: '#333' }}>Fecha Emision : {fmtFecha(recibo.fecha)}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      {/* Descripción / Monto */}
+      <div style={S.sectionHeader}>
+        <div style={S.colDesc}>DESCRIPCION</div>
+        <div style={S.colMonto}>MONTO</div>
+      </div>
+      <div style={S.contentRow}>
+        <div style={S.descContent}>
+          <div style={{ fontWeight: 'bold', marginBottom: 3 }}>{descripcion}</div>
+          {(recibo.fInicio || recibo.fFinal) && (
+            <div style={{ fontSize: '8pt', marginBottom: 2 }}>
+              Fecha de Contrato : {fmtFecha(recibo.fInicio)} - {fmtFecha(recibo.fFinal)}
+            </div>
+          )}
+          {letras && <div style={{ fontSize: '8pt', marginBottom: 2 }}>Son : {letras}</div>}
+          <div style={{ fontSize: '8pt' }}>Obs.: {recibo.obs || ''}</div>
+        </div>
+        <div style={S.montoContent}>
+          {simbolo} {fmt2(recibo.monto)}
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div style={S.footer}>
+        <div style={{ flex: 1 }}>
+          <div>Usuario : {usuario}</div>
+          <div>Hora : {hora}</div>
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <div style={{ fontWeight: 'bold', fontSize: '9pt' }}>{simbolo} {fmt2(recibo.monto)}</div>
+          <div style={{ fontWeight: 'bold', fontSize: '9pt' }}>CONTROL INTERNO</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Recibo Cliente (con historial de pagos) ────────────────────────────────
+function ReciboCliente({ recibo, galeria, usuario, letras, historial }) {
+  const hora = fmtHora(recibo.fecha);
+  const simbolo = recibo.moneda === 'DOLARES' ? 'US$.' : 'S/.';
+  const grupo = recibo.grupo || 'ALQUILERES';
+  const descripcion = `PAGO RECIBIDO ${grupo}`;
+
+  // Calcular saldo corrido a partir de cobros
+  const cobros = historial
+    .filter(h => h.op === 'COBRO' || h.op === 'PAGO' || (h.monto > 0 && h.recibo))
+    .sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+  const totalContrato = recibo.nMeses && recibo.pagoMensual
+    ? recibo.nMeses * recibo.pagoMensual
+    : null;
+
+  let saldoCorrido = totalContrato ?? 0;
+  const cobrosConSaldo = cobros.map(c => {
+    saldoCorrido = Math.max(0, saldoCorrido - (Number(c.monto) || 0));
+    return { ...c, saldoDisplay: saldoCorrido };
+  });
+
+  const monedaLabel = recibo.moneda === 'DOLARES' ? 'DOLARES' : 'SOLES';
+
+  return (
+    <div style={S.wrap}>
+      {/* Cabecera compacta 2 columnas */}
+      <table style={{ width: '100%', borderCollapse: 'collapse', borderBottom: '1px solid #666', marginBottom: 4, fontSize: '8.5pt' }}>
+        <tbody>
+          <tr>
+            <td style={{ verticalAlign: 'top', paddingRight: 8, width: '55%' }}>
+              <div style={S.galariaName}>{galeria}</div>
+              {recibo.tienda && <div>Tienda : {recibo.tienda}{recibo.piso ? ` - ${recibo.piso}` : ''}</div>}
+              {recibo.inquilino && <div style={{ fontWeight: 'bold' }}>Nombre : {recibo.inquilino}</div>}
+              <div>Rep. Legal : {recibo.repLegal || ''}</div>
+            </td>
+            <td style={{ verticalAlign: 'top', fontSize: '8pt' }}>
+              <div style={{ display: 'flex', gap: 4, marginBottom: 2 }}>
+                <span style={{ fontWeight: 'bold' }}>CONTROL INTERNO N°:</span>
+                <span style={{ fontWeight: 'bold' }}>{recibo.numero}</span>
+              </div>
+              <div>Fecha Emision : {fmtFecha(recibo.fecha)}</div>
+              <div>RUC : {recibo.ruc || ''}</div>
+              <div>Concepto : {grupo}</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      {/* Descripción / Monto */}
+      <div style={S.sectionHeader}>
+        <div style={S.colDesc}>DESCRIPCION</div>
+        <div style={S.colMonto}>MONTO</div>
+      </div>
+      <div style={S.contentRow}>
+        <div style={S.descContent}>
+          <div style={{ fontWeight: 'bold', marginBottom: 3 }}>{descripcion}</div>
+          {(recibo.fInicio || recibo.fFinal) && (
+            <div style={{ fontSize: '8pt', marginBottom: 2 }}>
+              Fecha de Contrato : {fmtFecha(recibo.fInicio)} - {fmtFecha(recibo.fFinal)}
+            </div>
+          )}
+          {letras && <div style={{ fontSize: '8pt', marginBottom: 2 }}>Son : {letras}</div>}
+          <div style={{ fontSize: '8pt' }}>Obs.: {recibo.obs || ''}</div>
+        </div>
+        <div style={S.montoContent}>
+          {simbolo} {fmt2(recibo.monto)}
+        </div>
+      </div>
+
+      {/* Footer con usuario */}
+      <div style={{ ...S.footer, borderBottom: '1px solid #000', paddingBottom: 3, marginBottom: 4 }}>
+        <div style={{ flex: 1 }}>
+          Usuario : {usuario} &nbsp;&nbsp; Hora : {hora}
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <span style={{ fontWeight: 'bold' }}>CONTROL INTERNO</span> &nbsp;
+          <span style={{ fontWeight: 'bold' }}>{simbolo} {fmt2(recibo.monto)}</span>
+        </div>
+      </div>
+
+      {/* Tabla de contrato */}
+      {(recibo.nMeses || recibo.fInicio) && (
+        <table style={S.histTable}>
+          <thead>
+            <tr>
+              <th style={S.histTh}>Inicio</th>
+              <th style={S.histTh}>Final</th>
+              <th style={S.histTh}>Meses</th>
+              <th style={S.histTh}>Pago x Mes</th>
+              <th style={S.histTh}>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style={S.histTdL}>{fmtFecha(recibo.fInicio)}</td>
+              <td style={S.histTdL}>{fmtFecha(recibo.fFinal)}</td>
+              <td style={{ ...S.histTd, textAlign: 'center' }}>{recibo.nMeses ?? ''}</td>
+              <td style={S.histTd}>{recibo.pagoMensual != null ? fmt2(recibo.pagoMensual) : ''}</td>
+              <td style={S.histTd}>{totalContrato != null ? fmt2(totalContrato) : ''}</td>
+            </tr>
+          </tbody>
+        </table>
+      )}
+
+      {/* Historial de pagos */}
+      {cobrosConSaldo.length > 0 && (
+        <table style={{ ...S.histTable, marginTop: 3 }}>
+          <thead>
+            <tr>
+              <th style={S.histTh}>Fecha Pago</th>
+              <th style={S.histTh}>Recibo</th>
+              <th style={S.histTh}>Monto</th>
+              <th style={S.histTh}>Saldo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cobrosConSaldo.map((c, i) => (
+              <tr key={i}>
+                <td style={S.histTdL}>{fmtFecha(c.fecha)}</td>
+                <td style={S.histTdL}>{c.recibo || '—'}</td>
+                <td style={S.histTd}>{fmt2(c.monto)}</td>
+                <td style={S.histTd}>{fmt2(c.saldoDisplay)}</td>
+              </tr>
+            ))}
+            <tr>
+              <td style={{ ...S.histTdL, fontWeight: 'bold' }}>{monedaLabel}</td>
+              <td style={S.histTdL}>{fmtFecha(recibo.fecha)}</td>
+              <td style={{ ...S.histTd, fontWeight: 'bold' }}>0.00</td>
+              <td style={{ ...S.histTd, fontWeight: 'bold' }}>
+                {cobrosConSaldo.length ? fmt2(cobrosConSaldo[cobrosConSaldo.length - 1].saldoDisplay) : fmt2(totalContrato ?? 0)}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      )}
+
+      {/* Pie de página */}
+      <div style={{ marginTop: 4, fontSize: '7.5pt', display: 'flex', justifyContent: 'space-between' }}>
+        <span>REG.: {recibo.reg ?? ''}</span>
+        <span>{fmtFecha(recibo.fecha)}</span>
+        <span>{hora}</span>
+        <span>Pag.: 1</span>
+      </div>
+    </div>
+  );
+}
+
+// ── Modal principal ────────────────────────────────────────────────────────
 export default function ModalReciboCobranza({ show, onClose, recibo }) {
   const authCtx = useContext(AuthContext);
   const galeria =
@@ -25,246 +306,201 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
     authCtx?.user?.empresa?.nombreComercial ||
     authCtx?.user?.empresa?.razonSocial ||
     'Galería';
+  const usuario =
+    authCtx?.user?.nombre ||
+    authCtx?.user?.username ||
+    authCtx?.user?.email?.split('@')[0] ||
+    'Usuario';
 
   const [letras, setLetras] = useState('');
+  const [historial, setHistorial] = useState([]);
+  const [loadingHist, setLoadingHist] = useState(false);
+  const [loadingImg, setLoadingImg] = useState({ interno: false, cliente: false });
   const [printError, setPrintError] = useState('');
 
+  const refInterno = useRef(null);
+  const refCliente = useRef(null);
+
+  // Monto en letras
   useEffect(() => {
     if (!show || !recibo?.monto) { setLetras(''); return; }
     const moneda = recibo.moneda === 'DOLARES' ? 'USD' : 'S/.';
     utilService.numeroALetras(recibo.monto, moneda).then(setLetras).catch(() => setLetras(''));
   }, [show, recibo]);
 
-  if (!show || !recibo) return null;
+  // Historial de pagos para el recibo cliente
+  useEffect(() => {
+    if (!show || !recibo?.tienda) { setHistorial([]); return; }
+    setLoadingHist(true);
+    cobranzasService
+      .getEstadoCuenta(recibo.tienda, recibo.reg ?? 0, recibo.grupo || 'ALQUILER')
+      .then(res => setHistorial(Array.isArray(res.data) ? res.data : []))
+      .catch(() => setHistorial([]))
+      .finally(() => setLoadingHist(false));
+  }, [show, recibo]);
 
-  const simbolo = recibo.moneda === 'DOLARES' ? '$' : 'S/';
-  const monedaLabel = recibo.moneda === 'DOLARES' ? 'DÓLARES' : 'SOLES';
+  const handleDescargar = async (tipo) => {
+    const ref = tipo === 'interno' ? refInterno : refCliente;
+    if (!ref.current) return;
+    setLoadingImg(prev => ({ ...prev, [tipo]: true }));
+    try {
+      const canvas = await html2canvas(ref.current, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+      });
+      const link = document.createElement('a');
+      link.download = `recibo_${recibo.numero}_${tipo === 'interno' ? 'interno' : 'cliente'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch {
+      setPrintError('Error al generar la imagen. Intente de nuevo.');
+    } finally {
+      setLoadingImg(prev => ({ ...prev, [tipo]: false }));
+    }
+  };
 
   const handlePrint = () => {
     setPrintError('');
     const win = window.open('', '_blank', 'width=760,height=620');
     if (!win) {
-      setPrintError('El navegador bloqueó la ventana emergente. Habilite ventanas emergentes para este sitio.');
+      setPrintError('El navegador bloqueó la ventana emergente.');
       return;
     }
-
-    const fecha = fmtDate(recibo.fecha);
-
-    const filas = [
-      recibo.tienda    && ['Tienda',      escHtml(recibo.tienda)],
-      recibo.inquilino && ['Inquilino',   escHtml(recibo.inquilino)],
-      recibo.piso      && ['Piso',        escHtml(recibo.piso)],
-                          ['Concepto',    escHtml(recibo.grupo || 'ALQUILER')],
-      recibo.periodo   && ['Período',     escHtml(recibo.periodo)],
-      recibo.obs       && ['Observación', escHtml(recibo.obs)],
-    ].filter(Boolean);
-
-    win.document.write(`<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8"/>
-<title>Recibo ${escHtml(recibo.numero)}</title>
+    const simbolo = recibo.moneda === 'DOLARES' ? 'US$.' : 'S/.';
+    const grupo = recibo.grupo || 'ALQUILERES';
+    win.document.write(`<!doctype html><html><head><meta charset="utf-8"/>
+<title>Recibo ${recibo.numero}</title>
 <style>
-  @page { size: A4 portrait; margin: 20mm 18mm; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #000; background: #fff; }
-
-  .recibo {
-    border: 1.5pt solid #000;
-    border-radius: 3pt;
-    padding: 8mm 10mm 10mm;
-    max-width: 170mm;
-    margin: 0 auto;
-  }
-
-  /* Cabecera */
-  .rec-header { text-align: center; margin-bottom: 6mm; padding-bottom: 4mm; border-bottom: 1pt solid #ccc; }
-  .rec-galeria { font-size: 14pt; font-weight: 700; text-transform: uppercase; letter-spacing: .5pt; }
-  .rec-subtitulo { font-size: 9pt; color: #555; margin-top: 1mm; }
-
-  /* Número y fecha */
-  .rec-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5mm; }
-  .rec-numero-label { font-size: 8pt; color: #555; }
-  .rec-numero { font-size: 14pt; font-weight: 700; font-family: 'Courier New', monospace; }
-  .rec-fecha { font-size: 9pt; text-align: right; }
-
-  /* Tabla de datos */
-  .rec-tabla { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
-  .rec-tabla td { padding: 2.5mm 0; vertical-align: top; font-size: 9.5pt; border-bottom: .3pt solid #e0e0e0; }
-  .rec-tabla td:first-child { width: 32mm; font-weight: 600; color: #444; font-size: 8.5pt; padding-right: 3mm; }
-
-  /* Monto */
-  .rec-monto-box {
-    border: 1.2pt solid #000;
-    border-radius: 2pt;
-    padding: 4mm 6mm;
-    margin-bottom: 4mm;
-  }
-  .rec-monto-row { display: flex; justify-content: space-between; align-items: center; }
-  .rec-monto-label { font-size: 8.5pt; font-weight: 700; text-transform: uppercase; color: #444; }
-  .rec-monto-valor { font-size: 16pt; font-weight: 700; font-family: 'Courier New', monospace; }
-  .rec-letras {
-    margin-top: 2.5mm;
-    padding-top: 2.5mm;
-    border-top: .5pt solid #ccc;
-    font-size: 8pt;
-    font-style: italic;
-    color: #333;
-  }
-  .rec-letras span { font-weight: 700; font-style: normal; text-transform: uppercase; }
-
-  /* Firmas */
-  .rec-firmas { display: flex; gap: 12mm; margin-top: 14mm; }
-  .rec-firma { flex: 1; text-align: center; }
-  .rec-firma-linea { border-top: 1pt solid #000; padding-top: 2mm; font-size: 8pt; color: #555; }
-
-  /* Pie */
-  .rec-pie { margin-top: 5mm; text-align: center; font-size: 7.5pt; color: #777; border-top: .5pt solid #ddd; padding-top: 2.5mm; }
-</style>
-</head>
-<body>
-<div class="recibo">
-  <div class="rec-header">
-    <div class="rec-galeria">${escHtml(galeria)}</div>
-    <div class="rec-subtitulo">RECIBO DE PAGO</div>
-  </div>
-
-  <div class="rec-meta">
-    <div>
-      <div class="rec-numero-label">Recibo N°</div>
-      <div class="rec-numero">${escHtml(recibo.numero)}</div>
-    </div>
-    <div class="rec-fecha">
-      <div>${fecha}</div>
-    </div>
-  </div>
-
-  <table class="rec-tabla">
-    <tbody>
-      ${filas.map(([label, val]) => `<tr><td>${label}:</td><td>${val}</td></tr>`).join('')}
-    </tbody>
-  </table>
-
-  <div class="rec-monto-box">
-    <div class="rec-monto-row">
-      <div class="rec-monto-label">Importe recibido (${monedaLabel})</div>
-      <div class="rec-monto-valor">${simbolo}&nbsp;${fmt2(recibo.monto)}</div>
-    </div>
-    ${letras ? `<div class="rec-letras">Son: <span>${escHtml(letras)}</span></div>` : ''}
-  </div>
-
-  <div class="rec-firmas">
-    <div class="rec-firma">
-      <div class="rec-firma-linea">V°B° Administración</div>
-    </div>
-    <div class="rec-firma">
-      <div class="rec-firma-linea">Firma del Cajero</div>
-    </div>
-  </div>
-
-  <div class="rec-pie">Este documento es válido como comprobante de pago.</div>
+  body{font-family:Arial,sans-serif;font-size:9pt;margin:20px}
+  .r{border:1.5px solid #000;padding:8px 10px;max-width:480px;margin:0 auto}
+  table{width:100%;border-collapse:collapse}
+  .fn{font-weight:bold;font-size:14pt}
+  .ci{border:1px solid #000;text-align:center;padding:2px 8px;vertical-align:top}
+  .sec{border-top:1px solid #000;border-bottom:1px solid #000;display:flex}
+  .cd{flex:1;font-weight:bold;font-size:8pt;padding:2px 0;border-right:1px solid #666}
+  .cm{width:90px;font-weight:bold;font-size:8pt;padding:2px 4px;text-align:right}
+  .cr{display:flex;border-bottom:1px solid #eee}
+  .cv{flex:1;font-size:8.5pt;padding:3px 0;border-right:1px solid #666;padding-right:4px}
+  .cv2{width:90px;font-size:8.5pt;font-weight:bold;padding:3px 4px;text-align:right}
+  .ft{display:flex;border-top:1px solid #000;margin-top:3px;padding-top:3px;font-size:8pt}
+</style></head><body>
+<div class="r">
+<table style="border-bottom:1px solid #666;margin-bottom:5px"><tr>
+<td style="vertical-align:top;padding-right:8px"><div class="fn">${galeria}</div></td>
+<td class="ci"><div style="font-weight:bold;font-size:7.5pt">CONTROL INTERNO</div>
+<div style="font-weight:bold;font-size:12pt">${recibo.numero}</div>
+<div style="font-weight:bold;font-size:9pt">${grupo}</div></td>
+</tr></table>
+<table style="font-size:8.5pt;margin-bottom:3px">
+${recibo.tienda ? `<tr><td style="font-weight:bold;min-width:80px">Tienda :</td><td>${recibo.tienda}${recibo.piso ? ' - ' + recibo.piso : ''}</td></tr>` : ''}
+${recibo.inquilino ? `<tr><td style="font-weight:bold">Nombre :</td><td style="font-weight:bold">${recibo.inquilino}</td></tr>` : ''}
+<tr><td style="font-weight:bold">RUC :</td><td>${recibo.ruc || ''}</td></tr>
+<tr><td style="font-weight:bold">Rep. Legal :</td><td>${recibo.repLegal || ''}</td></tr>
+<tr><td style="font-weight:bold">Concepto :</td><td>${grupo} &nbsp;&nbsp; Fecha Emision : ${recibo.fecha ? recibo.fecha.split('T')[0].split('-').reverse().join('/') : ''}</td></tr>
+</table>
+<div class="sec"><div class="cd">DESCRIPCION</div><div class="cm">MONTO</div></div>
+<div class="cr">
+<div class="cv">
+<div style="font-weight:bold;margin-bottom:3px">PAGO RECIBIDO ${grupo}</div>
+${recibo.fInicio || recibo.fFinal ? `<div style="font-size:8pt">Fecha de Contrato : ${recibo.fInicio?.split('T')[0].split('-').reverse().join('/')} - ${recibo.fFinal?.split('T')[0].split('-').reverse().join('/')}</div>` : ''}
+${letras ? `<div style="font-size:8pt">Son : ${letras}</div>` : ''}
+<div style="font-size:8pt">Obs.: ${recibo.obs || ''}</div>
 </div>
-<script>window.onload = () => { window.focus(); window.print(); };<\/script>
-</body>
-</html>`);
+<div class="cv2">${simbolo} ${fmt2(recibo.monto)}</div>
+</div>
+<div class="ft">
+<div style="flex:1"><div>Usuario : ${usuario}</div><div>Hora : ${new Date(recibo.fecha || Date.now()).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}</div></div>
+<div style="text-align:right"><div style="font-weight:bold">${simbolo} ${fmt2(recibo.monto)}</div><div style="font-weight:bold">CONTROL INTERNO</div></div>
+</div>
+</div>
+<script>window.onload=()=>{window.print();}<\/script></body></html>`);
     win.document.close();
   };
 
-  return (
-    <div
-      className="modal fade show d-block recibo-print-root"
-      tabIndex="-1"
-      style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
-    >
-      <div className="modal-dialog modal-lg" style={{ maxWidth: 680 }}>
-        <div className="modal-content">
-          {/* Toolbar */}
-          <div className="modal-header py-2">
-            <h6 className="modal-title">
-              <i className="bi bi-receipt me-2" />Vista Previa — Recibo {recibo.numero}
-            </h6>
-            <div className="d-flex gap-2">
-              <button className="btn btn-success btn-sm" onClick={handlePrint}>
-                <i className="bi bi-printer me-1" />Imprimir
-              </button>
-              <button className="btn btn-outline-secondary btn-sm" onClick={onClose}>
-                <i className="bi bi-x" />
-              </button>
-            </div>
-          </div>
+  if (!show || !recibo) return null;
 
-          {/* Vista previa en pantalla */}
-          <div className="modal-body p-4">
-            {printError && (
-              <div className="alert alert-warning alert-dismissible py-2 mb-3" role="alert">
-                <i className="bi bi-exclamation-triangle-fill me-1" />{printError}
-                <button type="button" className="btn-close" onClick={() => setPrintError('')} aria-label="Cerrar" />
+  const props = { recibo, galeria, usuario, letras };
+
+  return (
+    <>
+      {/* Recibos off-screen para captura con html2canvas */}
+      <div style={{ position: 'fixed', left: -9999, top: 0, zIndex: -1 }}>
+        <div ref={refInterno}>
+          <ReciboInterno {...props} />
+        </div>
+      </div>
+      <div style={{ position: 'fixed', left: -9999, top: 0, zIndex: -1 }}>
+        <div ref={refCliente}>
+          <ReciboCliente {...props} historial={historial} />
+        </div>
+      </div>
+
+      {/* Modal */}
+      <div
+        className="modal show d-block"
+        tabIndex="-1"
+        style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
+      >
+        <div className="modal-dialog modal-lg" style={{ maxWidth: 700 }}>
+          <div className="modal-content">
+            {/* Toolbar */}
+            <div className="modal-header py-2">
+              <h6 className="modal-title">
+                <i className="bi bi-receipt me-2" />
+                Recibo {recibo.numero}
+              </h6>
+              <div className="d-flex gap-2 align-items-center flex-wrap">
+                <button
+                  className="btn btn-outline-dark btn-sm d-flex align-items-center gap-1"
+                  onClick={() => handleDescargar('interno')}
+                  disabled={loadingImg.interno}
+                  title="Descargar imagen para uso interno (Control Interno)"
+                >
+                  {loadingImg.interno
+                    ? <span className="spinner-border spinner-border-sm" />
+                    : <i className="bi bi-download" />}
+                  <span>Interno</span>
+                </button>
+                <button
+                  className="btn btn-outline-primary btn-sm d-flex align-items-center gap-1"
+                  onClick={() => handleDescargar('cliente')}
+                  disabled={loadingImg.cliente || loadingHist}
+                  title="Descargar imagen para el cliente (con historial de pagos)"
+                >
+                  {loadingImg.cliente
+                    ? <span className="spinner-border spinner-border-sm" />
+                    : loadingHist
+                      ? <span className="spinner-border spinner-border-sm text-secondary" />
+                      : <i className="bi bi-download" />}
+                  <span>Cliente</span>
+                </button>
+                <button className="btn btn-success btn-sm d-flex align-items-center gap-1" onClick={handlePrint}>
+                  <i className="bi bi-printer" /><span>Imprimir</span>
+                </button>
+                <button className="btn btn-outline-secondary btn-sm" onClick={onClose}>
+                  <i className="bi bi-x" />
+                </button>
               </div>
-            )}
-            <div
-              className="recibo-documento border rounded p-4"
-              style={{ fontFamily: 'Courier New, monospace' }}
-            >
-              <div className="text-center mb-3">
-                <div className="fw-bold fs-5">{galeria}</div>
-                <div className="small text-muted">RECIBO DE PAGO</div>
-              </div>
-              <hr />
-              <div className="d-flex justify-content-between mb-3">
-                <div>
-                  <span className="text-muted small">Recibo N°:</span>
-                  <span className="fw-bold ms-2 fs-6">{recibo.numero}</span>
+            </div>
+
+            {/* Vista previa */}
+            <div className="modal-body p-3">
+              {printError && (
+                <div className="alert alert-warning alert-dismissible py-2 mb-3">
+                  <i className="bi bi-exclamation-triangle-fill me-1" />{printError}
+                  <button type="button" className="btn-close" onClick={() => setPrintError('')} />
                 </div>
-                <div>
-                  <span className="text-muted small">Fecha:</span>
-                  <span className="ms-2">{fmtDate(recibo.fecha)}</span>
-                </div>
-              </div>
-              <table className="table table-borderless table-sm mb-3" style={{ fontSize: '0.9rem' }}>
-                <tbody>
-                  {recibo.tienda    && <tr><td className="text-muted fw-semibold" style={{ width: 130 }}>Tienda:</td><td className="fw-bold">{recibo.tienda}</td></tr>}
-                  {recibo.inquilino && <tr><td className="text-muted fw-semibold">Inquilino:</td><td>{recibo.inquilino}</td></tr>}
-                  {recibo.piso      && <tr><td className="text-muted fw-semibold">Piso:</td><td>{recibo.piso}</td></tr>}
-                  <tr><td className="text-muted fw-semibold">Concepto:</td><td>{recibo.grupo || 'ALQUILER'}</td></tr>
-                  {recibo.periodo   && <tr><td className="text-muted fw-semibold">Período:</td><td>{recibo.periodo}</td></tr>}
-                  {recibo.obs       && <tr><td className="text-muted fw-semibold">Observación:</td><td>{recibo.obs}</td></tr>}
-                </tbody>
-              </table>
-              <hr />
-              <div className="mb-3">
-                <div className="d-flex justify-content-between align-items-center mb-2">
-                  <span className="text-muted fw-semibold">IMPORTE RECIBIDO:</span>
-                  <span className="fw-bold fs-5">
-                    {simbolo} {fmt2(recibo.monto)}
-                  </span>
-                </div>
-                {letras && (
-                  <div className="border rounded px-3 py-2 bg-light" style={{ fontSize: '0.85rem', fontStyle: 'italic' }}>
-                    <span className="text-muted me-1">SON:</span>
-                    <span className="fw-semibold text-uppercase">{letras}</span>
-                  </div>
-                )}
-              </div>
-              <hr />
-              <div className="row mt-4 pt-2">
-                <div className="col-6 text-center">
-                  <div style={{ borderTop: '1px solid #333', paddingTop: 4 }} className="small text-muted">
-                    V°B° Administración
-                  </div>
-                </div>
-                <div className="col-6 text-center">
-                  <div style={{ borderTop: '1px solid #333', paddingTop: 4 }} className="small text-muted">
-                    Firma del Cajero
-                  </div>
-                </div>
-              </div>
-              <div className="text-center mt-3 text-muted" style={{ fontSize: '0.75rem' }}>
-                Este documento es válido como comprobante de pago.
+              )}
+              {/* Preview del recibo interno */}
+              <div className="d-flex justify-content-center">
+                <ReciboInterno {...props} />
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
