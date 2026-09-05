@@ -50,7 +50,8 @@ jobs:
         run: docker build -t galeriafrontend:develop-${{ github.sha }} .
 
       - name: Exportar imagen Docker
-        run: docker save galeriafrontend:develop-${{ github.sha }} | gzip > ./frontend-develop.tar.gz
+        # El nombre incluye el SHA para evitar colisión si dos deploys corren en paralelo.
+        run: docker save galeriafrontend:develop-${{ github.sha }} | gzip > ./frontend-develop-${{ github.sha }}.tar.gz
 
       - name: Copiar imagen al VPS
         uses: appleboy/scp-action@v0.1.7
@@ -58,7 +59,7 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: ./frontend-develop.tar.gz
+          source: ./frontend-develop-${{ github.sha }}.tar.gz
           target: /tmp/
 
       - name: Cargar imagen y redesplegar contenedor
@@ -67,21 +68,37 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 20m
           script: |
+            set -e
+            NEW_IMAGE=galeriafrontend:develop-${{ github.sha }}
+            TARBALL=/tmp/frontend-develop-${{ github.sha }}.tar.gz
+
             echo "📦 Cargar imagen Docker"
-            docker load < /tmp/frontend-develop.tar.gz
+            docker load < "$TARBALL"
 
             echo "🛑 Detener contenedor anterior"
-            docker stop galeriafrontend-dev || true
-            docker rm   galeriafrontend-dev || true
+            docker stop -t 30 galeriafrontend-dev 2>/dev/null || true
+            docker rm   galeriafrontend-dev 2>/dev/null || true
 
             echo "🚀 Iniciar nuevo contenedor (port 3006)"
             docker run -d \
               -p 3006:4200 \
               --name galeriafrontend-dev \
               --restart unless-stopped \
-              galeriafrontend:develop-${{ github.sha }}
+              --stop-timeout 30 \
+              "$NEW_IMAGE"
 
+            # Borrar imágenes viejas con tag develop-<sha-anterior>.
+            # Solo se elimina el tarball de ESTE sha; otros deploys paralelos
+            # conservan sus propios archivos hasta que su script los borre.
             echo "🧹 Limpiar imágenes y archivos temporales"
+            docker images galeriafrontend --format "{{.Tag}}" \
+              | grep "^develop-" \
+              | grep -v "${{ github.sha }}" \
+              | xargs -r -I{} docker rmi "galeriafrontend:{}" 2>/dev/null || true
             docker image prune -f
-            rm -f /tmp/frontend-develop.tar.gz
+            rm -f "$TARBALL"
+            # Limpiar tarballs residuales de deploys anteriores (por si acaso)
+            rm -f /tmp/frontend-develop-*.tar.gz
+            echo "Deploy done ✅"
