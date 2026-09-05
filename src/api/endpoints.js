@@ -257,6 +257,7 @@ export const IMPUESTOS_ENDPOINTS = {
   GET_PERIODOS:        '/api/impuestos/periodos',
   POST_PERIODO:        '/api/impuestos/periodos',
   CERRAR_PERIODO:      (id) => `/api/impuestos/periodos/${id}/cerrar`,
+  REABRIR_PERIODO:     (id) => `/api/impuestos/periodos/${id}/reabrir`,
   GENERAR:             (id) => `/api/impuestos/periodos/${id}/generar`,
   GET_RESUMEN:         (id) => `/api/impuestos/periodos/${id}/resumen`,
   CARGAR_HISTORICOS:   '/api/impuestos/periodos/cargar-historicos',

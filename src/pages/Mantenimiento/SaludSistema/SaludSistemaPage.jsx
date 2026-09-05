@@ -400,6 +400,52 @@ function RecomendacionesCard({ sql }) {
   );
 }
 
+// ── Revisión de configuración de la galería ───────────────────────────────────
+function ConfiguracionCard({ items }) {
+  const lista = items || [];
+  const avisos = lista.filter((c) => c.estado === 'aviso').length;
+  return (
+    <CardShell
+      className="col-12"
+      icono="bi-clipboard-check"
+      titulo="Revisión de configuración"
+      subtitulo={avisos === 0 ? 'Todo listo para operar' : `${avisos} punto(s) por revisar`}
+      accent={avisos === 0 ? '#198754' : '#fd7e14'}
+    >
+      {lista.length === 0 ? (
+        <div className="text-muted text-center py-3" style={{ fontSize: '0.85rem' }}>
+          <i className="bi bi-info-circle me-1" />Sin datos de configuración.
+        </div>
+      ) : (
+        <div className="row g-2">
+          {lista.map((c, i) => {
+            const aviso = c.estado === 'aviso';
+            return (
+              <div className="col-md-6" key={i}>
+                <div
+                  className="d-flex gap-2 p-2 rounded h-100"
+                  style={{ background: aviso ? '#fff8e6' : '#f8f9fa', fontSize: '0.82rem' }}
+                >
+                  <i className={`bi ${aviso ? 'bi-exclamation-triangle-fill text-warning' : 'bi-check-circle-fill text-success'} flex-shrink-0 mt-1`} />
+                  <div>
+                    <div className="fw-semibold">{c.nombre}</div>
+                    <div className="text-muted">{c.detalle}</div>
+                    {aviso && c.ruta && (
+                      <a href={c.ruta} className="small text-decoration-none">
+                        Ir a configurar <i className="bi bi-arrow-right-short" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </CardShell>
+  );
+}
+
 // ── Alerta global ─────────────────────────────────────────────────────────────
 function AlertaBanner({ data }) {
   if (!data) return null;
@@ -550,6 +596,7 @@ export default function SaludSistemaPage() {
             <CrecimientoCard sql={data.sqlServer} />
             <TablasCard sql={data.sqlServer} />
             <RecomendacionesCard sql={data.sqlServer} />
+            <ConfiguracionCard items={data.configuracion} />
           </div>
         </>
       )}
