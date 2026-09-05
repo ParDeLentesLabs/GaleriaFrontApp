@@ -897,8 +897,8 @@ export const useCobranzas = (tiendaData) => {
       showToast('error', 'El monto ingresado es mayor a la deuda pendiente.');
       return;
     }
-    if (pagos < 0 || !moneda) {
-      showToast('error', 'Ingrese un monto válido en Pagos.');
+    if (pagos <= 0 || !moneda) {
+      showToast('error', 'Ingrese un monto mayor a cero en Pagos.');
       return;
     }
     if (!tienda.trim()) {
@@ -1005,8 +1005,8 @@ export const useCobranzas = (tiendaData) => {
       showToast('error', 'El monto ingresado es mayor a la deuda pendiente.');
       return;
     }
-    if (pagos < 0) {
-      showToast('error', 'Ingrese un monto válido en Pagos.');
+    if (pagos <= 0) {
+      showToast('error', 'Ingrese un monto mayor a cero en Pagos.');
       return;
     }
     if (!tienda.trim()) {
