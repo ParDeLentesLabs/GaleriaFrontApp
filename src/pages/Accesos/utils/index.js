@@ -55,3 +55,22 @@ export const normalizeGaleriaId = (galeria) => {
   const id = Number(galeria?.id ?? galeria?.empresaId ?? 0);
   return Number.isFinite(id) && id > 0 ? id : 0;
 };
+
+// ── Presentación de roles (chips de color, iconos y etiquetas) ───────────────
+export const ROLE_STYLE = {
+  SuperAdmin:   { bg: '#fee2e2', color: '#991b1b', icon: 'bi-shield-fill-check', label: 'Super Administrador',       desc: 'Control total del sistema: roles, usuarios y galerías.' },
+  AdminGaleria: { bg: '#dbeafe', color: '#1e40af', icon: 'bi-shield-fill',       label: 'Administrador de Galería', desc: 'Crea usuarios, asigna roles y configura módulos por rol.' },
+  Moderador:    { bg: '#ffedd5', color: '#9a3412', icon: 'bi-shield-half',       label: 'Moderador',                desc: 'Asigna roles de Moderador, Analista y Lector. No gestiona galerías.' },
+  Analista:     { bg: '#e2e8f0', color: '#334155', icon: 'bi-shield',            label: 'Analista',                 desc: 'Solo lectura.' },
+  Lector:       { bg: '#f1f5f9', color: '#475569', icon: 'bi-eye',               label: 'Lector',                   desc: 'Solo lectura.' },
+};
+
+export const roleStyle = (name) =>
+  ROLE_STYLE[name] || { bg: '#f1f5f9', color: '#475569', icon: 'bi-shield', label: name || 'Sin rol', desc: '' };
+
+export const initialsOf = (nombre, apellido, email) => {
+  const a = (nombre || '').trim().charAt(0);
+  const b = (apellido || '').trim().charAt(0);
+  const s = `${a}${b}`.toUpperCase();
+  return s || (email || '?').charAt(0).toUpperCase();
+};

@@ -1,36 +1,42 @@
-import React, { useState } from 'react';
-import { mapEstadoBadge, isSuperAdminUser } from '../utils';
+import React, { useEffect, useRef, useState } from 'react';
+import { isSuperAdminUser, roleStyle, initialsOf } from '../utils';
 
+// ── Modal: cambiar rol (lógica intacta, solo presentación) ───────────────────
 function ModalCambiarRol({ usuario, assignableRoles, selectedRoleId, onChangeRole, onConfirm, onClose, saving }) {
   if (!usuario) return null;
   const nombreCompleto = `${usuario.nombre || ''} ${usuario.apellido || ''}`.trim() || usuario.email;
   const currentRole = usuario.roles?.[0] || 'Sin rol';
+  const rs = roleStyle(currentRole);
 
   return (
     <div
       className="modal show d-block"
       tabIndex="-1"
-      style={{ backgroundColor: 'rgba(0,0,0,0.45)' }}
+      style={{ backgroundColor: 'rgba(15,23,42,0.45)' }}
       onClick={(e) => { if (e.target === e.currentTarget && !saving) onClose(); }}
     >
-      <div className="modal-dialog modal-sm modal-dialog-centered">
-        <div className="modal-content">
-          <div className="modal-header py-2 bg-primary text-white">
+      <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: 440 }}>
+        <div className="modal-content" style={{ borderRadius: 16, border: 'none' }}>
+          <div className="modal-header py-3 px-4" style={{ background: '#1f3b57', color: '#fff' }}>
             <h6 className="modal-title mb-0 fw-semibold">
               <i className="bi bi-shield-lock me-2" />Cambiar rol
             </h6>
             <button className="btn-close btn-close-white" onClick={onClose} disabled={saving} />
           </div>
-          <div className="modal-body">
-            <p className="small mb-1">
-              Usuario: <strong>{nombreCompleto}</strong>
-            </p>
-            <p className="small text-muted mb-3">
-              Rol actual: <span className="badge bg-light text-dark border">{currentRole}</span>
-            </p>
-            <label className="form-label small fw-semibold">Nuevo rol</label>
+          <div className="modal-body p-4">
+            <div className="accesos-user mb-3">
+              <div className="accesos-avatar" style={{ background: rs.bg, color: rs.color }}>{initialsOf(usuario.nombre, usuario.apellido, usuario.email)}</div>
+              <div className="min-w-0">
+                <div className="accesos-user-name">{nombreCompleto}</div>
+                <div className="accesos-user-email">{usuario.email}</div>
+              </div>
+            </div>
+            <div className="mb-3 small text-muted">
+              Rol actual: <span className="accesos-role-chip" style={{ background: rs.bg, color: rs.color }}><i className={`bi ${rs.icon}`} />{currentRole}</span>
+            </div>
+            <label className="form-label">Nuevo rol</label>
             <select
-              className="form-select form-select-sm"
+              className="form-select"
               value={selectedRoleId}
               onChange={(e) => onChangeRole(e.target.value)}
               disabled={saving}
@@ -43,19 +49,13 @@ function ModalCambiarRol({ usuario, assignableRoles, selectedRoleId, onChangeRol
             {selectedRoleId && usuario.roles?.length > 0 && (
               <p className="small text-muted mt-2 mb-0">
                 <i className="bi bi-info-circle me-1" />
-                Reemplazará todos los roles actuales por el seleccionado.
+                Reemplazará el rol actual por el seleccionado.
               </p>
             )}
           </div>
-          <div className="modal-footer py-2">
-            <button className="btn btn-secondary btn-sm" onClick={onClose} disabled={saving}>
-              Cancelar
-            </button>
-            <button
-              className="btn btn-primary btn-sm"
-              onClick={onConfirm}
-              disabled={!selectedRoleId || saving}
-            >
+          <div className="modal-footer py-3 px-4" style={{ background: '#f8fafc' }}>
+            <button className="btn btn-outline-secondary" onClick={onClose} disabled={saving}>Cancelar</button>
+            <button className="btn btn-primary" onClick={onConfirm} disabled={!selectedRoleId || saving}>
               {saving
                 ? <><span className="spinner-border spinner-border-sm me-1" />Guardando...</>
                 : <><i className="bi bi-check2 me-1" />Confirmar</>}
@@ -66,6 +66,60 @@ function ModalCambiarRol({ usuario, assignableRoles, selectedRoleId, onChangeRol
     </div>
   );
 }
+
+// ── Menú de acciones por fila (reemplaza tres botones sueltos) ───────────────
+function RowActions({ items }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDoc = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDoc); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+
+  const visibles = items.filter((it) => !it.hidden);
+  if (visibles.length === 0) return <span className="text-muted small">—</span>;
+
+  return (
+    <div className="accesos-row-actions" ref={ref}>
+      <button
+        type="button"
+        className="accesos-row-actions-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        Acciones <i className={`bi ${open ? 'bi-chevron-up' : 'bi-chevron-down'}`} style={{ fontSize: '0.7rem' }} />
+      </button>
+      {open && (
+        <div className="accesos-row-actions-menu" role="menu">
+          {visibles.map((it, i) => (
+            <React.Fragment key={it.label}>
+              {it.separator && i > 0 && <hr />}
+              <button
+                type="button"
+                role="menuitem"
+                className={it.className || ''}
+                disabled={it.disabled}
+                title={it.title || ''}
+                onClick={() => { setOpen(false); it.onClick(); }}
+              >
+                <i className={`bi ${it.icon}`} />{it.label}
+              </button>
+            </React.Fragment>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const estadoClase = (estado) =>
+  estado === 'Activo' ? 'accesos-estado-activo' : estado === 'Inactivo' ? 'accesos-estado-inactivo' : 'accesos-estado-eliminado';
 
 export default function UsuariosTab({
   rolePermissions, openCreateUsuarioModal, loadData,
@@ -81,7 +135,8 @@ export default function UsuariosTab({
   const [cambiarRolUsuario, setCambiarRolUsuario] = useState(null);
   const [savingRol, setSavingRol] = useState(false);
 
-  const hasActiveFilters = filtroTexto || filtroRol || filtroEstado;
+  const hasActiveFilters = Boolean(filtroTexto || filtroRol || filtroEstado);
+  const soloLectura = !rolePermissions.manageRoles && !rolePermissions.manageEstado;
 
   const clearFilters = () => {
     setFiltroTexto('');
@@ -91,15 +146,12 @@ export default function UsuariosTab({
   };
 
   const openCambiarRol = (usuario) => {
-    // Pre-selecciona el rol actual si está entre los asignables
     const currentRoleId = assignableRoles.find((r) => usuario.roles?.includes(r.name))?.roleId ?? '';
     setSelectedRoleByUser((prev) => ({ ...prev, [usuario.usuarioId]: String(currentRoleId) }));
     setCambiarRolUsuario(usuario);
   };
 
-  const closeCambiarRol = () => {
-    if (!savingRol) setCambiarRolUsuario(null);
-  };
+  const closeCambiarRol = () => { if (!savingRol) setCambiarRolUsuario(null); };
 
   const confirmCambiarRol = async () => {
     if (!cambiarRolUsuario) return;
@@ -112,145 +164,165 @@ export default function UsuariosTab({
     }
   };
 
+  const PAGE = 10;
+  const desde = usuariosFiltrados.length === 0 ? 0 : (usuariosPage - 1) * PAGE + 1;
+  const hasta = Math.min(usuariosPage * PAGE, usuariosFiltrados.length);
+
   return (
     <div className="tab-content-accesos">
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <small className="text-muted">
-          {rolePermissions.manageRoles || rolePermissions.manageEstado
-            ? 'Gestión activa: asignación de rol y cambio de estado.'
-            : 'Modo solo lectura para su rol actual.'}
-        </small>
-        <div className="d-flex gap-2">
-          {rolePermissions.manageRoles && (
-            <button className="btn btn-primary btn-sm" onClick={openCreateUsuarioModal}>
-              <i className="bi bi-person-plus me-1" />Nuevo usuario
-            </button>
-          )}
-          <button className="btn btn-outline-secondary btn-sm" onClick={loadData}>
-            <i className="bi bi-arrow-clockwise" />
-          </button>
+      <div className="accesos-section-title">
+        <div>
+          <h2>Usuarios</h2>
+          <p>{soloLectura ? 'Tu rol solo permite consultar.' : 'Rol, galerías y estado de cada usuario desde el menú Acciones.'}</p>
         </div>
+        <button className="btn btn-outline-secondary btn-sm" onClick={loadData} title="Actualizar lista">
+          <i className="bi bi-arrow-clockwise me-1" />Actualizar
+        </button>
       </div>
 
-      <div className="row g-2 mb-3 align-items-center">
-        <div className="col-md-4">
+      <div className="accesos-toolbar">
+        <div className="accesos-search">
+          <i className="bi bi-search" />
           <input
-            className="form-control form-control-sm"
-            placeholder="Buscar por email o nombre"
+            className="form-control"
+            placeholder="Buscar por nombre o email"
             value={filtroTexto}
             onChange={(e) => { setFiltroTexto(e.target.value); setUsuariosPage(1); }}
           />
         </div>
-        <div className="col-md-3">
-          <select
-            className="form-select form-select-sm"
-            value={filtroRol}
-            onChange={(e) => { setFiltroRol(e.target.value); setUsuariosPage(1); }}
-          >
-            <option value="">Todos los roles</option>
-            {nombresRoles.map((rol) => (
-              <option key={rol} value={rol}>{rol}</option>
-            ))}
-          </select>
-        </div>
-        <div className="col-md-2">
-          <select
-            className="form-select form-select-sm"
-            value={filtroEstado}
-            onChange={(e) => { setFiltroEstado(e.target.value); setUsuariosPage(1); }}
-          >
-            <option value="">Todos los estados</option>
-            <option value="Activo">Activo</option>
-            <option value="Inactivo">Inactivo</option>
-            <option value="Eliminado">Eliminado</option>
-          </select>
-        </div>
-        <div className="col-md-3 d-flex gap-2 align-items-center justify-content-end">
+        <select className="form-select" value={filtroRol} onChange={(e) => { setFiltroRol(e.target.value); setUsuariosPage(1); }}>
+          <option value="">Todos los roles</option>
+          {nombresRoles.map((rol) => <option key={rol} value={rol}>{rol}</option>)}
+        </select>
+        <select className="form-select" value={filtroEstado} onChange={(e) => { setFiltroEstado(e.target.value); setUsuariosPage(1); }}>
+          <option value="">Todos los estados</option>
+          <option value="Activo">Activo</option>
+          <option value="Inactivo">Inactivo</option>
+          <option value="Eliminado">Eliminado</option>
+        </select>
+        <div className="accesos-toolbar-meta">
+          <span><strong>{usuariosFiltrados.length}</strong> usuario{usuariosFiltrados.length !== 1 ? 's' : ''}</span>
           {hasActiveFilters && (
-            <button className="btn btn-outline-secondary btn-sm" onClick={clearFilters} title="Limpiar filtros">
-              <i className="bi bi-x-circle me-1" />Limpiar
+            <button className="btn btn-link btn-sm p-0" onClick={clearFilters}>
+              <i className="bi bi-x-circle me-1" />Limpiar filtros
             </button>
           )}
-          <span className="badge bg-secondary rounded-pill">{usuariosFiltrados.length}</span>
         </div>
       </div>
 
-      <div className="table-responsive accesos-table-responsive">
-        <table className="table table-striped table-hover accesos-table">
-          <thead className="table-dark">
+      <div className="table-responsive">
+        <table className="table accesos-table mb-0">
+          <thead>
             <tr>
-              <th>Email</th>
-              <th>Nombre</th>
-              <th>Rol actual</th>
+              <th style={{ width: '38%' }}>Usuario</th>
+              <th>Rol</th>
               <th>Estado</th>
-              <th className="text-center">Acciones</th>
+              <th className="text-end" style={{ width: 140 }}>Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {usuariosPaginados.map((usuario) => (
-              <tr key={usuario.usuarioId}>
-                <td>{usuario.email}</td>
-                <td>{`${usuario.nombre || ''} ${usuario.apellido || ''}`.trim() || '—'}</td>
-                <td>
-                  {usuario.roles?.length ? (
-                    <div className="d-flex flex-wrap gap-1">
-                      {usuario.roles.map((roleName) => (
-                        <span key={`${usuario.usuarioId}-${roleName}`} className="badge bg-light text-dark border">
-                          {roleName}
-                          {canRevocarRoleToUser(usuario, roleName) && (
-                            <button
-                              className="btn btn-sm ms-1 p-0 border-0 bg-transparent"
-                              onClick={() => handleRevocarRol(usuario, roleName)}
-                              title={`Quitar ${roleName}`}
-                            >
-                              <i className="bi bi-x" />
-                            </button>
+            {usuariosPaginados.map((usuario) => {
+              const nombre = `${usuario.nombre || ''} ${usuario.apellido || ''}`.trim() || usuario.email;
+              const rolPrincipal = usuario.roles?.[0];
+              const rs = roleStyle(rolPrincipal);
+              const esSA = isSuperAdminUser(usuario);
+              const puedeEstado = canToggleEstadoUsuario(usuario);
+              const activo = usuario.estado === 'Activo';
+              const rolesExtra = (usuario.roles || []).slice(1);
+
+              return (
+                <tr key={usuario.usuarioId}>
+                  <td>
+                    <div className="accesos-user">
+                      <div className="accesos-avatar" style={{ background: rs.bg, color: rs.color }}>
+                        {initialsOf(usuario.nombre, usuario.apellido, usuario.email)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="accesos-user-name">
+                          {nombre}
+                          {usuario.isProtectedSystemUser && (
+                            <i className="bi bi-lock-fill ms-2 text-muted" style={{ fontSize: '0.75rem' }} title="Usuario protegido del sistema" />
                           )}
-                        </span>
-                      ))}
+                        </div>
+                        <div className="accesos-user-email" title={usuario.email}>{usuario.email}</div>
+                      </div>
                     </div>
-                  ) : (
-                    <span className="text-muted small">Sin rol</span>
-                  )}
-                </td>
-                <td>
-                  <span className={`badge bg-${mapEstadoBadge(usuario.estado)}`}>{usuario.estado}</span>
-                  {isSuperAdminUser(usuario) && <span className="badge bg-dark ms-1">SA</span>}
-                </td>
-                <td className="text-center">
-                  <div className="d-flex gap-1 justify-content-center flex-wrap">
-                    {canAssignRoleToUser(usuario) && (
-                      <button
-                        className="btn btn-sm btn-outline-primary"
-                        onClick={() => openCambiarRol(usuario)}
-                        title="Cambiar rol del usuario"
-                      >
-                        <i className="bi bi-shield-lock me-1" />Rol
-                      </button>
+                  </td>
+                  <td>
+                    {rolPrincipal ? (
+                      <div className="d-flex flex-wrap align-items-center gap-1">
+                        <span className="accesos-role-chip" style={{ background: rs.bg, color: rs.color }}>
+                          <i className={`bi ${rs.icon}`} />{rolPrincipal}
+                        </span>
+                        {rolesExtra.map((roleName) => {
+                          const s = roleStyle(roleName);
+                          return (
+                            <span key={roleName} className="accesos-role-chip" style={{ background: s.bg, color: s.color }} title="Rol adicional">
+                              {roleName}
+                              {canRevocarRoleToUser(usuario, roleName) && (
+                                <button
+                                  className="btn btn-sm p-0 border-0 bg-transparent ms-1"
+                                  style={{ color: 'inherit', lineHeight: 1 }}
+                                  onClick={() => handleRevocarRol(usuario, roleName)}
+                                  title={`Quitar ${roleName}`}
+                                >
+                                  <i className="bi bi-x" />
+                                </button>
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <span className="text-muted small">Sin rol</span>
                     )}
-                    <button
-                      className="btn btn-sm btn-outline-info"
-                      onClick={() => openGaleriasModal(usuario)}
-                      title="Administrar galerías del usuario"
-                    >
-                      <i className="bi bi-building me-1" />Galerías
-                    </button>
-                    <button
-                      className={`btn btn-sm ${usuario.estado === 'Activo' ? 'btn-outline-warning' : 'btn-outline-success'}`}
-                      onClick={() => handleToggleEstado(usuario)}
-                      disabled={!canToggleEstadoUsuario(usuario)}
-                      title={!canToggleEstadoUsuario(usuario) ? 'Sin permisos o usuario protegido' : ''}
-                    >
-                      {usuario.estado === 'Activo' ? 'Desactivar' : 'Activar'}
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
+                  </td>
+                  <td>
+                    <span className={`accesos-estado ${estadoClase(usuario.estado)}`}>{usuario.estado}</span>
+                  </td>
+                  <td className="text-end">
+                    <RowActions
+                      items={[
+                        {
+                          label: 'Cambiar rol',
+                          icon: 'bi-shield-lock',
+                          hidden: !canAssignRoleToUser(usuario),
+                          onClick: () => openCambiarRol(usuario),
+                        },
+                        {
+                          label: esSA ? 'Ver galerías' : 'Galerías asignadas',
+                          icon: 'bi-building',
+                          onClick: () => openGaleriasModal(usuario),
+                        },
+                        {
+                          label: activo ? 'Desactivar usuario' : 'Activar usuario',
+                          icon: activo ? 'bi-person-dash' : 'bi-person-check',
+                          className: activo ? 'accesos-menu-danger' : 'accesos-menu-success',
+                          separator: true,
+                          disabled: !puedeEstado,
+                          title: !puedeEstado ? 'Sin permisos o usuario protegido' : '',
+                          onClick: () => handleToggleEstado(usuario),
+                        },
+                      ]}
+                    />
+                  </td>
+                </tr>
+              );
+            })}
             {usuariosPaginados.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-center text-muted py-4">
-                  No se encontraron usuarios con los filtros actuales.
+                <td colSpan={4}>
+                  <div className="accesos-empty">
+                    <i className="bi bi-people" />
+                    {hasActiveFilters ? 'Ningún usuario coincide con los filtros.' : 'Todavía no hay usuarios registrados.'}
+                    {!hasActiveFilters && rolePermissions.manageRoles && (
+                      <div className="mt-3">
+                        <button className="btn btn-primary btn-sm" onClick={openCreateUsuarioModal}>
+                          <i className="bi bi-person-plus me-1" />Crear el primer usuario
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </td>
               </tr>
             )}
@@ -258,33 +330,29 @@ export default function UsuariosTab({
         </table>
       </div>
 
-      <div className="d-flex justify-content-end align-items-center mt-3">
-        <nav aria-label="Paginacion Usuarios">
-          <ul className="pagination pagination-sm mb-0">
-            <li className={`page-item${usuariosPage === 1 ? ' disabled' : ''}`}>
-              <button className="page-link" onClick={() => setUsuariosPage(1)} disabled={usuariosPage === 1}>«</button>
-            </li>
-            <li className={`page-item${usuariosPage === 1 ? ' disabled' : ''}`}>
-              <button className="page-link" onClick={() => setUsuariosPage((p) => Math.max(1, p - 1))} disabled={usuariosPage === 1}>‹</button>
-            </li>
-            {Array.from({ length: Math.min(5, usuariosTotalPages) }, (_, i) => {
-              const start = Math.max(1, Math.min(usuariosPage - 2, usuariosTotalPages - 4));
-              const num = start + i;
-              return num <= usuariosTotalPages ? (
-                <li key={num} className={`page-item${usuariosPage === num ? ' active' : ''}`}>
-                  <button className="page-link" onClick={() => setUsuariosPage(num)}>{num}</button>
-                </li>
-              ) : null;
-            })}
-            <li className={`page-item${usuariosPage === usuariosTotalPages ? ' disabled' : ''}`}>
-              <button className="page-link" onClick={() => setUsuariosPage((p) => Math.min(usuariosTotalPages, p + 1))} disabled={usuariosPage === usuariosTotalPages}>›</button>
-            </li>
-            <li className={`page-item${usuariosPage === usuariosTotalPages ? ' disabled' : ''}`}>
-              <button className="page-link" onClick={() => setUsuariosPage(usuariosTotalPages)} disabled={usuariosPage === usuariosTotalPages}>»</button>
-            </li>
-          </ul>
-        </nav>
-        <span className="ms-3 small text-muted">Página {usuariosPage} de {usuariosTotalPages}</span>
+      <div className="accesos-pagination">
+        <span>{usuariosFiltrados.length > 0 ? `Mostrando ${desde}–${hasta} de ${usuariosFiltrados.length}` : ''}</span>
+        {usuariosTotalPages > 1 && (
+          <nav aria-label="Paginación usuarios">
+            <ul className="pagination pagination-sm mb-0">
+              <li className={`page-item${usuariosPage === 1 ? ' disabled' : ''}`}>
+                <button className="page-link" onClick={() => setUsuariosPage((p) => Math.max(1, p - 1))} disabled={usuariosPage === 1}>‹</button>
+              </li>
+              {Array.from({ length: Math.min(5, usuariosTotalPages) }, (_, i) => {
+                const start = Math.max(1, Math.min(usuariosPage - 2, usuariosTotalPages - 4));
+                const num = start + i;
+                return num <= usuariosTotalPages ? (
+                  <li key={num} className={`page-item${usuariosPage === num ? ' active' : ''}`}>
+                    <button className="page-link" onClick={() => setUsuariosPage(num)}>{num}</button>
+                  </li>
+                ) : null;
+              })}
+              <li className={`page-item${usuariosPage === usuariosTotalPages ? ' disabled' : ''}`}>
+                <button className="page-link" onClick={() => setUsuariosPage((p) => Math.min(usuariosTotalPages, p + 1))} disabled={usuariosPage === usuariosTotalPages}>›</button>
+              </li>
+            </ul>
+          </nav>
+        )}
       </div>
 
       <ModalCambiarRol

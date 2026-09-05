@@ -1,18 +1,13 @@
 import React, { useMemo } from 'react';
 
-const MetricCard = ({ icon, label, value, colorClass, subtitle }) => (
-  <div className="col-sm-4">
-    <div className="card accesos-metric-card border-0 shadow-sm">
-      <div className="card-body d-flex align-items-center gap-3">
-        <div className={`accesos-metric-icon ${colorClass}`}>
-          <i className={`bi ${icon} fs-4`} />
-        </div>
-        <div>
-          <div className="text-muted small text-uppercase fw-semibold" style={{ letterSpacing: '0.05em', fontSize: '0.7rem' }}>{label}</div>
-          <div className="h3 mb-0 fw-bold">{value}</div>
-          {subtitle && <div className="text-muted" style={{ fontSize: '0.7rem' }}>{subtitle}</div>}
-        </div>
-      </div>
+const Stat = ({ icon, label, value, tone = '#0d6efd', bg = '#e8f1ff', hint }) => (
+  <div className="accesos-stat">
+    <div className="accesos-stat-icon" style={{ background: bg, color: tone }}>
+      <i className={`bi ${icon}`} />
+    </div>
+    <div className="min-w-0">
+      <div className="accesos-stat-value">{value}</div>
+      <div className="accesos-stat-label">{label}{hint && <span className="text-lowercase"> · {hint}</span>}</div>
     </div>
   </div>
 );
@@ -33,38 +28,23 @@ export default function AccesosMetrics({ metrics, activeTab, roles, matriz }) {
   }, [roles, matriz]);
 
   if (activeTab === 'roles' && rolMetrics) {
+    const pendientes = rolMetrics.sinConfigurar > 0;
     return (
-      <div className="row g-3 mb-4">
-        <MetricCard
-          icon="bi-shield-check"
-          label="Roles configurados"
-          value={`${rolMetrics.configurados}/${rolMetrics.totalRoles}`}
-          colorClass="text-success"
-          subtitle="con al menos 1 módulo"
-        />
-        <MetricCard
-          icon="bi-shield-exclamation"
-          label="Sin configurar"
-          value={rolMetrics.sinConfigurar}
-          colorClass={rolMetrics.sinConfigurar > 0 ? 'text-warning' : 'text-success'}
-          subtitle={rolMetrics.sinConfigurar > 0 ? 'requieren atención' : 'todos configurados'}
-        />
-        <MetricCard
-          icon="bi-grid-3x3-gap"
-          label="Módulos asignados"
-          value={rolMetrics.totalAsignados}
-          colorClass="text-primary"
-          subtitle="en todos los roles"
-        />
+      <div className="accesos-stats">
+        <Stat icon="bi-shield-check" label="Roles configurados" value={`${rolMetrics.configurados}/${rolMetrics.totalRoles}`} tone="#15803d" bg="#dcfce7" hint="con al menos un módulo" />
+        <Stat icon="bi-shield-exclamation" label="Sin configurar" value={rolMetrics.sinConfigurar} tone={pendientes ? '#b45309' : '#15803d'} bg={pendientes ? '#fff7ed' : '#dcfce7'} hint={pendientes ? 'requieren atención' : 'todo en orden'} />
+        <Stat icon="bi-grid-3x3-gap" label="Módulos asignados" value={rolMetrics.totalAsignados} hint="en todos los roles" />
       </div>
     );
   }
 
+  if (activeTab === 'auditoria') return null;
+
   return (
-    <div className="row g-3 mb-4">
-      <MetricCard icon="bi-people-fill"      label="Total usuarios" value={metrics.totalUsuarios} colorClass="text-primary" />
-      <MetricCard icon="bi-person-check-fill" label="Activos"        value={metrics.activos}       colorClass="text-success" />
-      <MetricCard icon="bi-shield-fill-check" label="SuperAdmin"     value={metrics.superAdmins}   colorClass="text-warning" />
+    <div className="accesos-stats">
+      <Stat icon="bi-people-fill" label="Usuarios" value={metrics.totalUsuarios} />
+      <Stat icon="bi-person-check-fill" label="Activos" value={metrics.activos} tone="#15803d" bg="#dcfce7" />
+      <Stat icon="bi-shield-fill-check" label="Super administradores" value={metrics.superAdmins} tone="#991b1b" bg="#fee2e2" />
     </div>
   );
 }

@@ -3,6 +3,14 @@ import { formatDate } from '../utils';
 
 const PAGE_SIZE_AUDIT = 20;
 
+const accionStyle = (accion = '') => {
+  const a = accion.toUpperCase();
+  if (/(CREAR|CREATE|ALTA|ASIGN)/.test(a))    return { background: '#dcfce7', color: '#15803d' };
+  if (/(ELIMIN|DELETE|REVOC|BAJA|DESACT)/.test(a)) return { background: '#fee2e2', color: '#991b1b' };
+  if (/(ACTUALIZ|UPDATE|CAMBI|MODIF|REEMPLAZ)/.test(a)) return { background: '#fff7ed', color: '#b45309' };
+  return { background: '#e2e8f0', color: '#334155' };
+};
+
 export default function AuditoriaTab({ refreshAuditoria, auditoria, usuarios }) {
   const [filtroAccion, setFiltroAccion] = useState('');
   const [page, setPage] = useState(1);
@@ -18,51 +26,50 @@ export default function AuditoriaTab({ refreshAuditoria, auditoria, usuarios }) 
   }, [auditoria]);
 
   const filasFiltradas = useMemo(
-    () => filtroAccion ? (auditoria || []).filter((r) => r.accion === filtroAccion) : (auditoria || []),
+    () => (filtroAccion ? (auditoria || []).filter((r) => r.accion === filtroAccion) : (auditoria || [])),
     [auditoria, filtroAccion]
   );
 
   const totalPages = Math.max(1, Math.ceil(filasFiltradas.length / PAGE_SIZE_AUDIT));
   const safePage = Math.min(page, totalPages);
   const filasPagina = filasFiltradas.slice((safePage - 1) * PAGE_SIZE_AUDIT, safePage * PAGE_SIZE_AUDIT);
+  const desde = filasFiltradas.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE_AUDIT + 1;
+  const hasta = Math.min(safePage * PAGE_SIZE_AUDIT, filasFiltradas.length);
 
-  const handleFiltroChange = (valor) => {
-    setFiltroAccion(valor);
-    setPage(1);
-  };
+  const handleFiltroChange = (valor) => { setFiltroAccion(valor); setPage(1); };
 
   return (
     <div className="tab-content-accesos">
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <div className="d-flex gap-2 align-items-center">
-          <select
-            className="form-select form-select-sm"
-            style={{ width: 'auto', minWidth: 180 }}
-            value={filtroAccion}
-            onChange={(e) => handleFiltroChange(e.target.value)}
-          >
-            <option value="">Todas las acciones</option>
-            {accionesUnicas.map((a) => (
-              <option key={a} value={a}>{a}</option>
-            ))}
-          </select>
-          {filtroAccion && (
-            <button className="btn btn-outline-secondary btn-sm" onClick={() => handleFiltroChange('')}>
-              <i className="bi bi-x-circle me-1" />Limpiar
-            </button>
-          )}
-          <span className="small text-muted">{filasFiltradas.length} registro(s)</span>
+      <div className="accesos-section-title">
+        <div>
+          <h2>Auditoría de seguridad</h2>
+          <p>Últimos 100 eventos: quién hizo qué y cuándo.</p>
         </div>
         <button className="btn btn-outline-secondary btn-sm" onClick={refreshAuditoria}>
-          <i className="bi bi-arrow-clockwise" /> Refrescar
+          <i className="bi bi-arrow-clockwise me-1" />Actualizar
         </button>
       </div>
 
-      <div className="table-responsive accesos-table-responsive">
-        <table className="table table-striped table-hover accesos-table">
-          <thead className="table-dark">
+      <div className="accesos-toolbar" style={{ gridTemplateColumns: 'minmax(200px, 260px) auto' }}>
+        <select className="form-select" value={filtroAccion} onChange={(e) => handleFiltroChange(e.target.value)}>
+          <option value="">Todas las acciones</option>
+          {accionesUnicas.map((a) => <option key={a} value={a}>{a}</option>)}
+        </select>
+        <div className="accesos-toolbar-meta" style={{ justifyContent: 'flex-start' }}>
+          <span><strong>{filasFiltradas.length}</strong> registro{filasFiltradas.length !== 1 ? 's' : ''}</span>
+          {filtroAccion && (
+            <button className="btn btn-link btn-sm p-0" onClick={() => handleFiltroChange('')}>
+              <i className="bi bi-x-circle me-1" />Limpiar filtro
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="table-responsive">
+        <table className="table accesos-table mb-0">
+          <thead>
             <tr>
-              <th>Fecha</th>
+              <th style={{ width: 170 }}>Fecha</th>
               <th>Actor</th>
               <th>Acción</th>
               <th>Entidad</th>
@@ -72,21 +79,24 @@ export default function AuditoriaTab({ refreshAuditoria, auditoria, usuarios }) 
           <tbody>
             {filasPagina.map((row) => (
               <tr key={row.auditoriaSeguridadId}>
-                <td className="text-nowrap">{formatDate(row.fechaUtc)}</td>
+                <td className="text-nowrap text-muted" style={{ fontSize: '0.83rem' }}>{formatDate(row.fechaUtc)}</td>
                 <td>
                   <span title={`ID: ${row.actorUsuarioId}`}>
-                    {row.actorUsuarioId ? (usuarioMap[row.actorUsuarioId] || `#${row.actorUsuarioId}`) : '-'}
+                    {row.actorUsuarioId ? (usuarioMap[row.actorUsuarioId] || `#${row.actorUsuarioId}`) : '—'}
                   </span>
                 </td>
-                <td><span className="badge bg-secondary">{row.accion}</span></td>
+                <td><span className="accesos-cell-pill" style={accionStyle(row.accion)}>{row.accion}</span></td>
                 <td>{`${row.entidad}${row.entidadId ? ` (${row.entidadId})` : ''}`}</td>
-                <td className="text-muted small">{row.detalle || '-'}</td>
+                <td className="text-muted" style={{ fontSize: '0.83rem' }}>{row.detalle || '—'}</td>
               </tr>
             ))}
             {filasPagina.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-center text-muted py-4">
-                  <i className="bi bi-inbox me-2" />Sin registros{filtroAccion ? ` para la acción "${filtroAccion}"` : ''}
+                <td colSpan={5}>
+                  <div className="accesos-empty">
+                    <i className="bi bi-journal-text" />
+                    Sin registros{filtroAccion ? ` para la acción "${filtroAccion}"` : ''}.
+                  </div>
                 </td>
               </tr>
             )}
@@ -94,28 +104,30 @@ export default function AuditoriaTab({ refreshAuditoria, auditoria, usuarios }) 
         </table>
       </div>
 
-      <div className="d-flex justify-content-end align-items-center mt-3">
-        <nav aria-label="Paginación auditoría">
-          <ul className="pagination pagination-sm mb-0">
-            <li className={`page-item${safePage === 1 ? ' disabled' : ''}`}>
-              <button className="page-link" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage === 1}>&laquo;</button>
-            </li>
-            {Array.from({ length: Math.min(totalPages, 10) }, (_, i) => {
-              const start = Math.max(1, safePage - 4);
-              const num = start + i;
-              if (num > totalPages) return null;
-              return (
-                <li key={num} className={`page-item${safePage === num ? ' active' : ''}`}>
-                  <button className="page-link" onClick={() => setPage(num)}>{num}</button>
-                </li>
-              );
-            })}
-            <li className={`page-item${safePage === totalPages ? ' disabled' : ''}`}>
-              <button className="page-link" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}>&raquo;</button>
-            </li>
-          </ul>
-        </nav>
-        <span className="ms-3 small text-muted">Página {safePage} de {totalPages}</span>
+      <div className="accesos-pagination">
+        <span>{filasFiltradas.length > 0 ? `Mostrando ${desde}–${hasta} de ${filasFiltradas.length}` : ''}</span>
+        {totalPages > 1 && (
+          <nav aria-label="Paginación auditoría">
+            <ul className="pagination pagination-sm mb-0">
+              <li className={`page-item${safePage === 1 ? ' disabled' : ''}`}>
+                <button className="page-link" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage === 1}>‹</button>
+              </li>
+              {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
+                const start = Math.max(1, Math.min(safePage - 3, totalPages - 6));
+                const num = start + i;
+                if (num > totalPages) return null;
+                return (
+                  <li key={num} className={`page-item${safePage === num ? ' active' : ''}`}>
+                    <button className="page-link" onClick={() => setPage(num)}>{num}</button>
+                  </li>
+                );
+              })}
+              <li className={`page-item${safePage === totalPages ? ' disabled' : ''}`}>
+                <button className="page-link" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}>›</button>
+              </li>
+            </ul>
+          </nav>
+        )}
       </div>
     </div>
   );
