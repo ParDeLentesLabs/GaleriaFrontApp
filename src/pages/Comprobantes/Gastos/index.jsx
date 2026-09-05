@@ -53,6 +53,7 @@ export default function GastosView({ onBack }) {
   const reciboRef = useRef(null);
   const dniRef = useRef(null);
   const [confirmDlg, setConfirmDlg] = useState({ show: false, titulo: '', mensaje: '', onConfirm: null, danger: false });
+  const [cargandoTipos, setCargandoTipos] = useState(true);
 
   // ── Cargar tipos de documento y plan de cuentas al montar ──────────────────
   useEffect(() => {
@@ -62,13 +63,16 @@ export default function GastosView({ onBack }) {
   }, []);
 
   useEffect(() => {
+    setCargandoTipos(true);
     gastosService.getComprobantes()
       .then(list => {
-        setTiposDocumento(list);
-        if (list.length > 0)
-          setForm(f => ({ ...f, documento: list[0] }));
+        const tipos = Array.isArray(list) ? list : [];
+        setTiposDocumento(tipos);
+        if (tipos.length > 0)
+          setForm(f => ({ ...f, documento: f.documento || tipos[0] }));
       })
-      .catch(() => setTiposDocumento([]));
+      .catch(() => setTiposDocumento([]))
+      .finally(() => setCargandoTipos(false));
   }, []);
 
   // ── Toast auto-dismiss ──────────────────────────────────────────────────────
@@ -253,19 +257,22 @@ export default function GastosView({ onBack }) {
             {/* Tipo documento + Nº Recibo */}
             <div className="col-md-4">
               <label className="form-label small mb-1">Tipo Documento</label>
-              <select
-                className="form-select form-select-sm"
+              {/* Campo abierto con sugerencias: el catálogo de tipos de documento puede estar
+                  vacío y antes el selector se quedaba en "Cargando..." sin permitir registrar. */}
+              <input
+                type="text"
+                list="gastos-tipos-documento"
+                className="form-control form-control-sm text-uppercase"
                 name="documento"
                 value={form.documento}
                 onChange={handleChange}
-              >
-                {tiposDocumento.length === 0 && (
-                  <option value="">Cargando...</option>
-                )}
+                placeholder={cargandoTipos ? 'Cargando...' : 'FACTURA, BOLETA, RECIBO...'}
+              />
+              <datalist id="gastos-tipos-documento">
                 {tiposDocumento.map(d => (
-                  <option key={d} value={d}>{d}</option>
+                  <option key={d} value={d} />
                 ))}
-              </select>
+              </datalist>
             </div>
 
             <div className="col-md-3">
