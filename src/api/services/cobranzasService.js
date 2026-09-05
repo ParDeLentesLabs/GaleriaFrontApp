@@ -106,7 +106,21 @@ const cobranzasService = {
   },
 
   /**
+   * Cuotas del contrato con su saldo y los pagos que las cubrieron (incluye parciales).
+   * @param {string} tienda
+   * @param {number|null} reg
+   * @param {string} grupo - 'ALQUILER' | 'MANTENIMIENTO'
+   */
+  getCuotas: async (tienda, reg = null, grupo = 'ALQUILER') => {
+    const response = await mantenimientoApi.get(
+      COBRANZAS_ENDPOINTS.GET_CUOTAS(tienda, reg, grupo)
+    );
+    return response.data;
+  },
+
+  /**
    * Deudas mensuales pendientes de cobro (Movimiento sin recibo, Estado=0, Op='I').
+   * Cada cuota trae monto, pagado y saldo para permitir pagos parciales.
    * @param {string} tienda
    * @param {number|null} reg
    * @param {string} grupo - 'ALQUILER' | 'MANTENIMIENTO'

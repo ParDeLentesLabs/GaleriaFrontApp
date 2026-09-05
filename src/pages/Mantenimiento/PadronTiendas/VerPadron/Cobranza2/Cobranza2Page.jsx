@@ -46,8 +46,10 @@ function Cobranza2Page() {
     toast, hideToast, reciboModal, setReciboModal,
     deudasPendientes, deudasSeleccionadas, cargandoDeudas,
     handleToggleDeuda, handleToggleTodasDeudas,
+    montosDeuda, handleMontoDeuda,
     deudasPendientesMant, deudasSeleccionadasMant, cargandoDeudasMant,
     handleToggleDeudaMant, handleToggleTodasDeudasMant,
+    montosDeudaMant, handleMontoDeudaMant,
   } = hooks;
 
   const alquilerRow  = rows[0] || {};
@@ -464,6 +466,8 @@ function Cobranza2Page() {
                     onToggle={handleToggleDeuda}
                     onToggleAll={handleToggleTodasDeudas}
                     cargando={cargandoDeudas}
+                    montos={montosDeuda}
+                    onMontoChange={handleMontoDeuda}
                   />
 
                   {/* La moneda NO se elige: la define el contrato (el backend también la impone) */}
@@ -595,6 +599,8 @@ function Cobranza2Page() {
                     onToggle={handleToggleDeudaMant}
                     onToggleAll={handleToggleTodasDeudasMant}
                     cargando={cargandoDeudasMant}
+                    montos={montosDeudaMant}
+                    onMontoChange={handleMontoDeudaMant}
                   />
 
                   <div className="mb-3">
