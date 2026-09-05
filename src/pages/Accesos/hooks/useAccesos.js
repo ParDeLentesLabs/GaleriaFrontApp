@@ -18,7 +18,8 @@ export const useAccesos = () => {
   const currentRole = resolveEffectiveRole(authContext?.user);
   const { notify } = useToast();
 
-  const [activeTab, setActiveTab] = useState('roles');
+  // Usuarios es el caso de uso principal del módulo; Roles y Auditoría son secundarios
+  const [activeTab, setActiveTab] = useState('usuarios');
   const [loading, setLoading] = useState(true);
 
   const [roles, setRoles] = useState([]);
