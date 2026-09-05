@@ -150,8 +150,19 @@ function ReciboInterno({ recibo, galeria, usuario, letras }) {
   );
 }
 
+const MESES_CORTOS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+/** Etiqueta del mes que cubre una cuota (Set 2026). */
+const periodoCuota = (c) => {
+  if (c?.mes && c?.anno) return `${MESES_CORTOS[c.mes - 1]} ${c.anno}`;
+  const base = c?.fInicio || c?.fecha;
+  if (!base) return '—';
+  const d = new Date(base);
+  return isNaN(d) ? '—' : `${MESES_CORTOS[d.getMonth()]} ${d.getFullYear()}`;
+};
+
 // ── Recibo Cliente (con historial de pagos) ────────────────────────────────
-function ReciboCliente({ recibo, galeria, usuario, letras, historial }) {
+function ReciboCliente({ recibo, galeria, usuario, letras, historial, cuotas = [] }) {
   const hora = fmtHora(recibo.fecha);
   const simbolo = recibo.moneda === 'DOLARES' ? 'US$.' : 'S/.';
   const grupo = recibo.grupo || 'ALQUILERES';
@@ -164,9 +175,12 @@ function ReciboCliente({ recibo, galeria, usuario, letras, historial }) {
       (new Date(a.fecha) - new Date(b.fecha)) || ((a.movimientoId ?? 0) - (b.movimientoId ?? 0))
     );
 
-  const totalContrato = recibo.nMeses && recibo.pagoMensual
-    ? recibo.nMeses * recibo.pagoMensual
-    : null;
+  // El total del contrato sale de las cuotas generadas (refleja lo realmente cobrable);
+  // si aún no hay cuotas se cae al cálculo meses x pago mensual.
+  const totalCuotas = cuotas.reduce((sum, c) => sum + (Number(c.monto) || 0), 0);
+  const totalContrato = totalCuotas > 0
+    ? totalCuotas
+    : (recibo.nMeses && recibo.pagoMensual ? recibo.nMeses * recibo.pagoMensual : null);
 
   let saldoCorrido = totalContrato ?? 0;
   const cobrosConSaldo = cobros.map(c => {
@@ -289,6 +303,45 @@ function ReciboCliente({ recibo, galeria, usuario, letras, historial }) {
         </table>
       )}
 
+      {/* Detalle por cuota: deja ver las cuotas pagadas a medias y su saldo */}
+      {cuotas.length > 0 && (
+        <table style={{ ...S.histTable, marginTop: 3 }}>
+          <thead>
+            <tr>
+              <th style={S.histTh}>Cuota</th>
+              <th style={S.histTh}>Importe</th>
+              <th style={S.histTh}>Pagado</th>
+              <th style={S.histTh}>Saldo</th>
+              <th style={S.histTh}>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cuotas.map((c, i) => (
+              <tr key={c.movimientoId ?? i}>
+                <td style={S.histTdL}>{periodoCuota(c)}</td>
+                <td style={S.histTd}>{fmt2(c.monto)}</td>
+                <td style={S.histTd}>{fmt2(c.pagado)}</td>
+                <td style={S.histTd}>{fmt2(c.saldo)}</td>
+                <td style={{ ...S.histTd, textAlign: 'center', fontWeight: c.esParcial ? 'bold' : 'normal' }}>
+                  {c.cancelada ? 'CANCELADA' : c.esParcial ? 'PARCIAL' : 'PENDIENTE'}
+                </td>
+              </tr>
+            ))}
+            <tr>
+              <td style={{ ...S.histTdL, fontWeight: 'bold' }}>TOTAL</td>
+              <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(totalCuotas)}</td>
+              <td style={{ ...S.histTd, fontWeight: 'bold' }}>
+                {fmt2(cuotas.reduce((sum, c) => sum + (Number(c.pagado) || 0), 0))}
+              </td>
+              <td style={{ ...S.histTd, fontWeight: 'bold' }}>
+                {fmt2(cuotas.reduce((sum, c) => sum + (Number(c.saldo) || 0), 0))}
+              </td>
+              <td style={S.histTd} />
+            </tr>
+          </tbody>
+        </table>
+      )}
+
       {/* Pie de página */}
       <div style={{ marginTop: 4, fontSize: '7.5pt', display: 'flex', justifyContent: 'space-between' }}>
         <span>REG.: {recibo.reg ?? ''}</span>
@@ -317,6 +370,7 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
 
   const [letras, setLetras] = useState('');
   const [historial, setHistorial] = useState([]);
+  const [cuotas, setCuotas] = useState([]);
   const [loadingHist, setLoadingHist] = useState(false);
   const [loadingImg, setLoadingImg] = useState({ completo: false, cliente: false });
   const [printError, setPrintError] = useState('');
@@ -351,6 +405,15 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
       .catch(() => setHistorial([]))
       .finally(() => setLoadingHist(false));
   }, [show, recibo]);
+
+  // Cuotas del contrato con su saldo: es lo que permite mostrar los pagos parciales
+  useEffect(() => {
+    if (!show || !recibo?.tienda) { setCuotas([]); return; }
+    cobranzasService
+      .getCuotas(recibo.tienda, recibo.reg ?? null, recibo.grupo || 'ALQUILER')
+      .then(data => setCuotas(Array.isArray(data) ? data : []))
+      .catch(() => setCuotas([]));
+  }, [show, recibo?.tienda, recibo?.reg, recibo?.grupo]);
 
   const capturar = (el) => html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
 
@@ -428,7 +491,7 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
       </div>
       <div style={{ position: 'fixed', left: -9999, top: 0, zIndex: -1 }}>
         <div ref={refCliente}>
-          <ReciboCliente {...props} historial={historial} />
+          <ReciboCliente {...props} historial={historial} cuotas={cuotas} />
         </div>
       </div>
 
@@ -502,7 +565,7 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
                     <i className="bi bi-person me-1" />Copia para el cliente (con historial)
                     {loadingHist && <span className="spinner-border spinner-border-sm ms-2" />}
                   </div>
-                  <ReciboCliente {...props} historial={historial} />
+                  <ReciboCliente {...props} historial={historial} cuotas={cuotas} />
                 </div>
               </div>
             </div>
