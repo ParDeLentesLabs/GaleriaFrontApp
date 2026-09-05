@@ -22,12 +22,16 @@ function DeudaAlquilerView() {
   const [showConfirmGuardar, setShowConfirmGuardar] = useState(false);
 
   // ── Seleccionar tienda desde modal ───────────────────────────────────────
+  // Los valores por defecto salen del contrato de la tienda (fecha de inicio y N° de meses),
+  // para que las cuotas generadas coincidan con lo pactado; el usuario puede ajustarlos.
   const handleSeleccionar = (item) => {
+    const mesesContrato = parseInt(item?.numeroMeses, 10);
+    const inicioContrato = item?.fechaInicio ? String(item.fechaInicio).slice(0, 10) : '';
     setPadron(item);
     setLineas([]);
-    setMeses('3');
+    setMeses(mesesContrato > 0 ? String(mesesContrato) : '3');
     setSaveResult(null);
-    setDesde(getCurrentMonthStart());
+    setDesde(/^\d{4}-\d{2}-\d{2}$/.test(inicioContrato) ? inicioContrato : getCurrentMonthStart());
     setHasta('');
   };
 
