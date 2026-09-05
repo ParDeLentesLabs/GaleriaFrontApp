@@ -112,9 +112,9 @@ export default function ImpuestosConstantesPage() {
             <div className="nm-form-section__body">
               <div className="row g-3">
                 {numField('porcentajeRenta', 'Renta 1ra Categoría', '%', 0, 100,
-                  'Impuesto sobre alquileres percibidos (habitualmente 5%).')}
+                  'Tasa efectiva sobre el alquiler devengado de cada mes (habitualmente 5%: 6.25% sobre el 80%).')}
                 {numField('porcentajeIGV', 'IGV', '%', 0, 100,
-                  'Impuesto General a las Ventas vigente (18%).')}
+                  'Solo si el alquiler incluye IGV (arrendador que emite factura). Persona natural con renta de 1ra categoría: 0%.')}
                 {numField('tasaRetencion', 'Tasa de Retención', '%', 0, 100,
                   'Retención en la fuente aplicada por el arrendatario.')}
                 {numField('uit', 'UIT', 'S/', 1000, 20000,
@@ -123,19 +123,24 @@ export default function ImpuestosConstantesPage() {
             </div>
           </div>
 
-          {/* Vista previa de cálculo */}
-          {form.porcentajeRenta && form.porcentajeIGV && (
+          {/* Vista previa de cálculo (misma fórmula que el backend: IGV incluido en el alquiler) */}
+          {form.porcentajeRenta !== '' && form.porcentajeIGV !== '' && (
             <div className="nm-form-section mb-3">
               <div className="nm-form-section__header">
-                <i className="bi bi-calculator" />Vista previa (ejemplo: S/ 1,000 bruto)
+                <i className="bi bi-calculator" />Vista previa (ejemplo: alquiler devengado de S/ 1,000)
               </div>
               <div className="nm-form-section__body">
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
-                  {[
-                    { label: 'IGV', value: `S/ ${((1000 * Number(form.porcentajeIGV)) / 100).toFixed(2)}` },
-                    { label: 'Neto', value: `S/ ${(1000 - (1000 * Number(form.porcentajeIGV)) / 100).toFixed(2)}` },
-                    { label: 'Imp. Renta', value: `S/ ${((1000 - (1000 * Number(form.porcentajeIGV)) / 100) * Number(form.porcentajeRenta) / 100).toFixed(2)}` },
-                  ].map(({ label, value }) => (
+                  {(() => {
+                    const igv   = Number(form.porcentajeIGV) || 0;
+                    const renta = Number(form.porcentajeRenta) || 0;
+                    const neto  = 1000 / (1 + igv / 100);
+                    return [
+                      { label: 'IGV', value: `S/ ${(1000 - neto).toFixed(2)}` },
+                      { label: 'Neto', value: `S/ ${neto.toFixed(2)}` },
+                      { label: 'Imp. Renta', value: `S/ ${(neto * renta / 100).toFixed(2)}` },
+                    ];
+                  })().map(({ label, value }) => (
                     <div key={label} style={{ textAlign: 'center', minWidth: 100 }}>
                       <div style={{ fontSize: '.75rem', color: '#6b7280', textTransform: 'uppercase', fontWeight: 600 }}>{label}</div>
                       <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1a2340' }}>{value}</div>
