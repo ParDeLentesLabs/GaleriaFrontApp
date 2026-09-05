@@ -9,6 +9,53 @@ const breadcrumb = [
   { label: 'Plantilla de Contrato', path: '/mantenimiento/plantilla-contrato' },
 ];
 
+// Marcadores que reemplaza el backend (ContratoHelper.Resolver), con un ejemplo de salida.
+const MARCADORES = [
+  { grupo: 'Arrendador (empresa)', items: [
+    ['{{ARRENDADOR_NOMBRE}}', 'Yheason S. NINA CHIPANA'],
+    ['{{ARRENDADOR_RUC}}', '10404787972'],
+    ['{{ARRENDADOR_DIRECCION}}', 'Jr. Antonio Bazo Nº 1140'],
+  ]},
+  { grupo: 'Arrendatario (cliente)', items: [
+    ['{{ARRENDATARIO_NOMBRE}}', 'Roger VERONICA QUISPE'],
+    ['{{ARRENDATARIO_DNI}}', '76178821 (o el RUC si no tiene DNI)'],
+    ['{{DNI}}', '76178821'],
+    ['{{RUC}}', '10761788211'],
+    ['{{DIRECCION}}', 'Calle Sargento Enrique Villar 563'],
+  ]},
+  { grupo: 'Tienda', items: [
+    ['{{TIENDA_PUESTO}}', '02'],
+    ['{{TIENDA_UPE}}', '19'],
+    ['{{TIENDA_PISO}}', 'La Victoria'],
+    ['{{TIENDA_AREA}}', '4.50'],
+  ]},
+  { grupo: 'Plazo y fechas del contrato', items: [
+    ['{{PLAZO_MESES_NUM}}', '03'],
+    ['{{PLAZO_MESES_TEXTO}}', 'TRES'],
+    ['{{FECHA_INICIO_DIA}}', '01'],
+    ['{{FECHA_INICIO_MES}}', 'Abril'],
+    ['{{FECHA_INICIO_ANNO}}', '2026'],
+    ['{{FECHA_INICIO_ANNO_TEXTO}}', 'Dos Mil Veintiséis'],
+    ['{{FECHA_INICIO}}', '01 de Abril del 2026'],
+    ['{{FECHA_FIN_DIA}}', '30'],
+    ['{{FECHA_FIN_MES}}', 'Junio'],
+    ['{{FECHA_FIN_ANNO}}', '2026'],
+    ['{{FECHA_FIN}}', '30 de Junio del 2026'],
+  ]},
+  { grupo: 'Monto mensual', items: [
+    ['{{MONEDA_SIMBOLO}}', 'USD$ o S/'],
+    ['{{MONEDA_NOMBRE}}', 'Dólares Americanos o Soles'],
+    ['{{MONTO_NUM}}', '150.00'],
+    ['{{MONTO_TEXTO}}', 'Ciento cincuenta y 00/100'],
+  ]},
+  { grupo: 'Fecha en que se genera el documento', items: [
+    ['{{FECHA_ACTUAL_DIA}}', '04'],
+    ['{{FECHA_ACTUAL_MES}}', 'Septiembre'],
+    ['{{FECHA_ACTUAL_ANNO}}', '2026'],
+    ['{{FECHA_ACTUAL_ANNO_TEXTO}}', 'Dos Mil Veintiséis'],
+  ]},
+];
+
 export default function PlantillaContratoPage() {
   const { notify } = useToast();
   const [clausulas, setClausulas] = useState([]);
@@ -88,15 +135,17 @@ export default function PlantillaContratoPage() {
             </p>
 
             <div className="mb-3 p-3 border rounded bg-light small">
-              <strong>Marcadores disponibles:</strong>{' '}
-              {[
-                '{{ARRENDADOR_NOMBRE}}', '{{ARRENDADOR_RUC}}', '{{ARRENDADOR_DIRECCION}}',
-                '{{NOMBRE}}', '{{DNI}}', '{{RUC}}', '{{DIRECCION}}',
-                '{{PUESTO}}', '{{PISO}}', '{{AREA}}',
-                '{{MONTO}}', '{{MONTO_TEXTO}}', '{{MONEDA}}',
-                '{{FECHA_INICIO}}', '{{FECHA_FIN}}', '{{MESES}}',
-              ].map(m => (
-                <code key={m} className="me-1 badge bg-secondary text-white">{m}</code>
+              <div className="fw-semibold mb-2">
+                Marcadores disponibles
+                <span className="text-muted fw-normal ms-2">(pasa el cursor sobre cada uno para ver un ejemplo)</span>
+              </div>
+              {MARCADORES.map(g => (
+                <div key={g.grupo} className="mb-1">
+                  <span className="text-muted me-2">{g.grupo}:</span>
+                  {g.items.map(([m, ejemplo]) => (
+                    <code key={m} className="me-1 mb-1 badge bg-secondary text-white" title={`Ejemplo: ${ejemplo}`}>{m}</code>
+                  ))}
+                </div>
               ))}
             </div>
 
