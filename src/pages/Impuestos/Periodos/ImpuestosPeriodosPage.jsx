@@ -58,7 +58,7 @@ export default function ImpuestosPeriodosPage() {
     setConfirmDlg({
       show: true,
       titulo: 'Cargar períodos históricos',
-      mensaje: 'Se detectarán todos los meses con cobros de alquiler en la base de datos y se crearán los períodos faltantes, calculando el impuesto de cada uno automáticamente. ¿Continuar?',
+      mensaje: 'Se detectarán los meses con alquiler devengado y se crearán los períodos faltantes, calculando el impuesto de cada uno. Quedarán abiertos para que puedas revisarlos. ¿Continuar?',
       danger: false,
       onConfirm: async () => {
         setConfirmDlg(d => ({ ...d, show: false }));
@@ -82,7 +82,7 @@ export default function ImpuestosPeriodosPage() {
     setConfirmDlg({
       show: true,
       titulo: 'Cerrar período',
-      mensaje: `¿Cerrar el período "${desc}"? Esta acción no se puede deshacer.`,
+      mensaje: `¿Cerrar el período "${desc}"? Podrás reabrirlo si necesitas recalcularlo.`,
       danger: true,
       onConfirm: async () => {
         setConfirmDlg(d => ({ ...d, show: false }));
@@ -91,6 +91,29 @@ export default function ImpuestosPeriodosPage() {
           await impuestosService.cerrarPeriodo(id);
           await cargar();
           setSuccess(`Período "${desc}" cerrado.`);
+          setTimeout(() => setSuccess(''), 3000);
+        } catch (e) {
+          setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
+        } finally {
+          setCerrandoId(null);
+        }
+      },
+    });
+  };
+
+  const reabrir = (id, desc) => {
+    setConfirmDlg({
+      show: true,
+      titulo: 'Reabrir período',
+      mensaje: `¿Reabrir el período "${desc}"? Volverá a estar disponible para recalcular el arrendamiento.`,
+      danger: false,
+      onConfirm: async () => {
+        setConfirmDlg(d => ({ ...d, show: false }));
+        setCerrandoId(id);
+        try {
+          await impuestosService.reabrirPeriodo(id);
+          await cargar();
+          setSuccess(`Período "${desc}" reabierto.`);
           setTimeout(() => setSuccess(''), 3000);
         } catch (e) {
           setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
@@ -285,9 +308,18 @@ export default function ImpuestosPeriodosPage() {
                           </button>
                         )}
                         {p.estado === 'CERRADO' && (
-                          <span style={{ fontSize: '.75rem', color: '#9ca3af' }}>
-                            <i className="bi bi-lock-fill me-1" />Cerrado
-                          </span>
+                          <button
+                            className="btn btn-outline-secondary btn-sm py-0 px-2"
+                            style={{ fontSize: '.78rem' }}
+                            onClick={() => reabrir(p.periodoId, p.descripcion || `${MESES_FULL[p.mes-1]} ${p.anio}`)}
+                            disabled={cerrandoId === p.periodoId}
+                            title="Reabrir período para recalcularlo"
+                          >
+                            {cerrandoId === p.periodoId
+                              ? <ButtonSpinner />
+                              : <><i className="bi bi-unlock me-1" />Reabrir</>
+                            }
+                          </button>
                         )}
                       </td>
                     </tr>
@@ -323,8 +355,8 @@ export default function ImpuestosPeriodosPage() {
                       <span className="nm-mobile-card__val">{fmtF(p.fechaCierre)}</span>
                     </div>
                   )}
-                  {p.estado === 'ABIERTO' && (
-                    <div className="nm-mobile-card__actions">
+                  <div className="nm-mobile-card__actions">
+                    {p.estado === 'ABIERTO' ? (
                       <button
                         className="btn btn-outline-danger btn-sm"
                         onClick={() => cerrar(p.periodoId, p.descripcion || `${MESES_FULL[p.mes-1]} ${p.anio}`)}
@@ -335,8 +367,19 @@ export default function ImpuestosPeriodosPage() {
                           : <><i className="bi bi-lock me-1" />Cerrar período</>
                         }
                       </button>
-                    </div>
-                  )}
+                    ) : (
+                      <button
+                        className="btn btn-outline-secondary btn-sm"
+                        onClick={() => reabrir(p.periodoId, p.descripcion || `${MESES_FULL[p.mes-1]} ${p.anio}`)}
+                        disabled={cerrandoId === p.periodoId}
+                      >
+                        {cerrandoId === p.periodoId
+                          ? <ButtonSpinner />
+                          : <><i className="bi bi-unlock me-1" />Reabrir período</>
+                        }
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

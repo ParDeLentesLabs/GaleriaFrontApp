@@ -7,6 +7,7 @@ import { AYUDA } from '../../../../../data/ayudaContent';
 import ModalReciboCobranza from '../../../../Comprobantes/Cobranzas/components/Modals/ModalReciboCobranza';
 import CobranzasDeudasList from '../../../../Comprobantes/Cobranzas/components/CobranzasDeudasList';
 import { mantenimientoService } from '../../../../../api/services';
+import { saldoCuota } from '../../../../Comprobantes/Cobranzas/utils/cuotas';
 import './Cobranza2.css';
 import { ButtonSpinner } from '../../../../../components/Spinner';
 
@@ -54,6 +55,12 @@ function Cobranza2Page() {
 
   const alquilerRow  = rows[0] || {};
   const mantRow      = rows[1] || {};
+  // La cuenta corriente heredada no conoce las cuotas generadas por el sistema web: sin esto
+  // la pantalla decía "Sin saldo" mientras la tienda tenía cuotas por cobrar.
+  const saldoCuotasAlq  = deudasPendientes.reduce((sum, d) => sum + saldoCuota(d), 0);
+  const saldoCuotasMant = deudasPendientesMant.reduce((sum, d) => sum + saldoCuota(d), 0);
+  const deudaAlquiler   = Math.max(parseNumber(alquilerRow.saldo), saldoCuotasAlq);
+  const deudaMant       = Math.max(parseNumber(mantRow.saldo), saldoCuotasMant);
   const monedaLabel  = alquilerRow.moneda === 'SOLES' ? 'S/' : '$';
   const esDolares    = alquilerRow.moneda !== 'SOLES';
   const recAlquiler  = alquilerRow.saldo || pagoMensual || '';
@@ -251,7 +258,7 @@ function Cobranza2Page() {
           <span><strong>Cargando datos de la tienda...</strong></span>
         </div>
       )}
-      {!buscando && hasSelection && !hasSaldo && hasPagoMensual && !alqSinDeuda && (
+      {!buscando && hasSelection && !hasSaldo && saldoCuotasAlq === 0 && hasPagoMensual && !alqSinDeuda && (
         <div className="alert alert-info d-flex align-items-center gap-2 mb-3 rounded-4 py-2">
           <i className="bi bi-info-circle-fill flex-shrink-0" />
           <span className="small">Sin saldo en cta. cte. Se usó el <strong>pago mensual ({monedaLabel} {fmt(pagoMensual)})</strong> como monto sugerido.</span>
@@ -448,8 +455,10 @@ function Cobranza2Page() {
 
                   <InfoField
                     label="Deuda pendiente de alquiler"
-                    value={alquilerRow.saldo ? `${monedaLabel} ${fmt(alquilerRow.saldo)}` : null}
-                    hint="Calculado desde cuenta corriente."
+                    value={deudaAlquiler > 0 ? `${monedaLabel} ${fmt(deudaAlquiler)}` : null}
+                    hint={saldoCuotasAlq > 0
+                      ? `Suma de ${deudasPendientes.length} cuota(s) pendiente(s).`
+                      : 'Calculado desde cuenta corriente.'}
                   />
 
                   {alqSinDeuda && (
@@ -581,7 +590,7 @@ function Cobranza2Page() {
 
                   <InfoField
                     label="Deuda pendiente de mantenimiento"
-                    value={mantRow.saldo ? `S/ ${fmt(mantRow.saldo)}` : null}
+                    value={deudaMant > 0 ? `S/ ${fmt(deudaMant)}` : null}
                     hint="Calculado desde cuenta corriente."
                   />
 

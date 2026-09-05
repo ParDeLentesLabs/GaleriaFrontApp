@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useContext } from 'react';
+import { Fragment, useState, useEffect, useRef, useContext } from 'react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { AuthContext } from '../../../../../context/AuthContext';
@@ -303,32 +303,66 @@ function ReciboCliente({ recibo, galeria, usuario, letras, historial, cuotas = [
         </table>
       )}
 
-      {/* Detalle por cuota: deja ver las cuotas pagadas a medias y su saldo */}
+      {/* Detalle por cuota con cada pago: una cuota de 1,000 cobrada en dos veces
+          se imprime como 500 y 500 con su fecha y recibo, no como un solo 1,000. */}
       {cuotas.length > 0 && (
         <table style={{ ...S.histTable, marginTop: 3 }}>
           <thead>
             <tr>
-              <th style={S.histTh}>Cuota</th>
+              <th style={S.histTh}>Cuota / pagos</th>
+              <th style={S.histTh}>Recibo</th>
               <th style={S.histTh}>Importe</th>
               <th style={S.histTh}>Pagado</th>
               <th style={S.histTh}>Saldo</th>
-              <th style={S.histTh}>Estado</th>
             </tr>
           </thead>
           <tbody>
-            {cuotas.map((c, i) => (
-              <tr key={c.movimientoId ?? i}>
-                <td style={S.histTdL}>{periodoCuota(c)}</td>
-                <td style={S.histTd}>{fmt2(c.monto)}</td>
-                <td style={S.histTd}>{fmt2(c.pagado)}</td>
-                <td style={S.histTd}>{fmt2(c.saldo)}</td>
-                <td style={{ ...S.histTd, textAlign: 'center', fontWeight: c.esParcial ? 'bold' : 'normal' }}>
-                  {c.cancelada ? 'CANCELADA' : c.esParcial ? 'PARCIAL' : 'PENDIENTE'}
-                </td>
-              </tr>
-            ))}
+            {cuotas.map((c, i) => {
+              const pagos = Array.isArray(c.pagos) ? c.pagos : [];
+              const estado = c.cancelada ? 'CANCELADA' : c.esParcial ? 'PARCIAL' : 'PENDIENTE';
+              return (
+                <Fragment key={c.movimientoId ?? i}>
+                  <tr>
+                    <td style={{ ...S.histTdL, fontWeight: 'bold' }}>
+                      {periodoCuota(c)}
+                      <span style={{ fontWeight: 'normal', fontSize: '7pt', marginLeft: 4 }}>({estado})</span>
+                    </td>
+                    <td style={S.histTdL} />
+                    <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(c.monto)}</td>
+                    <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(c.pagado)}</td>
+                    <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(c.saldo)}</td>
+                  </tr>
+                  {pagos.map((pg, j) => {
+                    const esEste = pg.recibo && recibo.numero && pg.recibo === recibo.numero;
+                    return (
+                      <tr key={`${c.movimientoId}-${j}`}>
+                        <td style={{ ...S.histTdL, paddingLeft: 12, fontWeight: esEste ? 'bold' : 'normal' }}>
+                          {esEste ? '\u25b8 ' : ''}{fmtFecha(pg.fecha)}
+                        </td>
+                        <td style={{ ...S.histTdL, fontWeight: esEste ? 'bold' : 'normal' }}>{pg.recibo || '\u2014'}</td>
+                        <td style={S.histTd} />
+                        <td style={{ ...S.histTd, fontWeight: esEste ? 'bold' : 'normal' }}>{fmt2(pg.monto)}</td>
+                        <td style={S.histTd} />
+                      </tr>
+                    );
+                  })}
+                  {pagos.length === 0 && (
+                    <tr>
+                      <td style={{ ...S.histTdL, paddingLeft: 12, fontStyle: 'italic', color: '#555' }}>
+                        sin pagos
+                      </td>
+                      <td style={S.histTdL} />
+                      <td style={S.histTd} />
+                      <td style={S.histTd} />
+                      <td style={S.histTd} />
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
             <tr>
               <td style={{ ...S.histTdL, fontWeight: 'bold' }}>TOTAL</td>
+              <td style={S.histTdL} />
               <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(totalCuotas)}</td>
               <td style={{ ...S.histTd, fontWeight: 'bold' }}>
                 {fmt2(cuotas.reduce((sum, c) => sum + (Number(c.pagado) || 0), 0))}
@@ -336,7 +370,6 @@ function ReciboCliente({ recibo, galeria, usuario, letras, historial, cuotas = [
               <td style={{ ...S.histTd, fontWeight: 'bold' }}>
                 {fmt2(cuotas.reduce((sum, c) => sum + (Number(c.saldo) || 0), 0))}
               </td>
-              <td style={S.histTd} />
             </tr>
           </tbody>
         </table>

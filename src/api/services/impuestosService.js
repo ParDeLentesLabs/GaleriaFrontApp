@@ -47,6 +47,13 @@ const impuestosService = {
     } catch (e) { throw new Error(parseError(e)); }
   },
 
+  reabrirPeriodo: async (id) => {
+    try {
+      const res = await mantenimientoApi.post(IMPUESTOS_ENDPOINTS.REABRIR_PERIODO(id));
+      return res.data?.data ?? res.data;
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
   cerrarPeriodo: async (id) => {
     try {
       const res = await mantenimientoApi.post(IMPUESTOS_ENDPOINTS.CERRAR_PERIODO(id));
