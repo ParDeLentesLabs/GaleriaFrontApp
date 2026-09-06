@@ -109,16 +109,28 @@ function Cobranza2Page() {
       const pArr = Array.isArray(padron) ? padron : [];
       // Índice del padrón por puesto: enriquece los items de SituacionActual con la
       // moneda del contrato y los flags CANCELADO/PENDIENTE (SA no los tiene).
-      const padronByPuesto = new Map(
-        pArr.map(p => [String(p?.puesto ?? '').trim().toLowerCase(), p])
+      // Tras una renovación una tienda tiene varios contratos: se indexa también por Reg
+      // para que el recibo imprima el periodo del contrato que se está cobrando, y por
+      // puesto se guarda el vigente (el de FechaFin más lejana), no uno cualquiera.
+      const padronByReg = new Map(
+        pArr.filter(p => p?.reg != null).map(p => [String(p.reg), p])
       );
+      const padronByPuesto = new Map();
+      for (const p of pArr) {
+        const k = String(p?.puesto ?? '').trim().toLowerCase();
+        if (!k) continue;
+        const previo = padronByPuesto.get(k);
+        if (!previo || new Date(p.fechaFin ?? 0) > new Date(previo.fechaFin ?? 0)) {
+          padronByPuesto.set(k, p);
+        }
+      }
       const seen = new Set();
       const merged = [];
       for (const item of sArr) {
         const k = String(item?.tienda ?? item?.puesto ?? '').trim().toLowerCase();
         if (!k || seen.has(k)) continue;
         seen.add(k);
-        const pf = padronByPuesto.get(k);
+        const pf = (item?.reg != null && padronByReg.get(String(item.reg))) || padronByPuesto.get(k);
         merged.push(pf ? {
           ...item,
           // Nombre del cliente (inquilino) desde el padrón; SA puede traer el nombre del local
@@ -127,6 +139,13 @@ function Cobranza2Page() {
           moneda:               item.moneda ?? pf.moneda,
           dni:                  item.dni ?? pf.dni,
           ruc:                  item.ruc ?? pf.ruc,
+          // El plazo y el pago mensual mandan sobre el recibo: se toman del mismo
+          // contrato del que salió el Reg, no de otro contrato de la misma tienda.
+          reg:                  item.reg ?? pf.reg,
+          meses:                pf.numeroMeses ?? item.meses,
+          pagoMensual:          pf.pagoMensual ?? item.pagoMensual,
+          fechaInicio:          pf.fechaInicio ?? item.fechaInicio,
+          fechaFin:             pf.fechaFin ?? item.fechaFin,
           cancelaAlquiler:      pf.cancelaAlquiler,
           cancelaMantenimiento: pf.cancelaMantenimiento,
         } : item);

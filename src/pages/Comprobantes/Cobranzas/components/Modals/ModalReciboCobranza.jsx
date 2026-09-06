@@ -22,58 +22,101 @@ const fmtHora = (iso) => {
   } catch { return ''; }
 };
 
+const num = (v) => Number(v) || 0;
+
+/**
+ * Ancho útil de una hoja A4 a 96 dpi: 210 mm menos 12 mm de margen a cada lado.
+ * Los recibos se maquetan a este ancho para que la impresión y el PDF ocupen la
+ * hoja completa; antes se dibujaban a 480 px y quedaba media hoja en blanco.
+ */
+const HOJA = 703;
+
 // ── Estilos inline para los recibos (html2canvas necesita inline styles) ──────
 const S = {
   wrap: {
     fontFamily: 'Arial, Helvetica, sans-serif',
-    fontSize: '9pt',
+    fontSize: '9.5pt',
     color: '#000',
     backgroundColor: '#fff',
     border: '1.5px solid #000',
-    padding: '8px 10px',
-    width: 480,
+    padding: '12px 14px',
+    width: HOJA,
     boxSizing: 'border-box',
   },
-  headerTable: { width: '100%', borderCollapse: 'collapse', borderBottom: '1px solid #666', marginBottom: 5 },
-  galariaName: { fontWeight: 'bold', fontSize: '14pt', letterSpacing: 0.5 },
-  ciBox: { border: '1px solid #000', textAlign: 'center', padding: '2px 8px', verticalAlign: 'top' },
-  ciLabel: { fontWeight: 'bold', fontSize: '7.5pt' },
-  ciNum: { fontWeight: 'bold', fontSize: '12pt', letterSpacing: 1 },
-  ciConcepto: { fontWeight: 'bold', fontSize: '9pt' },
-  row: { display: 'flex', gap: 6 },
-  label: { fontWeight: 'bold', fontSize: '8pt', color: '#333', minWidth: 80 },
-  value: { fontSize: '8.5pt' },
-  sectionHeader: { display: 'flex', borderTop: '1px solid #000', borderBottom: '1px solid #000', marginTop: 5, marginBottom: 0 },
-  colDesc: { flex: 1, fontWeight: 'bold', fontSize: '8pt', padding: '2px 0', borderRight: '1px solid #666' },
-  colMonto: { width: 90, fontWeight: 'bold', fontSize: '8pt', padding: '2px 4px', textAlign: 'right' },
-  contentRow: { display: 'flex', borderBottom: '1px solid #eee' },
-  descContent: { flex: 1, fontSize: '8.5pt', padding: '3px 0', borderRight: '1px solid #666', paddingRight: 4 },
-  montoContent: { width: 90, fontSize: '8.5pt', fontWeight: 'bold', padding: '3px 4px', textAlign: 'right' },
-  footer: { display: 'flex', borderTop: '1px solid #000', marginTop: 3, paddingTop: 3, fontSize: '8pt' },
-  histTable: { width: '100%', borderCollapse: 'collapse', marginTop: 5, fontSize: '8pt' },
-  histTh: { border: '1px solid #666', padding: '2px 4px', textAlign: 'center', fontWeight: 'bold', backgroundColor: '#f5f5f5' },
-  histTd: { border: '1px solid #ccc', padding: '2px 4px', textAlign: 'right' },
-  histTdL: { border: '1px solid #ccc', padding: '2px 4px', textAlign: 'left' },
+  headerTable: { width: '100%', borderCollapse: 'collapse', borderBottom: '1.5px solid #000', marginBottom: 8, paddingBottom: 4 },
+  galariaName: { fontWeight: 'bold', fontSize: '19pt', letterSpacing: 0.3, lineHeight: 1.1 },
+  ciBox: { border: '1.5px solid #000', textAlign: 'center', padding: '4px 14px', verticalAlign: 'top', width: 210 },
+  ciLabel: { fontWeight: 'bold', fontSize: '8.5pt', letterSpacing: 0.3 },
+  ciNum: { fontWeight: 'bold', fontSize: '16pt', letterSpacing: 1.5, lineHeight: 1.2 },
+  ciConcepto: { fontWeight: 'bold', fontSize: '10pt' },
+  label: { fontWeight: 'bold', fontSize: '9pt', color: '#000', minWidth: 96, whiteSpace: 'nowrap', padding: '1px 0' },
+  sectionHeader: { display: 'flex', borderTop: '1.5px solid #000', borderBottom: '1px solid #000', marginTop: 8 },
+  colDesc: { flex: 1, fontWeight: 'bold', fontSize: '9pt', padding: '3px 0', borderRight: '1px solid #000', letterSpacing: 0.3 },
+  colMonto: { width: 130, fontWeight: 'bold', fontSize: '9pt', padding: '3px 6px', textAlign: 'right', letterSpacing: 0.3 },
+  contentRow: { display: 'flex' },
+  descContent: { flex: 1, fontSize: '9pt', padding: '5px 6px 5px 0', borderRight: '1px solid #000', minHeight: 62 },
+  montoContent: { width: 130, fontSize: '10pt', fontWeight: 'bold', padding: '5px 6px', textAlign: 'right' },
+  footer: { display: 'flex', borderTop: '1.5px solid #000', marginTop: 0, paddingTop: 4, fontSize: '9pt' },
+  histTable: { width: '100%', borderCollapse: 'collapse', marginTop: 7, fontSize: '8.5pt' },
+  histTh: { border: '1px solid #000', padding: '3px 6px', textAlign: 'center', fontWeight: 'bold', backgroundColor: '#e9e9e9' },
+  histTd: { border: '1px solid #bbb', padding: '2px 6px', textAlign: 'right' },
+  histTdL: { border: '1px solid #bbb', padding: '2px 6px', textAlign: 'left' },
+  seccion: { fontWeight: 'bold', fontSize: '8.5pt', letterSpacing: 0.4, marginTop: 9, marginBottom: 1, color: '#000' },
 };
+
+/** Etiqueta del documento: mantenimiento se entrega como recibo, alquiler como control interno. */
+const tituloDocumento = (grupo) =>
+  String(grupo || '').toUpperCase().startsWith('MANT') ? 'RECIBO N° :' : 'CONTROL INTERNO';
+
+const esMantenimiento = (grupo) => String(grupo || '').toUpperCase().startsWith('MANT');
+
+/** Identificación del inquilino: RUC si lo tiene, si no el DNI (igual que el talonario). */
+const identificacion = (recibo) =>
+  recibo.ruc ? { etiqueta: 'RUC', valor: recibo.ruc } : { etiqueta: 'DNI', valor: recibo.dni || '' };
+
+// ── Bloque de descripción, común a los dos recuadros ────────────────────────
+function Descripcion({ recibo, letras, simbolo }) {
+  const grupo = recibo.grupo || 'ALQUILERES';
+  return (
+    <div style={S.contentRow}>
+      <div style={S.descContent}>
+        <div style={{ fontWeight: 'bold', marginBottom: 3 }}>PAGO RECIBIDO {grupo}</div>
+        {esMantenimiento(grupo) && (
+          <>
+            <div style={{ fontSize: '8.5pt', marginBottom: 2 }}>Lectura Hasta : {fmtFecha(recibo.lecturaHasta) || '/  /'}</div>
+            {recibo.periodo && <div style={{ fontSize: '8.5pt', marginBottom: 2 }}>Periodo : {recibo.periodo}</div>}
+          </>
+        )}
+        {(recibo.fInicio || recibo.fFinal) && (
+          <div style={{ fontSize: '8.5pt', marginBottom: 2 }}>
+            Fecha de Contrato : {fmtFecha(recibo.fInicio)} - {fmtFecha(recibo.fFinal)}
+          </div>
+        )}
+        {letras && <div style={{ fontSize: '8.5pt', marginBottom: 2 }}>Son : {letras}</div>}
+        <div style={{ fontSize: '8.5pt' }}>Obs.: {recibo.obs || ''}</div>
+      </div>
+      <div style={S.montoContent}>{simbolo} {fmt2(recibo.monto)}</div>
+    </div>
+  );
+}
 
 // ── Recibo Interno (talonario para la galería) ─────────────────────────────
 function ReciboInterno({ recibo, galeria, usuario, letras }) {
   const hora = fmtHora(recibo.fecha);
   const simbolo = recibo.moneda === 'DOLARES' ? 'US$.' : 'S/.';
   const grupo = recibo.grupo || 'ALQUILERES';
-  const descripcion = `PAGO RECIBIDO ${grupo}`;
+  const ident = identificacion(recibo);
 
   return (
     <div style={S.wrap}>
-      {/* Cabecera */}
       <table style={S.headerTable}>
         <tbody>
           <tr>
-            <td style={{ verticalAlign: 'top', paddingRight: 8 }}>
+            <td style={{ verticalAlign: 'top', paddingRight: 10 }}>
               <div style={S.galariaName}>{galeria}</div>
             </td>
             <td style={S.ciBox}>
-              <div style={S.ciLabel}>CONTROL INTERNO</div>
+              <div style={S.ciLabel}>{tituloDocumento(grupo)}</div>
               <div style={S.ciNum}>{recibo.numero}</div>
               <div style={S.ciConcepto}>{grupo}</div>
             </td>
@@ -81,8 +124,7 @@ function ReciboInterno({ recibo, galeria, usuario, letras }) {
         </tbody>
       </table>
 
-      {/* Datos de tienda/inquilino */}
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 3, fontSize: '8.5pt' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9pt' }}>
         <tbody>
           {recibo.tienda && (
             <tr>
@@ -97,8 +139,8 @@ function ReciboInterno({ recibo, galeria, usuario, letras }) {
             </tr>
           )}
           <tr>
-            <td style={S.label}>RUC :</td>
-            <td>{recibo.ruc || ''}</td>
+            <td style={S.label}>{ident.etiqueta} :</td>
+            <td>{ident.valor}</td>
           </tr>
           <tr>
             <td style={S.label}>Rep. Legal :</td>
@@ -108,42 +150,26 @@ function ReciboInterno({ recibo, galeria, usuario, letras }) {
             <td style={S.label}>Concepto :</td>
             <td style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span>{grupo}</span>
-              <span style={{ fontSize: '8pt', color: '#333' }}>Fecha Emision : {fmtFecha(recibo.fecha)}</span>
+              <span style={{ fontSize: '9pt' }}>Fecha Emision : {fmtFecha(recibo.fecha)}</span>
             </td>
           </tr>
         </tbody>
       </table>
 
-      {/* Descripción / Monto */}
       <div style={S.sectionHeader}>
         <div style={S.colDesc}>DESCRIPCION</div>
         <div style={S.colMonto}>MONTO</div>
       </div>
-      <div style={S.contentRow}>
-        <div style={S.descContent}>
-          <div style={{ fontWeight: 'bold', marginBottom: 3 }}>{descripcion}</div>
-          {(recibo.fInicio || recibo.fFinal) && (
-            <div style={{ fontSize: '8pt', marginBottom: 2 }}>
-              Fecha de Contrato : {fmtFecha(recibo.fInicio)} - {fmtFecha(recibo.fFinal)}
-            </div>
-          )}
-          {letras && <div style={{ fontSize: '8pt', marginBottom: 2 }}>Son : {letras}</div>}
-          <div style={{ fontSize: '8pt' }}>Obs.: {recibo.obs || ''}</div>
-        </div>
-        <div style={S.montoContent}>
-          {simbolo} {fmt2(recibo.monto)}
-        </div>
-      </div>
+      <Descripcion recibo={recibo} letras={letras} simbolo={simbolo} />
 
-      {/* Footer */}
       <div style={S.footer}>
         <div style={{ flex: 1 }}>
           <div>Usuario : {usuario}</div>
           <div>Hora : {hora}</div>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontWeight: 'bold', fontSize: '9pt' }}>{simbolo} {fmt2(recibo.monto)}</div>
-          <div style={{ fontWeight: 'bold', fontSize: '9pt' }}>CONTROL INTERNO</div>
+          <div style={{ fontWeight: 'bold', fontSize: '10pt' }}>{simbolo} {fmt2(recibo.monto)}</div>
+          <div style={{ fontWeight: 'bold', fontSize: '10pt' }}>{tituloDocumento(grupo).replace(' N° :', '')}</div>
         </div>
       </div>
     </div>
@@ -166,217 +192,222 @@ function ReciboCliente({ recibo, galeria, usuario, letras, historial, cuotas = [
   const hora = fmtHora(recibo.fecha);
   const simbolo = recibo.moneda === 'DOLARES' ? 'US$.' : 'S/.';
   const grupo = recibo.grupo || 'ALQUILERES';
-  const descripcion = `PAGO RECIBIDO ${grupo}`;
+  const mant = esMantenimiento(grupo);
+  const ident = identificacion(recibo);
 
-  // Calcular saldo corrido a partir de cobros
   const cobros = historial
-    .filter(h => h.recibo && Number(h.monto) > 0)
+    .filter(h => h.recibo && num(h.monto) > 0)
     .sort((a, b) =>
       (new Date(a.fecha) - new Date(b.fecha)) || ((a.movimientoId ?? 0) - (b.movimientoId ?? 0))
     );
 
-  // El total del contrato sale de las cuotas generadas (refleja lo realmente cobrable);
-  // si aún no hay cuotas se cae al cálculo meses x pago mensual.
-  const totalCuotas = cuotas.reduce((sum, c) => sum + (Number(c.monto) || 0), 0);
-  const totalContrato = totalCuotas > 0
-    ? totalCuotas
-    : (recibo.nMeses && recibo.pagoMensual ? recibo.nMeses * recibo.pagoMensual : null);
+  const totalCuotas = cuotas.reduce((sum, c) => sum + num(c.monto), 0);
 
-  let saldoCorrido = totalContrato ?? 0;
-  const cobrosConSaldo = cobros.map(c => {
-    saldoCorrido = Math.max(0, saldoCorrido - (Number(c.monto) || 0));
-    return { ...c, saldoDisplay: saldoCorrido };
-  });
+  // El contrato manda: el total es plazo x pago mensual, igual que en el talonario.
+  // Si se toma la suma de cuotas, un contrato de 3 meses a 600 imprimía 3,600 junto a
+  // "Meses 3" y la fila se contradecía sola. En mantenimiento no hay pago mensual
+  // pactado: el talonario muestra la deuda total acumulada.
+  const totalContrato = mant
+    ? totalCuotas
+    : (recibo.nMeses && recibo.pagoMensual ? num(recibo.nMeses) * num(recibo.pagoMensual) : totalCuotas);
+
+  // Saldo corrido: cada recibo descuenta del total del contrato.
+  const cobrosConSaldo = cobros.reduce((acc, c) => {
+    const previo = acc.length ? acc[acc.length - 1].saldoDisplay : (totalContrato ?? 0);
+    acc.push({ ...c, saldoDisplay: Math.max(0, previo - num(c.monto)) });
+    return acc;
+  }, []);
 
   const monedaLabel = recibo.moneda === 'DOLARES' ? 'DOLARES' : 'SOLES';
+  const saldoFinal = cobrosConSaldo.length
+    ? cobrosConSaldo[cobrosConSaldo.length - 1].saldoDisplay
+    : (totalContrato ?? 0);
 
   return (
     <div style={S.wrap}>
       {/* Cabecera compacta 2 columnas */}
-      <table style={{ width: '100%', borderCollapse: 'collapse', borderBottom: '1px solid #666', marginBottom: 4, fontSize: '8.5pt' }}>
+      <table style={{ ...S.headerTable, marginBottom: 6 }}>
         <tbody>
           <tr>
-            <td style={{ verticalAlign: 'top', paddingRight: 8, width: '55%' }}>
+            <td style={{ verticalAlign: 'top', paddingRight: 10, width: '56%' }}>
               <div style={S.galariaName}>{galeria}</div>
-              {recibo.tienda && <div>Tienda : {recibo.tienda}{recibo.piso ? ` - ${recibo.piso}` : ''}</div>}
-              {recibo.inquilino && <div style={{ fontWeight: 'bold' }}>Nombre : {recibo.inquilino}</div>}
-              <div>Rep. Legal : {recibo.repLegal || ''}</div>
+              {recibo.tienda && <div style={{ fontSize: '9pt' }}>Tienda : {recibo.tienda}{recibo.piso ? ` - ${recibo.piso}` : ''}</div>}
+              {recibo.inquilino && <div style={{ fontWeight: 'bold', fontSize: '9pt' }}>Nombre : {recibo.inquilino}</div>}
+              <div style={{ fontSize: '9pt' }}>Rep. Legal : {recibo.repLegal || ''}</div>
             </td>
-            <td style={{ verticalAlign: 'top', fontSize: '8pt' }}>
-              <div style={{ display: 'flex', gap: 4, marginBottom: 2 }}>
-                <span style={{ fontWeight: 'bold' }}>CONTROL INTERNO N°:</span>
-                <span style={{ fontWeight: 'bold' }}>{recibo.numero}</span>
+            <td style={{ verticalAlign: 'top', fontSize: '9pt' }}>
+              <div style={{ border: '1.5px solid #000', padding: '3px 8px', marginBottom: 3, textAlign: 'center' }}>
+                <span style={{ fontWeight: 'bold' }}>CONTROL INTERNO N°: </span>
+                <span style={{ fontWeight: 'bold', fontSize: '11pt', letterSpacing: 1 }}>{recibo.numero}</span>
               </div>
               <div>Fecha Emision : {fmtFecha(recibo.fecha)}</div>
-              <div>RUC : {recibo.ruc || ''}</div>
+              <div>{ident.etiqueta} : {ident.valor}</div>
               <div>Concepto : {grupo}</div>
             </td>
           </tr>
         </tbody>
       </table>
 
-      {/* Descripción / Monto */}
       <div style={S.sectionHeader}>
         <div style={S.colDesc}>DESCRIPCION</div>
         <div style={S.colMonto}>MONTO</div>
       </div>
-      <div style={S.contentRow}>
-        <div style={S.descContent}>
-          <div style={{ fontWeight: 'bold', marginBottom: 3 }}>{descripcion}</div>
-          {(recibo.fInicio || recibo.fFinal) && (
-            <div style={{ fontSize: '8pt', marginBottom: 2 }}>
-              Fecha de Contrato : {fmtFecha(recibo.fInicio)} - {fmtFecha(recibo.fFinal)}
-            </div>
-          )}
-          {letras && <div style={{ fontSize: '8pt', marginBottom: 2 }}>Son : {letras}</div>}
-          <div style={{ fontSize: '8pt' }}>Obs.: {recibo.obs || ''}</div>
-        </div>
-        <div style={S.montoContent}>
-          {simbolo} {fmt2(recibo.monto)}
-        </div>
-      </div>
+      <Descripcion recibo={recibo} letras={letras} simbolo={simbolo} />
 
-      {/* Footer con usuario */}
-      <div style={{ ...S.footer, borderBottom: '1px solid #000', paddingBottom: 3, marginBottom: 4 }}>
-        <div style={{ flex: 1 }}>
-          Usuario : {usuario} &nbsp;&nbsp; Hora : {hora}
-        </div>
+      <div style={{ ...S.footer, borderBottom: '1.5px solid #000', paddingBottom: 4 }}>
+        <div style={{ flex: 1 }}>Usuario : {usuario} &nbsp;&nbsp; Hora : {hora}</div>
         <div style={{ textAlign: 'right' }}>
           <span style={{ fontWeight: 'bold' }}>CONTROL INTERNO</span> &nbsp;
           <span style={{ fontWeight: 'bold' }}>{simbolo} {fmt2(recibo.monto)}</span>
         </div>
       </div>
 
-      {/* Tabla de contrato */}
+      {/* Contrato: lo que el inquilino firmó */}
       {(recibo.nMeses || recibo.fInicio) && (
-        <table style={S.histTable}>
-          <thead>
-            <tr>
-              <th style={S.histTh}>Inicio</th>
-              <th style={S.histTh}>Final</th>
-              <th style={S.histTh}>Meses</th>
-              <th style={S.histTh}>Pago x Mes</th>
-              <th style={S.histTh}>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style={S.histTdL}>{fmtFecha(recibo.fInicio)}</td>
-              <td style={S.histTdL}>{fmtFecha(recibo.fFinal)}</td>
-              <td style={{ ...S.histTd, textAlign: 'center' }}>{recibo.nMeses ?? ''}</td>
-              <td style={S.histTd}>{recibo.pagoMensual != null ? fmt2(recibo.pagoMensual) : ''}</td>
-              <td style={S.histTd}>{totalContrato != null ? fmt2(totalContrato) : ''}</td>
-            </tr>
-          </tbody>
-        </table>
+        <>
+          <div style={S.seccion}>CONTRATO</div>
+          <table style={{ ...S.histTable, marginTop: 0 }}>
+            <thead>
+              <tr>
+                <th style={S.histTh}>Inicio</th>
+                <th style={S.histTh}>Final</th>
+                <th style={S.histTh}>Meses</th>
+                {mant
+                  ? <th style={S.histTh}>Deuda total Mantenimiento</th>
+                  : <>
+                      <th style={S.histTh}>Pago x Mes</th>
+                      <th style={S.histTh}>Total</th>
+                    </>}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style={S.histTdL}>{fmtFecha(recibo.fInicio)}</td>
+                <td style={S.histTdL}>{fmtFecha(recibo.fFinal)}</td>
+                <td style={{ ...S.histTd, textAlign: 'center' }}>{recibo.nMeses ?? ''}</td>
+                {mant
+                  ? <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(totalContrato)}</td>
+                  : <>
+                      <td style={S.histTd}>{recibo.pagoMensual != null ? fmt2(recibo.pagoMensual) : ''}</td>
+                      <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(totalContrato)}</td>
+                    </>}
+              </tr>
+            </tbody>
+          </table>
+        </>
       )}
 
-      {/* Historial de pagos */}
+      {/* Historial de recibos del contrato */}
       {cobrosConSaldo.length > 0 && (
-        <table style={{ ...S.histTable, marginTop: 3 }}>
-          <thead>
-            <tr>
-              <th style={S.histTh}>Fecha Pago</th>
-              <th style={S.histTh}>Recibo</th>
-              <th style={S.histTh}>Monto</th>
-              <th style={S.histTh}>Saldo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {cobrosConSaldo.map((c, i) => (
-              <tr key={i}>
-                <td style={S.histTdL}>{fmtFecha(c.fecha)}</td>
-                <td style={S.histTdL}>{c.recibo || '—'}</td>
-                <td style={S.histTd}>{fmt2(c.monto)}</td>
-                <td style={S.histTd}>{fmt2(c.saldoDisplay)}</td>
+        <>
+          <div style={S.seccion}>PAGOS DEL CONTRATO</div>
+          <table style={{ ...S.histTable, marginTop: 0 }}>
+            <thead>
+              <tr>
+                <th style={{ ...S.histTh, width: '25%' }}>Fecha Pago</th>
+                <th style={{ ...S.histTh, width: '25%' }}>Recibo</th>
+                <th style={{ ...S.histTh, width: '25%' }}>Monto</th>
+                <th style={{ ...S.histTh, width: '25%' }}>Saldo</th>
               </tr>
-            ))}
-            <tr>
-              <td style={{ ...S.histTdL, fontWeight: 'bold' }}>{monedaLabel}</td>
-              <td style={S.histTdL}>{fmtFecha(recibo.fecha)}</td>
-              <td style={{ ...S.histTd, fontWeight: 'bold' }}>0.00</td>
-              <td style={{ ...S.histTd, fontWeight: 'bold' }}>
-                {cobrosConSaldo.length ? fmt2(cobrosConSaldo[cobrosConSaldo.length - 1].saldoDisplay) : fmt2(totalContrato ?? 0)}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {cobrosConSaldo.map((c, i) => {
+                const esEste = c.recibo && recibo.numero && c.recibo === recibo.numero;
+                return (
+                  <tr key={i} style={i % 2 ? { backgroundColor: '#fafafa' } : undefined}>
+                    <td style={{ ...S.histTdL, fontWeight: esEste ? 'bold' : 'normal' }}>{fmtFecha(c.fecha)}</td>
+                    <td style={{ ...S.histTdL, fontWeight: esEste ? 'bold' : 'normal' }}>{c.recibo || '—'}</td>
+                    <td style={{ ...S.histTd, fontWeight: esEste ? 'bold' : 'normal' }}>{fmt2(c.monto)}</td>
+                    <td style={{ ...S.histTd, fontWeight: esEste ? 'bold' : 'normal' }}>{fmt2(c.saldoDisplay)}</td>
+                  </tr>
+                );
+              })}
+              <tr>
+                <td style={{ ...S.histTdL, fontWeight: 'bold' }}>{monedaLabel}</td>
+                <td style={S.histTdL}>{fmtFecha(recibo.fecha)}</td>
+                <td style={{ ...S.histTd, fontWeight: 'bold' }}>0.00</td>
+                <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(saldoFinal)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </>
       )}
 
       {/* Detalle por cuota con cada pago: una cuota de 1,000 cobrada en dos veces
           se imprime como 500 y 500 con su fecha y recibo, no como un solo 1,000. */}
       {cuotas.length > 0 && (
-        <table style={{ ...S.histTable, marginTop: 3 }}>
-          <thead>
-            <tr>
-              <th style={S.histTh}>Cuota / pagos</th>
-              <th style={S.histTh}>Recibo</th>
-              <th style={S.histTh}>Importe</th>
-              <th style={S.histTh}>Pagado</th>
-              <th style={S.histTh}>Saldo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {cuotas.map((c, i) => {
-              const pagos = Array.isArray(c.pagos) ? c.pagos : [];
-              const estado = c.cancelada ? 'CANCELADA' : c.esParcial ? 'PARCIAL' : 'PENDIENTE';
-              return (
-                <Fragment key={c.movimientoId ?? i}>
-                  <tr>
-                    <td style={{ ...S.histTdL, fontWeight: 'bold' }}>
-                      {periodoCuota(c)}
-                      <span style={{ fontWeight: 'normal', fontSize: '7pt', marginLeft: 4 }}>({estado})</span>
-                    </td>
-                    <td style={S.histTdL} />
-                    <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(c.monto)}</td>
-                    <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(c.pagado)}</td>
-                    <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(c.saldo)}</td>
-                  </tr>
-                  {pagos.map((pg, j) => {
-                    const esEste = pg.recibo && recibo.numero && pg.recibo === recibo.numero;
-                    return (
-                      <tr key={`${c.movimientoId}-${j}`}>
-                        <td style={{ ...S.histTdL, paddingLeft: 12, fontWeight: esEste ? 'bold' : 'normal' }}>
-                          {esEste ? '\u25b8 ' : ''}{fmtFecha(pg.fecha)}
-                        </td>
-                        <td style={{ ...S.histTdL, fontWeight: esEste ? 'bold' : 'normal' }}>{pg.recibo || '\u2014'}</td>
-                        <td style={S.histTd} />
-                        <td style={{ ...S.histTd, fontWeight: esEste ? 'bold' : 'normal' }}>{fmt2(pg.monto)}</td>
-                        <td style={S.histTd} />
-                      </tr>
-                    );
-                  })}
-                  {pagos.length === 0 && (
-                    <tr>
-                      <td style={{ ...S.histTdL, paddingLeft: 12, fontStyle: 'italic', color: '#555' }}>
-                        sin pagos
+        <>
+          <div style={S.seccion}>DETALLE POR CUOTA</div>
+          <table style={{ ...S.histTable, marginTop: 0 }}>
+            <thead>
+              <tr>
+                <th style={{ ...S.histTh, width: '32%' }}>Cuota / pagos</th>
+                <th style={{ ...S.histTh, width: '17%' }}>Recibo</th>
+                <th style={{ ...S.histTh, width: '17%' }}>Importe</th>
+                <th style={{ ...S.histTh, width: '17%' }}>Pagado</th>
+                <th style={{ ...S.histTh, width: '17%' }}>Saldo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cuotas.map((c, i) => {
+                const pagos = Array.isArray(c.pagos) ? c.pagos : [];
+                const estado = c.cancelada ? 'CANCELADA' : c.esParcial ? 'PARCIAL' : 'PENDIENTE';
+                return (
+                  <Fragment key={c.movimientoId ?? i}>
+                    <tr style={{ backgroundColor: '#f2f2f2' }}>
+                      <td style={{ ...S.histTdL, fontWeight: 'bold' }}>
+                        {periodoCuota(c)}
+                        <span style={{ fontWeight: 'normal', fontSize: '7.5pt', marginLeft: 5 }}>({estado})</span>
                       </td>
                       <td style={S.histTdL} />
-                      <td style={S.histTd} />
-                      <td style={S.histTd} />
-                      <td style={S.histTd} />
+                      <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(c.monto)}</td>
+                      <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(c.pagado)}</td>
+                      <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(c.saldo)}</td>
                     </tr>
-                  )}
-                </Fragment>
-              );
-            })}
-            <tr>
-              <td style={{ ...S.histTdL, fontWeight: 'bold' }}>TOTAL</td>
-              <td style={S.histTdL} />
-              <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(totalCuotas)}</td>
-              <td style={{ ...S.histTd, fontWeight: 'bold' }}>
-                {fmt2(cuotas.reduce((sum, c) => sum + (Number(c.pagado) || 0), 0))}
-              </td>
-              <td style={{ ...S.histTd, fontWeight: 'bold' }}>
-                {fmt2(cuotas.reduce((sum, c) => sum + (Number(c.saldo) || 0), 0))}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                    {pagos.map((pg, j) => {
+                      const esEste = pg.recibo && recibo.numero && pg.recibo === recibo.numero;
+                      return (
+                        <tr key={`${c.movimientoId}-${j}`}>
+                          <td style={{ ...S.histTdL, paddingLeft: 18, fontWeight: esEste ? 'bold' : 'normal' }}>
+                            {esEste ? '▸ ' : ''}{fmtFecha(pg.fecha)}
+                          </td>
+                          <td style={{ ...S.histTdL, fontWeight: esEste ? 'bold' : 'normal' }}>{pg.recibo || '—'}</td>
+                          <td style={S.histTd} />
+                          <td style={{ ...S.histTd, fontWeight: esEste ? 'bold' : 'normal' }}>{fmt2(pg.monto)}</td>
+                          <td style={S.histTd} />
+                        </tr>
+                      );
+                    })}
+                    {pagos.length === 0 && (
+                      <tr>
+                        <td style={{ ...S.histTdL, paddingLeft: 18, fontStyle: 'italic', color: '#555' }}>sin pagos</td>
+                        <td style={S.histTdL} />
+                        <td style={S.histTd} />
+                        <td style={S.histTd} />
+                        <td style={S.histTd} />
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+              <tr>
+                <td style={{ ...S.histTdL, fontWeight: 'bold' }}>TOTAL</td>
+                <td style={S.histTdL} />
+                <td style={{ ...S.histTd, fontWeight: 'bold' }}>{fmt2(totalCuotas)}</td>
+                <td style={{ ...S.histTd, fontWeight: 'bold' }}>
+                  {fmt2(cuotas.reduce((sum, c) => sum + num(c.pagado), 0))}
+                </td>
+                <td style={{ ...S.histTd, fontWeight: 'bold' }}>
+                  {fmt2(cuotas.reduce((sum, c) => sum + num(c.saldo), 0))}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </>
       )}
 
       {/* Pie de página */}
-      <div style={{ marginTop: 4, fontSize: '7.5pt', display: 'flex', justifyContent: 'space-between' }}>
+      <div style={{ marginTop: 6, paddingTop: 3, borderTop: '1px solid #000', fontSize: '8pt', display: 'flex', justifyContent: 'space-between' }}>
         <span>REG.: {recibo.reg ?? ''}</span>
         <span>{fmtFecha(recibo.fecha)}</span>
         <span>{hora}</span>
@@ -448,12 +479,14 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
       .catch(() => setCuotas([]));
   }, [show, recibo?.tienda, recibo?.reg, recibo?.grupo]);
 
-  const capturar = (el) => html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+  // Escala 1.6: suficiente para que el texto salga nítido sin inflar el archivo.
+  const capturar = (el) => html2canvas(el, { scale: 1.6, useCORS: true, backgroundColor: '#ffffff', logging: false });
 
   /**
-   * PDF en A4 con el mismo formato que el talonario FoxPro:
-   *  - 'completo': recuadro CONTROL INTERNO arriba + copia para el cliente (con historial) abajo
-   *  - 'cliente' : solo la copia para el cliente
+   * PDF en A4 con el mismo formato que el talonario FoxPro: recuadro CONTROL INTERNO
+   * arriba y copia para el cliente (con historial) abajo, los dos en la misma hoja.
+   * Si el historial crece tanto que no entra, se reduce todo por igual en lugar de
+   * partirlo en dos páginas con media hoja en blanco.
    */
   const handleDescargar = async (tipo) => {
     if (!refInterno.current || !refCliente.current) return;
@@ -462,18 +495,30 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
-      const margin = 36;
-      const imgW = 480 * 0.75;               // recibo de 480px CSS → puntos
+      const margin = 34;
+      const anchoUtil = pageW - margin * 2;
+      const altoUtil = pageH - margin * 2;
+      const separacion = 16;
+
+      const bloques = tipo === 'cliente' ? [refCliente.current] : [refInterno.current, refCliente.current];
+      const canvases = [];
+      for (const el of bloques) canvases.push(await capturar(el));
+
+      const alturas = canvases.map(c => (c.height / c.width) * anchoUtil);
+      const altoTotal = alturas.reduce((a, b) => a + b, 0) + separacion * (canvases.length - 1);
+      const escala = altoTotal > altoUtil ? altoUtil / altoTotal : 1;
+
+      const imgW = anchoUtil * escala;
       const x = (pageW - imgW) / 2;
       let y = margin;
-      const bloques = tipo === 'cliente' ? [refCliente.current] : [refInterno.current, refCliente.current];
-      for (const el of bloques) {
-        const canvas = await capturar(el);
-        const imgH = (canvas.height / canvas.width) * imgW;
-        if (y + imgH > pageH - margin) { pdf.addPage(); y = margin; }
-        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', x, y, imgW, imgH);
-        y += imgH + 18;
-      }
+      canvases.forEach((canvas, i) => {
+        const imgH = alturas[i] * escala;
+        // JPEG en vez de PNG: el recibo es texto sobre blanco y el PNG de html2canvas
+        // pesaba varios MB, demasiado para enviarlo por correo o archivarlo.
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', x, y, imgW, imgH);
+        y += imgH + separacion * escala;
+      });
+
       pdf.save(`recibo_${recibo.numero}${tipo === 'cliente' ? '_cliente' : ''}.pdf`);
     } catch {
       setPrintError('Error al generar el PDF. Intente de nuevo.');
@@ -490,7 +535,7 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
    */
   const handlePrint = () => {
     setPrintError('');
-    const win = window.open('', '_blank', 'width=760,height=900');
+    const win = window.open('', '_blank', 'width=900,height=1000');
     if (!win) {
       setPrintError('El navegador bloqueó la ventana emergente.');
       return;
@@ -502,8 +547,9 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
 <style>
   @page { size: A4 portrait; margin: 12mm; }
   body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #fff; }
-  .hoja { width: 480px; margin: 0 auto; }
-  .corte { border-top: 1px dashed #999; margin: 14px 0; }
+  .hoja { width: ${HOJA}px; margin: 0 auto; }
+  .corte { border-top: 1px dashed #999; margin: 16px 0; }
+  @media print { .hoja { width: 100%; } }
 </style></head><body>
 <div class="hoja">${interno}<div class="corte"></div>${cliente}</div>
 <script>window.onload=()=>{window.print();}<\/script></body></html>`);
@@ -534,7 +580,7 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
         tabIndex="-1"
         style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
       >
-        <div className="modal-dialog modal-lg" style={{ maxWidth: 700 }}>
+        <div className="modal-dialog modal-xl" style={{ maxWidth: 820 }}>
           <div className="modal-content">
             {/* Toolbar */}
             <div className="modal-header py-2">
@@ -547,7 +593,7 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
                   className="btn btn-primary btn-sm d-flex align-items-center gap-1"
                   onClick={() => handleDescargar('completo')}
                   disabled={loadingImg.completo || loadingHist}
-                  title="PDF con los dos recuadros: control interno y copia para el cliente (con historial)"
+                  title="PDF con los dos recuadros en una hoja A4: control interno y copia para el cliente"
                 >
                   {(loadingImg.completo || loadingHist)
                     ? <span className="spinner-border spinner-border-sm" />
@@ -587,17 +633,18 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
                   <button type="button" className="btn-close" onClick={() => setPrintError('')} />
                 </div>
               )}
-              {/* Vista previa en el mismo orden que la impresión: interno arriba, cliente abajo */}
+              {/* Vista previa en el mismo orden que la impresión: interno arriba, cliente abajo.
+                  Se reduce al ancho del modal sin deformar, para ver la hoja A4 completa. */}
               <div className="d-flex flex-column align-items-center gap-3">
-                <div className="d-flex flex-column align-items-center">
-                  <div className="small text-muted mb-1"><i className="bi bi-building me-1" />Control interno (para la galería)</div>
+                <div className="small text-muted"><i className="bi bi-building me-1" />Control interno (para la galería)</div>
+                <div style={{ transform: 'scale(0.98)', transformOrigin: 'top center' }}>
                   <ReciboInterno {...props} />
                 </div>
-                <div className="d-flex flex-column align-items-center">
-                  <div className="small text-muted mb-1">
-                    <i className="bi bi-person me-1" />Copia para el cliente (con historial)
-                    {loadingHist && <span className="spinner-border spinner-border-sm ms-2" />}
-                  </div>
+                <div className="small text-muted">
+                  <i className="bi bi-person me-1" />Copia para el cliente (con historial)
+                  {loadingHist && <span className="spinner-border spinner-border-sm ms-2" />}
+                </div>
+                <div style={{ transform: 'scale(0.98)', transformOrigin: 'top center' }}>
                   <ReciboCliente {...props} historial={historial} cuotas={cuotas} />
                 </div>
               </div>

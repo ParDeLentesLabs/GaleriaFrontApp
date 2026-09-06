@@ -255,11 +255,17 @@ export const useCobranzas = (tiendaData) => {
       setBuscando(true);
       try {
         const tiendaKey = String(tiendaData.tienda || tiendaData.puesto || '').trim();
+        const regPedido = Number(tiendaData.reg || tiendaData.registro || 0);
         let situacion = null;
         if (tiendaKey) {
           const data = await mantenimientoService.getSituacionActualByTienda(tiendaKey);
           const lista = Array.isArray(data) ? data : (data?.data ?? []);
-          if (lista.length) situacion = lista[0];
+          // Tras una renovación la tienda tiene varios contratos: hay que quedarse con el
+          // que el usuario eligió, si no el recibo imprime el periodo de otro contrato.
+          const porReg = regPedido
+            ? lista.find(x => Number(x.reg ?? x.Reg ?? 0) === regPedido)
+            : null;
+          situacion = porReg ?? (lista.length ? lista[0] : null);
         }
 
         if (!situacion && tiendaData.reg != null) {
@@ -956,6 +962,7 @@ export const useCobranzas = (tiendaData) => {
           nMeses:      nMeses ? Number(nMeses) : null,
           pagoMensual: pagoMensual ? Number(pagoMensual) : null,
           ruc:         ruc || null,
+          dni:         dni || null,
           repLegal:    repLegal || null,
         },
       });
@@ -1064,6 +1071,7 @@ export const useCobranzas = (tiendaData) => {
           nMeses:      nMeses ? Number(nMeses) : null,
           pagoMensual: pagoMensual ? Number(pagoMensual) : null,
           ruc:         ruc || null,
+          dni:         dni || null,
           repLegal:    repLegal || null,
         },
       });
