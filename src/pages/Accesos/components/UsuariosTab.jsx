@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { isSuperAdminUser, roleStyle, initialsOf } from '../utils';
+import ModalEditarUsuario from './Modals/ModalEditarUsuario';
 
 // ── Modal: cambiar rol (lógica intacta, solo presentación) ───────────────────
 function ModalCambiarRol({ usuario, assignableRoles, selectedRoleId, onChangeRole, onConfirm, onClose, saving }) {
@@ -134,6 +135,7 @@ export default function UsuariosTab({
 }) {
   const [cambiarRolUsuario, setCambiarRolUsuario] = useState(null);
   const [savingRol, setSavingRol] = useState(false);
+  const [usuarioEditando, setUsuarioEditando] = useState(null);
 
   const hasActiveFilters = Boolean(filtroTexto || filtroRol || filtroEstado);
   const soloLectura = !rolePermissions.manageRoles && !rolePermissions.manageEstado;
@@ -290,6 +292,11 @@ export default function UsuariosTab({
                           onClick: () => openCambiarRol(usuario),
                         },
                         {
+                          label: 'Editar datos',
+                          icon: 'bi-pencil-square',
+                          onClick: () => setUsuarioEditando(usuario),
+                        },
+                        {
                           label: esSA ? 'Ver galerías' : 'Galerías asignadas',
                           icon: 'bi-building',
                           onClick: () => openGaleriasModal(usuario),
@@ -354,6 +361,16 @@ export default function UsuariosTab({
           </nav>
         )}
       </div>
+
+      <ModalEditarUsuario
+
+        usuario={usuarioEditando}
+
+        onClose={() => setUsuarioEditando(null)}
+
+        onGuardado={loadData}
+
+      />
 
       <ModalCambiarRol
         usuario={cambiarRolUsuario}
