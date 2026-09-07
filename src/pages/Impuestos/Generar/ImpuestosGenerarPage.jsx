@@ -84,7 +84,9 @@ export default function ImpuestosGenerarPage() {
       <div className="nm-header mb-3">
         <h5 className="nm-header-title"><i className="bi bi-gear-wide-connected me-2 text-primary" />Generar Arrendamiento</h5>
         <p className="nm-header-subtitle">
-          Calcula el impuesto de arrendamiento (renta 1ra categoría) a partir de los ingresos de alquiler del período.
+          Calcula el impuesto de arrendamiento (renta 1ra categoría) a partir del alquiler <strong>devengado</strong> de cada
+          tienda en el período (las cuotas del mes, cobradas o no). Los alquileres en dólares se convierten a soles con el
+          tipo de cambio SUNAT; el IGV solo se descuenta si está configurado en Constantes.
         </p>
       </div>
 

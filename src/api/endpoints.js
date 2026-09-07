@@ -117,6 +117,9 @@ export const COBRANZAS_ENDPOINTS = {
     `/api/cobranzas/estado-cuenta-dni?dni=${encodeURIComponent(dni)}&tienda=${encodeURIComponent(tienda)}&grupo=${encodeURIComponent(grupo)}&soloTienda=${soloTienda}&incluirAnulados=${incluirAnulados}`,
   GET_DNIS_TIENDA: (tienda) =>
     `/api/cobranzas/dnis-tienda?tienda=${encodeURIComponent(tienda)}`,
+  // Cuotas del contrato con saldo y pagos aplicados (incluye pagos parciales)
+  GET_CUOTAS: (tienda, reg, grupo = 'ALQUILER') =>
+    `/api/cobranzas/cuotas?tienda=${encodeURIComponent(tienda)}${reg ? `&reg=${reg}` : ''}&grupo=${encodeURIComponent(grupo)}`,
   GET_DEUDORES: (grupo) =>
     `/api/cobranzas/deudores?grupo=${encodeURIComponent(grupo ?? '')}`,
   GET_SOBRE: (tienda, reg, incluirAnulados = false) =>
@@ -254,6 +257,7 @@ export const IMPUESTOS_ENDPOINTS = {
   GET_PERIODOS:        '/api/impuestos/periodos',
   POST_PERIODO:        '/api/impuestos/periodos',
   CERRAR_PERIODO:      (id) => `/api/impuestos/periodos/${id}/cerrar`,
+  REABRIR_PERIODO:     (id) => `/api/impuestos/periodos/${id}/reabrir`,
   GENERAR:             (id) => `/api/impuestos/periodos/${id}/generar`,
   GET_RESUMEN:         (id) => `/api/impuestos/periodos/${id}/resumen`,
   CARGAR_HISTORICOS:   '/api/impuestos/periodos/cargar-historicos',

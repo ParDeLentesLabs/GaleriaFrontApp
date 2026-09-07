@@ -1,4 +1,5 @@
 import React from 'react';
+import { montoCuota, saldoCuota } from '../utils/cuotas';
 
 const MONTH_NAMES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
@@ -15,7 +16,20 @@ function formatPeriodo(deuda) {
   return '—';
 }
 
-function CobranzasDeudasList({ deudas, seleccionadas, onToggle, onToggleAll, cargando }) {
+const num = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+
+function CobranzasDeudasList({
+  deudas,
+  seleccionadas,
+  onToggle,
+  onToggleAll,
+  cargando,
+  montos = {},
+  onMontoChange,
+}) {
   if (cargando) {
     return (
       <div className="d-flex align-items-center gap-2 text-muted small py-2">
@@ -28,6 +42,16 @@ function CobranzasDeudasList({ deudas, seleccionadas, onToggle, onToggleAll, car
   if (!deudas || deudas.length === 0) return null;
 
   const todasSeleccionadas = deudas.length > 0 && deudas.every(d => seleccionadas.has(d.movimientoId));
+  const hayParciales = deudas.some(d => num(d.pagado) > 0);
+  const editable = typeof onMontoChange === 'function';
+
+  const totalAPagar = deudas.reduce((sum, d) => {
+    if (!seleccionadas.has(d.movimientoId)) return sum;
+    const v = montos[d.movimientoId];
+    return sum + (v === undefined || v === '' ? saldoCuota(d) : num(v));
+  }, 0);
+
+  const simbolo = (d) => (String(d.moneda || 'SOLES').toUpperCase() === 'SOLES' ? 'S/' : '$');
 
   return (
     <div className="mb-3">
@@ -43,46 +67,97 @@ function CobranzasDeudasList({ deudas, seleccionadas, onToggle, onToggleAll, car
           {todasSeleccionadas ? 'Deseleccionar todo' : 'Seleccionar todo'}
         </button>
       </div>
-      <div style={{ maxHeight: 160, overflowY: 'auto' }} className="border rounded">
+
+      {editable && (
+        <div className="text-muted mb-1" style={{ fontSize: '0.72rem' }}>
+          Marca las cuotas a cobrar. Puedes editar el importe de cada una para registrar un
+          <strong> pago parcial</strong>; el resto queda como saldo de esa cuota.
+        </div>
+      )}
+
+      <div style={{ maxHeight: 200, overflowY: 'auto' }} className="border rounded">
         <table className="table table-sm table-hover mb-0" style={{ fontSize: '0.8rem' }}>
           <thead className="table-light sticky-top" style={{ top: 0 }}>
             <tr>
               <th style={{ width: 32 }}></th>
               <th>Período</th>
-              <th className="text-end">Monto</th>
-              <th className="text-center" style={{ width: 60 }}>Mon.</th>
+              <th className="text-end">Cuota</th>
+              {hayParciales && <th className="text-end">Pagado</th>}
+              <th className="text-end">Saldo</th>
+              {editable && <th className="text-end" style={{ width: 110 }}>A pagar</th>}
             </tr>
           </thead>
           <tbody>
             {deudas.map(d => {
               const isChecked = seleccionadas.has(d.movimientoId);
-              const monto = d.montoD != null && d.montoD !== 0 ? d.montoD : (d.montoS ?? 0);
-              const moneda = d.moneda === 'SOLES' ? 'S/' : '$';
+              const monto  = montoCuota(d);
+              const pagado = num(d.pagado);
+              const saldo  = saldoCuota(d);
+              const sim    = simbolo(d);
+              const valor  = montos[d.movimientoId];
+              const aPagar = valor === undefined || valor === '' ? saldo : num(valor);
+              const excede = aPagar - saldo > 0.005;
+
               return (
                 <tr
                   key={d.movimientoId}
                   className={isChecked ? 'table-primary' : ''}
                   style={{ cursor: 'pointer' }}
-                  onClick={() => onToggle(d.movimientoId, monto, d.moneda)}
+                  onClick={() => onToggle(d.movimientoId, saldo, d.moneda)}
                 >
                   <td className="text-center align-middle">
                     <input
                       type="checkbox"
                       className="form-check-input"
                       checked={isChecked}
-                      onChange={() => onToggle(d.movimientoId, monto, d.moneda)}
+                      onChange={() => onToggle(d.movimientoId, saldo, d.moneda)}
                       onClick={e => e.stopPropagation()}
                     />
                   </td>
-                  <td className="align-middle">{formatPeriodo(d)}</td>
-                  <td className="text-end align-middle fw-semibold">
-                    {moneda} {Number(monto).toFixed(2)}
+                  <td className="align-middle">
+                    {formatPeriodo(d)}
+                    {pagado > 0 && (
+                      <span className="badge bg-warning text-dark ms-1" style={{ fontSize: '0.62rem' }}>
+                        Parcial
+                      </span>
+                    )}
                   </td>
-                  <td className="text-center align-middle text-muted">{d.moneda === 'SOLES' ? 'S/' : '$'}</td>
+                  <td className="text-end align-middle text-muted">{sim} {monto.toFixed(2)}</td>
+                  {hayParciales && (
+                    <td className="text-end align-middle" style={{ color: pagado > 0 ? '#198754' : '#adb5bd' }}>
+                      {sim} {pagado.toFixed(2)}
+                    </td>
+                  )}
+                  <td className="text-end align-middle fw-semibold">{sim} {saldo.toFixed(2)}</td>
+                  {editable && (
+                    <td className="text-end align-middle" onClick={e => e.stopPropagation()}>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max={saldo}
+                        className={`form-control form-control-sm text-end py-0 ${excede ? 'is-invalid' : ''}`}
+                        style={{ fontSize: '0.78rem' }}
+                        disabled={!isChecked}
+                        value={isChecked ? (valor === undefined ? saldo.toFixed(2) : valor) : ''}
+                        onChange={e => onMontoChange(d.movimientoId, e.target.value)}
+                        title={excede ? `No puede superar el saldo de la cuota (${saldo.toFixed(2)})` : 'Importe a cobrar de esta cuota'}
+                      />
+                    </td>
+                  )}
                 </tr>
               );
             })}
           </tbody>
+          {editable && (
+            <tfoot className="table-light">
+              <tr>
+                <td colSpan={hayParciales ? 4 : 3} className="text-end fw-semibold">Total a cobrar:</td>
+                <td className="text-end" />
+                <td className="text-end fw-bold">{totalAPagar.toFixed(2)}</td>
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
     </div>

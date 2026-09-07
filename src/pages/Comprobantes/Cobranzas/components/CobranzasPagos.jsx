@@ -18,6 +18,8 @@ function CobranzasPagos({
   cargandoDeudas,
   handleToggleDeuda,
   handleToggleTodasDeudas,
+  montosDeuda,
+  handleMontoDeuda,
 }) {
   const pagosAlqRef = useRef(null);
 
@@ -90,6 +92,8 @@ function CobranzasPagos({
               onToggle={handleToggleDeuda}
               onToggleAll={handleToggleTodasDeudas}
               cargando={cargandoDeudas}
+              montos={montosDeuda}
+              onMontoChange={handleMontoDeuda}
             />
 
             {/* Resumen: Total / A Cta / Saldo */}

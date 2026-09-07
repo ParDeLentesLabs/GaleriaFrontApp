@@ -59,7 +59,9 @@ const createApiInstance = (baseURL, timeout = 20000) => {
             console.error(`[API ${status}] ${config?.method?.toUpperCase()} ${config?.url}`, data);
         }
       } else if (error.request) {
-        console.error('[API] Sin respuesta del servidor:', error.request);
+        if (error?.response?.data?.referencia)
+        console.error('[API] Error del servidor. Código de referencia:', error.response.data.referencia);
+      console.error('[API] Sin respuesta del servidor:', error.request);
       } else {
         console.error('[API] Error al configurar petición:', error.message);
       }
