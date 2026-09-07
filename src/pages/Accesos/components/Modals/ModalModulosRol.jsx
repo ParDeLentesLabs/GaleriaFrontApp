@@ -16,10 +16,21 @@ function buildTree(modulos) {
 function GroupSection({ grupo, selectedModuloIds, onToggle }) {
   const [open, setOpen] = useState(true);
 
-  const allChecked = grupo.hijos.length > 0 && grupo.hijos.every((h) => selectedModuloIds.includes(h.moduloId));
-  const someChecked = grupo.hijos.some((h) => selectedModuloIds.includes(h.moduloId));
+  // Tiendas y Contratos son pantallas propias sin submodulos: su casilla activa el
+  // modulo en si, no un grupo. Antes estaba deshabilitada y no habia forma de darles
+  // o quitarles acceso a un rol desde esta pantalla.
+  const sinHijos = grupo.hijos.length === 0;
+
+  const allChecked = sinHijos
+    ? selectedModuloIds.includes(grupo.moduloId)
+    : grupo.hijos.every((h) => selectedModuloIds.includes(h.moduloId));
+  const someChecked = sinHijos ? false : grupo.hijos.some((h) => selectedModuloIds.includes(h.moduloId));
 
   const handleToggleAll = (checked) => {
+    if (sinHijos) {
+      onToggle(grupo.moduloId, checked);
+      return;
+    }
     grupo.hijos.forEach((h) => onToggle(h.moduloId, checked));
   };
 
@@ -37,8 +48,9 @@ function GroupSection({ grupo, selectedModuloIds, onToggle }) {
           ref={(el) => { if (el) el.indeterminate = !allChecked && someChecked; }}
           onChange={(e) => { e.stopPropagation(); handleToggleAll(e.target.checked); }}
           onClick={(e) => e.stopPropagation()}
-          disabled={grupo.hijos.length === 0}
-          title={allChecked ? 'Quitar todos' : 'Seleccionar todos'}
+          title={sinHijos
+            ? (allChecked ? 'Quitar acceso a este módulo' : 'Dar acceso a este módulo')
+            : (allChecked ? 'Quitar todos' : 'Seleccionar todos')}
         />
         <i className={`bi ${grupo.icono || 'bi-folder'} text-primary`} />
         <span className="fw-semibold small text-dark flex-grow-1">{grupo.nombre}</span>
@@ -70,8 +82,10 @@ function GroupSection({ grupo, selectedModuloIds, onToggle }) {
         </div>
       )}
 
-      {open && grupo.hijos.length === 0 && (
-        <div className="ps-4 pt-1 text-muted small">Sin submódulos configurables</div>
+      {open && sinHijos && (
+        <div className="ps-4 pt-1 text-muted small">
+          Pantalla única, sin submódulos. Se activa con la casilla de arriba.
+        </div>
       )}
     </div>
   );
