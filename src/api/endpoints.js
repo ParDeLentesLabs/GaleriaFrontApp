@@ -316,6 +316,8 @@ export const ACCESOS_ENDPOINTS = {
   GET_USUARIOS: '/api/accesos/usuarios',
   CREATE_USUARIO: '/api/accesos/usuarios',
   ACTUALIZAR_ESTADO_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/estado`,
+  ACTUALIZAR_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}`,
+  RESTABLECER_PASSWORD: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/password`,
 
   // Asignaciones
   ASIGNAR_ROL_USUARIO: (usuarioId, roleId) => `/api/accesos/usuarios/${usuarioId}/roles/${roleId}`,
