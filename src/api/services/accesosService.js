@@ -94,6 +94,26 @@ const accesosService = {
     }
   },
 
+  actualizarUsuario: async (usuarioId, payload) => {
+    try {
+      const response = await accesosApi.put(ACCESOS_ENDPOINTS.ACTUALIZAR_USUARIO(usuarioId), payload);
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  /** Sin clave, el backend genera una temporal y la devuelve una sola vez. */
+  restablecerPassword: async (usuarioId, password = null) => {
+    try {
+      const response = await accesosApi.post(ACCESOS_ENDPOINTS.RESTABLECER_PASSWORD(usuarioId),
+        password ? { password } : {});
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
   asignarRolUsuario: async (usuarioId, roleId) => {
     try {
       const response = await accesosApi.post(ACCESOS_ENDPOINTS.ASIGNAR_ROL_USUARIO(usuarioId, roleId));
