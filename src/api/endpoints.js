@@ -134,6 +134,7 @@ export const COBRANZAS_ENDPOINTS = {
     if (params.fechaHasta) q.set('fechaHasta', params.fechaHasta);
     if (params.tipoOp)     q.set('tipoOp',     params.tipoOp);
     if (params.usuario)    q.set('usuario',    params.usuario);
+    if (params.incluirAnulados) q.set('incluirAnulados', 'true');
     return `/api/cobranzas/historial?${q.toString()}`;
   },
   ANULAR_RECIBO: (recibo) => `/api/cobranzas/recibo/${encodeURIComponent(recibo)}`,

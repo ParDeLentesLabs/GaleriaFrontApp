@@ -65,6 +65,8 @@ function AnulacionRecibosView({ onBack }) {
           busqueda: cliente.trim() || undefined,
           grupo: esEgreso ? undefined : (grupo || undefined),
           tipoOp: esEgreso ? 'EC' : 'I',
+          // Esta pantalla es la unica que necesita ver los anulados: para eso esta.
+          incluirAnulados: true,
         });
         setRows(data.map((i) => ({ ...i, _raw: null })));
       }

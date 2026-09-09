@@ -118,6 +118,9 @@ export default function DetalleIngresos({ onBack }) {
     try {
       const params = { fechaDesde: desde, fechaHasta: hasta };
       if (grupo) params.grupo = grupo;
+      // Los filtros "sin X" miran Estado = false, que hoy solo marca los anulados:
+      // sin esto quedarian sin datos que mostrar.
+      if (check5 || check6) params.incluirAnulados = true;
 
       let data = (await cobranzasService.getHistorial(params)) || [];
 
