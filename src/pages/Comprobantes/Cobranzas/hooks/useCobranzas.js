@@ -137,11 +137,16 @@ export const useCobranzas = (tiendaData) => {
   // montosDeuda guarda el importe a cobrar de cada cuota: por defecto su saldo, pero el
   // cajero puede reducirlo para registrar un pago parcial (p. ej. 500 de una cuota de 1000).
   const [deudasPendientes, setDeudasPendientes] = useState([]);
+  // Si el contrato tiene cuotas -- aunque esten todas pagadas -- ellas son la deuda.
+  // dbo.SituacionActual es el saldo heredado de FoxPro y el flujo de cuotas ya no lo
+  // mantiene: en una tienda renovada mostraba deuda de otro contrato.
+  const [tieneCuotasAlq, setTieneCuotasAlq] = useState(false);
   const [deudasSeleccionadas, setDeudasSeleccionadas] = useState(new Set());
   const [montosDeuda, setMontosDeuda] = useState({});
   const [cargandoDeudas, setCargandoDeudas] = useState(false);
 
   const [deudasPendientesMant, setDeudasPendientesMant] = useState([]);
+  const [tieneCuotasMant, setTieneCuotasMant] = useState(false);
   const [deudasSeleccionadasMant, setDeudasSeleccionadasMant] = useState(new Set());
   const [montosDeudaMant, setMontosDeudaMant] = useState({});
   const [cargandoDeudasMant, setCargandoDeudasMant] = useState(false);
@@ -371,12 +376,24 @@ export const useCobranzas = (tiendaData) => {
 
   // Cargar deudas pendientes de ALQUILER cuando se carga una tienda
   const cargarDeudasPendientes = useCallback(async (tiendaKey, regNum) => {
-    if (!tiendaKey) { setDeudasPendientes([]); setDeudasSeleccionadas(new Set()); setMontosDeuda({}); return; }
+    if (!tiendaKey) {
+      setDeudasPendientes([]); setDeudasSeleccionadas(new Set()); setMontosDeuda({});
+      setTieneCuotasAlq(false);
+      return;
+    }
     setCargandoDeudas(true);
     try {
       const data = await cobranzasService.getDeudasPendientes(tiendaKey, regNum || null, 'ALQUILER');
       const lista = Array.isArray(data) ? data : [];
       setDeudasPendientes(lista);
+      // Las canceladas no vienen en deudas-pendientes, y son justo las que delatan que la
+      // deuda ya se cobro: sin esto un contrato al dia caia al saldo heredado.
+      try {
+        const todas = await cobranzasService.getCuotas(tiendaKey, regNum || null, 'ALQUILER');
+        setTieneCuotasAlq(Array.isArray(todas) && todas.length > 0);
+      } catch {
+        setTieneCuotasAlq(lista.length > 0);
+      }
       setDeudasSeleccionadas(new Set());
       setMontosDeuda({});
       // La moneda de las cuotas generadas es la del contrato: usarla como moneda del pago
@@ -387,6 +404,7 @@ export const useCobranzas = (tiendaData) => {
       }
     } catch {
       setDeudasPendientes([]);
+      setTieneCuotasAlq(false);
     } finally {
       setCargandoDeudas(false);
     }
@@ -399,15 +417,26 @@ export const useCobranzas = (tiendaData) => {
   }, [tienda, reg, cargarDeudasPendientes]);
 
   const cargarDeudasPendientesMant = useCallback(async (tiendaKey, regNum) => {
-    if (!tiendaKey) { setDeudasPendientesMant([]); setDeudasSeleccionadasMant(new Set()); setMontosDeudaMant({}); return; }
+    if (!tiendaKey) {
+      setDeudasPendientesMant([]); setDeudasSeleccionadasMant(new Set()); setMontosDeudaMant({});
+      setTieneCuotasMant(false);
+      return;
+    }
     setCargandoDeudasMant(true);
     try {
       const data = await cobranzasService.getDeudasPendientes(tiendaKey, regNum || null, 'MANTENIMIENTO');
       setDeudasPendientesMant(Array.isArray(data) ? data : []);
       setDeudasSeleccionadasMant(new Set());
       setMontosDeudaMant({});
+      try {
+        const todas = await cobranzasService.getCuotas(tiendaKey, regNum || null, 'MANTENIMIENTO');
+        setTieneCuotasMant(Array.isArray(todas) && todas.length > 0);
+      } catch {
+        setTieneCuotasMant(Array.isArray(data) && data.length > 0);
+      }
     } catch {
       setDeudasPendientesMant([]);
+      setTieneCuotasMant(false);
     } finally {
       setCargandoDeudasMant(false);
     }
@@ -1209,6 +1238,8 @@ export const useCobranzas = (tiendaData) => {
     handleGrabarFooter,
     reciboModal, setReciboModal,
     deudasPendientes,
+    tieneCuotasAlq,
+    tieneCuotasMant,
     montosDeuda,
     handleMontoDeuda,
     deudasSeleccionadas,

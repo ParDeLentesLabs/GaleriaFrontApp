@@ -46,6 +46,7 @@ function Cobranza2Page() {
     updateRow, fechaVencMant, setFechaVencMant, pagoMensual,
     toast, hideToast, reciboModal, setReciboModal,
     deudasPendientes, deudasSeleccionadas, cargandoDeudas,
+    tieneCuotasAlq, tieneCuotasMant,
     handleToggleDeuda, handleToggleTodasDeudas,
     montosDeuda, handleMontoDeuda,
     deudasPendientesMant, deudasSeleccionadasMant, cargandoDeudasMant,
@@ -59,8 +60,13 @@ function Cobranza2Page() {
   // la pantalla decía "Sin saldo" mientras la tienda tenía cuotas por cobrar.
   const saldoCuotasAlq  = deudasPendientes.reduce((sum, d) => sum + saldoCuota(d), 0);
   const saldoCuotasMant = deudasPendientesMant.reduce((sum, d) => sum + saldoCuota(d), 0);
-  const deudaAlquiler   = Math.max(parseNumber(alquilerRow.saldo), saldoCuotasAlq);
-  const deudaMant       = Math.max(parseNumber(mantRow.saldo), saldoCuotasMant);
+  // Si el contrato tiene cuotas, ellas son la deuda: aunque esten todas pagadas el
+  // saldo es cero. Antes se tomaba el mayor entre las cuotas y dbo.SituacionActual, el
+  // saldo heredado de FoxPro que el flujo de cuotas ya no mantiene, y en una tienda
+  // renovada varias veces mostraba la deuda de OTRO contrato como si fuera de este.
+  // SituacionActual queda solo para contratos viejos que no tienen cuotas generadas.
+  const deudaAlquiler   = tieneCuotasAlq  ? saldoCuotasAlq  : parseNumber(alquilerRow.saldo);
+  const deudaMant       = tieneCuotasMant ? saldoCuotasMant : parseNumber(mantRow.saldo);
   const monedaLabel  = alquilerRow.moneda === 'SOLES' ? 'S/' : '$';
   const esDolares    = alquilerRow.moneda !== 'SOLES';
   const recAlquiler  = alquilerRow.saldo || pagoMensual || '';
@@ -475,9 +481,11 @@ function Cobranza2Page() {
                   <InfoField
                     label="Deuda pendiente de alquiler"
                     value={deudaAlquiler > 0 ? `${monedaLabel} ${fmt(deudaAlquiler)}` : null}
-                    hint={saldoCuotasAlq > 0
-                      ? `Suma de ${deudasPendientes.length} cuota(s) pendiente(s).`
-                      : 'Calculado desde cuenta corriente.'}
+                    hint={tieneCuotasAlq
+                      ? (deudasPendientes.length > 0
+                          ? `Suma de ${deudasPendientes.length} cuota(s) pendiente(s).`
+                          : 'Todas las cuotas de este contrato están pagadas.')
+                      : 'Contrato sin cuotas generadas: calculado desde cuenta corriente.'}
                   />
 
                   {alqSinDeuda && (
@@ -610,7 +618,11 @@ function Cobranza2Page() {
                   <InfoField
                     label="Deuda pendiente de mantenimiento"
                     value={deudaMant > 0 ? `S/ ${fmt(deudaMant)}` : null}
-                    hint="Calculado desde cuenta corriente."
+                    hint={tieneCuotasMant
+                      ? (deudasPendientesMant.length > 0
+                          ? `Suma de ${deudasPendientesMant.length} cuota(s) pendiente(s).`
+                          : 'Todas las cuotas de este contrato están pagadas.')
+                      : 'Contrato sin cuotas generadas: calculado desde cuenta corriente.'}
                   />
 
                   {mantSinDeuda && (
