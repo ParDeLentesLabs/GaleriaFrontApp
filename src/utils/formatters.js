@@ -148,6 +148,27 @@ export const formatPercentage = (value, decimals = 2) => {
   return `${formatNumber(value, decimals)}%`;
 };
 
+/**
+ * Decide si un importe va en dolares. La moneda llega escrita de varias formas
+ * segun de donde salga el dato: el padron guarda 'Dolares' o 'Dolares' con tilde,
+ * FoxPro dejo 'ME' y 'MN', y la API devuelve 'DOLARES'. Comparar el texto tal cual
+ * hacia que un contrato en "Dolares" con tilde se mostrara en soles.
+ * @param {string} moneda
+ * @returns {boolean}
+ */
+export const esDolares = (moneda) => {
+  const v = String(moneda ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .trim()
+    .toUpperCase();
+  if (!v) return false;
+  return v[0] === 'D' || v === 'ME' || v === '$' || v.startsWith('US');
+};
+
+/** 'US$' o 'S/' segun la moneda, tolerando tildes y codigos heredados. */
+export const simboloMoneda = (moneda) => (esDolares(moneda) ? 'US$' : 'S/');
+
 export default {
   formatCurrency,
   formatNumber,
@@ -158,4 +179,6 @@ export default {
   capitalize,
   truncate,
   formatPercentage,
+  esDolares,
+  simboloMoneda,
 };

@@ -100,6 +100,7 @@ export function useAsignaciones() {
   const [saving,  setSaving]  = useState(false);
 
   // --- modal descarga contrato (post-creación) ---
+  const [contratoNuevo,   setContratoNuevo]   = useState(null);
   const [showDescarga,    setShowDescarga]    = useState(false);
   const [descargaPadronId, setDescargaPadronId] = useState(null);
   const [descargaNombre,   setDescargaNombre]   = useState('');
@@ -454,9 +455,20 @@ export function useAsignaciones() {
         const newId = resp?.data?.id ?? resp?.data?.padronId ?? resp?.id ?? resp?.padronId ?? null;
         setShowModal(false);
         if (newId) {
+          // El alta no genera la deuda: se pregunta aqui mismo, porque sin cuotas
+          // el inquilino no aparece en Cobranzas y eso recien se nota al ir a cobrarle.
+          setContratoNuevo({
+            padronId:    newId,
+            puesto:      payload.puesto,
+            nombre:      payload.nombre,
+            pagoMensual: payload.pagoMensual,
+            moneda:      payload.moneda,
+            numeroMeses: payload.numeroMeses,
+            fechaInicio: payload.fechaInicio,
+            fechaFin:    payload.fechaFin,
+          });
           setDescargaPadronId(newId);
           setDescargaNombre(payload.nombre);
-          setShowDescarga(true);
         } else {
           notify('Contrato creado correctamente.', 'success');
         }
@@ -500,6 +512,7 @@ export function useAsignaciones() {
     // datos
     items, pisos, inquilinos, total, totalPages,
     // modal descarga
+    contratoNuevo, setContratoNuevo,
     showDescarga, setShowDescarga, descargaPadronId, setDescargaPadronId, descargaNombre, setDescargaNombre,
     // filtros lista
     busqueda, filtroPiso, filtroSit, page, setPage,

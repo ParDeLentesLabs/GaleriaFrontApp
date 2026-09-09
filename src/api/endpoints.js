@@ -44,6 +44,7 @@ export const MANTENIMIENTO_ENDPOINTS = {
   GET_PADRON_PENDIENTE: '/api/padron/buscar-pendiente',
   GET_PADRON_BY_ID: (id) => `/api/padron/${id}`,
   CREATE_PADRON: '/api/padron',
+  GENERAR_CUOTAS_PADRON: (id) => `/api/padron/${id}/generar-cuotas`,
   UPDATE_PADRON: (id) => `/api/padron/${id}`,
   DELETE_PADRON: (id) => `/api/padron/${id}`,
   RENOVAR_PADRON: (id) => `/api/padron/${id}/renovar`,
@@ -134,6 +135,7 @@ export const COBRANZAS_ENDPOINTS = {
     if (params.fechaHasta) q.set('fechaHasta', params.fechaHasta);
     if (params.tipoOp)     q.set('tipoOp',     params.tipoOp);
     if (params.usuario)    q.set('usuario',    params.usuario);
+    if (params.incluirAnulados) q.set('incluirAnulados', 'true');
     return `/api/cobranzas/historial?${q.toString()}`;
   },
   ANULAR_RECIBO: (recibo) => `/api/cobranzas/recibo/${encodeURIComponent(recibo)}`,

@@ -132,7 +132,14 @@ export default function EliminarRecibosForm({
                     <td>{f.puesto}</td>
                     <td>{f.nombre ?? '—'}</td>
                     <td>{f.grupo ?? '—'}</td>
-                    <td>{f.cConcepto ?? '—'}</td>
+                    <td>
+                      {/* Se elige aqui que borrar: con solo el codigo de cuenta (VA002)
+                          no habia forma de saber que era cada fila. */}
+                      <div>{f.concepto ?? '—'}</div>
+                      {f.cConcepto && (
+                        <div className="text-muted" style={{ fontSize: '0.72rem' }}>{f.cConcepto}</div>
+                      )}
+                    </td>
                     <td>{f.mes ?? '—'}</td>
                     <td>{f.anno ?? '—'}</td>
                     <td className="text-end">{f.montoD?.toFixed(2) ?? '0.00'}</td>
