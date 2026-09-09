@@ -179,36 +179,36 @@ export const AYUDA = {
     titulo: 'Deuda de Energía Eléctrica',
     icono: 'bi-lightning-charge',
     color: 'warning',
-    resumen: 'Genera cobros de energía eléctrica basados en lectura de medidores por tienda.',
+    resumen: 'Registra la lectura de los medidores de luz y genera el cobro del consumo del mes.',
     finalidad:
-      'Calcular y registrar el consumo de energía eléctrica de cada tienda a partir de las lecturas del medidor. ' +
-      'El sistema calcula el monto según el consumo (kWh) y la tarifa vigente.',
+      'Tomar la lectura del medidor de cada tienda, calcular el consumo (kW) contra la lectura anterior ' +
+      'y generar la deuda del mes multiplicando ese consumo por el factor (S/ por kW).',
     pasos: [
-      { titulo: 'Ingresar lecturas', desc: 'Ve a Mantenimiento → Lectura de Luz. Registra la lectura actual de cada medidor.', icono: 'bi-speedometer2' },
-      { titulo: 'Calcular consumo', desc: 'El sistema resta la lectura anterior a la actual para obtener kWh consumidos.', icono: 'bi-calculator' },
-      { titulo: 'Aplicar tarifa', desc: 'La tarifa viene de Constantes del Sistema. El monto se calcula automáticamente.', icono: 'bi-currency-dollar' },
-      { titulo: 'Generar deuda', desc: 'Confirma y genera el cargo de energía para cada tienda con consumo.', icono: 'bi-file-earmark-plus' },
+      { titulo: 'Fijar el factor', desc: 'Escribe en el toolbar el precio en soles por kW. Es el mismo con el que se guardan las lecturas y con el que se calcula el recibo.', icono: 'bi-currency-dollar' },
+      { titulo: 'Ingresar lecturas', desc: 'Escribe la lectura del medidor en la columna Lect. Manual. La pantalla muestra el consumo y el importe estimado de cada tienda.', icono: 'bi-speedometer2' },
+      { titulo: 'Guardar lecturas', desc: 'Al guardar, la L. Actual pasa a L. Anterior y la lectura nueva queda como L. Actual.', icono: 'bi-floppy' },
+      { titulo: 'Generar deuda', desc: 'Elige mes, año y fechas, y genera el cargo para las tiendas marcadas con consumo.', icono: 'bi-file-earmark-plus' },
     ],
     tips: [
-      'Las lecturas de luz deben ingresarse ANTES de generar la deuda de energía.',
-      'Verifica que la tarifa en Constantes esté actualizada con la del recibo de ENEL.',
-      'Tiendas sin medidor o con consumo 0 no generan deuda — revisa si es correcto.',
+      'Solo se guardan y se cobran las tiendas marcadas; desmarca la que no quieras incluir.',
+      'Deja la celda vacía si no tomaste la lectura: un 0 no se guarda, porque dejaría el medidor en cero.',
+      'El mismo combo de arriba cambia entre Energía Eléctrica y Agua: es la misma pantalla.',
     ],
     errores: [
-      'Si la lectura actual es menor a la anterior, hay un error de lectura — verifica antes de generar.',
-      'No generes el mismo período dos veces — genera deudas duplicadas.',
+      'Si la lectura nueva es menor que la actual, el consumo se toma como 0 — revisa la lectura antes de guardar.',
+      'No generes el mismo mes dos veces: el sistema salta las tiendas que ya lo tienen y avisa que no generó nada.',
     ],
     queHacerDespues: [
-      'Ir a Cobranzas para registrar el pago de energía.',
-      'Imprimir el detalle de consumo para entregar al inquilino.',
+      'Ir a Cobranzas para cobrar el consumo de energía.',
+      'Imprimir la hoja de lecturas para el archivo o para el inquilino.',
     ],
-    reporte: 'Reportes → Detalle de Ingresos (filtrar por Energía)',
+    reporte: 'Reportes → Deudas de Mantenimiento',
     pasoAPaso: [
-      'Registrar lecturas de medidores en Mantenimiento → Lectura de Luz.',
       'Abrir Deuda Energía Eléctrica.',
-      'Seleccionar el período (mes/año).',
-      'Verificar los consumos calculados.',
-      'Generar las deudas de energía.',
+      'Escribir el factor (S/ por kW) del mes.',
+      'Ingresar la lectura de cada medidor en Lect. Manual.',
+      'Guardar Lecturas y verificar consumo e importe.',
+      'Generar Deuda con el mes, año y fechas del período.',
     ],
   },
 
@@ -216,18 +216,37 @@ export const AYUDA = {
     titulo: 'Deuda de Agua',
     icono: 'bi-droplet',
     color: 'info',
-    resumen: 'Genera cobros de agua por tienda según consumo del período.',
-    finalidad: 'Calcular y registrar el cargo de agua para cada tienda activa según el consumo o tarifa fija del período.',
+    resumen: 'Registra la lectura de los medidores de agua y genera el cobro del consumo del mes.',
+    finalidad:
+      'Tomar la lectura del medidor de agua de cada tienda, calcular el consumo (m³) contra la lectura anterior ' +
+      'y generar la deuda del mes multiplicando ese consumo por el factor (S/ por m³).',
     pasos: [
-      { titulo: 'Seleccionar período', desc: 'Elige el mes y año del consumo a cobrar.', icono: 'bi-calendar-month' },
-      { titulo: 'Verificar monto', desc: 'Revisa que el monto de agua en Constantes esté vigente.', icono: 'bi-currency-dollar' },
-      { titulo: 'Generar cargos', desc: 'Genera el cargo masivo para todas las tiendas activas.', icono: 'bi-file-earmark-plus' },
+      { titulo: 'Fijar el factor', desc: 'Escribe en el toolbar el precio en soles por m³. Es el mismo con el que se guardan las lecturas y con el que se calcula el recibo.', icono: 'bi-currency-dollar' },
+      { titulo: 'Ingresar lecturas', desc: 'Escribe la lectura del medidor en la columna Lect. Manual. La pantalla muestra el consumo y el importe estimado de cada tienda.', icono: 'bi-speedometer2' },
+      { titulo: 'Guardar lecturas', desc: 'Al guardar, la L. Actual pasa a L. Anterior y la lectura nueva queda como L. Actual.', icono: 'bi-floppy' },
+      { titulo: 'Generar deuda', desc: 'Elige mes, año y fechas, y genera el cargo para las tiendas marcadas con consumo.', icono: 'bi-file-earmark-plus' },
     ],
-    tips: ['La tarifa de agua se configura en Mantenimiento → Constantes.', 'Se puede generar en lote para todas las tiendas.'],
-    errores: ['No generes el mismo período dos veces.'],
-    queHacerDespues: ['Ir a Cobranzas para cobrar el cargo de agua.'],
-    reporte: 'Reportes → Detalle de Ingresos',
-    pasoAPaso: ['Seleccionar período.', 'Verificar monto en constantes.', 'Generar cargos masivos.'],
+    tips: [
+      'Solo se guardan y se cobran las tiendas marcadas; desmarca la que no quieras incluir.',
+      'Deja la celda vacía si no tomaste la lectura: un 0 no se guarda, porque dejaría el medidor en cero.',
+      'El mismo combo de arriba cambia entre Agua y Energía Eléctrica: es la misma pantalla.',
+    ],
+    errores: [
+      'Si la lectura nueva es menor que la actual, el consumo se toma como 0 — revisa la lectura antes de guardar.',
+      'No generes el mismo mes dos veces: el sistema salta las tiendas que ya lo tienen y avisa que no generó nada.',
+    ],
+    queHacerDespues: [
+      'Ir a Cobranzas para cobrar el consumo de agua.',
+      'Imprimir la hoja de lecturas para el archivo o para el inquilino.',
+    ],
+    reporte: 'Reportes → Deudas de Mantenimiento',
+    pasoAPaso: [
+      'Abrir Deuda de Agua.',
+      'Escribir el factor (S/ por m³) del mes.',
+      'Ingresar la lectura de cada medidor en Lect. Manual.',
+      'Guardar Lecturas y verificar consumo e importe.',
+      'Generar Deuda con el mes, año y fechas del período.',
+    ],
   },
 
   'cta-cte': {
