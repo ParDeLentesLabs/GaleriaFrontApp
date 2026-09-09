@@ -35,6 +35,19 @@ const createApiInstance = (baseURL, timeout = 20000) => {
     (error) => {
       if (error.response) {
         const { status, data, config } = error.response;
+
+        // ASP.NET devuelve los errores de validacion en { errors: { Campo: [...] } },
+        // sin 'message'. Las pantallas leen data.message, asi que al usuario le
+        // llegaba "Request failed with status code 400" en vez del motivo. Se rellena
+        // aqui una sola vez para que todas lo aprovechen sin tocar cada catch.
+        if (data && typeof data === 'object' && !data.message) {
+          const validaciones = data.errors && typeof data.errors === 'object'
+            ? Object.values(data.errors).flat().filter(Boolean)
+            : [];
+          if (validaciones.length > 0) data.message = validaciones.join(' ');
+          else if (typeof data.title === 'string' && data.title) data.message = data.title;
+        }
+
         switch (status) {
           case 401:
             localStorage.removeItem('authToken');
