@@ -8,9 +8,19 @@ function day28ISO(mes, anno) {
   return `${anno}-${String(mes).padStart(2, '0')}-28`;
 }
 
-function ModalGenerarDeudaEnergia({ show, onClose, onGenerate, loading = false }) {
+/**
+ * Cierre del mes para un servicio medido (energía o agua).
+ *
+ * El factor vive en la pantalla, no aquí: es el mismo número con el que se
+ * guardan las lecturas y con el que se calcula el importe del recibo. Cuando ya
+ * no quedan lecturas pendientes, el importe guardado manda y el factor no
+ * cambia nada — por eso se bloquea y se dice por qué.
+ */
+function ModalGenerarDeudaServicio({
+  show, onClose, onGenerate, loading = false,
+  servicio, factor, onFactorChange, pendientes = 0,
+}) {
   const today = new Date();
-  const [factor,          setFactor]          = useState('1.00');
   const [mes,             setMes]             = useState(today.getMonth() + 1);
   const [anno,            setAnno]            = useState(today.getFullYear());
   const [fechaEmision,    setFechaEmision]    = useState(day28ISO(today.getMonth() + 1, today.getFullYear()));
@@ -22,7 +32,6 @@ function ModalGenerarDeudaEnergia({ show, onClose, onGenerate, loading = false }
 
   const handleSubmit = () => {
     onGenerate({
-      factor: parseFloat(factor) || 1,
       mes,
       anno,
       fechaEmision:     fechaEmision     + 'T00:00:00',
@@ -35,9 +44,9 @@ function ModalGenerarDeudaEnergia({ show, onClose, onGenerate, loading = false }
       <style>{`.custom-date-input::-webkit-calendar-picker-indicator { display: none; -webkit-appearance: none; }`}</style>
       <div className="modal-dialog modal-dialog-centered">
         <div className="modal-content border-0 shadow-lg">
-          <div className="modal-header bg-primary text-white border-0 py-3">
+          <div className="modal-header text-white border-0 py-3" style={{ background: servicio.color }}>
             <h5 className="modal-title fs-6 fw-bold mb-0 d-flex align-items-center">
-              <i className="bi bi-lightning-charge-fill me-2"></i>Generar Deuda de Energía Eléctrica
+              <i className={`bi ${servicio.icono} me-2`}></i>Generar Deuda de {servicio.nombre}
             </h5>
             <button type="button" className="btn-close btn-close-white" onClick={onClose} aria-label="Close" disabled={loading}></button>
           </div>
@@ -45,12 +54,18 @@ function ModalGenerarDeudaEnergia({ show, onClose, onGenerate, loading = false }
             <div className="row g-3">
               <div className="col-12">
                 <label className="form-label small text-secondary fw-semibold mb-1">
-                  Factor (S/ por kW)
+                  Factor (S/ por {servicio.unidad})
                   <span className="text-muted ms-2" style={{ fontSize: '0.78rem' }}>— precio por unidad de consumo</span>
                 </label>
                 <input type="number" step="0.01" min="0" className="form-control"
-                       value={factor} onChange={e => setFactor(e.target.value)}
+                       value={factor} onChange={e => onFactorChange(e.target.value)}
+                       disabled={pendientes === 0}
                        style={{ height: '36.06px', fontSize: '0.85rem' }} />
+                <div className="form-text" style={{ fontSize: '0.78rem' }}>
+                  {pendientes > 0
+                    ? <>Se aplicará a {pendientes} lectura(s) pendiente(s) al generar.</>
+                    : <><i className="bi bi-info-circle me-1" />No hay lecturas pendientes: se generará con los importes ya guardados.</>}
+                </div>
               </div>
               <div className="col-12 col-md-6">
                 <label className="form-label small text-secondary fw-semibold mb-1">Mes</label>
@@ -93,7 +108,8 @@ function ModalGenerarDeudaEnergia({ show, onClose, onGenerate, loading = false }
             <div className="row g-2 w-100 justify-content-end m-0">
               <div className="col-12 col-sm-auto p-0">
                 <button type="button"
-                        className="btn btn-primary w-100 d-flex align-items-center justify-content-center fw-medium px-4"
+                        className="btn w-100 d-flex align-items-center justify-content-center fw-medium px-4 text-white"
+                        style={{ background: servicio.color }}
                         onClick={handleSubmit} disabled={loading}>
                   {loading
                     ? <ButtonSpinner />
@@ -116,4 +132,4 @@ function ModalGenerarDeudaEnergia({ show, onClose, onGenerate, loading = false }
   );
 }
 
-export default ModalGenerarDeudaEnergia;
+export default ModalGenerarDeudaServicio;
