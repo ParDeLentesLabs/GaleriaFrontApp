@@ -5,6 +5,12 @@ const gastosMantenimientoService = {
   getPadron: () =>
     mantenimientoApi.get(GASTOS_MANT_ENDPOINTS.GET_PADRON).then(r => r.data),
 
+  /** Padron con el estado del cargo del periodo: ya generado, importe, recibo y cobrado. */
+  getPadronPeriodo: (mes, anno, cconcepto) =>
+    mantenimientoApi
+      .get(GASTOS_MANT_ENDPOINTS.GET_PADRON_PERIODO(mes, anno, cconcepto))
+      .then(r => r.data),
+
   getConceptos: () =>
     mantenimientoApi.get(GASTOS_MANT_ENDPOINTS.GET_CONCEPTOS).then(r => r.data),
 
