@@ -44,6 +44,10 @@ function CobranzasDeudasList({
   const todasSeleccionadas = deudas.length > 0 && deudas.every(d => seleccionadas.has(d.movimientoId));
   const hayParciales = deudas.some(d => num(d.pagado) > 0);
   const editable = typeof onMontoChange === 'function';
+  // En mantenimiento el mismo mes trae mantenimiento, energía y agua: sin el concepto
+  // se veían tres filas idénticas. En alquiler es siempre el mismo y no aporta nada.
+  const conceptos = new Set(deudas.map(d => (d.concepto || '').trim().toUpperCase()).filter(Boolean));
+  const mostrarConcepto = conceptos.size > 1;
 
   const totalAPagar = deudas.reduce((sum, d) => {
     if (!seleccionadas.has(d.movimientoId)) return sum;
@@ -116,6 +120,11 @@ function CobranzasDeudasList({
                   </td>
                   <td className="align-middle">
                     {formatPeriodo(d)}
+                    {mostrarConcepto && d.concepto && (
+                      <div className="text-muted text-uppercase" style={{ fontSize: '0.66rem', letterSpacing: '.02em' }}>
+                        {d.concepto}
+                      </div>
+                    )}
                     {pagado > 0 && (
                       <span className="badge bg-warning text-dark ms-1" style={{ fontSize: '0.62rem' }}>
                         Parcial
