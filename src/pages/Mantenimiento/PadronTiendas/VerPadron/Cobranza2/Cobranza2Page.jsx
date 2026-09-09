@@ -69,8 +69,15 @@ function Cobranza2Page() {
   const deudaMant       = tieneCuotasMant ? saldoCuotasMant : parseNumber(mantRow.saldo);
   const monedaLabel  = alquilerRow.moneda === 'SOLES' ? 'S/' : '$';
   const esDolares    = alquilerRow.moneda !== 'SOLES';
-  const recAlquiler  = alquilerRow.saldo || pagoMensual || '';
-  const recMant      = mantRow.saldo || '';
+  // «Usar monto» tiene que ofrecer la misma deuda que muestra la tarjeta. Seguía leyendo
+  // dbo.SituacionActual y en un contrato con cuotas proponía cobrar otra cifra: la tarjeta
+  // decía S/ 457.65 y el atajo, S/ 177.65.
+  const recAlquiler  = tieneCuotasAlq
+    ? (saldoCuotasAlq > 0 ? saldoCuotasAlq : '')
+    : (alquilerRow.saldo || pagoMensual || '');
+  const recMant      = tieneCuotasMant
+    ? (saldoCuotasMant > 0 ? saldoCuotasMant : '')
+    : (mantRow.saldo || '');
   const hasSaldo     = Boolean(alquilerRow.saldo || mantRow.saldo);
   const hasPagoMensual = parseNumber(pagoMensual) > 0;
   const hasSelection = Boolean(tienda?.trim() || tiendaData);
@@ -530,7 +537,7 @@ function Cobranza2Page() {
                     {recAlquiler && (
                       <div className="d-flex justify-content-between align-items-center mt-1">
                         <span className="form-text">
-                          {alquilerRow.saldo ? 'Saldo' : 'Pago mensual'}: {monedaLabel} {fmt(recAlquiler)}
+                          {tieneCuotasAlq || alquilerRow.saldo ? 'Saldo' : 'Pago mensual'}: {monedaLabel} {fmt(recAlquiler)}
                         </span>
                         <button type="button" className="btn btn-link btn-sm p-0 text-primary"
                           onClick={() => updateRow(0, 'pagos', String(recAlquiler))}>
@@ -642,6 +649,19 @@ function Cobranza2Page() {
                     montos={montosDeudaMant}
                     onMontoChange={handleMontoDeudaMant}
                   />
+
+                  {/* Sin cuotas y sin saldo el panel quedaba vacío: el cajero no sabía si la
+                      tienda no debe nada o si el mantenimiento del mes no se llegó a generar. */}
+                  {hasSelection && !buscando && !cargandoDeudasMant
+                    && deudasPendientesMant.length === 0 && !mantSinDeuda && deudaMant <= 0 && (
+                    <div className="alert alert-light border d-flex align-items-start gap-2 py-2 mb-3 rounded-3">
+                      <i className="bi bi-info-circle text-secondary flex-shrink-0 mt-1" />
+                      <span className="small text-secondary">
+                        Esta tienda no tiene cuotas de mantenimiento generadas. Se generan en
+                        <strong> Comprobantes → Gastos de Mantenimiento</strong>.
+                      </span>
+                    </div>
+                  )}
 
                   <div className="mb-3">
                     <label className="form-label small fw-semibold text-secondary mb-1">
