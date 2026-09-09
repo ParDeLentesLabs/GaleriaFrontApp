@@ -44,6 +44,7 @@ export const MANTENIMIENTO_ENDPOINTS = {
   GET_PADRON_PENDIENTE: '/api/padron/buscar-pendiente',
   GET_PADRON_BY_ID: (id) => `/api/padron/${id}`,
   CREATE_PADRON: '/api/padron',
+  GENERAR_CUOTAS_PADRON: (id) => `/api/padron/${id}/generar-cuotas`,
   UPDATE_PADRON: (id) => `/api/padron/${id}`,
   DELETE_PADRON: (id) => `/api/padron/${id}`,
   RENOVAR_PADRON: (id) => `/api/padron/${id}/renovar`,
