@@ -890,6 +890,25 @@ export const useCobranzas = (tiendaData) => {
     setDeudasPendientes([]); setDeudasSeleccionadas(new Set()); setMontosDeuda({});
   };
 
+  /**
+   * Cobrar mas de lo que se asigno a las cuotas es valido -- el sobrante queda a
+   * cuenta y amortiza cargos viejos --, pero antes no se decia. Grabando 3,000 con
+   * 200 repartidos en cuotas salia un recibo por 3,000 y nadie se enteraba de los
+   * 2,800 sueltos. Ahora hay que confirmarlo sabiendo el numero.
+   */
+  const confirmarSobrante = (cobrado, asignado, simbolo) => {
+    const sobrante = cobrado - asignado;
+    if (!(sobrante > 0.005)) return true;
+    return window.confirm(
+      `Estas cobrando ${simbolo} ${cobrado.toFixed(2)} y asignando ${simbolo} ${asignado.toFixed(2)} a las cuotas marcadas.
+
+` +
+      `Los ${simbolo} ${sobrante.toFixed(2)} restantes quedan a cuenta del inquilino y amortizan su deuda mas antigua.
+
+` +
+      '¿Grabar asi?');
+  };
+
   const handleGrabarAlquileres = useCallback(async () => {
     if (submittingRef.current) return;
     const pagos  = parseNumber(rows[0].pagos);
@@ -910,6 +929,12 @@ export const useCobranzas = (tiendaData) => {
     if (!tienda.trim()) {
       showToast('error', 'Debe seleccionar una tienda.');
       return;
+    }
+    if (deudasSeleccionadas.size > 0) {
+      const asignado = deudasPendientes
+        .filter(d => deudasSeleccionadas.has(d.movimientoId))
+        .reduce((sum, d) => sum + montoACobrar(d, montosDeuda), 0);
+      if (!confirmarSobrante(pagos, asignado, moneda === 'DOLARES' ? 'US$' : 'S/')) return;
     }
 
     submittingRef.current = true;
@@ -1019,6 +1044,12 @@ export const useCobranzas = (tiendaData) => {
     if (!tienda.trim()) {
       showToast('error', 'Debe seleccionar una tienda.');
       return;
+    }
+    if (deudasSeleccionadasMant.size > 0) {
+      const asignado = deudasPendientesMant
+        .filter(d => deudasSeleccionadasMant.has(d.movimientoId))
+        .reduce((sum, d) => sum + montoACobrar(d, montosDeudaMant), 0);
+      if (!confirmarSobrante(pagos, asignado, 'S/')) return;
     }
 
     submittingRef.current = true;
