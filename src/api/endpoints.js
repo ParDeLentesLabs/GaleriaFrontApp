@@ -146,6 +146,9 @@ export const COBRANZAS_ENDPOINTS = {
 // Endpoints de Gastos de Mantenimiento
 export const GASTOS_MANT_ENDPOINTS = {
   GET_PADRON:        '/api/gastos-mantenimiento/padron',
+  // Con periodo y concepto cada fila trae ademas el estado del cargo de ese mes.
+  GET_PADRON_PERIODO: (mes, anno, cconcepto) =>
+    `/api/gastos-mantenimiento/padron?mes=${mes}&anno=${anno}&cconcepto=${encodeURIComponent(cconcepto)}`,
   GET_CONCEPTOS:     '/api/gastos-mantenimiento/conceptos',
   GET_PROXIMO_RECIBO:'/api/gastos-mantenimiento/proximo-recibo',
   GET_MES_ANTERIOR:  (mes, anno, cconcepto) =>

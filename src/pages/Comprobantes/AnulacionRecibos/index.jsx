@@ -146,9 +146,10 @@ function AnulacionRecibosView({ onBack }) {
                   value={filtros.tienda}
                   onChange={(e) => setFiltros((p) => ({ ...p, tienda: e.target.value.toUpperCase() }))}
                   onKeyDown={onKeyDown} />
-                <button className="btn btn-outline-secondary" type="button" title="Buscar tienda"
+                <button className="btn btn-outline-secondary" type="button"
+                  title="Elegir tienda de una lista" aria-label="Elegir tienda de una lista"
                   onClick={() => setModalTienda(true)}>
-                  <i className="bi bi-search" />
+                  <i className="bi bi-list-ul" />
                 </button>
               </div>
             </div>
@@ -157,13 +158,14 @@ function AnulacionRecibosView({ onBack }) {
               <div className="input-group input-group-sm">
                 <input className="form-control form-control-sm" placeholder="Piso"
                   value={filtros.piso} onChange={setF('piso')} onKeyDown={onKeyDown} />
-                <button className="btn btn-outline-secondary" type="button" title="Buscar piso"
+                <button className="btn btn-outline-secondary" type="button"
+                  title="Elegir piso de una lista" aria-label="Elegir piso de una lista"
                   onClick={() => setModalPiso(true)}>
-                  <i className="bi bi-search" />
+                  <i className="bi bi-list-ul" />
                 </button>
               </div>
             </div>
-            <div className="col-md-3">
+            <div className="col-md-2">
               <label className="form-label fw-semibold small mb-1">Cliente / DNI</label>
               <input className="form-control form-control-sm" placeholder="Nombre o DNI"
                 value={filtros.cliente} onChange={setF('cliente')} onKeyDown={onKeyDown} />
@@ -177,13 +179,24 @@ function AnulacionRecibosView({ onBack }) {
                 <option value="EC">Egreso Caja</option>
               </select>
             </div>
-            <div className="col-md-1 d-flex gap-2">
-              <button className="btn btn-primary btn-sm flex-fill" onClick={handleBuscar} disabled={loading}>
+            <div className="col-md-2 d-flex gap-2">
+              <button
+                className="btn btn-primary btn-sm flex-fill d-flex align-items-center justify-content-center gap-1"
+                onClick={handleBuscar}
+                disabled={loading}
+                title="Buscar los recibos que cumplan los filtros"
+              >
                 {loading
                   ? <ButtonSpinner />
                   : <i className="bi bi-search" />}
+                Buscar
               </button>
-              <button className="btn btn-outline-secondary btn-sm" onClick={handleLimpiar} title="Limpiar">
+              <button
+                className="btn btn-outline-secondary btn-sm"
+                onClick={handleLimpiar}
+                title="Limpiar filtros"
+                aria-label="Limpiar filtros"
+              >
                 <i className="bi bi-x-lg" />
               </button>
             </div>
