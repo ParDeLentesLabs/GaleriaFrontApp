@@ -13,26 +13,28 @@ const num = (v) => {
 };
 
 /**
- * Estado de una fila respecto del período elegido. Es lo que decide si se puede
- * generar: el backend omite en silencio el cargo que ya existe, así que la grilla
- * tiene que mostrarlo antes de que el usuario lo intente.
+ * Estado de la tienda en el período elegido.
+ *
+ * FALTA es la única fila sobre la que se puede actuar: el backend omite el cargo que ya
+ * existe, así que la grilla lo dice antes de que el usuario lo intente.
  */
 export function estadoFila(row) {
-  if (!row.yaGenerada) return 'PENDIENTE';
-  if (row.cobradaMes) return 'COBRADA';
+  if (!row.yaGenerada) return 'FALTA';
+  if (row.cobradaMes) return 'COBRADO';
   if (num(row.pagadoMes) > 0) return 'PARCIAL';
-  return 'GENERADA';
+  return 'PORCOBRAR';
 }
 
-/** Una fila es generable si aún no tiene el cargo del mes y se le puso importe. */
+/**
+ * Se cobra la tienda a la que le falta el cargo del mes y tiene importe escrito.
+ *
+ * El importe ES la selección: antes había ademas una marca por fila, y las dos podían
+ * decir cosas distintas — «marcada sin importe» no generaba nada y «Marcar todo» no hacía
+ * nada visible en un mes ya facturado, porque saltaba en silencio lo ya generado.
+ */
 export const puedeGenerar = (row) => !row.yaGenerada && num(row.monto) > 0;
 
-const normalizarFila = (p) => ({
-  ...p,
-  monto: 0,
-  // Lo ya generado no se vuelve a marcar: generarlo otra vez lo omitiría el backend.
-  marcado: !p.yaGenerada,
-});
+const normalizarFila = (p) => ({ ...p, monto: 0 });
 
 export function useGastosMantenimiento() {
   const hoy = new Date();
@@ -41,7 +43,7 @@ export function useGastosMantenimiento() {
 
   const [rows, setRows] = useState([]);
   const [filtro, setFiltro] = useState('');
-  const [soloPendientes, setSoloPendientes] = useState(false);
+  const [soloFaltan, setSoloFaltan] = useState(false);
 
   const [conceptos, setConceptos] = useState([]);
   const [cconcepto, setCConcepto] = useState('');
@@ -63,7 +65,6 @@ export function useGastosMantenimiento() {
   const [loadingGen, setLoadingGen] = useState(false);
   const [generandoPuesto, setGenerandoPuesto] = useState(null);
   const [toast, setToast] = useState(null);
-  const [seleccionada, setSeleccionada] = useState(null);   // reg de la fila con foco
 
   // setRows aplica el updater despues de este render: contar ahi y avisar a continuacion
   // mostraba "no se copio nada" con los importes ya copiados. El espejo permite contar antes.
@@ -87,15 +88,13 @@ export function useGastosMantenimiento() {
     if (!silencioso) setLoadingGrilla(true);
     try {
       const data = await gastosMantenimientoService.getPadronPeriodo(m, a, cc);
-      const previas = conservar
-        ? new Map(rowsRef.current.map(r => [r.reg, r]))
-        : null;
+      const previas = conservar ? new Map(rowsRef.current.map(r => [r.reg, r])) : null;
       setRows((data || []).map(p => {
         const fila = normalizarFila(p);
         const anterior = previas?.get(p.reg);
-        // Lo que ya se generó lo manda el servidor; en lo pendiente se respeta lo tecleado.
+        // Lo ya generado lo manda el servidor; en lo pendiente se respeta lo tecleado.
         if (!anterior || p.yaGenerada) return fila;
-        return { ...fila, monto: anterior.monto, marcado: anterior.marcado };
+        return { ...fila, monto: anterior.monto };
       }));
     } catch (e) {
       showToast('danger', mensajeError(e, 'No se pudo cargar el padrón.'));
@@ -180,54 +179,56 @@ export function useGastosMantenimiento() {
   const rowsFiltrados = useMemo(() => {
     const q = filtro.trim().toLowerCase();
     return rows.filter(r => {
-      if (soloPendientes && r.yaGenerada) return false;
+      if (soloFaltan && r.yaGenerada) return false;
       if (!q) return true;
       return r.puesto?.toLowerCase().includes(q)
           || r.nombre?.toLowerCase().includes(q)
-          || r.local?.toLowerCase().includes(q)
           || r.pisoNombre?.toLowerCase().includes(q);
     });
-  }, [rows, filtro, soloPendientes]);
+  }, [rows, filtro, soloFaltan]);
 
-  /* ── marcas e importes ──────────────────────────────────────────────────── */
-  const toggleMarca = useCallback((reg) => {
-    setRows(prev => prev.map(r => (r.reg === reg ? { ...r, marcado: !r.marcado } : r)));
-  }, []);
-
-  const marcarTodo = useCallback((valor) => {
-    const visibles = new Set(rowsFiltrados.map(r => r.reg));
-    setRows(prev => prev.map(r => (
-      // Marcar lo ya generado no sirve de nada: no se puede volver a generar.
-      visibles.has(r.reg) && !(valor && r.yaGenerada) ? { ...r, marcado: valor } : r
-    )));
-  }, [rowsFiltrados]);
-
+  /* ── importes ───────────────────────────────────────────────────────────── */
   const cambiarMonto = useCallback((reg, valor) => {
     setRows(prev => prev.map(r => (r.reg === reg ? { ...r, monto: valor === '' ? 0 : num(valor) } : r)));
   }, []);
 
-  const aplicarMonto = useCallback(() => {
+  /** Escribe el importe de arriba en todas las filas visibles a las que les falta el cargo. */
+  const aplicarATodas = useCallback(() => {
     const base = num(monto);
     if (base <= 0) {
-      showToast('warning', 'Ingrese un importe mayor a cero antes de aplicarlo.');
+      showToast('warning', 'Escriba primero el importe que quiere poner.');
       return;
     }
     const visibles = new Set(rowsFiltrados.map(r => r.reg));
-    const alcanzada = (r) => r.marcado && !r.yaGenerada && visibles.has(r.reg);
+    const alcanzada = (r) => !r.yaGenerada && visibles.has(r.reg);
     const tocadas = rowsRef.current.filter(alcanzada).length;
 
+    // Sin este aviso el boton parecia roto en un mes ya facturado: no habia nada que tocar.
+    if (tocadas === 0) {
+      showToast('warning',
+        'Todas las tiendas visibles ya tienen el cargo de este período: no hay dónde poner el importe.');
+      return;
+    }
     setRows(prev => prev.map(r => (
       alcanzada(r)
         ? { ...r, monto: calcTipo === 'monto' ? base : Math.ceil(base * num(r.metraje)) }
         : r
     )));
-    showToast(tocadas > 0 ? 'success' : 'warning',
-      tocadas > 0
-        ? `Importe aplicado a ${tocadas} tienda(s) marcada(s).`
-        : 'No hay tiendas marcadas pendientes a las que aplicar el importe.');
+    showToast('success', `Importe puesto en ${tocadas} tienda(s).`);
   }, [monto, calcTipo, rowsFiltrados, showToast]);
 
-  const cargarMesAnterior = useCallback(async () => {
+  /** Deja en blanco los importes escritos; lo ya generado no se toca. */
+  const limpiarImportes = useCallback(() => {
+    const conImporte = rowsRef.current.filter(r => !r.yaGenerada && num(r.monto) > 0).length;
+    if (conImporte === 0) {
+      showToast('warning', 'No hay importes escritos que borrar.');
+      return;
+    }
+    setRows(prev => prev.map(r => (r.yaGenerada ? r : { ...r, monto: 0 })));
+    showToast('success', `Se borraron ${conImporte} importe(s).`);
+  }, [showToast]);
+
+  const copiarMesAnterior = useCallback(async () => {
     if (!cconcepto) { showToast('danger', 'Seleccione un concepto primero.'); return; }
     const mesPrev = mes === 1 ? 12 : mes - 1;
     const annoPrev = mes === 1 ? anno - 1 : anno;
@@ -237,13 +238,11 @@ export function useGastosMantenimiento() {
       const alcanzada = (r) => !r.yaGenerada && montos[r.puesto] !== undefined;
       const copiadas = rowsRef.current.filter(alcanzada).length;
 
-      setRows(prev => prev.map(r => (
-        alcanzada(r) ? { ...r, monto: num(montos[r.puesto]) } : r
-      )));
+      setRows(prev => prev.map(r => (alcanzada(r) ? { ...r, monto: num(montos[r.puesto]) } : r)));
       showToast(copiadas > 0 ? 'success' : 'warning',
         copiadas > 0
           ? `Se copiaron ${copiadas} importe(s) de ${MESES_NOMBRE[mesPrev - 1]} ${annoPrev}.`
-          : `No hay importes de ${MESES_NOMBRE[mesPrev - 1]} ${annoPrev} para copiar en las tiendas pendientes.`);
+          : `No hay importes de ${MESES_NOMBRE[mesPrev - 1]} ${annoPrev} para copiar en las tiendas que faltan.`);
     } catch (e) {
       showToast('danger', mensajeError(e, 'No se pudieron cargar los importes del mes anterior.'));
     } finally {
@@ -252,8 +251,8 @@ export function useGastosMantenimiento() {
   }, [cconcepto, mes, anno, showToast]);
 
   /* ── generación ─────────────────────────────────────────────────────────── */
-  const enviarGeneracion = useCallback(async (lineas) => {
-    const result = await gastosMantenimientoService.generar({
+  const enviarGeneracion = useCallback((lineas) =>
+    gastosMantenimientoService.generar({
       cconcepto,
       concepto,
       mes,
@@ -265,19 +264,15 @@ export function useGastosMantenimiento() {
       lineas: lineas.map(r => ({
         puesto: r.puesto, reg: r.reg, piso: r.pisoNombre, monto: num(r.monto),
       })),
-    });
-    return result;
-  }, [cconcepto, concepto, mes, anno, fechaEmision, fechaVencimiento, lecturaHasta, proximoRecibo]);
+    }),
+  [cconcepto, concepto, mes, anno, fechaEmision, fechaVencimiento, lecturaHasta, proximoRecibo]);
 
-  const listas = useMemo(() => rows.filter(r => r.marcado && puedeGenerar(r)), [rows]);
-  const marcadasSinImporte = useMemo(
-    () => rows.filter(r => r.marcado && !r.yaGenerada && num(r.monto) <= 0), [rows]);
-  const totalListas = useMemo(
-    () => listas.reduce((s, r) => s + num(r.monto), 0), [listas]);
+  const listas = useMemo(() => rows.filter(puedeGenerar), [rows]);
+  const totalListas = useMemo(() => listas.reduce((s, r) => s + num(r.monto), 0), [listas]);
 
   const generarLote = useCallback(async () => {
     if (listas.length === 0) {
-      showToast('warning', 'No hay tiendas marcadas con importe. Aplique un monto o cargue el del mes anterior.');
+      showToast('warning', 'Ninguna tienda tiene importe. Escríbalo en la fila o use el importe de arriba.');
       return;
     }
     setLoadingGen(true);
@@ -318,28 +313,12 @@ export function useGastosMantenimiento() {
     }
   }, [enviarGeneracion, refrescar, showToast, concepto, mes, anno]);
 
-  /* ── teclado sobre la grilla, como en el sistema anterior ───────────────── */
-  const onGrillaKeyDown = useCallback((e) => {
-    if (!rowsFiltrados.length) return;
-    const idx = seleccionada != null ? rowsFiltrados.findIndex(r => r.reg === seleccionada) : -1;
-    if (e.code === 'Space' && seleccionada != null) {
-      e.preventDefault();
-      toggleMarca(seleccionada);
-    } else if (e.code === 'ArrowDown') {
-      e.preventDefault();
-      setSeleccionada(rowsFiltrados[Math.min(idx + 1, rowsFiltrados.length - 1)]?.reg ?? null);
-    } else if (e.code === 'ArrowUp') {
-      e.preventDefault();
-      setSeleccionada(rowsFiltrados[Math.max(idx - 1, 0)]?.reg ?? null);
-    }
-  }, [rowsFiltrados, seleccionada, toggleMarca]);
-
   const resumen = useMemo(() => {
     const generadas = rows.filter(r => r.yaGenerada);
     return {
       total: rows.length,
       generadas: generadas.length,
-      pendientes: rows.length - generadas.length,
+      faltan: rows.length - generadas.length,
       cobradas: generadas.filter(r => r.cobradaMes).length,
       importeGenerado: generadas.reduce((s, r) => s + num(r.montoMes), 0),
     };
@@ -347,18 +326,18 @@ export function useGastosMantenimiento() {
 
   return {
     // datos
-    rows, rowsFiltrados, resumen, listas, marcadasSinImporte, totalListas,
+    rows, rowsFiltrados, resumen, listas, totalListas,
     conceptos, cconcepto, concepto,
     mes, anno, fechaEmision, fechaVencimiento, lecturaHasta, proximoRecibo,
-    monto, calcTipo, filtro, soloPendientes, seleccionada,
+    monto, calcTipo, filtro, soloFaltan,
     // estados
     loading, loadingGrilla, loadingMes, loadingGen, generandoPuesto, toast,
     // acciones
-    setMonto, setCalcTipo, setFiltro, setSoloPendientes, setSeleccionada,
+    setMonto, setCalcTipo, setFiltro, setSoloFaltan,
     setFechaEmision, setFechaVencimiento, setLecturaHasta,
     cambiarConcepto, cambiarMes, cambiarAnno,
-    toggleMarca, marcarTodo, cambiarMonto, aplicarMonto,
-    cargarMesAnterior, refrescar, generarLote, generarUna,
-    onGrillaKeyDown, showToast, setToast,
+    cambiarMonto, aplicarATodas, limpiarImportes,
+    copiarMesAnterior, refrescar, generarLote, generarUna,
+    showToast, setToast,
   };
 }

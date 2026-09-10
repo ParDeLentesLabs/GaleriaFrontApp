@@ -1,180 +1,140 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
 import { MESES_NOMBRE, padRecibo } from '../hooks/useGastosMantenimiento';
 
 /**
- * Cabecera de la pantalla: a la izquierda qué se cobra (concepto e importe),
- * a la derecha de qué período y con qué fechas, como en el sistema anterior.
+ * Cabecera: qué concepto, de qué mes, y el importe que se copia a las filas.
+ *
+ * Las fechas del recibo y el número inicial casi nunca se tocan, así que viven en un
+ * desplegable: en la fila principal solo queda lo que se cambia cada mes.
  */
 export default function ControlesGastoMantenimiento({
   conceptos, cconcepto, concepto, cambiarConcepto,
-  calcTipo, setCalcTipo, monto, setMonto, aplicarMonto,
+  calcTipo, setCalcTipo, monto, setMonto, aplicarATodas,
   mes, anno, cambiarMes, cambiarAnno,
   fechaEmision, setFechaEmision,
   fechaVencimiento, setFechaVencimiento,
   lecturaHasta, setLecturaHasta,
   proximoRecibo, refrescar, loadingGrilla,
-  marcadas, totalListas,
 }) {
-  // Hay dos conceptos llamados «MANTENIMIENTO» con códigos distintos y el cargo duplicado
-  // solo se detecta por código: el código va en la etiqueta para poder distinguirlos.
-  const etiquetaConcepto = (c) => `${c.concepto} · ${c.cconcepto}`;
+  const [verFechas, setVerFechas] = useState(false);
 
   return (
-    <div className="row g-3 mb-3">
-      {/* ── Qué se cobra ── */}
-      <div className="col-12 col-xl-7">
-        <div className="card border-0 shadow-sm h-100">
-          <div className="card-body p-3">
-            <div className="row g-3 align-items-end">
-              <div className="col-12 col-sm-7">
-                <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="gmConcepto">
-                  CONCEPTO
-                </label>
-                <select
-                  id="gmConcepto"
-                  className="form-select form-select-sm"
-                  style={{ fontSize: '0.82rem' }}
-                  value={cconcepto}
-                  onChange={e => cambiarConcepto(e.target.value)}
-                >
-                  {conceptos.map(c => (
-                    <option key={`${c.cconcepto}-${c.concepto}`} value={c.cconcepto}>
-                      {etiquetaConcepto(c)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+    <div className="card border-0 shadow-sm mb-3">
+      <div className="card-body p-3">
+        <div className="row g-3 align-items-end">
+          <div className="col-12 col-md-4 col-xl-3">
+            <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="gmConcepto">
+              Concepto a cobrar
+            </label>
+            <select id="gmConcepto" className="form-select form-select-sm"
+                    value={cconcepto} onChange={e => cambiarConcepto(e.target.value)}>
+              {/* Hay dos conceptos llamados «MANTENIMIENTO» y el duplicado se detecta por
+                  código: sin verlo se puede facturar dos veces el mismo mes. */}
+              {conceptos.map(c => (
+                <option key={`${c.cconcepto}-${c.concepto}`} value={c.cconcepto}>
+                  {c.concepto} · {c.cconcepto}
+                </option>
+              ))}
+            </select>
+          </div>
 
-              <div className="col-12 col-sm-5">
-                <label className="form-label small fw-semibold text-secondary mb-1">CÁLCULO</label>
-                <div className="btn-group w-100" role="group" aria-label="Tipo de cálculo">
-                  <input type="radio" className="btn-check" name="gmCalc" id="gmPorMonto"
-                         checked={calcTipo === 'monto'} onChange={() => setCalcTipo('monto')} />
-                  <label className="btn btn-outline-secondary btn-sm" htmlFor="gmPorMonto"
-                         style={{ fontSize: '0.78rem' }}>
-                    Por monto
-                  </label>
-                  <input type="radio" className="btn-check" name="gmCalc" id="gmPorMetro"
-                         checked={calcTipo === 'metro'} onChange={() => setCalcTipo('metro')} />
-                  <label className="btn btn-outline-secondary btn-sm" htmlFor="gmPorMetro"
-                         style={{ fontSize: '0.78rem' }}>
-                    Por m²
-                  </label>
-                </div>
-              </div>
+          <div className="col-7 col-md-3 col-xl-2">
+            <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="gmMes">
+              Mes
+            </label>
+            <select id="gmMes" className="form-select form-select-sm"
+                    value={mes} onChange={e => cambiarMes(Number(e.target.value))}>
+              {MESES_NOMBRE.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+            </select>
+          </div>
 
-              <div className="col-12 col-sm-auto">
-                <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="gmMonto">
-                  {calcTipo === 'monto' ? 'IMPORTE POR TIENDA' : 'PRECIO POR m²'}
-                </label>
-                <div className="input-group input-group-sm" style={{ maxWidth: 210 }}>
-                  <span className="input-group-text">S/</span>
-                  <input
-                    id="gmMonto"
-                    type="number" step="0.01" min="0"
-                    className="form-control text-end"
-                    style={{ fontSize: '0.85rem' }}
-                    value={monto}
-                    placeholder="0.00"
-                    onChange={e => setMonto(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter') aplicarMonto(); }}
-                  />
-                  <button className="btn btn-secondary" type="button" onClick={aplicarMonto}
-                          style={{ fontSize: '0.8rem' }}>
-                    Aplicar
-                  </button>
-                </div>
-              </div>
+          <div className="col-5 col-md-2 col-xl-1">
+            <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="gmAnno">
+              Año
+            </label>
+            <input id="gmAnno" type="number" className="form-control form-control-sm text-center"
+                   value={anno} onChange={e => cambiarAnno(Number(e.target.value))} />
+          </div>
 
-              <div className="col">
-                <div className="text-muted" style={{ fontSize: '0.72rem' }}>
-                  {calcTipo === 'monto'
-                    ? 'Se copia el mismo importe a todas las tiendas marcadas pendientes.'
-                    : 'Se multiplica por el metraje de cada tienda y se redondea hacia arriba.'}
-                </div>
-              </div>
-
-              <div className="col-12 col-sm-auto text-sm-end">
-                <div className="d-flex flex-wrap gap-1 justify-content-sm-end">
-                  <span className="badge bg-light text-dark border">{marcadas} listas para generar</span>
-                  <span className="badge bg-primary">S/ {totalListas.toFixed(2)}</span>
-                </div>
-              </div>
+          <div className="col-12 col-xl-6">
+            <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="gmMonto">
+              Poner este importe en las tiendas que faltan
+            </label>
+            <div className="input-group input-group-sm">
+              <span className="input-group-text">S/</span>
+              <input
+                id="gmMonto"
+                type="number" step="0.01" min="0"
+                className="form-control text-end"
+                style={{ maxWidth: 120 }}
+                value={monto}
+                placeholder="0.00"
+                onChange={e => setMonto(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter') aplicarATodas(); }}
+              />
+              <select className="form-select" style={{ maxWidth: 168 }}
+                      value={calcTipo} onChange={e => setCalcTipo(e.target.value)}
+                      aria-label="Cómo se aplica el importe">
+                <option value="monto">igual para todas</option>
+                <option value="metro">por cada m²</option>
+              </select>
+              <button className="btn btn-secondary" type="button" onClick={aplicarATodas}>
+                Poner importe
+              </button>
+            </div>
+            <div className="form-text" style={{ fontSize: '0.72rem' }}>
+              {calcTipo === 'monto'
+                ? 'Se escribe el mismo importe en cada tienda a la que le falta el cargo.'
+                : 'Se multiplica por el metraje de cada tienda y se redondea hacia arriba.'}
+              {' '}Después puede corregir fila por fila.
             </div>
           </div>
         </div>
-      </div>
 
-      {/* ── De qué período ── */}
-      <div className="col-12 col-xl-5">
-        <div className="card border-0 shadow-sm h-100">
-          <div className="card-body p-3">
-            <div className="row g-2">
-              <div className="col-7">
-                <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="gmMes">MES</label>
-                <select id="gmMes" className="form-select form-select-sm" style={{ fontSize: '0.82rem' }}
-                        value={mes} onChange={e => cambiarMes(Number(e.target.value))}>
-                  {MESES_NOMBRE.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-                </select>
-              </div>
-              <div className="col-5">
-                <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="gmAnno">AÑO</label>
-                <input id="gmAnno" type="number" className="form-control form-control-sm text-center"
-                       style={{ fontSize: '0.82rem' }}
-                       value={anno} onChange={e => cambiarAnno(Number(e.target.value))} />
-              </div>
+        {/* Fechas del recibo — se abren solo cuando hacen falta */}
+        <div className="d-flex flex-wrap align-items-center gap-3 mt-2 pt-2 border-top">
+          <button type="button" className="btn btn-link btn-sm text-decoration-none p-0"
+                  onClick={() => setVerFechas(v => !v)} aria-expanded={verFechas}>
+            <i className={`bi bi-chevron-${verFechas ? 'down' : 'right'} me-1`} />
+            Fechas del recibo y numeración
+          </button>
+          <span className="text-muted small">
+            Emisión {fechaEmision} · vence {fechaVencimiento} · desde el N° {padRecibo(proximoRecibo)}
+          </span>
+          <button className="btn btn-outline-secondary btn-sm ms-auto d-flex align-items-center gap-2"
+                  onClick={refrescar} disabled={loadingGrilla}
+                  title={`Vuelve a leer el padrón y el estado de ${concepto} en ${MESES_NOMBRE[mes - 1]} ${anno}`}>
+            {loadingGrilla ? <ButtonSpinner /> : <i className="bi bi-arrow-clockwise" />}
+            Actualizar
+          </button>
+        </div>
 
-              <div className="col-6">
-                <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="gmVenc">
-                  Fecha de venc.
-                </label>
-                <input id="gmVenc" type="date" className="form-control form-control-sm"
-                       style={{ fontSize: '0.82rem' }}
-                       value={fechaVencimiento} onChange={e => setFechaVencimiento(e.target.value)} />
-              </div>
-              <div className="col-6">
-                <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="gmEmision">
-                  Fecha de emisión
-                </label>
-                <input id="gmEmision" type="date" className="form-control form-control-sm"
-                       style={{ fontSize: '0.82rem' }}
-                       value={fechaEmision} onChange={e => setFechaEmision(e.target.value)} />
-              </div>
-              <div className="col-6">
-                <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="gmHasta">
-                  Lectura hasta
-                </label>
-                <input id="gmHasta" type="date" className="form-control form-control-sm"
-                       style={{ fontSize: '0.82rem' }}
-                       value={lecturaHasta} onChange={e => setLecturaHasta(e.target.value)} />
-              </div>
-              <div className="col-6">
-                <label className="form-label small fw-semibold text-secondary mb-1">
-                  N° inicial
-                  <span className="ms-1 text-muted" style={{ cursor: 'help' }}
-                        title="Número de recibo con el que empieza la numeración. Se asigna solo.">
-                    <i className="bi bi-question-circle" style={{ fontSize: '0.75rem' }} />
-                  </span>
-                </label>
-                <input type="text" readOnly
-                       className="form-control form-control-sm text-center fw-bold"
-                       style={{ fontSize: '0.82rem', background: '#fff9c4' }}
-                       value={padRecibo(proximoRecibo)} />
-              </div>
-
-              <div className="col-12">
-                <button className="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
-                        style={{ fontSize: '0.82rem', height: 34 }}
-                        onClick={refrescar} disabled={loadingGrilla}
-                        title={`Vuelve a leer el padrón y el estado de ${concepto} en ${MESES_NOMBRE[mes - 1]} ${anno}.`}>
-                  {loadingGrilla ? <ButtonSpinner /> : <i className="bi bi-arrow-clockwise" />}
-                  Actualizar grilla
-                </button>
-              </div>
+        {verFechas && (
+          <div className="row g-2 mt-1">
+            <div className="col-6 col-md-3">
+              <label className="form-label small text-secondary mb-1" htmlFor="gmEmision">Fecha de emisión</label>
+              <input id="gmEmision" type="date" className="form-control form-control-sm"
+                     value={fechaEmision} onChange={e => setFechaEmision(e.target.value)} />
+            </div>
+            <div className="col-6 col-md-3">
+              <label className="form-label small text-secondary mb-1" htmlFor="gmVenc">Fecha de vencimiento</label>
+              <input id="gmVenc" type="date" className="form-control form-control-sm"
+                     value={fechaVencimiento} onChange={e => setFechaVencimiento(e.target.value)} />
+            </div>
+            <div className="col-6 col-md-3">
+              <label className="form-label small text-secondary mb-1" htmlFor="gmHasta">Lectura hasta</label>
+              <input id="gmHasta" type="date" className="form-control form-control-sm"
+                     value={lecturaHasta} onChange={e => setLecturaHasta(e.target.value)} />
+            </div>
+            <div className="col-6 col-md-3">
+              <label className="form-label small text-secondary mb-1">N° del primer recibo</label>
+              <input type="text" readOnly className="form-control form-control-sm text-center fw-bold"
+                     style={{ background: '#fff9c4' }} value={padRecibo(proximoRecibo)}
+                     title="Se asigna automáticamente a partir del último recibo emitido." />
             </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
