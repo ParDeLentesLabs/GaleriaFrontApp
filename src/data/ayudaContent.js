@@ -105,34 +105,36 @@ export const AYUDA = {
     titulo: 'Gastos de Mantenimiento',
     icono: 'bi-tools',
     color: 'warning',
-    resumen: 'Genera cargos de mantenimiento mensual a múltiples tiendas de forma masiva.',
+    resumen: 'Cobra el mantenimiento del mes a las tiendas del padrón, en lote o de una en una.',
     finalidad:
-      'Generar cargos de mantenimiento mensual a múltiples tiendas del padrón de forma masiva (en lote). ' +
-      'Permite seleccionar las tiendas aplicables, definir el concepto y las fechas del período.',
+      'Generar el cargo de mantenimiento del mes a las tiendas activas del padrón. ' +
+      'La grilla dice, tienda por tienda, si el cargo del período ya está generado y si se cobró.',
     pasos: [
-      { titulo: 'Seleccionar tiendas', desc: 'Marca los checkboxes de las tiendas que aplican al cargo. Usa "Seleccionar todas" para lote completo.', icono: 'bi-check2-square' },
-      { titulo: 'Configurar cargo', desc: 'Ingresa el concepto, mes, año y fechas de emisión/vencimiento.', icono: 'bi-gear' },
-      { titulo: 'Generar lote', desc: 'Clic en "Generar Lote". Se crean los cargos para todas las tiendas seleccionadas.', icono: 'bi-collection' },
+      { titulo: 'Elegir concepto y período', desc: 'Concepto (con su código), mes y año. La grilla se actualiza sola y muestra el estado de cada tienda en ese período.', icono: 'bi-calendar-check' },
+      { titulo: 'Poner los importes', desc: 'Escribe el importe arriba y pulsa "Poner importe" para copiarlo a todas las que faltan, o usa "Copiar importes del mes anterior". Después puedes corregir fila por fila.', icono: 'bi-cash-stack' },
+      { titulo: 'Generar', desc: '"Generar N cargo(s)" crea los de todas las tiendas con importe. El botón "Generar" de cada fila crea solo el de esa tienda.', icono: 'bi-lightning-charge' },
     ],
     tips: [
-      'Genera el mantenimiento al inicio de cada mes antes de ir a Cobranzas.',
-      'Puedes excluir tiendas libres o con contrato vencido desmarcando el checkbox.',
-      'El monto de mantenimiento viene de las Constantes del Sistema — verifica que esté actualizado.',
+      'Se cobra a la tienda que tenga importe escrito y le falte el cargo del mes: para dejar una fuera, borra su importe.',
+      'La columna Estado distingue "Falta generar", "Por cobrar", "Cobro parcial" y "Cobrado", con el número de recibo.',
+      'El selector de concepto muestra el código porque puede haber dos conceptos con el mismo nombre, y el control de duplicados va por código.',
+      'Genera el mantenimiento al inicio de cada mes, antes de ir a Cobranzas.',
     ],
     errores: [
-      'No generes el mismo período dos veces — revisa en Reportes → Deudas Mantenimiento si ya fue generado.',
+      'Una tienda que ya tiene el cargo del período se omite: el aviso dice cuántas se generaron y cuántas se omitieron.',
+      'Un cargo en cero se rechaza — no se podría cobrar y ensucia el estado de cuenta.',
     ],
     queHacerDespues: [
-      'Ir a Cobranzas para registrar el cobro del mantenimiento generado.',
-      'Consultar Reportes → Deudas Mantenimiento para verificar el lote.',
+      'Ir a Cobranzas para registrar el cobro: la cuota aparece ahí con su concepto.',
+      'Consultar Reportes → Deudas Mantenimiento para verificar lo generado.',
     ],
     reporte: 'Reportes → Deudas Mantenimiento | Reportes → Detalle de Ingresos',
     pasoAPaso: [
-      'Seleccionar las tiendas del padrón mediante los checkboxes.',
-      'Ingresar el concepto del cargo de mantenimiento.',
-      'Definir el mes y año del período.',
-      'Establecer las fechas de emisión y vencimiento.',
-      'Hacer clic en "Generar Lote" para crear los cargos masivos.',
+      'Elegir el concepto de mantenimiento y el mes y año del período.',
+      'Revisar en la columna Estado qué tiendas tienen el cargo y cuáles faltan.',
+      'Escribir el importe arriba y pulsar "Poner importe", o copiar los del mes anterior.',
+      'Corregir el importe de las filas que lo necesiten.',
+      'Pulsar "Generar N cargo(s)" para el lote, o el botón "Generar" de una fila para una sola tienda.',
     ],
   },
 
