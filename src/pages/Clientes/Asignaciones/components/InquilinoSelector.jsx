@@ -1,17 +1,18 @@
 import { useState, useRef, useEffect } from 'react';
+import { claveInquilino } from '../utils/inquilinos';
 
 export default function InquilinoSelector({ value, inquilinos, onChange }) {
   const [filter, setFilter] = useState('');
   const inputRef = useRef(null);
 
-  const selected = (inquilinos ?? []).find(i => String(i.id) === String(value));
+  const selected = (inquilinos ?? []).find(i => claveInquilino(i) === String(value));
 
   useEffect(() => {
     if (!value && inputRef.current) inputRef.current.focus();
   }, [value]);
 
-  const handleSelect = (id) => {
-    onChange({ target: { name: 'inquilinoId', value: String(id) } });
+  const handleSelect = (clave) => {
+    onChange({ target: { name: 'inquilinoId', value: String(clave) } });
     setFilter('');
   };
 
@@ -109,13 +110,13 @@ export default function InquilinoSelector({ value, inquilinos, onChange }) {
         ) : (
           filtered.map(i => (
             <div
-              key={i.id}
+              key={claveInquilino(i)}
               role="button"
               tabIndex={0}
               className="px-3 py-2 border-bottom d-flex align-items-center gap-2"
               style={{ cursor: 'pointer', transition: 'background 0.1s' }}
-              onClick={() => handleSelect(i.id)}
-              onKeyDown={e => e.key === 'Enter' && handleSelect(i.id)}
+              onClick={() => handleSelect(claveInquilino(i))}
+              onKeyDown={e => e.key === 'Enter' && handleSelect(claveInquilino(i))}
               onMouseEnter={e => { e.currentTarget.style.background = '#f0f4ff'; }}
               onMouseLeave={e => { e.currentTarget.style.background = ''; }}
             >

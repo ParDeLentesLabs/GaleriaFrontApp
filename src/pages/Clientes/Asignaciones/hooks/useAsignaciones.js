@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useContext } from 'react';
 import padronService from '../../../../api/services/padronService';
 import inquilinosService from '../../../../api/services/inquilinosService';
+import { claveInquilino } from '../utils/inquilinos';
 import { localesService, mantenimientoService, pisosEdificioService } from '../../../../api/services';
 import { AuthContext } from '../../../../context/AuthContext';
 import { useToast } from '../../../../context/ToastContext';
@@ -252,22 +253,32 @@ export function useAsignaciones() {
     const sanitized = sanitizeField(name, value);
 
     if (name === 'inquilinoId') {
-      const inq = inquilinos.find(i => String(i.id) === sanitized);
+      const inq = inquilinos.find(i => claveInquilino(i) === sanitized);
       setIsInquilinoReadOnly(Boolean(inq));
+      // Los datos de identidad siguen al inquilino elegido, no se rellenan solo si
+      // estaban vacíos: al cambiar de persona quedaban pegados el DNI, el teléfono y
+      // la dirección de la anterior, y el contrato salía con el documento de otro.
+      // El nombre no se toca: es el del local en el padrón, no el del cliente.
+      const datosDeIdentidad = (fuente) => ({
+        ruc:                fuente?.ruc                ?? '',
+        dni:                fuente?.dni                ?? '',
+        representanteLegal: fuente?.representanteLegal ?? '',
+        telefono:           fuente?.telefono           ?? '',
+        celular:            fuente?.celular            ?? '',
+        fax:                fuente?.fax                ?? '',
+        direccion:          fuente?.direccion          ?? '',
+        carnetExtra:        fuente?.ce                 ?? '',   // Ce = carnet en InquilinoDto
+      });
+
       setForm(p => ({
         ...p,
+        // Se guarda la clave de la lista, no el id: los inquilinos que solo existen en
+        // Padron comparten id 0 y con el id el selector no sabía a cuál de ellos
+        // mostrar como elegido. Al grabar, esa clave se convierte en id o en null.
         inquilinoId:        sanitized,
-        ...(inq ? {
-          nombre:             p.nombre             || inq.nombre             || '',
-          ruc:                p.ruc                || inq.ruc                || '',
-          dni:                p.dni                || inq.dni                || '',
-          representanteLegal: p.representanteLegal || inq.representanteLegal || '',
-          telefono:           p.telefono           || inq.telefono           || '',
-          celular:            p.celular            || inq.celular            || '',
-          fax:                p.fax                || inq.fax                || '',
-          direccion:          p.direccion          || inq.direccion          || '',
-          carnetExtra:        p.carnetExtra        || inq.ce                 || '', // Ce = carnet en InquilinoDto
-        } : { nombre: p.nombre }),
+        // Al quitar el inquilino los datos se van con él: si no, el siguiente contrato
+        // se grababa con el documento del anterior.
+        ...datosDeIdentidad(inq),
       }));
       return;
     }
@@ -421,7 +432,7 @@ export function useAsignaciones() {
         nombre:             form.nombre.trim().toUpperCase(),
         situacion:          form.situacion          || null,
         tiendaId:           form.tiendaId           ? Number(form.tiendaId) : null,
-        inquilinoId:        form.inquilinoId        ? Number(form.inquilinoId) : null,
+        inquilinoId:        Number(form.inquilinoId) > 0 ? Number(form.inquilinoId) : null,
         pisoId:             form.pisoId             ? Number(form.pisoId) : null,
         pisoTexto:          form.pisoTexto          || null,
         metraje:            form.metraje            ? parseFloat(form.metraje) : null,
