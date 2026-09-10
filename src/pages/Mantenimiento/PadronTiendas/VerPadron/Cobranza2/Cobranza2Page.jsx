@@ -651,8 +651,10 @@ function Cobranza2Page() {
                   />
 
                   {/* Sin cuotas y sin saldo el panel quedaba vacío: el cajero no sabía si la
-                      tienda no debe nada o si el mantenimiento del mes no se llegó a generar. */}
-                  {hasSelection && !buscando && !cargandoDeudasMant
+                      tienda no debe nada o si el mantenimiento del mes no se llegó a generar.
+                      El contrato que SÍ tiene cuotas, aunque estén todas pagadas, no entra aquí:
+                      el aviso contradecía al de arriba en cuanto se terminaba de cobrar. */}
+                  {hasSelection && !buscando && !cargandoDeudasMant && !tieneCuotasMant
                     && deudasPendientesMant.length === 0 && !mantSinDeuda && deudaMant <= 0 && (
                     <div className="alert alert-light border d-flex align-items-start gap-2 py-2 mb-3 rounded-3">
                       <i className="bi bi-info-circle text-secondary flex-shrink-0 mt-1" />
