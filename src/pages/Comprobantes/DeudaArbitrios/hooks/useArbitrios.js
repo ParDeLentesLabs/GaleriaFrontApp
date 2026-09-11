@@ -4,10 +4,16 @@ import arbitriosService from '../../../../api/services/arbitriosService';
 export const MESES_NOMBRE = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
                              'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
+/** Los mismos límites que valida el servidor. */
+export const ANNO_MIN = 2000;
+export const ANNO_MAX = 2100;
+
 const num = (v) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
 };
+
+export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
 export const soles = (v) =>
   num(v).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -44,34 +50,101 @@ export const calcularArbitrio = (metraje, factor) => {
   return Math.floor((m * f + 5000) / 10000) / 100;
 };
 
+export const nombrePeriodo = (mes, anno) => `${MESES_NOMBRE[mes - 1] ?? mes} ${anno}`;
+
+/** Lo que se pide escribir para guardar los arbitrios: «SETIEMBRE 2026». */
+export const textoConfirmacion = (mes, anno) => nombrePeriodo(mes, anno).toUpperCase();
+
+const normalizarTexto = (texto) => String(texto ?? '')
+  .normalize('NFD')
+  .replace(/\p{Mn}/gu, '')
+  .toUpperCase()
+  .split(/\s+/)
+  .filter(Boolean)
+  .join(' ');
+
 /**
- * Estado de la tienda en el período. Sin contrato no hay nada que cobrar: el importe se
- * calcula y queda en el histórico de la generación, a cargo de la galería.
+ * La misma regla que aplica el servidor, que es quien la hace cumplir: da igual mayúsculas,
+ * tildes y espacios de más, y «Septiembre» también vale.
+ */
+export const confirmacionValida = (texto, mes, anno) => {
+  const escrito = normalizarTexto(texto);
+  if (!escrito) return false;
+  return escrito === normalizarTexto(nombrePeriodo(mes, anno))
+      || (Number(mes) === 9 && escrito === `SEPTIEMBRE ${anno}`);
+};
+
+/** Tienda con contrato a la que todavía no se le guardó el arbitrio del período. */
+export const esEditable = (row) => Boolean(row.tieneContrato && !row.yaGenerada);
+
+/** Al guardar se le cobra si sigue marcada y tiene importe. */
+export const seCobrara = (row) => esEditable(row) && row.cobrar && num(row.monto) > 0;
+
+/** El importe a pagar ya no es el calculado con el factor. */
+export const estaEditado = (row) => esEditable(row) && num(row.monto) !== num(row.montoCalculado);
+
+/** El metraje sale del catálogo de tiendas; en cero, el arbitrio también es cero. */
+export const sinMetraje = (row) => num(row.metraje) <= 0;
+
+/**
+ * Qué pasa con la tienda en el período:
+ * - SIN_CONTRATO: se calcula y queda en el historial, a cargo de la galería; no hay deuda.
+ * - COBRAR, NO_COBRAR, SIN_IMPORTE: con contrato y todavía sin guardar.
+ * - PORCOBRAR, PARCIAL, COBRADO: ya guardada; su deuda está en Cobranzas.
  */
 export function estadoFila(row) {
   if (!row.tieneContrato) return 'SIN_CONTRATO';
-  if (!row.yaGenerada) return 'FALTA';
+  if (!row.yaGenerada) {
+    if (!row.cobrar) return 'NO_COBRAR';
+    return num(row.monto) > 0 ? 'COBRAR' : 'SIN_IMPORTE';
+  }
   if (row.cobradaMes) return 'COBRADO';
   if (num(row.pagadoMes) > 0) return 'PARCIAL';
   return 'PORCOBRAR';
 }
 
-/** Solo se escribe el importe de la tienda con contrato a la que le falta el cargo. */
-export const esEditable = (row) => row.tieneContrato && !row.yaGenerada;
+const FILTROS = {
+  pendientes:  esEditable,
+  desmarcadas: (r) => esEditable(r) && !r.cobrar,
+  guardadas:   (r) => Boolean(r.tieneContrato && r.yaGenerada),
+  sin:         (r) => !r.tieneContrato,
+  sinMetraje,
+  todas:       () => true,
+};
 
-/** Se cobra la que además tiene importe: el importe es la selección, como en mantenimiento. */
-export const puedeGenerar = (row) => esEditable(row) && num(row.monto) > 0;
+/** Pestañas de la grilla, en el orden en que se trabaja. «Sin metraje» va aparte, solo si hay. */
+export const VISTAS = [
+  { valor: 'pendientes',  texto: 'Por guardar' },
+  { valor: 'desmarcadas', texto: 'Desmarcadas' },
+  { valor: 'guardadas',   texto: 'Guardadas' },
+  { valor: 'sin',         texto: 'Sin contrato' },
+  { valor: 'todas',       texto: 'Todas' },
+];
 
-const day28ISO = (mes, anno) => `${anno}-${String(mes).padStart(2, '0')}-28`;
-const hoyISO = () => new Date().toISOString().slice(0, 10);
+const pad2 = (n) => String(n).padStart(2, '0');
+const day28ISO = (mes, anno) => `${anno}-${pad2(mes)}-28`;
+// Vence a fin del mes del arbitrio: con «hoy», el recibo de un mes que aún no termina vencía
+// antes de emitirse.
+const finDeMesISO = (mes, anno) => `${anno}-${pad2(mes)}-${pad2(new Date(anno, mes, 0).getDate())}`;
 
 const mensajeError = (e, alterno) => e?.response?.data?.message ?? e?.message ?? alterno;
 
-// Lo pendiente arranca con el calculado; lo ya generado muestra lo que se cargó.
+// Lo pendiente arranca con el calculado; lo ya guardado muestra lo que se cargó. Una tienda
+// desmarcada en un guardado anterior del período sigue desmarcada: si no, se le cobraría.
 const normalizar = (t) => ({
   ...t,
   monto: t.yaGenerada ? num(t.montoGenerado) : num(t.montoCalculado),
+  cobrar: !t.excluidaEnPeriodo,
 });
+
+// Se abre donde hay trabajo: lo que falta guardar, o lo guardado si ya no falta nada.
+const vistaInicial = (filas) => {
+  if (filas.some(esEditable)) return 'pendientes';
+  if (filas.some(r => r.tieneContrato)) return 'guardadas';
+  return 'todas';
+};
+
+const sumar = (filas, campo) => filas.reduce((s, r) => s + num(r[campo]), 0);
 
 export function useArbitrios() {
   const hoy = new Date();
@@ -81,13 +154,12 @@ export function useArbitrios() {
   const [mes, setMes] = useState(mesInicial);
   const [anno, setAnno] = useState(annoInicial);
   const [fechaEmision, setFechaEmision] = useState(day28ISO(mesInicial, annoInicial));
-  const [fechaVencimiento, setFechaVencimiento] = useState(hoyISO());
+  const [fechaVencimiento, setFechaVencimiento] = useState(finDeMesISO(mesInicial, annoInicial));
 
   const [calculo, setCalculo] = useState(null);
   const [rows, setRows] = useState([]);
   const [filtro, setFiltro] = useState('');
-  const [vista, setVista] = useState('todas');      // todas | con | sin
-  const [soloFaltan, setSoloFaltan] = useState(false);
+  const [vista, setVista] = useState('pendientes');
 
   const [loading, setLoading] = useState(true);
   const [loadingGrilla, setLoadingGrilla] = useState(false);
@@ -107,22 +179,40 @@ export function useArbitrios() {
   }, []);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
+  // Al pasar de un período a otro rápido, la respuesta de uno anterior no debe pisar la del último.
+  const ultimoPedido = useRef(0);
+
   const cargar = useCallback(async (m, a, { conservar = false, silencioso = false } = {}) => {
+    const pedido = ++ultimoPedido.current;
     if (!silencioso) setLoadingGrilla(true);
     try {
       const data = await arbitriosService.getCalculo(m, a);
+      if (pedido !== ultimoPedido.current) return;
+
       const previas = conservar ? new Map(rowsRef.current.map(r => [r.tiendaId, r])) : null;
-      setCalculo(data);
-      setRows((data?.tiendas ?? []).map(t => {
+      const filas = (data?.tiendas ?? []).map(t => {
         const fila = normalizar(t);
         const anterior = previas?.get(t.tiendaId);
-        // En lo que sigue pendiente se respeta lo tecleado; lo demás lo manda el servidor.
-        return anterior && esEditable(fila) ? { ...fila, monto: anterior.monto } : fila;
-      }));
+        if (!anterior || !esEditable(fila) || !esEditable(anterior)) return fila;
+        // Lo que sigue pendiente conserva lo decidido en pantalla. Un importe que no se tocó
+        // toma el calculado nuevo: pudo cambiar el metraje en Tiendas o el factor.
+        return {
+          ...fila,
+          cobrar: anterior.cobrar,
+          monto: estaEditado(anterior) ? anterior.monto : fila.monto,
+        };
+      });
+
+      rowsRef.current = filas;
+      setCalculo(data);
+      setRows(filas);
+      if (!conservar) setVista(vistaInicial(filas));
     } catch (e) {
-      showToast('danger', mensajeError(e, 'No se pudieron calcular los arbitrios del período.'));
+      if (pedido === ultimoPedido.current) {
+        showToast('danger', mensajeError(e, 'No se pudieron calcular los arbitrios del período.'));
+      }
     } finally {
-      setLoadingGrilla(false);
+      if (pedido === ultimoPedido.current) setLoadingGrilla(false);
     }
   }, [showToast]);
 
@@ -144,100 +234,134 @@ export function useArbitrios() {
     cargar(mes, anno);
   }, [mes, anno, cargar]);
 
-  const cambiarMes = useCallback((m) => {
+  const cambiarPeriodo = useCallback((m, a) => {
+    if (!(m >= 1 && m <= 12) || !(a >= ANNO_MIN && a <= ANNO_MAX)) return;
     setMes(m);
-    setFechaEmision(day28ISO(m, anno));
-  }, [anno]);
-
-  const cambiarAnno = useCallback((a) => {
     setAnno(a);
-    setFechaEmision(day28ISO(mes, a));
-  }, [mes]);
+    setFechaEmision(day28ISO(m, a));
+    setFechaVencimiento(finDeMesISO(m, a));
+  }, []);
 
   const refrescar = useCallback(() => cargar(mes, anno, { conservar: true }), [cargar, mes, anno]);
 
   /* ── filas visibles ─────────────────────────────────────────────────────── */
   const rowsFiltrados = useMemo(() => {
     const q = filtro.trim().toLowerCase();
-    return rows.filter(r => {
-      if (vista === 'con' && !r.tieneContrato) return false;
-      if (vista === 'sin' && r.tieneContrato) return false;
-      if (soloFaltan && !esEditable(r)) return false;
-      if (!q) return true;
-      return r.codigo?.toLowerCase().includes(q)
-          || r.cliente?.toLowerCase().includes(q)
-          || r.piso?.toLowerCase().includes(q);
-    });
-  }, [rows, filtro, vista, soloFaltan]);
+    const enVista = FILTROS[vista] ?? FILTROS.todas;
+    return rows.filter(r => enVista(r) && (!q
+      || r.codigo?.toLowerCase().includes(q)
+      || r.cliente?.toLowerCase().includes(q)
+      || r.piso?.toLowerCase().includes(q)));
+  }, [rows, filtro, vista]);
+
+  const conteos = useMemo(
+    () => Object.fromEntries(Object.entries(FILTROS).map(([clave, f]) => [clave, rows.filter(f).length])),
+    [rows]);
+
+  // Marcar y desmarcar en bloque actúa sobre lo que se ve, nunca sobre tiendas que el filtro oculta.
+  const visibles = useMemo(() => {
+    const porGuardar = rowsFiltrados.filter(esEditable);
+    return { porGuardar: porGuardar.length, marcadas: porGuardar.filter(r => r.cobrar).length };
+  }, [rowsFiltrados]);
+
+  /* ── marcas ─────────────────────────────────────────────────────────────── */
+  const cambiarCobrar = useCallback((tiendaId, cobrar) => {
+    setRows(prev => prev.map(r => (r.tiendaId === tiendaId && esEditable(r) ? { ...r, cobrar } : r)));
+  }, []);
+
+  const marcarVisibles = useCallback((cobrar) => {
+    const ids = new Set(rowsFiltrados.filter(esEditable).map(r => r.tiendaId));
+    const cambian = rowsRef.current.filter(r => ids.has(r.tiendaId) && r.cobrar !== cobrar).length;
+    if (cambian === 0) return;
+    setRows(prev => prev.map(r => (ids.has(r.tiendaId) ? { ...r, cobrar } : r)));
+    showToast('success', cobrar
+      ? `${plural(cambian, 'tienda marcada', 'tiendas marcadas')}: se les cobrará al guardar.`
+      : `${plural(cambian, 'tienda desmarcada', 'tiendas desmarcadas')}: no se les cobrará al guardar.`, 4000);
+  }, [rowsFiltrados, showToast]);
 
   /* ── importes ───────────────────────────────────────────────────────────── */
   const cambiarMonto = useCallback((tiendaId, valor) => {
+    const monto = Math.max(0, Math.round(num(valor) * 100) / 100);
+    setRows(prev => prev.map(r => (r.tiendaId === tiendaId && esEditable(r) ? { ...r, monto } : r)));
+  }, []);
+
+  const restablecerMonto = useCallback((tiendaId) => {
     setRows(prev => prev.map(r => (
-      r.tiendaId === tiendaId ? { ...r, monto: valor === '' ? 0 : num(valor) } : r
+      r.tiendaId === tiendaId && esEditable(r) ? { ...r, monto: num(r.montoCalculado) } : r
     )));
   }, []);
 
-  const recalcular = useCallback(() => {
-    const cambian = rowsRef.current
-      .filter(r => esEditable(r) && num(r.monto) !== num(r.montoCalculado)).length;
-    if (cambian === 0) {
-      showToast('warning', 'Los importes pendientes ya son los calculados con el factor.');
-      return;
-    }
-    setRows(prev => prev.map(r => (esEditable(r) ? { ...r, monto: num(r.montoCalculado) } : r)));
-    showToast('success', `Se volvieron a calcular ${cambian} importe(s) con el factor vigente.`);
+  const descartarEditados = useCallback(() => {
+    const cambian = rowsRef.current.filter(estaEditado).length;
+    if (cambian === 0) return;
+    setRows(prev => prev.map(r => (estaEditado(r) ? { ...r, monto: num(r.montoCalculado) } : r)));
+    showToast('success',
+      `${plural(cambian, 'importe volvió', 'importes volvieron')} al calculado con el factor.`, 4000);
   }, [showToast]);
 
   const copiarMesAnterior = useCallback(() => {
     const mesPrev = mes === 1 ? 12 : mes - 1;
     const annoPrev = mes === 1 ? anno - 1 : anno;
-    const periodoPrev = `${MESES_NOMBRE[mesPrev - 1]} ${annoPrev}`;
-    const alcanzada = (r) => esEditable(r) && r.montoMesAnterior != null;
-    const copiadas = rowsRef.current.filter(alcanzada).length;
+    const periodoPrev = nombrePeriodo(mesPrev, annoPrev);
+    const alcanzada = (r) => esEditable(r) && (r.montoMesAnterior != null || r.excluidaMesAnterior);
+    const filas = rowsRef.current.filter(alcanzada);
 
-    if (copiadas === 0) {
-      showToast('warning', `No hay importes de ${periodoPrev} para las tiendas con contrato que faltan.`);
+    if (filas.length === 0) {
+      showToast('warning', `En ${periodoPrev} no se guardó nada de las tiendas que faltan.`);
       return;
     }
-    setRows(prev => prev.map(r => (alcanzada(r) ? { ...r, monto: num(r.montoMesAnterior) } : r)));
-    showToast('success', `Se copiaron ${copiadas} importe(s) de ${periodoPrev}.`);
+    const desmarcadas = filas.filter(r => r.excluidaMesAnterior).length;
+    setRows(prev => prev.map(r => (alcanzada(r)
+      ? {
+          ...r,
+          monto: r.montoMesAnterior != null ? num(r.montoMesAnterior) : r.monto,
+          cobrar: !r.excluidaMesAnterior,
+        }
+      : r)));
+    showToast('success', `Se copiaron ${plural(filas.length, 'tienda', 'tiendas')} de ${periodoPrev}`
+      + (desmarcadas > 0 ? `; ${plural(desmarcadas, 'queda desmarcada', 'quedan desmarcadas')} como entonces.` : '.'));
   }, [mes, anno, showToast]);
 
-  /* ── lo que se va a generar ─────────────────────────────────────────────── */
-  const listas = useMemo(() => rows.filter(puedeGenerar), [rows]);
-  const totalListas = useMemo(() => listas.reduce((s, r) => s + num(r.monto), 0), [listas]);
-
+  /* ── lo que se va a guardar ─────────────────────────────────────────────── */
   const resumen = useMemo(() => {
     const con = rows.filter(r => r.tieneContrato);
     const sin = rows.filter(r => !r.tieneContrato);
-    const generadas = con.filter(r => r.yaGenerada);
+    const pendientes = con.filter(r => !r.yaGenerada);
+    const guardadas = con.filter(r => r.yaGenerada);
+    const aCobrar = pendientes.filter(seCobrara);
+    const desmarcadas = pendientes.filter(r => !r.cobrar);
     return {
       total: rows.length,
       conContrato: con.length,
       sinContrato: sin.length,
-      totalMetros: rows.reduce((s, r) => s + num(r.metraje), 0),
-      totalCalculado: rows.reduce((s, r) => s + num(r.montoCalculado), 0),
-      aCargoGaleria: sin.reduce((s, r) => s + num(r.montoCalculado), 0),
-      generadas: generadas.length,
-      faltan: con.length - generadas.length,
-      cobradas: generadas.filter(r => r.cobradaMes).length,
-      importeGenerado: generadas.reduce((s, r) => s + num(r.montoGenerado), 0),
+      totalMetros: sumar(rows, 'metraje'),
+      totalCalculado: sumar(rows, 'montoCalculado'),
+      aCargoGaleria: sumar(sin, 'montoCalculado'),
+      pendientes: pendientes.length,
+      aCobrar: aCobrar.length,
+      importeACobrar: sumar(aCobrar, 'monto'),
+      desmarcadas: desmarcadas.length,
+      importeDesmarcadas: sumar(desmarcadas, 'monto'),
+      desmarcadasNuevas: desmarcadas.filter(r => !r.excluidaEnPeriodo).length,
+      sinImporte: pendientes.filter(r => r.cobrar && num(r.monto) <= 0).length,
+      editados: pendientes.filter(estaEditado).length,
+      cambiosSinGuardar: pendientes.filter(r => estaEditado(r) || r.cobrar !== !r.excluidaEnPeriodo).length,
+      sinMetrajePorGuardar: pendientes.filter(sinMetraje).length,
+      guardadas: guardadas.length,
+      cobradas: guardadas.filter(r => r.cobradaMes).length,
+      importeGuardado: sumar(guardadas, 'montoGenerado'),
     };
   }, [rows]);
 
-  const generar = useCallback(async () => {
-    if (!calculo?.factor) {
-      showToast('warning', 'Defina el factor de arbitrios antes de generar.');
-      return;
-    }
-    if (listas.length === 0) {
-      showToast('warning', 'No hay tiendas con contrato pendientes que tengan importe.');
-      return;
-    }
-    // Solo viaja lo que se escribió a mano: lo demás el servidor lo recalcula con el factor.
-    const ajustes = rowsRef.current
-      .filter(r => esEditable(r) && num(r.monto) !== num(r.montoCalculado))
-      .map(r => ({ tiendaId: r.tiendaId, monto: num(r.monto) }));
+  // Guardar sin cargos nuevos solo tiene sentido si desmarca a alguien que no lo estaba.
+  const puedeGuardar = Boolean(calculo?.factor) && (resumen.aCobrar > 0 || resumen.desmarcadasNuevas > 0);
+
+  /** Lo usa el modal de guardar: si falla, el modal muestra el motivo y sigue abierto. */
+  const guardar = useCallback(async (confirmacion) => {
+    const filas = rowsRef.current;
+    // Solo viaja lo escrito a mano y lo desmarcado: el resto el servidor lo recalcula con el factor.
+    const ajustes = filas.filter(estaEditado).map(r => ({ tiendaId: r.tiendaId, monto: num(r.monto) }));
+    const excluidas = filas.filter(r => esEditable(r) && !r.cobrar).map(r => r.tiendaId);
 
     setLoadingGen(true);
     try {
@@ -247,34 +371,38 @@ export function useArbitrios() {
         fechaEmision: `${fechaEmision}T00:00:00`,
         fechaVencimiento: `${fechaVencimiento}T00:00:00`,
         ajustes,
+        excluidas,
+        confirmacion,
       });
-      showToast('success', res?.message ?? `Se generaron ${res?.generadas ?? 0} cargo(s).`, 11000);
+      showToast('success', res?.message ?? 'Arbitrios guardados.', 12000);
       await cargar(mes, anno, { conservar: true });
-    } catch (e) {
-      showToast('danger', mensajeError(e, 'No se pudieron generar los arbitrios.'), 9000);
+      setVista(res?.generadas > 0 ? 'guardadas' : 'desmarcadas');
+      return res;
     } finally {
       setLoadingGen(false);
     }
-  }, [calculo, listas.length, mes, anno, fechaEmision, fechaVencimiento, cargar, showToast]);
+  }, [mes, anno, fechaEmision, fechaVencimiento, cargar, showToast]);
 
-  /** Lo usa el modal: si falla, el modal muestra el motivo y sigue abierto. */
+  /** Lo usa el modal del factor: si falla, el modal muestra el motivo y sigue abierto. */
   const guardarFactor = useCallback(async (valor, observacion) => {
     const nuevo = await arbitriosService.cambiarFactor(valor, observacion || null);
     showToast('success',
-      `Factor actualizado: S/ ${factorTexto(nuevo?.valor ?? valor)} por m². Los importes se volvieron a calcular.`);
-    await cargar(mes, anno);
+      `Factor actualizado: S/ ${factorTexto(nuevo?.valor ?? valor)} por m². `
+      + 'Los importes calculados cambiaron; los escritos a mano se mantienen.');
+    await cargar(mes, anno, { conservar: true });
     return nuevo;
   }, [mes, anno, cargar, showToast]);
 
   return {
     // datos
-    calculo, factor: calculo?.factor ?? null, rows, rowsFiltrados, resumen, listas, totalListas,
-    mes, anno, fechaEmision, fechaVencimiento, filtro, vista, soloFaltan,
+    calculo, factor: calculo?.factor ?? null, rows, rowsFiltrados, conteos, visibles, resumen, puedeGuardar,
+    mes, anno, fechaEmision, fechaVencimiento, filtro, vista,
     // estados
     loading, loadingGrilla, loadingGen, toast,
     // acciones
-    setFiltro, setVista, setSoloFaltan, setFechaEmision, setFechaVencimiento, setToast,
-    cambiarMes, cambiarAnno, refrescar, cambiarMonto, recalcular, copiarMesAnterior,
-    generar, guardarFactor,
+    setFiltro, setVista, setFechaEmision, setFechaVencimiento, setToast,
+    cambiarPeriodo, refrescar,
+    cambiarCobrar, marcarVisibles, cambiarMonto, restablecerMonto, descartarEditados, copiarMesAnterior,
+    guardar, guardarFactor,
   };
 }
