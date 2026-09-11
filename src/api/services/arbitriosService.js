@@ -18,7 +18,11 @@ const arbitriosService = {
   cambiarFactor: (valor, observacion) =>
     mantenimientoApi.post(ARBITRIOS_ENDPOINTS.FACTOR, { valor, observacion }).then(r => r.data),
 
-  /** { mes, anno, fechaEmision, fechaVencimiento, ajustes: [{ tiendaId, monto }] } */
+  /**
+   * Guarda los arbitrios del período y crea la deuda de las tiendas marcadas:
+   * { mes, anno, fechaEmision, fechaVencimiento, ajustes: [{ tiendaId, monto }],
+   *   excluidas: [tiendaId], confirmacion: 'SETIEMBRE 2026' }
+   */
   generar: (payload) =>
     mantenimientoApi.post(ARBITRIOS_ENDPOINTS.GENERAR, payload).then(r => r.data),
 
