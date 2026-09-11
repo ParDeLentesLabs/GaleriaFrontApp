@@ -2,18 +2,20 @@ import React, { useEffect, useMemo, useState } from 'react';
 import arbitriosService from '../../../../api/services/arbitriosService';
 import { factorTexto, fechaCorta, fechaHora, metros, soles } from '../hooks/useArbitrios';
 
+// En el orden en que se revisan: a quién se le cobró, a quién no y por qué.
 const RESULTADOS = {
-  GENERADA:     { texto: 'Generada',     clase: 'text-success' },
-  YA_GENERADA:  { texto: 'Ya existía',   clase: 'text-secondary' },
-  SIN_CONTRATO: { texto: 'Sin contrato', clase: 'text-body-tertiary' },
-  SIN_MONTO:    { texto: 'Sin importe',  clase: 'text-warning-emphasis' },
+  GENERADA:     { texto: 'Cargo creado',   clase: 'text-success' },
+  EXCLUIDA:     { texto: 'Desmarcada',     clase: 'text-danger-emphasis' },
+  SIN_MONTO:    { texto: 'Importe cero',   clase: 'text-warning-emphasis' },
+  YA_GENERADA:  { texto: 'Ya tenía cargo', clase: 'text-secondary' },
+  SIN_CONTRATO: { texto: 'Sin contrato',   clase: 'text-body-tertiary' },
 };
 
 const mensajeError = (e, alterno) => e?.response?.data?.message ?? e?.message ?? alterno;
 
 /**
- * Cada generación de arbitrios con la foto de todas las tiendas: qué metraje y qué factor
- * tenían, cuánto dio el cálculo, cuánto se cobró y qué pasó con cada una.
+ * Cada guardado de arbitrios con la foto de todas las tiendas: qué metraje y qué factor tenían,
+ * cuánto dio el cálculo, cuánto se cobró y qué pasó con cada una.
  */
 export default function ModalHistorialArbitrios({ onClose }) {
   const [generaciones, setGeneraciones] = useState([]);
@@ -48,7 +50,7 @@ export default function ModalHistorialArbitrios({ onClose }) {
       setResultado('TODOS');
       setBusqueda('');
     } catch (e) {
-      setError(mensajeError(e, 'No se pudo abrir esa generación.'));
+      setError(mensajeError(e, 'No se pudo abrir ese guardado.'));
     } finally {
       setCargandoDetalle(false);
     }
@@ -81,7 +83,9 @@ export default function ModalHistorialArbitrios({ onClose }) {
           <div className="modal-header">
             <h5 className="modal-title" id="tituloHistorialArbitrios">
               <i className="bi bi-clock-history me-2" />
-              {cab ? `Generación de ${cab.periodo}` : 'Historial de generaciones'}
+              {cab
+                ? `Arbitrios de ${cab.periodo} · guardado el ${fechaHora(cab.fechaRegistro)}`
+                : 'Historial de guardados de arbitrios'}
             </h5>
             <button type="button" className="btn-close" onClick={onClose} aria-label="Cerrar" />
           </div>
@@ -93,18 +97,19 @@ export default function ModalHistorialArbitrios({ onClose }) {
               cargando ? (
                 <div className="text-muted small">Cargando…</div>
               ) : generaciones.length === 0 ? (
-                <div className="text-muted small">Todavía no se generaron arbitrios.</div>
+                <div className="text-muted small">Todavía no se guardaron arbitrios.</div>
               ) : (
                 <div className="table-responsive">
                   <table className="table table-hover table-sm align-middle mb-0" style={{ fontSize: '0.84rem' }}>
                     <thead className="table-light">
                       <tr>
-                        <th>Registrada</th>
+                        <th>Guardado</th>
                         <th>Período</th>
                         <th className="text-end">Factor</th>
                         <th className="text-end">Tiendas</th>
                         <th className="text-end">Cargos</th>
-                        <th className="text-end">Cobrado</th>
+                        <th className="text-end">Importe cargado</th>
+                        <th className="text-end">Desmarcadas</th>
                         <th className="text-end">A cargo galería</th>
                         <th>Usuario</th>
                       </tr>
@@ -119,13 +124,14 @@ export default function ModalHistorialArbitrios({ onClose }) {
                           <td className="text-end">{g.totalTiendas}</td>
                           <td className="text-end">{g.generadas}</td>
                           <td className="text-end">S/ {soles(g.totalGenerado)}</td>
+                          <td className="text-end">{g.excluidas || '—'}</td>
                           <td className="text-end">S/ {soles(g.totalSinContrato)}</td>
                           <td>{g.usuario || '—'}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                  <div className="form-text">Pulse una fila para ver la foto de cada tienda.</div>
+                  <div className="form-text">Pulse un guardado para ver la foto de cada tienda.</div>
                 </div>
               )
             ) : (
@@ -135,16 +141,16 @@ export default function ModalHistorialArbitrios({ onClose }) {
                   <span>{cab.totalTiendas} tiendas · {metros(cab.totalMetros)} m²</span>
                   <span>Calculado <strong>S/ {soles(cab.totalCalculado)}</strong></span>
                   <span>Cargos <strong>S/ {soles(cab.totalGenerado)}</strong> ({cab.generadas})</span>
+                  {cab.excluidas > 0 && <span>Desmarcadas <strong>{cab.excluidas}</strong></span>}
                   <span>A cargo de la galería <strong>S/ {soles(cab.totalSinContrato)}</strong> ({cab.sinContrato})</span>
                   <span className="text-muted">
-                    Emisión {fechaCorta(cab.fechaEmision)} · vence {fechaCorta(cab.fechaVencimiento)} ·
-                    {' '}{cab.usuario || '—'} · {fechaHora(cab.fechaRegistro)}
+                    Emisión {fechaCorta(cab.fechaEmision)} · vence {fechaCorta(cab.fechaVencimiento)} · {cab.usuario || '—'}
                   </span>
                 </div>
 
                 <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-                  <div className="btn-group btn-group-sm" role="group" aria-label="Filtrar por resultado">
-                    {['TODOS', 'GENERADA', 'SIN_CONTRATO', 'YA_GENERADA', 'SIN_MONTO'].map(r => (
+                  <div className="btn-group btn-group-sm flex-wrap" role="group" aria-label="Filtrar por resultado">
+                    {['TODOS', ...Object.keys(RESULTADOS)].map(r => (
                       <button key={r} type="button"
                               className={`btn ${resultado === r ? 'btn-secondary' : 'btn-outline-secondary'}`}
                               onClick={() => setResultado(r)} disabled={!conteos[r]}>
@@ -165,7 +171,7 @@ export default function ModalHistorialArbitrios({ onClose }) {
                         <th>Cliente</th>
                         <th className="text-end">m²</th>
                         <th className="text-end">Calculado</th>
-                        <th className="text-end">Final</th>
+                        <th className="text-end">A pagar</th>
                         <th>Resultado</th>
                         <th>Recibo</th>
                       </tr>
@@ -200,7 +206,7 @@ export default function ModalHistorialArbitrios({ onClose }) {
           <div className="modal-footer">
             {seleccion && (
               <button type="button" className="btn btn-outline-secondary me-auto" onClick={() => setSeleccion(null)}>
-                <i className="bi bi-arrow-left me-1" />Todas las generaciones
+                <i className="bi bi-arrow-left me-1" />Todos los guardados
               </button>
             )}
             <button type="button" className="btn btn-secondary" onClick={onClose}>Cerrar</button>

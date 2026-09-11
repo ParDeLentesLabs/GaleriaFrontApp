@@ -1,4 +1,5 @@
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../../../context/AuthContext';
 import { pisosEdificioService, localesService } from '../../../../api/services';
 import { useToast } from '../../../../context/ToastContext';
@@ -193,6 +194,27 @@ export const useTiendas = () => {
     setFormError('');
     setShowModal(true);
   };
+
+  // Enlace directo desde otras pantallas: /mantenimiento/tiendas?editar=<tiendaId> abre esa
+  // tienda para editarla. Arbitrios lo usa porque el metraje solo se cambia aquí.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const tiendaPedida = useRef(Number(new URLSearchParams(location.search).get('editar')) || null);
+
+  useEffect(() => {
+    if (!tiendaPedida.current || loading || locales.length === 0) return;
+    const id = tiendaPedida.current;
+    tiendaPedida.current = null;
+    navigate(location.pathname, { replace: true });
+    const local = locales.find((l) => l.tiendaId === id);
+    if (!local) {
+      notify('No se encontró la tienda del enlace: puede estar dada de baja.', 'warning');
+      return;
+    }
+    setBusqueda(local.codigo || '');
+    handleOpenEdit(local);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locales, loading]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;

@@ -1,133 +1,100 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
-import { MESES_NOMBRE, factorTexto, fechaCorta, metros, soles } from '../hooks/useArbitrios';
+import {
+  ANNO_MAX, ANNO_MIN, MESES_NOMBRE, factorTexto, fechaCorta, metros, nombrePeriodo, soles,
+} from '../hooks/useArbitrios';
 
 function Dato({ etiqueta, valor, detalle, destacado = false }) {
   return (
-    <div className="col-6">
-      <div className="small text-secondary">{etiqueta}</div>
-      <div className={`fw-bold ${destacado ? 'text-primary' : ''}`} style={{ fontVariantNumeric: 'tabular-nums' }}>
+    <div className="lh-sm">
+      <div className="text-secondary" style={{ fontSize: '0.72rem' }}>{etiqueta}</div>
+      <div className={`fw-bold text-nowrap ${destacado ? 'text-primary' : ''}`}
+           style={{ fontVariantNumeric: 'tabular-nums' }}>
         {valor}
       </div>
-      {detalle && <div className="text-muted" style={{ fontSize: '0.72rem' }}>{detalle}</div>}
+      {detalle && <div className="text-muted text-nowrap" style={{ fontSize: '0.7rem' }}>{detalle}</div>}
     </div>
   );
 }
 
 /**
- * Cabecera: el factor vigente (lo que manda el cálculo), el período y los totales que el
- * sistema anterior mostraba arriba de la grilla — tiendas, metros, monto total y costo por m².
+ * Cabecera en una franja: el período, el factor vigente (lo que manda el cálculo) y los totales
+ * que el sistema anterior mostraba arriba de la grilla. Las fechas del recibo se piden al guardar.
  */
 export default function ControlesArbitrios({
-  factor, resumen,
-  mes, anno, cambiarMes, cambiarAnno,
-  fechaEmision, setFechaEmision, fechaVencimiento, setFechaVencimiento,
-  onCambiarFactor, refrescar, loadingGrilla,
+  factor, resumen, mes, anno, cambiarPeriodo,
+  onCambiarFactor, refrescar, loadingGrilla, children,
 }) {
-  const [verFechas, setVerFechas] = useState(false);
+  // El año se escribe libre y solo cambia el período con cuatro cifras válidas: con cada
+  // tecla se pedirían los años 2, 20 y 202.
+  const [annoTexto, setAnnoTexto] = useState(String(anno));
+  useEffect(() => { setAnnoTexto(String(anno)); }, [anno]);
+
+  const mover = (paso) => {
+    const indice = anno * 12 + (mes - 1) + paso;
+    cambiarPeriodo((indice % 12) + 1, Math.floor(indice / 12));
+  };
+
+  const escribirAnno = (texto) => {
+    const limpio = texto.replace(/\D/g, '').slice(0, 4);
+    setAnnoTexto(limpio);
+    const n = Number(limpio);
+    if (limpio.length === 4 && n >= ANNO_MIN && n <= ANNO_MAX) cambiarPeriodo(mes, n);
+  };
 
   return (
-    <div className="card border-0 shadow-sm mb-3">
-      <div className="card-body p-3">
-        <div className="row g-3">
-          {/* Factor vigente */}
-          <div className="col-12 col-lg-4">
-            <div className="h-100 rounded border p-3 d-flex flex-column justify-content-between gap-2"
-                 style={{ background: factor ? '#f5f9ff' : '#fff8e6' }}>
-              <div>
-                <div className="small fw-semibold text-secondary text-uppercase" style={{ letterSpacing: '.03em' }}>
-                  Factor vigente
-                </div>
-                {factor ? (
-                  <>
-                    <div className="fs-4 fw-bold text-primary" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                      S/ {factorTexto(factor.valor)}
-                      <span className="fs-6 fw-normal text-secondary ms-1">por m²</span>
-                    </div>
-                    <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                      Desde el {fechaCorta(factor.vigenteDesde)} · {factor.usuario || '—'}
-                      {factor.observacion ? ` · ${factor.observacion}` : ''}
-                    </div>
-                  </>
-                ) : (
-                  <div className="small text-warning-emphasis mt-1">
-                    Todavía no hay factor. Sin él no se puede calcular ni generar.
-                  </div>
-                )}
-              </div>
-              <button type="button"
-                      className={`btn btn-sm align-self-start ${factor ? 'btn-outline-primary' : 'btn-primary'}`}
-                      onClick={onCambiarFactor}>
-                <i className="bi bi-sliders me-1" />
-                {factor ? 'Cambiar factor' : 'Definir factor'}
-              </button>
-            </div>
-          </div>
-
-          {/* Período */}
-          <div className="col-12 col-sm-5 col-lg-3">
-            <div className="row g-2">
-              <div className="col-7 col-sm-12">
-                <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="arbMes">Mes</label>
-                <select id="arbMes" className="form-select form-select-sm"
-                        value={mes} onChange={e => cambiarMes(Number(e.target.value))}>
-                  {MESES_NOMBRE.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-                </select>
-              </div>
-              <div className="col-5 col-sm-12">
-                <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="arbAnno">Año</label>
-                <input id="arbAnno" type="number" className="form-control form-control-sm text-center"
-                       value={anno} onChange={e => cambiarAnno(Number(e.target.value))} />
-              </div>
-            </div>
-          </div>
-
-          {/* Totales, como arriba de la grilla del sistema anterior */}
-          <div className="col-12 col-sm-7 col-lg-5">
-            <div className="row g-2 h-100 align-content-center">
-              <Dato etiqueta="Tiendas" valor={resumen.total}
-                    detalle={`${resumen.conContrato} con contrato · ${resumen.sinContrato} sin contrato`} />
-              <Dato etiqueta="Total de metros" valor={`${metros(resumen.totalMetros)} m²`} />
-              <Dato etiqueta="Monto total" valor={`S/ ${soles(resumen.totalCalculado)}`} destacado
-                    detalle={factor ? `a S/ ${factorTexto(factor.valor)} por m²` : 'sin factor'} />
-              <Dato etiqueta="A cargo de la galería" valor={`S/ ${soles(resumen.aCargoGaleria)}`}
-                    detalle="tiendas sin contrato" />
-            </div>
-          </div>
+    <div className="card border-0 shadow-sm mb-2">
+      <div className="card-body py-2 px-3 d-flex flex-wrap align-items-center column-gap-4 row-gap-2">
+        <div className="d-flex align-items-center gap-1" role="group" aria-label="Período">
+          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => mover(-1)}
+                  disabled={loadingGrilla} title="Mes anterior" aria-label="Mes anterior">
+            <i className="bi bi-chevron-left" />
+          </button>
+          <select className="form-select form-select-sm fw-semibold" style={{ width: 124 }} aria-label="Mes"
+                  value={mes} onChange={e => cambiarPeriodo(Number(e.target.value), anno)}>
+            {MESES_NOMBRE.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+          </select>
+          <input type="text" inputMode="numeric" className="form-control form-control-sm text-center fw-semibold"
+                 style={{ width: 62 }} aria-label="Año" value={annoTexto}
+                 onChange={e => escribirAnno(e.target.value)}
+                 onBlur={() => setAnnoTexto(String(anno))} />
+          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => mover(1)}
+                  disabled={loadingGrilla} title="Mes siguiente" aria-label="Mes siguiente">
+            <i className="bi bi-chevron-right" />
+          </button>
         </div>
 
-        {/* Fechas del recibo — casi nunca se tocan */}
-        <div className="d-flex flex-wrap align-items-center gap-3 mt-3 pt-2 border-top">
-          <button type="button" className="btn btn-link btn-sm text-decoration-none p-0"
-                  onClick={() => setVerFechas(v => !v)} aria-expanded={verFechas}>
-            <i className={`bi bi-chevron-${verFechas ? 'down' : 'right'} me-1`} />
-            Fechas del recibo
+        <div className="d-flex align-items-center gap-2">
+          <Dato
+            etiqueta="Factor vigente"
+            valor={factor
+              ? <span className="text-primary">S/ {factorTexto(factor.valor)} <span className="fw-normal text-secondary small">por m²</span></span>
+              : <span className="text-warning-emphasis">Sin definir</span>}
+            detalle={factor
+              ? `desde el ${fechaCorta(factor.vigenteDesde)}${factor.usuario ? ` · ${factor.usuario}` : ''}`
+              : 'sin él no se puede calcular'}
+          />
+          <button type="button" className={`btn btn-sm ${factor ? 'btn-outline-primary' : 'btn-primary'}`}
+                  onClick={onCambiarFactor}>
+            <i className="bi bi-sliders me-1" />{factor ? 'Cambiar' : 'Definir factor'}
           </button>
-          <span className="text-muted small">
-            Emisión {fechaEmision} · vence {fechaVencimiento} · el número de recibo lo asigna el sistema
-          </span>
-          <button className="btn btn-outline-secondary btn-sm ms-auto d-flex align-items-center gap-2"
+        </div>
+
+        <Dato etiqueta="Tiendas" valor={resumen.total} detalle={`${resumen.conContrato} con contrato`} />
+        <Dato etiqueta="Metros" valor={`${metros(resumen.totalMetros)} m²`} detalle="del catálogo de tiendas" />
+        <Dato etiqueta="Monto total" valor={`S/ ${soles(resumen.totalCalculado)}`} destacado detalle="metraje × factor" />
+        <Dato etiqueta="A cargo de la galería" valor={`S/ ${soles(resumen.aCargoGaleria)}`}
+              detalle={`${resumen.sinContrato} sin contrato`} />
+
+        <div className="ms-auto d-flex flex-wrap align-items-center gap-2">
+          {children}
+          <button type="button" className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1"
                   onClick={refrescar} disabled={loadingGrilla}
-                  title={`Vuelve a leer las tiendas y el estado de ${MESES_NOMBRE[mes - 1]} ${anno}`}>
+                  title={`Vuelve a leer las tiendas de ${nombrePeriodo(mes, anno)} sin perder lo marcado ni lo escrito`}>
             {loadingGrilla ? <ButtonSpinner /> : <i className="bi bi-arrow-clockwise" />}
             Actualizar
           </button>
         </div>
-
-        {verFechas && (
-          <div className="row g-2 mt-1">
-            <div className="col-6 col-md-3">
-              <label className="form-label small text-secondary mb-1" htmlFor="arbEmision">Fecha de emisión</label>
-              <input id="arbEmision" type="date" className="form-control form-control-sm"
-                     value={fechaEmision} onChange={e => setFechaEmision(e.target.value)} />
-            </div>
-            <div className="col-6 col-md-3">
-              <label className="form-label small text-secondary mb-1" htmlFor="arbVenc">Fecha de vencimiento</label>
-              <input id="arbVenc" type="date" className="form-control form-control-sm"
-                     value={fechaVencimiento} onChange={e => setFechaVencimiento(e.target.value)} />
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
