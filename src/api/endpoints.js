@@ -101,9 +101,19 @@ export const LOCALES_COMERCIALES_ENDPOINTS = {
 export const DEUDAS_ENDPOINTS = {
   GENERAR_ALQUILER:  '/api/deudas/alquiler',
   GENERAR_VARIAS:    '/api/deudas/varias',
-  GENERAR_ARBITRIOS: '/api/deudas/arbitrios',
   CTACTE_BUSCAR:     (desde, hasta) => `/api/deudas/ctacte/buscar?reciboDesde=${encodeURIComponent(desde)}&reciboHasta=${encodeURIComponent(hasta)}`,
   CTACTE_ELIMINAR:   '/api/deudas/ctacte',
+};
+
+// Endpoints de Arbitrios: factor por m² con histórico, cálculo para todas las tiendas y
+// generación con la foto de cada tienda. Reemplaza a /api/deudas/arbitrios.
+export const ARBITRIOS_ENDPOINTS = {
+  CALCULO:          (mes, anno) => `/api/arbitrios/calculo?mes=${mes}&anno=${anno}`,
+  FACTOR:           '/api/arbitrios/factor',
+  HISTORIAL_FACTOR: '/api/arbitrios/factor/historial',
+  GENERAR:          '/api/arbitrios/generar',
+  GENERACIONES:     (anno) => `/api/arbitrios/generaciones${anno ? `?anno=${anno}` : ''}`,
+  GENERACION:       (id) => `/api/arbitrios/generaciones/${id}`,
 };
 
 // Endpoints de Cobranzas
