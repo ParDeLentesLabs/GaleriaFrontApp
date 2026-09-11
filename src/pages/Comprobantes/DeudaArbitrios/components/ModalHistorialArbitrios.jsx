@@ -1,0 +1,212 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import arbitriosService from '../../../../api/services/arbitriosService';
+import { factorTexto, fechaCorta, fechaHora, metros, soles } from '../hooks/useArbitrios';
+
+const RESULTADOS = {
+  GENERADA:     { texto: 'Generada',     clase: 'text-success' },
+  YA_GENERADA:  { texto: 'Ya existía',   clase: 'text-secondary' },
+  SIN_CONTRATO: { texto: 'Sin contrato', clase: 'text-body-tertiary' },
+  SIN_MONTO:    { texto: 'Sin importe',  clase: 'text-warning-emphasis' },
+};
+
+const mensajeError = (e, alterno) => e?.response?.data?.message ?? e?.message ?? alterno;
+
+/**
+ * Cada generación de arbitrios con la foto de todas las tiendas: qué metraje y qué factor
+ * tenían, cuánto dio el cálculo, cuánto se cobró y qué pasó con cada una.
+ */
+export default function ModalHistorialArbitrios({ onClose }) {
+  const [generaciones, setGeneraciones] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+  const [seleccion, setSeleccion] = useState(null);
+  const [cargandoDetalle, setCargandoDetalle] = useState(false);
+  const [resultado, setResultado] = useState('TODOS');
+  const [busqueda, setBusqueda] = useState('');
+
+  useEffect(() => {
+    let vivo = true;
+    arbitriosService.getGeneraciones()
+      .then(data => { if (vivo) setGeneraciones(Array.isArray(data) ? data : []); })
+      .catch(e => { if (vivo) setError(mensajeError(e, 'No se pudo leer el historial.')); })
+      .finally(() => { if (vivo) setCargando(false); });
+    return () => { vivo = false; };
+  }, []);
+
+  useEffect(() => {
+    const alPulsar = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', alPulsar);
+    return () => document.removeEventListener('keydown', alPulsar);
+  }, [onClose]);
+
+  const abrir = async (id) => {
+    setCargandoDetalle(true);
+    setError('');
+    try {
+      const data = await arbitriosService.getGeneracion(id);
+      setSeleccion(data);
+      setResultado('TODOS');
+      setBusqueda('');
+    } catch (e) {
+      setError(mensajeError(e, 'No se pudo abrir esa generación.'));
+    } finally {
+      setCargandoDetalle(false);
+    }
+  };
+
+  const conteos = useMemo(() => {
+    const c = { TODOS: 0 };
+    for (const d of seleccion?.detalle ?? []) {
+      c.TODOS += 1;
+      c[d.resultado] = (c[d.resultado] ?? 0) + 1;
+    }
+    return c;
+  }, [seleccion]);
+
+  const detalleVisible = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    return (seleccion?.detalle ?? []).filter(d =>
+      (resultado === 'TODOS' || d.resultado === resultado)
+      && (!q || d.codigo?.toLowerCase().includes(q) || d.cliente?.toLowerCase().includes(q)));
+  }, [seleccion, resultado, busqueda]);
+
+  const cab = seleccion?.cabecera;
+
+  return (
+    <div className="modal show d-block" tabIndex="-1" role="dialog" aria-modal="true"
+         aria-labelledby="tituloHistorialArbitrios"
+         style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1060 }}>
+      <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+        <div className="modal-content">
+          <div className="modal-header">
+            <h5 className="modal-title" id="tituloHistorialArbitrios">
+              <i className="bi bi-clock-history me-2" />
+              {cab ? `Generación de ${cab.periodo}` : 'Historial de generaciones'}
+            </h5>
+            <button type="button" className="btn-close" onClick={onClose} aria-label="Cerrar" />
+          </div>
+
+          <div className="modal-body">
+            {error && <div className="alert alert-danger py-2 small">{error}</div>}
+
+            {!seleccion ? (
+              cargando ? (
+                <div className="text-muted small">Cargando…</div>
+              ) : generaciones.length === 0 ? (
+                <div className="text-muted small">Todavía no se generaron arbitrios.</div>
+              ) : (
+                <div className="table-responsive">
+                  <table className="table table-hover table-sm align-middle mb-0" style={{ fontSize: '0.84rem' }}>
+                    <thead className="table-light">
+                      <tr>
+                        <th>Registrada</th>
+                        <th>Período</th>
+                        <th className="text-end">Factor</th>
+                        <th className="text-end">Tiendas</th>
+                        <th className="text-end">Cargos</th>
+                        <th className="text-end">Cobrado</th>
+                        <th className="text-end">A cargo galería</th>
+                        <th>Usuario</th>
+                      </tr>
+                    </thead>
+                    <tbody style={{ fontVariantNumeric: 'tabular-nums' }}>
+                      {generaciones.map(g => (
+                        <tr key={g.id} role="button" style={{ cursor: 'pointer' }}
+                            onClick={() => !cargandoDetalle && abrir(g.id)}>
+                          <td className="text-nowrap">{fechaHora(g.fechaRegistro)}</td>
+                          <td className="fw-semibold">{g.periodo}</td>
+                          <td className="text-end">S/ {factorTexto(g.factor)}</td>
+                          <td className="text-end">{g.totalTiendas}</td>
+                          <td className="text-end">{g.generadas}</td>
+                          <td className="text-end">S/ {soles(g.totalGenerado)}</td>
+                          <td className="text-end">S/ {soles(g.totalSinContrato)}</td>
+                          <td>{g.usuario || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="form-text">Pulse una fila para ver la foto de cada tienda.</div>
+                </div>
+              )
+            ) : (
+              <>
+                <div className="d-flex flex-wrap gap-3 small mb-3" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  <span>Factor <strong>S/ {factorTexto(cab.factor)}</strong> por m²</span>
+                  <span>{cab.totalTiendas} tiendas · {metros(cab.totalMetros)} m²</span>
+                  <span>Calculado <strong>S/ {soles(cab.totalCalculado)}</strong></span>
+                  <span>Cargos <strong>S/ {soles(cab.totalGenerado)}</strong> ({cab.generadas})</span>
+                  <span>A cargo de la galería <strong>S/ {soles(cab.totalSinContrato)}</strong> ({cab.sinContrato})</span>
+                  <span className="text-muted">
+                    Emisión {fechaCorta(cab.fechaEmision)} · vence {fechaCorta(cab.fechaVencimiento)} ·
+                    {' '}{cab.usuario || '—'} · {fechaHora(cab.fechaRegistro)}
+                  </span>
+                </div>
+
+                <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+                  <div className="btn-group btn-group-sm" role="group" aria-label="Filtrar por resultado">
+                    {['TODOS', 'GENERADA', 'SIN_CONTRATO', 'YA_GENERADA', 'SIN_MONTO'].map(r => (
+                      <button key={r} type="button"
+                              className={`btn ${resultado === r ? 'btn-secondary' : 'btn-outline-secondary'}`}
+                              onClick={() => setResultado(r)} disabled={!conteos[r]}>
+                        {r === 'TODOS' ? 'Todas' : RESULTADOS[r].texto} ({conteos[r] ?? 0})
+                      </button>
+                    ))}
+                  </div>
+                  <input type="text" className="form-control form-control-sm" style={{ maxWidth: 260 }}
+                         placeholder="Buscar tienda o cliente…" aria-label="Buscar tienda o cliente"
+                         value={busqueda} onChange={e => setBusqueda(e.target.value)} />
+                </div>
+
+                <div className="table-responsive border rounded" style={{ maxHeight: '50vh', overflowY: 'auto' }}>
+                  <table className="table table-sm align-middle mb-0" style={{ fontSize: '0.82rem' }}>
+                    <thead className="table-light sticky-top" style={{ top: 0 }}>
+                      <tr>
+                        <th>Tienda</th>
+                        <th>Cliente</th>
+                        <th className="text-end">m²</th>
+                        <th className="text-end">Calculado</th>
+                        <th className="text-end">Final</th>
+                        <th>Resultado</th>
+                        <th>Recibo</th>
+                      </tr>
+                    </thead>
+                    <tbody style={{ fontVariantNumeric: 'tabular-nums' }}>
+                      {detalleVisible.map(d => {
+                        const cfg = RESULTADOS[d.resultado] ?? { texto: d.resultado, clase: '' };
+                        return (
+                          <tr key={d.tiendaId}>
+                            <td>
+                              <span className="fw-semibold">{d.codigo}</span>
+                              {d.piso && <div className="text-muted" style={{ fontSize: '0.7rem' }}>{d.piso}</div>}
+                            </td>
+                            <td>{d.cliente || <span className="fst-italic text-body-tertiary">Libre</span>}</td>
+                            <td className="text-end">{metros(d.metraje)}</td>
+                            <td className="text-end">{soles(d.montoCalculado)}</td>
+                            <td className={`text-end ${d.montoFinal !== d.montoCalculado ? 'fw-semibold' : ''}`}>
+                              {soles(d.montoFinal)}
+                            </td>
+                            <td className={cfg.clase}>{cfg.texto}</td>
+                            <td>{d.recibo || '—'}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className="modal-footer">
+            {seleccion && (
+              <button type="button" className="btn btn-outline-secondary me-auto" onClick={() => setSeleccion(null)}>
+                <i className="bi bi-arrow-left me-1" />Todas las generaciones
+              </button>
+            )}
+            <button type="button" className="btn btn-secondary" onClick={onClose}>Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

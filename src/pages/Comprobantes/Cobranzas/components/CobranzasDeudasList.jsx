@@ -1,6 +1,9 @@
 import React from 'react';
 import { montoCuota, saldoCuota } from '../utils/cuotas';
 
+// Conceptos que ya nombra el propio panel de cobro: repetirlos en cada fila no aporta.
+const CONCEPTOS_DEL_PANEL = ['ALQUILER', 'MANTENIMIENTO'];
+
 const MONTH_NAMES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
 function formatPeriodo(deuda) {
@@ -44,10 +47,13 @@ function CobranzasDeudasList({
   const todasSeleccionadas = deudas.length > 0 && deudas.every(d => seleccionadas.has(d.movimientoId));
   const hayParciales = deudas.some(d => num(d.pagado) > 0);
   const editable = typeof onMontoChange === 'function';
-  // En mantenimiento el mismo mes trae mantenimiento, energía y agua: sin el concepto
-  // se veían tres filas idénticas. En alquiler es siempre el mismo y no aporta nada.
+  // En mantenimiento el mismo mes trae mantenimiento, energía, agua y arbitrios: sin el
+  // concepto se veían filas idénticas. Solo se omite cuando todas las cuotas son del concepto
+  // que ya nombra el panel: una tienda con solo arbitrios pendientes mostraba cuotas en
+  // «Cobro de Mantenimiento» sin decir que eran arbitrios.
   const conceptos = new Set(deudas.map(d => (d.concepto || '').trim().toUpperCase()).filter(Boolean));
-  const mostrarConcepto = conceptos.size > 1;
+  const unico = conceptos.size === 1 ? [...conceptos][0] : null;
+  const mostrarConcepto = conceptos.size > 1 || (unico !== null && !CONCEPTOS_DEL_PANEL.includes(unico));
 
   const totalAPagar = deudas.reduce((sum, d) => {
     if (!seleccionadas.has(d.movimientoId)) return sum;
