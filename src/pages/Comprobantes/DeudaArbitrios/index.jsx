@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import Spinner from '../../../components/Spinner';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import ControlesArbitrios from './components/ControlesArbitrios';
@@ -41,12 +42,15 @@ export default function DeudaArbitriosView() {
 
   return (
     <div className="container-fluid px-0">
-      {ar.toast && (
-        <div className={`alert alert-${ar.toast.type} alert-dismissible position-fixed top-0 end-0 m-3`}
-             style={{ zIndex: 9999, maxWidth: 480 }} role="alert">
+      {/* Abajo y al centro, sobre la tabla y por encima de la barra de guardar: arriba a la derecha tapaba
+          los botones de la cabecera. Va en <body> para que ningún contenedor lo recorte ni lo tape. */}
+      {ar.toast && createPortal(
+        <div className={`alert alert-${ar.toast.type} alert-dismissible shadow position-fixed`} role="status"
+             style={{ zIndex: 2000, left: 0, right: 0, bottom: 76, margin: '0 auto', width: 'min(520px, calc(100vw - 2rem))' }}>
           {ar.toast.msg}
           <button type="button" className="btn-close" onClick={() => ar.setToast(null)} aria-label="Cerrar" />
-        </div>
+        </div>,
+        document.body,
       )}
 
       <ControlesArbitrios
@@ -177,11 +181,12 @@ export default function DeudaArbitriosView() {
         )}
 
         <div className="ms-auto d-flex flex-wrap gap-2">
-          {resumen.cambiosSinGuardar > 0 && (
+          {(resumen.cambiosSinGuardar > 0 || ar.redondear !== ar.redondeoInicial) && (
             <button type="button" className="btn btn-sm btn-outline-secondary py-0"
                     onClick={ar.deshacerCambios} disabled={ar.loadingGen}
-                    title="Deja las marcas y los importes como estaban al abrir el período">
-              <i className="bi bi-arrow-return-left me-1" />Deshacer cambios ({resumen.cambiosSinGuardar})
+                    title="Deja las marcas, los importes y «Redondear» como estaban al abrir el período">
+              <i className="bi bi-arrow-return-left me-1" />Deshacer cambios
+              {resumen.cambiosSinGuardar > 0 ? ` (${resumen.cambiosSinGuardar})` : ''}
             </button>
           )}
           {resumen.editados > 0 && (
@@ -282,8 +287,10 @@ export default function DeudaArbitriosView() {
         onCancel={() => setPeriodoPedido(null)}
       >
         <p className="mb-0">
-          En {periodo} hay {plural(resumen.cambiosSinGuardar, 'tienda', 'tiendas')} con marcas o importes que
-          todavía no se guardaron. Si pasa a{' '}
+          {resumen.cambiosSinGuardar > 0
+            ? <>En {periodo} hay {plural(resumen.cambiosSinGuardar, 'tienda', 'tiendas')} con marcas o importes que todavía no se guardaron.</>
+            : <>En {periodo} el cambio de «Redondear» todavía no se guardó.</>}
+          {' '}Si pasa a{' '}
           {periodoPedido ? nombrePeriodo(periodoPedido.mes, periodoPedido.anno) : 'otro período'}, esos cambios se pierden.
         </p>
       </ModalConfirmar>
