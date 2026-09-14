@@ -8,7 +8,7 @@ export default function LecturaLuzHeader({ selectedGaleria, user, fecha, hora })
           <div className="mb-2">
             <strong>{selectedGaleria?.nombre || selectedGaleria?.name || 'Galeria'}</strong>
           </div>
-          <div className="text-muted">Usuario: {user?.username || user?.name || 'Operador'}</div>
+          <div className="text-muted">Usuario: {user?.nombre || user?.name || user?.username || user?.email || 'Operador'}</div>
         </div>
         <div className="lectura-luz-meta">
           <div>Fecha: {fecha}</div>
