@@ -92,9 +92,14 @@ export const seRegistrara = (row) => row.marcada && num(row.monto) > 0;
 /** El importe a pagar ya no es el calculado con el factor vigente. */
 export const estaEditado = (row) => num(row.monto) !== num(row.montoCalculado);
 
-/** Se tocó en pantalla: la marca o el importe ya no son con los que arrancó la fila. */
+/**
+ * Se tocó en pantalla: la marca o el importe escrito a mano. Cambiar «Redondear» no cuenta como cambio
+ * de cada tienda: es un solo ajuste del período, que la pantalla muestra aparte.
+ */
 export const tieneCambios = (row) =>
-  row.marcada !== row.marcadaInicial || num(row.monto) !== num(row.montoInicial);
+  row.marcada !== row.marcadaInicial
+  || row.manual !== row.manualInicial
+  || (row.manual && num(row.monto) !== redondearMonto(row.montoInicial, row.redondeo));
 
 /** Tal como está, la fila no es lo que quedó en el último guardado del período. */
 export const difiereDelGuardado = (row) => {
@@ -160,6 +165,7 @@ const normalizar = (t, redondeoInicial, redondeo) => {
     monto: manual ? redondearMonto(montoInicial, redondeo) : montoCalculado,
     manual,
     marcada,
+    redondeo,
     montoInicial,
     manualInicial: manual,
     marcadaInicial: marcada,
@@ -169,7 +175,7 @@ const normalizar = (t, redondeoInicial, redondeo) => {
 /** Pasa una fila a otro «Redondear»: lo que sigue al cálculo toma el nuevo; lo escrito a mano se redondea. */
 const aplicarRedondeo = (fila, redondeo) => {
   const montoCalculado = redondeo ? num(fila.montoRedondeado) : num(fila.montoExacto);
-  return { ...fila, montoCalculado, monto: fila.manual ? redondearMonto(fila.monto, redondeo) : montoCalculado };
+  return { ...fila, redondeo, montoCalculado, monto: fila.manual ? redondearMonto(fila.monto, redondeo) : montoCalculado };
 };
 
 const sumar = (filas, campo) => filas.reduce((s, r) => s + num(r[campo]), 0);
@@ -360,6 +366,7 @@ export function useArbitrios() {
     setRows(prev => prev.map(r => ({
       ...r,
       montoCalculado: inicial ? num(r.montoRedondeado) : num(r.montoExacto),
+      redondeo: inicial,
       marcada: r.marcadaInicial,
       monto: r.montoInicial,
       manual: r.manualInicial,

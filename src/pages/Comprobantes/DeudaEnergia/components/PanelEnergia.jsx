@@ -12,10 +12,11 @@ function Campo({ etiqueta, htmlFor, children }) {
 }
 
 /**
- * El panel derecho de la pantalla FoxPro: factor, mes y año, las tres fechas, los botones y los
- * tres pasos numerados para pasar las lecturas de un mes al siguiente.
+ * El panel derecho de la pantalla FoxPro: factor, mes y año, las tres fechas, los botones y los tres
+ * pasos numerados para pasar las lecturas de un mes al siguiente. Compacto para que entre entero a la
+ * vista: los botones de reportes y de marcas van de a dos y cada paso lleva su conteo en el botón.
  */
-export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImprimirLectura, onPaso2, onPaso3, onSalir }) {
+export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImprimirLectura, onPaso2, onPaso3 }) {
   // El año se escribe libre y solo cambia el período con cuatro cifras válidas.
   const [annoBorrador, setAnnoBorrador] = useState(null);
   const { resumen, procesando } = en;
@@ -29,7 +30,7 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
   };
 
   return (
-    <aside className="energia-panel">
+    <aside className="energia-panel" aria-label="Datos del cálculo y pasos">
       <div className="energia-panel-grupo">
         <Campo etiqueta="Factor" htmlFor="energiaFactor">
           <div className="input-group input-group-sm">
@@ -44,14 +45,12 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
             <span className="input-group-text">por kW</span>
           </div>
         </Campo>
-        <button type="button" aria-pressed={en.redondear} disabled={ocupado}
-                className={`btn btn-sm w-100 ${en.redondear ? 'btn-primary' : 'btn-outline-secondary'}`}
-                onClick={() => en.cambiarRedondeo(!en.redondear)}
-                title={en.redondear
-                  ? 'Activo: el consumo sube a soles enteros, como el sistema anterior. Pulse para usar céntimos.'
-                  : 'Inactivo: el consumo va con céntimos. Pulse para redondear hacia arriba a soles enteros.'}>
-          <i className={`bi ${en.redondear ? 'bi-check2-square' : 'bi-square'} me-1`} />Redondear
-        </button>
+        <div className="form-check form-switch energia-switch"
+             title="Activo: el consumo sube a soles enteros, como el sistema anterior. Inactivo: con céntimos.">
+          <input className="form-check-input" type="checkbox" role="switch" id="energiaRedondear"
+                 checked={en.redondear} onChange={e => en.cambiarRedondeo(e.target.checked)} disabled={ocupado} />
+          <label className="form-check-label" htmlFor="energiaRedondear">Redondear hacia arriba a soles enteros</label>
+        </div>
 
         <Campo etiqueta="Mes" htmlFor="energiaMes">
           {/* Como FoxPro: el combo del mes y, al lado, su número. */}
@@ -70,84 +69,90 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
                  style={{ maxWidth: 90 }} value={annoBorrador ?? String(en.anno)} disabled={ocupado}
                  onChange={e => escribirAnno(e.target.value)} onBlur={() => setAnnoBorrador(null)} />
         </Campo>
-        <Campo etiqueta="Fecha de Venc." htmlFor="energiaVenc">
+        <Campo etiqueta="Fecha venc." htmlFor="energiaVenc">
           <input id="energiaVenc" type="date" className="form-control form-control-sm" value={en.fechaVencimiento}
                  onChange={e => en.setFechaVencimiento(e.target.value)} disabled={ocupado} />
         </Campo>
-        <Campo etiqueta="Fecha de Emisión" htmlFor="energiaEmision">
+        <Campo etiqueta="Fecha emisión" htmlFor="energiaEmision">
           <input id="energiaEmision" type="date" className="form-control form-control-sm" value={en.fechaEmision}
                  onChange={e => en.setFechaEmision(e.target.value)} disabled={ocupado} />
         </Campo>
-        <Campo etiqueta="Lectura Hasta" htmlFor="energiaHasta">
+        <Campo etiqueta="Lectura hasta" htmlFor="energiaHasta">
           <input id="energiaHasta" type="date" className="form-control form-control-sm" value={en.lecturaHasta}
                  onChange={e => en.setLecturaHasta(e.target.value)} disabled={ocupado} />
         </Campo>
       </div>
 
-      <div className="energia-panel-grupo" style={{ fontVariantNumeric: 'tabular-nums' }}>
-        <div className="small">
-          A generar: <strong>{plural(resumen.aGenerar, 'tienda', 'tiendas')}</strong> por{' '}
-          <strong>S/ {soles(resumen.importeAGenerar)}</strong>
+      <div className="energia-panel-grupo">
+        <div className="energia-resumen">
+          <span>
+            A generar: <strong>{plural(resumen.aGenerar, 'tienda', 'tiendas')}</strong> · <strong>S/ {soles(resumen.importeAGenerar)}</strong>
+          </span>
+          {resumen.generadas > 0 && (
+            <span className="text-success-emphasis">
+              <i className="bi bi-check2-circle me-1" />Ya generadas: {resumen.generadas} (S/ {soles(resumen.importeGenerado)})
+            </span>
+          )}
         </div>
-        {resumen.generadas > 0 && (
-          <div className="small text-success-emphasis">
-            <i className="bi bi-check2-circle me-1" />
-            Ya generadas: {resumen.generadas} (S/ {soles(resumen.importeGenerado)})
-          </div>
-        )}
         <button type="button" className="btn energia-btn energia-btn-principal" onClick={onGenerar}
                 disabled={ocupado || resumen.aGenerar === 0}
                 title={resumen.aGenerar === 0 ? 'Ninguna tienda marcada tiene consumo sin su deuda del mes' : undefined}>
           {procesando === 'generar' ? <ButtonSpinner /> : <i className="bi bi-gear-fill me-1" />}Generar Deuda
         </button>
-        <button type="button" className="btn energia-btn" onClick={onLecturaMedidores} disabled={ocupado}>
-          <i className="bi bi-speedometer2 me-1" />Lectura de Medidores
-        </button>
-        <div className="d-flex gap-2">
-          <button type="button" className="btn energia-btn flex-fill" onClick={() => en.marcarVisibles(false)} disabled={ocupado}>
+        <div className="energia-fila-botones">
+          <button type="button" className="btn energia-btn" onClick={onLecturaMedidores} disabled={ocupado}
+                  title="Consumo en kW de las tiendas marcadas">
+            Lectura de Medidores
+          </button>
+          <button type="button" className="btn energia-btn" onClick={onImprimirLectura} disabled={ocupado}
+                  title="Hoja para anotar la lectura de cada medidor">
+            Imprimir Lectura
+          </button>
+        </div>
+        <div className="energia-fila-botones">
+          <button type="button" className="btn energia-btn" onClick={() => en.marcarVisibles(false)} disabled={ocupado}>
             Desmarcar Todo
           </button>
-          <button type="button" className="btn energia-btn flex-fill" onClick={() => en.marcarVisibles(true)} disabled={ocupado}>
+          <button type="button" className="btn energia-btn" onClick={() => en.marcarVisibles(true)} disabled={ocupado}>
             Marcar Todo
           </button>
         </div>
-        <button type="button" className="btn energia-btn" onClick={onImprimirLectura} disabled={ocupado}>
-          <i className="bi bi-printer me-1" />Imprimir Lectura
-        </button>
       </div>
 
       <ol className="energia-pasos">
         <li>
-          <span className="fw-semibold">Ingresar datos a la columna Lectura Manual</span>
-          <span className="energia-paso-detalle">
-            {resumen.conManual} de {resumen.total} con lectura manual
-          </span>
+          <div className="energia-paso-uno">
+            <span className="energia-paso-texto">Ingresar datos a la columna Lectura Manual</span>
+            <span className="energia-conteo" title="Tiendas con lectura manual">{resumen.conManual}/{resumen.total}</span>
+          </div>
         </li>
         <li>
-          <button type="button" className="btn energia-btn w-100" onClick={onPaso2}
-                  disabled={ocupado || resumen.paso2 === 0}>
-            {procesando === 'paso2' && <ButtonSpinner />}Convertir Lectura Actual en Lectura Anterior
+          <button type="button" className="btn energia-btn energia-paso" onClick={onPaso2}
+                  disabled={ocupado || resumen.paso2 === 0}
+                  title={resumen.paso2 > 0
+                    ? `${plural(resumen.paso2, 'tienda tiene', 'tiendas tienen')} L. Actual`
+                    : 'Ya convertido: todas las tiendas tienen la L. Actual en cero'}>
+            <span>{procesando === 'paso2' && <ButtonSpinner />}Convertir Lectura Actual en Lectura Anterior</span>
+            <span className="energia-conteo">{resumen.paso2}</span>
           </button>
-          <span className="energia-paso-detalle">
-            {resumen.paso2 > 0 ? `${plural(resumen.paso2, 'tienda tiene', 'tiendas tienen')} L. Actual` : 'Ya convertido: todas en cero'}
-          </span>
         </li>
         <li>
-          <button type="button" className="btn energia-btn w-100" onClick={onPaso3}
-                  disabled={ocupado || resumen.paso3 === 0}>
-            {procesando === 'paso3' && <ButtonSpinner />}Convertir Lectura Manual en Lectura Actual
+          <button type="button" className="btn energia-btn energia-paso" onClick={onPaso3}
+                  disabled={ocupado || resumen.paso3 === 0}
+                  title={resumen.paso3 > 0
+                    ? `${plural(resumen.paso3, 'lectura lista', 'lecturas listas')} para pasar`
+                    : 'Sin lecturas manuales para pasar'}>
+            <span>{procesando === 'paso3' && <ButtonSpinner />}Convertir Lectura Manual en Lectura Actual</span>
+            <span className="energia-conteo">{resumen.paso3}</span>
           </button>
-          <span className="energia-paso-detalle">
-            {resumen.paso3 > 0
-              ? `${plural(resumen.paso3, 'lectura lista', 'lecturas listas')} para pasar`
-              : resumen.paso3Bloqueadas > 0 ? 'Primero el paso 2' : 'Sin lecturas manuales para pasar'}
-          </span>
         </li>
       </ol>
-
-      <button type="button" className="btn btn-outline-dark btn-sm w-100" onClick={onSalir}>
-        <i className="bi bi-box-arrow-left me-1" />Salir
-      </button>
+      {resumen.paso3 === 0 && resumen.paso3Bloqueadas > 0 && (
+        <div className="energia-paso-detalle">
+          <i className="bi bi-info-circle me-1" />
+          {plural(resumen.paso3Bloqueadas, 'lectura manual espera', 'lecturas manuales esperan')} el paso 2.
+        </div>
+      )}
     </aside>
   );
 }
