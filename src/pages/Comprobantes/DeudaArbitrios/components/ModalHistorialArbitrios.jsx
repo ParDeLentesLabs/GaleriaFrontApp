@@ -1,21 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import arbitriosService from '../../../../api/services/arbitriosService';
-import { factorTexto, fechaCorta, fechaHora, metros, soles } from '../hooks/useArbitrios';
+import { factorTexto, fechaHora, metros, soles } from '../hooks/useArbitrios';
 
-// En el orden en que se revisan: a quién se le cobró, a quién no y por qué.
+// En el orden en que se revisan. Los dos últimos solo aparecen en guardados de cuando el
+// arbitrio se cargaba como deuda al inquilino.
 const RESULTADOS = {
-  GENERADA:     { texto: 'Cargo creado',   clase: 'text-success' },
-  EXCLUIDA:     { texto: 'Desmarcada',     clase: 'text-danger-emphasis' },
-  SIN_MONTO:    { texto: 'Importe cero',   clase: 'text-warning-emphasis' },
-  YA_GENERADA:  { texto: 'Ya tenía cargo', clase: 'text-secondary' },
-  SIN_CONTRATO: { texto: 'Sin contrato',   clase: 'text-body-tertiary' },
+  GENERADA:     { texto: 'Registrada',             clase: 'text-success' },
+  EXCLUIDA:     { texto: 'Desmarcada',             clase: 'text-danger-emphasis' },
+  SIN_MONTO:    { texto: 'Importe cero',           clase: 'text-warning-emphasis' },
+  YA_GENERADA:  { texto: 'Con cargo (antiguo)',    clase: 'text-secondary' },
+  SIN_CONTRATO: { texto: 'Sin contrato (antiguo)', clase: 'text-body-tertiary' },
 };
 
 const mensajeError = (e, alterno) => e?.response?.data?.message ?? e?.message ?? alterno;
 
 /**
  * Cada guardado de arbitrios con la foto de todas las tiendas: qué metraje y qué factor tenían,
- * cuánto dio el cálculo, cuánto se cobró y qué pasó con cada una.
+ * cuánto dio el cálculo y cuánto quedó a pagar. El vigente de cada período es el último.
  */
 export default function ModalHistorialArbitrios({ onClose }) {
   const [generaciones, setGeneraciones] = useState([]);
@@ -40,6 +41,20 @@ export default function ModalHistorialArbitrios({ onClose }) {
     document.addEventListener('keydown', alPulsar);
     return () => document.removeEventListener('keydown', alPulsar);
   }, [onClose]);
+
+  // La lista viene del más nuevo al más viejo: el primero de cada período es el vigente.
+  const vigentes = useMemo(() => {
+    const vistos = new Set();
+    const ids = new Set();
+    for (const g of generaciones) {
+      const clave = `${g.anno}-${g.mes}`;
+      if (!vistos.has(clave)) {
+        vistos.add(clave);
+        ids.add(g.id);
+      }
+    }
+    return ids;
+  }, [generaciones]);
 
   const abrir = async (id) => {
     setCargandoDetalle(true);
@@ -86,6 +101,7 @@ export default function ModalHistorialArbitrios({ onClose }) {
               {cab
                 ? `Arbitrios de ${cab.periodo} · guardado el ${fechaHora(cab.fechaRegistro)}`
                 : 'Historial de guardados de arbitrios'}
+              {cab && vigentes.has(cab.id) && <span className="badge text-bg-success ms-2 align-middle">vigente</span>}
             </h5>
             <button type="button" className="btn-close" onClick={onClose} aria-label="Cerrar" />
           </div>
@@ -107,10 +123,9 @@ export default function ModalHistorialArbitrios({ onClose }) {
                         <th>Período</th>
                         <th className="text-end">Factor</th>
                         <th className="text-end">Tiendas</th>
-                        <th className="text-end">Cargos</th>
-                        <th className="text-end">Importe cargado</th>
+                        <th className="text-end">Registradas</th>
+                        <th className="text-end">A pagar</th>
                         <th className="text-end">Desmarcadas</th>
-                        <th className="text-end">A cargo galería</th>
                         <th>Usuario</th>
                       </tr>
                     </thead>
@@ -119,41 +134,51 @@ export default function ModalHistorialArbitrios({ onClose }) {
                         <tr key={g.id} role="button" style={{ cursor: 'pointer' }}
                             onClick={() => !cargandoDetalle && abrir(g.id)}>
                           <td className="text-nowrap">{fechaHora(g.fechaRegistro)}</td>
-                          <td className="fw-semibold">{g.periodo}</td>
+                          <td className="fw-semibold text-nowrap">
+                            {g.periodo}
+                            {vigentes.has(g.id) && <span className="badge text-bg-success ms-2">vigente</span>}
+                            {g.redondeo && (
+                              <span className="badge text-bg-light border ms-1" title="Importes en soles enteros">redondeado</span>
+                            )}
+                          </td>
                           <td className="text-end">S/ {factorTexto(g.factor)}</td>
                           <td className="text-end">{g.totalTiendas}</td>
                           <td className="text-end">{g.generadas}</td>
                           <td className="text-end">S/ {soles(g.totalGenerado)}</td>
                           <td className="text-end">{g.excluidas || '—'}</td>
-                          <td className="text-end">S/ {soles(g.totalSinContrato)}</td>
                           <td>{g.usuario || '—'}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                  <div className="form-text">Pulse un guardado para ver la foto de cada tienda.</div>
+                  <div className="form-text">
+                    Pulse un guardado para ver la foto de cada tienda. Volver a guardar un mes reemplaza al vigente.
+                  </div>
                 </div>
               )
             ) : (
               <>
                 <div className="d-flex flex-wrap gap-3 small mb-3" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  <span>Factor <strong>S/ {factorTexto(cab.factor)}</strong> por m²</span>
+                  <span>
+                    Factor <strong>S/ {factorTexto(cab.factor)}</strong> por m²
+                    {cab.redondeo ? ' · en soles enteros' : ' · con céntimos'}
+                  </span>
                   <span>{cab.totalTiendas} tiendas · {metros(cab.totalMetros)} m²</span>
                   <span>Calculado <strong>S/ {soles(cab.totalCalculado)}</strong></span>
-                  <span>Cargos <strong>S/ {soles(cab.totalGenerado)}</strong> ({cab.generadas})</span>
+                  <span>A pagar <strong>S/ {soles(cab.totalGenerado)}</strong> ({cab.generadas} tiendas)</span>
                   {cab.excluidas > 0 && <span>Desmarcadas <strong>{cab.excluidas}</strong></span>}
-                  <span>A cargo de la galería <strong>S/ {soles(cab.totalSinContrato)}</strong> ({cab.sinContrato})</span>
-                  <span className="text-muted">
-                    Emisión {fechaCorta(cab.fechaEmision)} · vence {fechaCorta(cab.fechaVencimiento)} · {cab.usuario || '—'}
-                  </span>
+                  {cab.sinContrato > 0 && (
+                    <span>Sin contrato <strong>S/ {soles(cab.totalSinContrato)}</strong> ({cab.sinContrato})</span>
+                  )}
+                  <span className="text-muted">{cab.usuario || '—'}</span>
                 </div>
 
                 <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
                   <div className="btn-group btn-group-sm flex-wrap" role="group" aria-label="Filtrar por resultado">
-                    {['TODOS', ...Object.keys(RESULTADOS)].map(r => (
+                    {['TODOS', ...Object.keys(RESULTADOS).filter(r => conteos[r])].map(r => (
                       <button key={r} type="button"
                               className={`btn ${resultado === r ? 'btn-secondary' : 'btn-outline-secondary'}`}
-                              onClick={() => setResultado(r)} disabled={!conteos[r]}>
+                              onClick={() => setResultado(r)}>
                         {r === 'TODOS' ? 'Todas' : RESULTADOS[r].texto} ({conteos[r] ?? 0})
                       </button>
                     ))}
@@ -173,7 +198,6 @@ export default function ModalHistorialArbitrios({ onClose }) {
                         <th className="text-end">Calculado</th>
                         <th className="text-end">A pagar</th>
                         <th>Resultado</th>
-                        <th>Recibo</th>
                       </tr>
                     </thead>
                     <tbody style={{ fontVariantNumeric: 'tabular-nums' }}>
@@ -185,14 +209,13 @@ export default function ModalHistorialArbitrios({ onClose }) {
                               <span className="fw-semibold">{d.codigo}</span>
                               {d.piso && <div className="text-muted" style={{ fontSize: '0.7rem' }}>{d.piso}</div>}
                             </td>
-                            <td>{d.cliente || <span className="fst-italic text-body-tertiary">Libre</span>}</td>
+                            <td>{d.cliente || <span className="fst-italic text-body-tertiary">Sin contrato</span>}</td>
                             <td className="text-end">{metros(d.metraje)}</td>
                             <td className="text-end">{soles(d.montoCalculado)}</td>
                             <td className={`text-end ${d.montoFinal !== d.montoCalculado ? 'fw-semibold' : ''}`}>
                               {soles(d.montoFinal)}
                             </td>
                             <td className={cfg.clase}>{cfg.texto}</td>
-                            <td>{d.recibo || '—'}</td>
                           </tr>
                         );
                       })}

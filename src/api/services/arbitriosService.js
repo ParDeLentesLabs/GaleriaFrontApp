@@ -2,8 +2,9 @@ import { mantenimientoApi } from '../axios.config';
 import { ARBITRIOS_ENDPOINTS } from '../endpoints';
 
 /**
- * Arbitrios: factor por m² con histórico, cálculo para todas las tiendas del catálogo y
- * generación de las deudas del período, que guarda la foto de cada tienda.
+ * Arbitrios: lo que la administración paga a la municipalidad por cada tienda. Factor por m² con
+ * histórico, cálculo para todas las tiendas del catálogo y guardados del período con la foto de
+ * cada tienda. No crea deudas a los inquilinos.
  */
 const arbitriosService = {
   /** Todas las tiendas con su arbitrio calculado, el factor vigente y los totales. */
@@ -19,9 +20,8 @@ const arbitriosService = {
     mantenimientoApi.post(ARBITRIOS_ENDPOINTS.FACTOR, { valor, observacion }).then(r => r.data),
 
   /**
-   * Guarda los arbitrios del período y crea la deuda de las tiendas marcadas:
-   * { mes, anno, fechaEmision, fechaVencimiento, ajustes: [{ tiendaId, monto }],
-   *   excluidas: [tiendaId], confirmacion: 'SETIEMBRE 2026' }
+   * Guarda los arbitrios del período y reemplaza al guardado anterior, que queda en el historial:
+   * { mes, anno, ajustes: [{ tiendaId, monto }], excluidas: [tiendaId], redondear, confirmacion: 'SETIEMBRE 2026' }
    */
   generar: (payload) =>
     mantenimientoApi.post(ARBITRIOS_ENDPOINTS.GENERAR, payload).then(r => r.data),

@@ -1,10 +1,19 @@
-import { useContext, useMemo, useState, useEffect } from 'react';
+import { useCallback, useContext, useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../../../context/AuthContext';
-import gastosMantenimientoService from '../../../../api/services/gastosMantenimientoService';
+import energiaService from '../../../../api/services/energiaService';
 import { useToast } from '../../../../context/ToastContext';
 import { logError } from '../../../../utils/errorLog';
 
+/** La última lectura del medidor: la L. Actual o, si ya pasó a L. Anterior (paso 2), esa. */
+const ultimaLectura = (f) => (Number(f.lecturaActual) > 0 ? Number(f.lecturaActual) : Number(f.lecturaAnterior) || 0);
+
+/**
+ * Hoja de lectura de luz: se imprime para salir a leer los medidores y lo leído se anota como lectura
+ * manual de cada tienda (paso 1). Aquí no se mueven lecturas: la L. Actual pasa a L. Anterior y la
+ * manual a L. Actual solo en Cálculo de Consumo de Energía Eléctrica (pasos 2 y 3). Antes esta
+ * pantalla hacía las dos cosas al guardar y, usada junto con aquella, corría las lecturas dos veces.
+ */
 export const useLecturaLuz = () => {
   const navigate = useNavigate();
   const authContext = useContext(AuthContext);
@@ -16,71 +25,66 @@ export const useLecturaLuz = () => {
   const fecha = now.toLocaleDateString('es-PE');
   const hora = now.toLocaleTimeString('es-PE', { hour12: false });
 
-  const [data,    setData]    = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error,   setError]   = useState(null);
-  const [factor,  setFactor]  = useState('1');
+  const [data,     setData]     = useState([]);
+  const [loading,  setLoading]  = useState(true);
+  const [error,    setError]    = useState(null);
   const [lecturas, setLecturas] = useState({});
-  const [saving,  setSaving]  = useState(false);
+  const [saving,   setSaving]   = useState(false);
 
-  const cargarDatos = async () => {
-    const items = await gastosMantenimientoService.getPadronLuz();
-    const mapped = items.map(r => ({
-      puesto:          r.puesto,
-      pisoNombre:      r.pisoNombre,
-      nombreApellido:  r.nombre,
-      lecturaAnterior: r.lecturaAnterior,
-      lecturaActual:   r.lecturaActual,
-      consumo:         r.consumo,
-      luz:             r.luz,
-      marcaLuz:        r.marcaLuz,
-    }));
-    setData(mapped);
-    const init = {};
-    mapped.forEach(r => { init[r.puesto] = String(r.lecturaActual ?? '0'); });
-    setLecturas(init);
-    return mapped;
-  };
+  const cargarDatos = useCallback(async () => {
+    const calculo = await energiaService.getCalculo(now.getMonth() + 1, now.getFullYear());
+    const filas = calculo?.filas ?? [];
+    setData(filas);
+    setLecturas(Object.fromEntries(filas.map(f => [f.padronId, f.lecturaManual != null ? String(f.lecturaManual) : ''])));
+    return filas;
+  }, [now]);
 
   useEffect(() => {
     cargarDatos()
       .catch(e => {
-        const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudo cargar el padrón de lecturas.';
+        const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudieron leer las lecturas de luz.';
         setError(msg);
         notify(msg, 'danger');
         logError({ module: 'LecturaLuz', message: msg, error: e });
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [cargarDatos, notify]);
 
-  const handleLecturaChange = (puesto, value) => {
-    setLecturas(prev => ({ ...prev, [puesto]: value }));
+  const handleLecturaChange = (padronId, value) => {
+    setLecturas(prev => ({ ...prev, [padronId]: value }));
   };
 
-  const handleFactorChange = (value) => setFactor(value);
-
-  const factorNum = parseFloat(factor) || 1;
-
-  // Enrich rows with client-side preview (consumo y luz)
-  const rows = data.map(r => {
-    const nueva = parseFloat(lecturas[r.puesto]) || 0;
-    const ant   = Number(r.lecturaAnterior) || 0;
-    const consumoPreview = nueva >= ant ? nueva - ant : 0;
-    const luzPreview     = consumoPreview * factorNum;
-    const advertencia   = nueva > 0 && ant > 0 && nueva < ant;
-    return { ...r, nuevaLectura: nueva, consumoPreview, luzPreview, advertencia };
+  const rows = data.map(f => {
+    const anterior = ultimaLectura(f);
+    const texto = lecturas[f.padronId] ?? '';
+    const nueva = texto === '' ? null : Number(texto);
+    const guardada = f.lecturaManual != null ? Number(f.lecturaManual) : null;
+    return {
+      ...f,
+      anterior,
+      texto,
+      consumoPreview: nueva != null && nueva >= anterior ? nueva - anterior : 0,
+      advertencia: nueva != null && nueva > 0 && nueva < anterior,
+      cambiada: nueva !== guardada && !(nueva === 0 && guardada == null),
+    };
   });
 
+  const pendientes = rows.filter(r => r.cambiada).length;
+
   const handleGuardar = async () => {
+    const lineas = rows
+      .filter(r => r.cambiada)
+      .map(r => ({ padronId: r.padronId, valor: r.texto === '' ? null : Number(r.texto) }));
+    if (lineas.length === 0) {
+      notify('No hay lecturas nuevas que guardar.', 'warning');
+      return;
+    }
     setSaving(true);
     try {
-      const lineas = data.map(r => ({
-        puesto:       r.puesto,
-        lecturaActual: parseFloat(lecturas[r.puesto]) || 0,
-      }));
-      await gastosMantenimientoService.actualizarLecturas({ factor: factorNum, lineas });
+      const r = await energiaService.guardarLecturasManuales(lineas);
       await cargarDatos();
-      notify('Lecturas guardadas correctamente.', 'success');
+      notify(`${r?.guardadas ?? lineas.length} lectura(s) guardada(s) como lectura manual. Para pasarlas a L. Actual `
+        + 'use Cálculo de Consumo de Energía Eléctrica (pasos 2 y 3).', 'success');
     } catch (e) {
       const msg = e?.response?.data?.message ?? e?.message ?? 'Error al guardar las lecturas.';
       notify(msg, 'danger');
@@ -95,8 +99,7 @@ export const useLecturaLuz = () => {
 
   return {
     user, selectedGaleria, fecha, hora,
-    data, rows, loading, error,
-    factor, handleFactorChange,
+    data, rows, loading, error, pendientes,
     lecturas, handleLecturaChange,
     saving, handleGuardar,
     handleImprimir, handleSalir,

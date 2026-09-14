@@ -12,7 +12,7 @@ const num = (v) => {
  * Cambia el factor de arbitrios. Se monta al abrirse, así cada apertura empieza limpia.
  * Cada factor que se guarda queda en el histórico: nada se sobrescribe.
  */
-export default function ModalFactorArbitrio({ factor, rows, onClose, onGuardar }) {
+export default function ModalFactorArbitrio({ factor, rows, redondear = false, onClose, onGuardar }) {
   const [valor, setValor] = useState(factor ? String(factor.valor) : '');
   const [observacion, setObservacion] = useState('');
   const [montoTotal, setMontoTotal] = useState('');
@@ -45,12 +45,12 @@ export default function ModalFactorArbitrio({ factor, rows, onClose, onGuardar }
     let total = 0;
     let conContrato = 0;
     for (const r of rows) {
-      const monto = calcularArbitrio(r.metraje, valorNum);
+      const monto = calcularArbitrio(r.metraje, valorNum, redondear);
       total += monto;
       if (r.tieneContrato) conContrato += monto;
     }
     return { total, conContrato, galeria: total - conContrato };
-  }, [rows, valorNum]);
+  }, [rows, valorNum, redondear]);
 
   // «Costo x Metro» del sistema anterior: el monto total del recibo entre los metros.
   const factorDesdeTotal = num(montoTotal) > 0 && totalMetros > 0
@@ -144,8 +144,8 @@ export default function ModalFactorArbitrio({ factor, rows, onClose, onGuardar }
                 <div className="col-12">
                   <div className="small">
                     Con <strong>S/ {factorTexto(valorNum)}</strong> por m² el total del mes sería{' '}
-                    <strong>S/ {soles(vistaPrevia.total)}</strong>: S/ {soles(vistaPrevia.conContrato)} a
-                    cobrar a las tiendas con contrato y S/ {soles(vistaPrevia.galeria)} a cargo de la galería.
+                    <strong>S/ {soles(vistaPrevia.total)}</strong>: S/ {soles(vistaPrevia.conContrato)} de
+                    tiendas con contrato y S/ {soles(vistaPrevia.galeria)} de tiendas sin contrato.
                   </div>
                 </div>
               )}

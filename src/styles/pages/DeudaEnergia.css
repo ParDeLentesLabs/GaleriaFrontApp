@@ -1,0 +1,155 @@
+/* Cálculo de Consumo de Energía Eléctrica: la pantalla FoxPro llevada a la web — franja azul arriba,
+   grilla a la izquierda y el panel de datos, botones y pasos a la derecha. */
+
+.energia-banner {
+  background: #0000a0;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.375rem;
+  font-size: 0.95rem;
+}
+
+.energia-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+@media (max-width: 1199.98px) {
+  .energia-layout { grid-template-columns: minmax(0, 1fr); }
+  .energia-panel { position: static; }
+}
+
+.energia-grilla {
+  max-height: max(320px, calc(100vh - 300px));
+  overflow: auto;
+}
+
+.energia-grilla table {
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.energia-grilla thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bs-tertiary-bg);
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.energia-celda {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  min-height: 31px;
+  font-variant-numeric: tabular-nums;
+}
+
+.energia-celda:focus {
+  box-shadow: inset 0 0 0 2px var(--bs-primary);
+  background: var(--bs-body-bg);
+}
+
+.energia-celda-guardando { opacity: 0.5; }
+
+.energia-col-manual { background: #fff8db; }
+.energia-grilla thead th.energia-col-manual { background: #ffe8a1; }
+
+.energia-marca {
+  width: 100%;
+  min-height: 31px;
+  border: 0;
+  border-radius: 0;
+  font-weight: 800;
+  color: #800000;
+}
+
+.energia-marca:focus-visible { box-shadow: inset 0 0 0 2px var(--bs-primary); }
+
+.energia-desmarcada > td {
+  background: var(--bs-secondary-bg);
+  color: var(--bs-secondary-color);
+}
+
+.energia-panel {
+  display: grid;
+  gap: 0.75rem;
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.375rem;
+  padding: 0.75rem;
+  position: sticky;
+  top: 0.75rem;
+}
+
+.energia-panel-grupo {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.energia-campo {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.energia-etiqueta {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.energia-mes-numero {
+  flex: 0 0 44px;
+  max-width: 44px;
+  background: var(--bs-secondary-bg);
+}
+
+.energia-btn {
+  border: 1px solid #c9b1b1;
+  color: #800000;
+  background: var(--bs-body-bg);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+.energia-btn:hover:not(:disabled),
+.energia-btn:focus-visible {
+  border-color: #800000;
+  background: #fbeaea;
+  color: #800000;
+}
+
+.energia-btn-principal,
+.energia-btn-principal:hover:not(:disabled) {
+  background: #800000;
+  border-color: #800000;
+  color: #fff;
+}
+
+.energia-btn-principal:hover:not(:disabled) { background: #660000; }
+
+.energia-pasos {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+}
+
+.energia-paso-detalle {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.74rem;
+  color: var(--bs-secondary-color);
+}

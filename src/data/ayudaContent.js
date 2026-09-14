@@ -178,39 +178,42 @@ export const AYUDA = {
   },
 
   'deuda-energia-electrica': {
-    titulo: 'Deuda de Energía Eléctrica',
+    titulo: 'Cálculo de Consumo de Energía Eléctrica',
     icono: 'bi-lightning-charge',
     color: 'warning',
-    resumen: 'Registra la lectura de los medidores de luz y genera el cobro del consumo del mes.',
+    resumen: 'Lecturas de los medidores de luz, el consumo de cada tienda y la deuda del mes, como en el sistema anterior.',
     finalidad:
-      'Tomar la lectura del medidor de cada tienda, calcular el consumo (kW) contra la lectura anterior ' +
-      'y generar la deuda del mes multiplicando ese consumo por el factor (S/ por kW).',
+      'Llevar las lecturas de los medidores de un mes al siguiente y cargar a cada inquilino su consumo: la diferencia ' +
+      'entre la L. Actual y la L. Anterior (kW) por el factor (S/ por kW), redondeada hacia arriba a soles enteros.',
     pasos: [
-      { titulo: 'Fijar el factor', desc: 'Escribe en el toolbar el precio en soles por kW. Es el mismo con el que se guardan las lecturas y con el que se calcula el recibo.', icono: 'bi-currency-dollar' },
-      { titulo: 'Ingresar lecturas', desc: 'Escribe la lectura del medidor en la columna Lect. Manual. La pantalla muestra el consumo y el importe estimado de cada tienda.', icono: 'bi-speedometer2' },
-      { titulo: 'Guardar lecturas', desc: 'Al guardar, la L. Actual pasa a L. Anterior y la lectura nueva queda como L. Actual.', icono: 'bi-floppy' },
-      { titulo: 'Generar deuda', desc: 'Elige mes, año y fechas, y genera el cargo para las tiendas marcadas con consumo.', icono: 'bi-file-earmark-plus' },
+      { titulo: '1. Lectura manual', desc: 'Escribe la lectura de cada medidor en la columna Lect. Manual (o en Mantenimiento → Impresión de Lectura de Luz). Se guarda al salir de la casilla.', icono: 'bi-pencil' },
+      { titulo: '2. Actual → Anterior', desc: 'Convertir Lectura Actual en Lectura Anterior: la L. Actual pasa a L. Anterior y queda en cero. Solo toca las tiendas que tienen L. Actual.', icono: 'bi-arrow-left' },
+      { titulo: '3. Manual → Actual', desc: 'Convertir Lectura Manual en Lectura Actual: la lectura manual pasa a L. Actual, se calcula el consumo y queda en el historial del mes.', icono: 'bi-arrow-right' },
+      { titulo: 'Generar Deuda', desc: 'Revisa factor, mes, año y fechas en el panel derecho y genera escribiendo el período. Solo tiendas marcadas, con consumo y no libres.', icono: 'bi-gear' },
     ],
     tips: [
-      'Solo se guardan y se cobran las tiendas marcadas; desmarca la que no quieras incluir.',
-      'Deja la celda vacía si no tomaste la lectura: un 0 no se guarda, porque dejaría el medidor en cero.',
-      'El mismo combo de arriba cambia entre Energía Eléctrica y Agua: es la misma pantalla.',
+      'Todas las tiendas empiezan marcadas: la barra espaciadora en la columna Marca (o un clic) las marca o desmarca.',
+      'Imprimir Lectura saca la hoja para leer los medidores; Lectura de Medidores, el consumo en kW de las marcadas.',
+      '"Redondear" sube el consumo a soles enteros, como el sistema anterior; desactivado, va con céntimos.',
+      'La columna Deuda muestra las tiendas que ya tienen la deuda del mes con su importe: al generar se omiten.',
+      'La L. Anterior y la L. Actual se pueden corregir a mano; el consumo se recalcula al momento.',
     ],
     errores: [
-      'Si la lectura nueva es menor que la actual, el consumo se toma como 0 — revisa la lectura antes de guardar.',
-      'No generes el mismo mes dos veces: el sistema salta las tiendas que ya lo tienen y avisa que no generó nada.',
+      'Repetir el paso 2 no borra lecturas: solo convierte las tiendas que todavía tienen L. Actual.',
+      'Si el paso 3 avisa que falta el paso 2, primero pase la L. Actual a L. Anterior.',
+      'Genere la deuda del mes antes de volver a hacer el paso 2: después, ese consumo ya no se puede generar.',
     ],
     queHacerDespues: [
       'Ir a Cobranzas para cobrar el consumo de energía.',
-      'Imprimir la hoja de lecturas para el archivo o para el inquilino.',
+      'Revisar Reportes → Deudas de Mantenimiento.',
     ],
     reporte: 'Reportes → Deudas de Mantenimiento',
     pasoAPaso: [
-      'Abrir Deuda Energía Eléctrica.',
-      'Escribir el factor (S/ por kW) del mes.',
-      'Ingresar la lectura de cada medidor en Lect. Manual.',
-      'Guardar Lecturas y verificar consumo e importe.',
-      'Generar Deuda con el mes, año y fechas del período.',
+      'Imprimir Lectura y anotar la lectura de cada medidor.',
+      'Escribir las lecturas en la columna Lect. Manual.',
+      'Convertir Lectura Actual en Lectura Anterior (paso 2).',
+      'Convertir Lectura Manual en Lectura Actual (paso 3).',
+      'Revisar factor, mes, año y fechas, y Generar Deuda escribiendo el período.',
     ],
   },
 
@@ -459,21 +462,21 @@ export const AYUDA = {
   },
 
   'lectura-luz': {
-    titulo: 'Lectura de Luz',
+    titulo: 'Impresión de Lectura de Luz',
     icono: 'bi-speedometer2',
     color: 'warning',
-    resumen: 'Registra las lecturas mensuales de los medidores eléctricos de cada tienda.',
-    finalidad: 'Ingresar las lecturas de los medidores de energía para calcular el consumo de cada tienda.',
+    resumen: 'La hoja para leer los medidores y anotar lo leído como lectura manual de cada tienda.',
+    finalidad: 'Imprimir la hoja con la última lectura de cada medidor y registrar las lecturas nuevas, que quedan como lectura manual hasta convertirlas en el Cálculo de Consumo de Energía Eléctrica.',
     pasos: [
-      { titulo: 'Seleccionar mes', desc: 'Elige el mes y año de las lecturas a ingresar.', icono: 'bi-calendar' },
-      { titulo: 'Ingresar lecturas', desc: 'Para cada medidor, ingresa la lectura actual del display del medidor físico.', icono: 'bi-input-cursor-text' },
-      { titulo: 'Guardar', desc: 'El sistema calcula el consumo restando la lectura anterior. Guarda para confirmar.', icono: 'bi-floppy' },
+      { titulo: 'Imprimir', desc: 'Imprime la hoja: trae la última lectura de cada tienda y deja la lectura actual en blanco para anotar.', icono: 'bi-printer' },
+      { titulo: 'Anotar lecturas', desc: 'Escribe la lectura actual de cada medidor; el consumo en kW se ve al momento.', icono: 'bi-input-cursor-text' },
+      { titulo: 'Guardar', desc: 'Guarda las lecturas como lectura manual. Aquí no se mueven la L. Anterior ni la L. Actual.', icono: 'bi-floppy' },
     ],
-    tips: ['Registra las lecturas el mismo día para todas las tiendas para mayor consistencia.', 'La lectura debe ser igual o mayor a la del mes anterior.'],
-    errores: ['Una lectura menor a la anterior indica error de lectura o cambio de medidor — registra la observación.'],
-    queHacerDespues: ['Ir a Comprobantes → Deuda Energía Eléctrica para generar los cargos.'],
-    reporte: 'Comprobantes → Deuda Energía (genera el reporte de consumo)',
-    pasoAPaso: ['Seleccionar mes y año.', 'Ingresar lectura actual de cada medidor.', 'Verificar que los consumos sean razonables.', 'Guardar.'],
+    tips: ['Registra las lecturas el mismo día para todas las tiendas.', 'Deja en blanco la tienda que no pudiste leer.'],
+    errores: ['Una lectura menor a la anterior indica error de lectura o cambio de medidor: revísala antes de convertir.'],
+    queHacerDespues: ['Ir a Comprobantes → Cálculo de Consumo de Energía Eléctrica y hacer los pasos 2 y 3.'],
+    reporte: 'Comprobantes → Cálculo de Consumo de Energía Eléctrica → Lectura de Medidores',
+    pasoAPaso: ['Imprimir la hoja.', 'Leer los medidores.', 'Anotar la lectura actual de cada tienda.', 'Guardar.'],
   },
 
   'constantes-sistema': {
@@ -803,7 +806,7 @@ export const AYUDA = {
 
   'recibos-mantenimiento': { titulo: 'Recibos de Mantenimiento', icono: 'bi-file-earmark-check', color: 'secondary', resumen: 'Consulta los recibos de mantenimiento emitidos por período.', finalidad: 'Ver el historial de recibos de mantenimiento generados y su estado de cobro.', pasos: [{ titulo: 'Seleccionar período', desc: 'Filtra por mes y año.', icono: 'bi-calendar' }, { titulo: 'Revisar', desc: 'Verás cada recibo con su estado: pagado, pendiente o anulado.', icono: 'bi-list' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar recibos.'] },
 
-  'deuda-arbitrios': { titulo: 'Deuda de Arbitrios', icono: 'bi-building-check', color: 'secondary', resumen: 'Calcula los arbitrios de todas las tiendas con un factor por m² y guarda la deuda de las que tienen contrato.', finalidad: 'El arbitrio de cada tienda es su metraje por el factor vigente (soles por m²). Se calcula para todas las tiendas del catálogo, tengan o no contrato; la deuda solo se crea donde hay contrato activo, y la parte de las tiendas libres queda registrada a cargo de la galería. Cada guardado queda en el historial con la foto de todas las tiendas.', pasos: [{ titulo: 'Definir el factor', desc: 'Pulsa "Cambiar" junto al factor vigente y escribe los soles por m². Si tienes el monto total del recibo municipal, el modal calcula el factor dividiéndolo entre los metros de la galería. Cada cambio queda en el histórico con su fecha y usuario.', icono: 'bi-sliders' }, { titulo: 'Revisar las tiendas por guardar', desc: 'Elige el período. La pestaña "Por guardar" muestra las tiendas con contrato que faltan: todas empiezan marcadas para cobrar con el importe calculado. Desmarca las que no se cobran este mes y corrige el importe a pagar donde haga falta (Enter pasa a la siguiente).', icono: 'bi-check2-square' }, { titulo: 'Guardar', desc: '"Guardar arbitrios" muestra el resumen y pide escribir el período (por ejemplo SETIEMBRE 2026) para confirmar. Se crea la deuda de las marcadas y queda en el historial la foto de todas las tiendas.', icono: 'bi-shield-lock' }], tips: ['El factor se guarda hasta que alguien lo cambie; no hay que escribirlo cada mes.', 'El metraje viene del catálogo de tiendas y solo se cambia en Mantenimiento → Tiendas: pulsa los m² de una tienda para abrirla y después "Actualizar".', 'Marcar o desmarcar en bloque actúa solo sobre las tiendas visibles: filtra primero (por piso, por ejemplo) y luego usa "Marcar" o "Desmarcar".', 'Una tienda desmarcada sigue desmarcada si se vuelve a guardar el mismo período.', '"Copiar del mes anterior" trae los importes y las tiendas desmarcadas del último guardado del mes anterior.', 'Las tiendas sin contrato no generan deuda: su importe figura como a cargo de la galería.', 'La cuota aparece en Cobranzas, en el panel de mantenimiento, con el concepto ARBITRIOS.'], errores: ['Sin factor configurado no se puede guardar.', 'Si el texto de confirmación no es el período, no se guarda.', 'Una tienda que ya tiene los arbitrios del período no se vuelve a cobrar.', 'Una tienda con contrato sin metraje sale con importe cero: corrige su metraje en Tiendas.'], queHacerDespues: ['Cobrar en Cobranzas → panel de mantenimiento.', 'Revisar "Historial" para ver la foto de cada tienda en cada guardado.'], reporte: 'Reportes → Deudas de Mantenimiento | Reportes → Detalle de Ingresos', pasoAPaso: ['Definir o revisar el factor por m².', 'Elegir el período.', 'Desmarcar las tiendas que no se cobran y corregir importes si hace falta.', 'Pulsar "Guardar arbitrios" y escribir el período para confirmar.', 'Cobrarlos en Cobranzas.'] },
+  'deuda-arbitrios': { titulo: 'Cálculo de Arbitrios', icono: 'bi-building-check', color: 'secondary', resumen: 'Calcula lo que la administración paga de arbitrios por cada tienda y lo guarda con su historial.', finalidad: 'El arbitrio es lo que la administración le paga a la municipalidad por cada tienda: no se le cobra al inquilino. Se calcula para todas las tiendas del catálogo, tengan o no contrato, con su metraje por el factor vigente (soles por m²). Cada guardado registra el arbitrio de todas las tiendas del mes, reemplaza al guardado anterior y queda en el historial.', pasos: [{ titulo: 'Definir el factor', desc: 'Pulsa "Cambiar" junto al factor vigente y escribe los soles por m². Si tienes el monto total del recibo municipal, el modal calcula el factor dividiéndolo entre los metros de la galería. Cada cambio queda en el histórico con su fecha y usuario.', icono: 'bi-sliders' }, { titulo: 'Revisar el mes', desc: 'Elige el período. Si todavía no se guardó, todas las tiendas empiezan marcadas con el importe calculado, salvo las registradas como libres; si ya se guardó, aparecen como quedaron. Desmarca las que no correspondan y corrige el importe donde haga falta (Enter pasa a la siguiente).', icono: 'bi-check2-square' }, { titulo: 'Guardar', desc: '"Guardar arbitrios" muestra el resumen y pide escribir el período (por ejemplo SETIEMBRE 2026). Si el mes ya estaba guardado, lo reemplaza; el guardado anterior queda en el historial.', icono: 'bi-shield-lock' }], tips: ['El factor se guarda hasta que alguien lo cambie; no hay que escribirlo cada mes.', '"Redondear" deja todos los importes en soles enteros, como el sistema anterior: se decide al guardar y el historial anota si el guardado fue redondeado.', 'El arbitrio no crea deudas ni aparece en Cobranzas: lo paga la administración.', 'El metraje viene del catálogo de tiendas y solo se cambia en Mantenimiento → Tiendas: pulsa los m² de una tienda para abrirla y después "Actualizar".', 'Marcar o desmarcar en bloque actúa solo sobre las tiendas visibles: filtra primero (por piso, por ejemplo).', '"Con cambios" muestra lo que tocaste y "Deshacer cambios" lo deja como estaba; "Volver al calculado" aplica el factor vigente.', '"Copiar del mes anterior" trae los importes y las tiendas desmarcadas del último guardado del mes anterior.', 'Las tiendas registradas como libres en el catálogo empiezan desmarcadas, como en el sistema anterior.'], errores: ['Sin factor configurado no se puede guardar.', 'Si el texto de confirmación no es el período, no se guarda.', 'Si no cambió nada respecto del último guardado, no se guarda otra vez.', 'Una tienda sin metraje sale con importe cero: corrige su metraje en Tiendas.'], queHacerDespues: ['Revisar "Historial" para ver lo guardado de cada tienda en cada guardado.'], reporte: 'Historial de guardados, dentro de la pantalla', pasoAPaso: ['Definir o revisar el factor por m².', 'Elegir el período.', 'Desmarcar las tiendas que no correspondan y corregir importes si hace falta.', 'Pulsar "Guardar arbitrios" y escribir el período para confirmar.'] },
 
   'cobranza2': { titulo: 'Cobranzas (Padrón)', icono: 'bi-cash-coin', color: 'success', resumen: 'Cobranza directa desde el padrón de tiendas.', finalidad: 'Registrar pagos directamente desde la vista del padrón de tiendas.', pasos: [{ titulo: 'Seleccionar tienda', desc: 'Desde el padrón, clic en el botón de cobranza de la tienda.', icono: 'bi-shop' }, { titulo: 'Registrar pago', desc: 'Sigue el mismo proceso que en Comprobantes → Cobranzas.', icono: 'bi-cash-coin' }], tips: ['Es un acceso rápido desde el padrón — el proceso es igual a Cobranzas.'], errores: [], queHacerDespues: ['Verificar en Cuenta Corriente.'], reporte: 'Reportes → Movimiento de Caja', pasoAPaso: ['Ir al Padrón.', 'Clic en botón Cobranza de la tienda.', 'Registrar pago.'] },
 };
