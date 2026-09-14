@@ -1,4 +1,5 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import Spinner, { ButtonSpinner } from '../../../components/Spinner';
 import { AuthContext } from '../../../context/AuthContext';
@@ -18,15 +19,45 @@ const VACIO = {
   desmarcadas: 'No hay tiendas desmarcadas.',
 };
 
+/** Desde este ancho la grilla y el panel van lado a lado (el mismo corte que el CSS). */
+const ANCHO_LADO_A_LADO = 1200;
+
+/**
+ * La pantalla ocupa el alto de la ventana, como el formulario maximizado de FoxPro: solo se desplaza
+ * la grilla y el panel queda entero a la vista. La altura se pone en el elemento, sin estado, para no
+ * volver a dibujar la grilla cada vez que cambia el tamaño de la ventana.
+ */
+function useAltoDeVentana(ref, listo) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const ajustar = () => {
+      if (window.innerWidth < ANCHO_LADO_A_LADO) {
+        el.style.height = '';
+        return;
+      }
+      const arriba = el.getBoundingClientRect().top + window.scrollY;
+      // 32: el margen inferior del contenedor de la página, para que ella no se desplace.
+      el.style.height = `${Math.max(460, window.innerHeight - arriba - 32)}px`;
+    };
+    ajustar();
+    window.addEventListener('resize', ajustar);
+    return () => window.removeEventListener('resize', ajustar);
+  }, [ref, listo]);
+}
+
 /**
  * Cálculo de Consumo de Energía Eléctrica, como la pantalla FoxPro: grilla de lecturas a la izquierda
  * y, a la derecha, factor, período, fechas, botones y los tres pasos para pasar de un mes al otro.
+ * Se muestra sin la tarjeta de título del submódulo: el título, Ayuda y Salir van en la franja azul.
  */
-export default function DeudaEnergiaView() {
+export default function DeudaEnergiaView({ titulo, onAyuda, onBack }) {
   const en = useEnergia();
   const navigate = useNavigate();
   const auth = useContext(AuthContext);
   const [modal, setModal] = useState(null);
+  const layoutRef = useRef(null);
+  useAltoDeVentana(layoutRef, !en.loading);
 
   if (en.loading) return <div className="p-4"><Spinner /></div>;
 
@@ -35,6 +66,7 @@ export default function DeudaEnergiaView() {
   const periodo = nombrePeriodo(en.mes, en.anno);
   const filtrando = Boolean(en.filtro.trim());
   const cerrar = () => setModal(null);
+  const salir = onBack ?? (() => navigate('/comprobantes'));
   const { resumen } = en;
 
   const mensajeVacio = en.filas.length === 0
@@ -43,24 +75,39 @@ export default function DeudaEnergiaView() {
 
   return (
     <div className="container-fluid px-0">
-      {en.toast && (
-        <div className={`alert alert-${en.toast.type} alert-dismissible position-fixed top-0 end-0 m-3`}
-             style={{ zIndex: 9999, maxWidth: 480 }} role="alert">
+      {/* Abajo y al centro, sobre la grilla: arriba a la derecha tapaba el factor y abajo a la derecha,
+          los pasos. Va en <body> para que ningún contenedor de la página lo recorte ni lo tape. */}
+      {en.toast && createPortal(
+        <div className={`alert alert-${en.toast.type} alert-dismissible shadow energia-toast`} role="status">
           {en.toast.msg}
           <button type="button" className="btn-close" onClick={() => en.setToast(null)} aria-label="Cerrar" />
-        </div>
+        </div>,
+        document.body,
       )}
 
-      <div className="energia-banner mb-2 d-flex flex-wrap align-items-center column-gap-3 row-gap-1">
-        <span>
+      <div className="energia-banner mb-2">
+        <span className="energia-banner-titulo">
           <i className="bi bi-lightning-charge-fill text-warning me-2" />
+          {titulo || 'Cálculo de Consumo de Energía Eléctrica'}
+        </span>
+        <span className="energia-banner-aviso">
           PARA MARCAR O DESMARCAR PRESIONE LA BARRA ESPACIADORA EN LA COLUMNA MARCA
         </span>
-        <span className="ms-auto fw-normal small">Deuda de {periodo}</span>
+        <span className="energia-banner-periodo">Deuda de {periodo}</span>
+        <div className="d-flex gap-1">
+          {onAyuda && (
+            <button type="button" className="btn btn-sm btn-light py-0" onClick={onAyuda} title="Manual del módulo">
+              <i className="bi bi-question-circle me-1" />Ayuda
+            </button>
+          )}
+          <button type="button" className="btn btn-sm btn-outline-light py-0" onClick={salir}>
+            <i className="bi bi-box-arrow-left me-1" />Salir
+          </button>
+        </div>
       </div>
 
-      <div className="energia-layout">
-        <div className="d-grid gap-2" style={{ minWidth: 0 }}>
+      <div className="energia-layout" ref={layoutRef}>
+        <div className="energia-principal">
           <div className="d-flex flex-wrap align-items-center gap-2">
             <div className="input-group input-group-sm" style={{ maxWidth: 260 }}>
               <span className="input-group-text bg-white"><i className="bi bi-search text-secondary" /></span>
@@ -132,7 +179,6 @@ export default function DeudaEnergiaView() {
           onImprimirLectura={() => setModal('hoja')}
           onPaso2={() => setModal('paso2')}
           onPaso3={() => setModal('paso3')}
-          onSalir={() => navigate('/comprobantes')}
         />
       </div>
 

@@ -29,6 +29,10 @@ import NotImplementedSubmoduleView from './NotImplemented';
 // Agua sigue en la pantalla compartida de lectura de medidores.
 const DeudaAguaView = () => <DeudaServicioView servicio="agua" />;
 
+// Pantallas de trabajo que ocupan el alto de la ventana, como su formulario maximizado de FoxPro: van
+// sin la tarjeta de título; el título, Ayuda y Salir quedan dentro de la pantalla.
+const PANTALLA_COMPLETA = new Set(['deuda-energia-electrica']);
+
 const SUBMODULE_COMPONENTS = {
   'deuda-alquiler': DeudaAlquilerView,
   'deudas-varias': DeudasVariasView,
@@ -80,7 +84,7 @@ function SubmoduloComprobante() {
     <div className="container-fluid comprobantes-submodule-container">
       <Breadcrumb items={breadcrumbItems} />
 
-      {submoduloId !== 'cobranzas' && (
+      {submoduloId !== 'cobranzas' && !PANTALLA_COMPLETA.has(submoduloId) && (
         <div className="card shadow-sm mb-4">
           <div className="card-body">
             <div className="comprobantes-submodule-toolbar">
@@ -103,7 +107,11 @@ function SubmoduloComprobante() {
         </div>
       )}
 
-      <SubmoduleComponent onBack={() => navigate('/comprobantes')} />
+      <SubmoduleComponent
+        onBack={() => navigate('/comprobantes')}
+        titulo={submenu.label}
+        onAyuda={AYUDA[submoduloId] ? () => setShowAyuda(true) : undefined}
+      />
 
       <ModalAyuda
         show={showAyuda}

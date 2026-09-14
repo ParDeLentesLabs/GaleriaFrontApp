@@ -15,7 +15,7 @@ function LecturaLuz() {
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
-    { label: 'Lectura de Luz', path: '/mantenimiento/lectura-luz' },
+    { label: 'Impresión de Lectura de Luz', path: '/mantenimiento/lectura-luz' },
   ];
 
   return (
@@ -49,14 +49,15 @@ function LecturaLuz() {
             <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)}>
               <i className="bi bi-question-circle me-1" />Ayuda
             </button>
+            {/* Sin cambios va de contorno: deshabilitado y azul lleno parecía activo. */}
             <button
-              className="btn btn-primary"
+              className={`btn ${hooks.pendientes > 0 ? 'btn-primary' : 'btn-outline-secondary'}`}
               onClick={hooks.handleGuardar}
               disabled={hooks.saving || hooks.loading || hooks.pendientes === 0}
             >
               {hooks.saving
                 ? <><ButtonSpinner />Guardando...</>
-                : <><i className="bi bi-check2-circle me-1" />Guardar Lecturas</>}
+                : <><i className="bi bi-check2-circle me-1" />Guardar Lecturas{hooks.pendientes > 0 ? ` (${hooks.pendientes})` : ''}</>}
             </button>
             <button
               className="btn btn-outline-secondary"

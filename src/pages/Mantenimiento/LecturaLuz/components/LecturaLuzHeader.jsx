@@ -18,7 +18,7 @@ export default function LecturaLuzHeader({ selectedGaleria, user, fecha, hora })
       </div>
 
       <div className="lectura-luz-title mb-3">
-        <h1 className="h3 mb-0">Lectura de Luz</h1>
+        <h1 className="h3 mb-0">Impresión de Lectura de Luz</h1>
       </div>
     </>
   );
