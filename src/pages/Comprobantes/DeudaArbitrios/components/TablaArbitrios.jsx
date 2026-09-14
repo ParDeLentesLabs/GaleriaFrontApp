@@ -1,21 +1,19 @@
 import React, { useRef, useState } from 'react';
 import Spinner from '../../../../components/Spinner';
-import { estadoFila, estaEditado, esEditable, metros, sinMetraje, soles } from '../hooks/useArbitrios';
+import { EXCLUIDA, estadoFila, estaEditado, metros, sinMetraje, soles } from '../hooks/useArbitrios';
 
 const ESTADOS = {
-  SIN_CONTRATO: { clase: 'text-body-tertiary',    texto: 'Sin contrato' },
-  COBRAR:       { clase: 'text-primary',          texto: 'Se le cobrará' },
-  NO_COBRAR:    { clase: 'text-body-secondary',   texto: 'Desmarcada' },
-  SIN_IMPORTE:  { clase: 'text-warning-emphasis', texto: 'Importe cero' },
-  PORCOBRAR:    { clase: 'text-primary',          texto: 'Guardada · por cobrar' },
-  PARCIAL:      { clase: 'text-warning-emphasis', texto: 'Guardada · cobro parcial' },
-  COBRADO:      { clase: 'text-success',          texto: 'Guardada · cobrada' },
+  POR_GUARDAR: { clase: 'text-primary',          texto: 'Por guardar' },
+  GUARDADA:    { clase: 'text-success',          texto: 'Guardada' },
+  CAMBIO:      { clase: 'text-primary',          texto: 'Cambio sin guardar' },
+  DESMARCADA:  { clase: 'text-body-secondary',   texto: 'Desmarcada' },
+  SIN_IMPORTE: { clase: 'text-warning-emphasis', texto: 'Importe cero' },
 };
 
 const VACIO = {
-  pendientes:  'No queda ninguna tienda con contrato por guardar en este período.',
-  desmarcadas: 'No hay tiendas desmarcadas: al guardar se les cobra a todas las que tienen importe.',
-  guardadas:   'Todavía no se guardó el arbitrio de ninguna tienda en este período.',
+  todas:       'No hay tiendas activas en el catálogo.',
+  desmarcadas: 'No hay tiendas desmarcadas: se registra el arbitrio de todas las que tienen importe.',
+  cambios:     'No hay cambios sin guardar.',
   sin:         'Todas las tiendas tienen contrato.',
   sinMetraje:  'Todas las tiendas tienen metraje.',
 };
@@ -25,14 +23,22 @@ const enlaceTienda = (tiendaId) => `/mantenimiento/tiendas?editar=${tiendaId}`;
 
 const aTexto = (v) => (Number(v) > 0 ? Number(v).toFixed(2) : '');
 
-function detalleEstado(estado, row) {
+function detalleEstado(estado, row, hayGuardado) {
+  const guardada = row.guardadoResultado != null;
   switch (estado) {
-    case 'SIN_CONTRATO': return 'a cargo de la galería';
-    case 'COBRAR':       return estaEditado(row) ? 'importe escrito a mano' : null;
-    case 'NO_COBRAR':    return row.excluidaEnPeriodo ? 'así quedó en el último guardado' : 'no se le cobrará';
-    case 'SIN_IMPORTE':  return 'no se le cobrará';
-    case 'PARCIAL':      return `Recibo ${row.reciboGenerado || '—'} · pagado ${soles(row.pagadoMes)}`;
-    default:             return `Recibo ${row.reciboGenerado || '—'}`;
+    case 'POR_GUARDAR':
+    case 'GUARDADA':
+      return estaEditado(row) ? 'importe escrito a mano' : null;
+    case 'CAMBIO':
+      if (!guardada) return 'no estaba en el último guardado';
+      return row.guardadoResultado === EXCLUIDA ? 'estaba desmarcada' : `guardado: S/ ${soles(row.guardadoMonto)}`;
+    case 'DESMARCADA':
+      if (hayGuardado && guardada && row.guardadoResultado !== EXCLUIDA) return 'se quita al guardar';
+      return row.libre && !guardada ? 'libre en el catálogo' : 'sin arbitrio este mes';
+    case 'SIN_IMPORTE':
+      return 'sin arbitrio este mes';
+    default:
+      return null;
   }
 }
 
@@ -76,8 +82,8 @@ function CampoMonto({ tienda, valor, editado, disabled, onCambiar, onMover }) {
 }
 
 export default function TablaArbitrios({
-  rows, rowsFiltrados, vista, filtro, loadingGrilla, loadingGen,
-  cambiarCobrar, cambiarMonto, restablecerMonto,
+  rows, rowsFiltrados, vista, filtro, hayGuardado, loadingGrilla, loadingGen,
+  cambiarMarca, cambiarMonto, restablecerMonto,
 }) {
   const cuerpo = useRef(null);
 
@@ -103,18 +109,18 @@ export default function TablaArbitrios({
 
   return (
     <div className="table-responsive bg-white rounded shadow-sm border"
-         style={{ maxHeight: 'max(280px, calc(100vh - 555px))', overflowY: 'auto' }}>
+         style={{ maxHeight: 'max(280px, calc(100vh - 560px))', overflowY: 'auto' }}>
       <table className="table table-hover table-sm align-middle mb-0" style={{ fontSize: '0.85rem' }}>
         <thead className="table-light sticky-top" style={{ top: 0, zIndex: 2 }}>
           <tr>
-            <th className="text-center" style={{ width: 64 }}>Cobrar</th>
+            <th className="text-center" style={{ width: 64 }}>Incluir</th>
             <th style={{ width: 120 }}>Tienda</th>
             <th>Cliente</th>
             <th className="text-end" style={{ width: 110 }}
                 title="Del catálogo de tiendas: se cambia en Mantenimiento → Tiendas">m²</th>
             <th className="text-end" style={{ width: 110 }}>Calculado S/</th>
             <th className="text-end" style={{ width: 150 }}>A pagar S/</th>
-            <th style={{ width: 210 }}>Estado</th>
+            <th style={{ width: 200 }}>Estado</th>
           </tr>
         </thead>
         <tbody ref={cuerpo} style={{ fontVariantNumeric: 'tabular-nums' }}>
@@ -123,27 +129,20 @@ export default function TablaArbitrios({
               <td colSpan={7} className="text-center text-secondary py-4">{mensajeVacio}</td>
             </tr>
           ) : rowsFiltrados.map(row => {
-            const estado = estadoFila(row);
+            const estado = estadoFila(row, hayGuardado);
             const cfg = ESTADOS[estado];
-            const editable = esEditable(row);
             const editado = estaEditado(row);
-            const desmarcada = estado === 'NO_COBRAR';
             const sinM = sinMetraje(row);
-            const detalle = detalleEstado(estado, row);
+            const detalle = detalleEstado(estado, row, hayGuardado);
 
             return (
-              <tr key={row.tiendaId}
-                  className={!editable ? 'text-body-secondary' : desmarcada ? 'table-light text-body-secondary' : ''}>
+              <tr key={row.tiendaId} className={row.marcada ? '' : 'table-light text-body-secondary'}>
                 <td className="text-center">
-                  {editable ? (
-                    <input type="checkbox" className="form-check-input m-0"
-                           style={{ width: '1.15rem', height: '1.15rem', cursor: 'pointer' }}
-                           checked={row.cobrar} disabled={loadingGen}
-                           onChange={e => cambiarCobrar(row.tiendaId, e.target.checked)}
-                           aria-label={`Cobrar el arbitrio a la tienda ${row.codigo}`} />
-                  ) : row.tieneContrato ? (
-                    <i className="bi bi-lock-fill text-body-tertiary" title="Ya guardada: su deuda está en Cobranzas" />
-                  ) : null}
+                  <input type="checkbox" className="form-check-input m-0"
+                         style={{ width: '1.15rem', height: '1.15rem', cursor: 'pointer' }}
+                         checked={row.marcada} disabled={loadingGen}
+                         onChange={e => cambiarMarca(row.tiendaId, e.target.checked)}
+                         aria-label={`Incluir el arbitrio de la tienda ${row.codigo}`} />
                 </td>
 
                 <td>
@@ -152,9 +151,13 @@ export default function TablaArbitrios({
                 </td>
 
                 <td>
-                  {row.tieneContrato
-                    ? row.cliente || <span className="text-body-tertiary">—</span>
-                    : <span className="fst-italic text-body-tertiary">Libre</span>}
+                  {row.cliente || (
+                    <span className="fst-italic text-body-tertiary">{row.tieneContrato ? '—' : 'Sin contrato'}</span>
+                  )}
+                  {row.libre && <span className="badge text-bg-light border ms-2">Libre</span>}
+                  {row.cliente && !row.tieneContrato && (
+                    <div className="text-muted" style={{ fontSize: '0.72rem' }}>sin contrato</div>
+                  )}
                 </td>
 
                 <td className="text-end">
@@ -169,28 +172,22 @@ export default function TablaArbitrios({
                 <td className="text-end text-body-secondary">{soles(row.montoCalculado)}</td>
 
                 <td className="text-end py-1">
-                  {editable ? (
-                    <div className="d-flex align-items-center justify-content-end gap-1">
-                      {editado && row.cobrar && (
-                        <button type="button" className="btn btn-link btn-sm p-0 text-secondary"
-                                onClick={() => restablecerMonto(row.tiendaId)} disabled={loadingGen}
-                                title={`Volver al calculado: S/ ${soles(row.montoCalculado)}`}
-                                aria-label={`Volver al importe calculado de la tienda ${row.codigo}`}>
-                          <i className="bi bi-arrow-counterclockwise" />
-                        </button>
-                      )}
-                      <div style={{ width: 104 }}>
-                        <CampoMonto tienda={row.codigo} valor={row.monto} editado={editado}
-                                    disabled={loadingGen || !row.cobrar}
-                                    onCambiar={(monto) => cambiarMonto(row.tiendaId, monto)}
-                                    onMover={moverFoco} />
-                      </div>
+                  <div className="d-flex align-items-center justify-content-end gap-1">
+                    {editado && row.marcada && (
+                      <button type="button" className="btn btn-link btn-sm p-0 text-secondary"
+                              onClick={() => restablecerMonto(row.tiendaId)} disabled={loadingGen}
+                              title={`Volver al calculado: S/ ${soles(row.montoCalculado)}`}
+                              aria-label={`Volver al importe calculado de la tienda ${row.codigo}`}>
+                        <i className="bi bi-arrow-counterclockwise" />
+                      </button>
+                    )}
+                    <div style={{ width: 104 }}>
+                      <CampoMonto tienda={row.codigo} valor={row.monto} editado={editado}
+                                  disabled={loadingGen || !row.marcada}
+                                  onCambiar={(monto) => cambiarMonto(row.tiendaId, monto)}
+                                  onMover={moverFoco} />
                     </div>
-                  ) : row.tieneContrato ? (
-                    <span className="pe-2 fw-semibold text-body">{soles(row.montoGenerado)}</span>
-                  ) : (
-                    <span className="pe-2 text-body-tertiary">—</span>
-                  )}
+                  </div>
                 </td>
 
                 <td>

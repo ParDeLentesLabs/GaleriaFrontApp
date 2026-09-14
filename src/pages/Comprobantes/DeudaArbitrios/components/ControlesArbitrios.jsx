@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
 import {
-  ANNO_MAX, ANNO_MIN, MESES_NOMBRE, factorTexto, fechaCorta, metros, nombrePeriodo, soles,
+  ANNO_MAX, ANNO_MIN, MESES_NOMBRE, factorTexto, fechaCorta, metros, nombrePeriodo, plural, soles,
 } from '../hooks/useArbitrios';
 
 function Dato({ etiqueta, valor, detalle, destacado = false }) {
@@ -18,12 +18,12 @@ function Dato({ etiqueta, valor, detalle, destacado = false }) {
 }
 
 /**
- * Cabecera en una franja: el período, el factor vigente (lo que manda el cálculo) y los totales
- * que el sistema anterior mostraba arriba de la grilla. Las fechas del recibo se piden al guardar.
+ * Cabecera en una franja: el período, el factor vigente (lo que manda el cálculo) y los totales:
+ * lo que da el cálculo y lo que la administración pagará por las tiendas marcadas.
  */
 export default function ControlesArbitrios({
   factor, resumen, mes, anno, cambiarPeriodo,
-  onCambiarFactor, refrescar, loadingGrilla, children,
+  onCambiarFactor, redondear, onCambiarRedondeo, refrescar, loadingGrilla, children,
 }) {
   // El año se escribe libre y solo cambia el período con cuatro cifras válidas: con cada
   // tecla se pedirían los años 2, 20 y 202.
@@ -78,13 +78,22 @@ export default function ControlesArbitrios({
                   onClick={onCambiarFactor}>
             <i className="bi bi-sliders me-1" />{factor ? 'Cambiar' : 'Definir factor'}
           </button>
+          <button type="button" aria-pressed={redondear}
+                  className={`btn btn-sm ${redondear ? 'btn-primary' : 'btn-outline-secondary'}`}
+                  onClick={() => onCambiarRedondeo(!redondear)} disabled={loadingGrilla}
+                  title={redondear
+                    ? 'Activo: al guardar, los importes quedan en soles enteros. Pulse para usar céntimos.'
+                    : 'Inactivo: al guardar, los importes quedan con céntimos. Pulse para redondear a soles enteros.'}>
+            <i className={`bi ${redondear ? 'bi-check2-square' : 'bi-square'} me-1`} />Redondear
+          </button>
         </div>
 
         <Dato etiqueta="Tiendas" valor={resumen.total} detalle={`${resumen.conContrato} con contrato`} />
         <Dato etiqueta="Metros" valor={`${metros(resumen.totalMetros)} m²`} detalle="del catálogo de tiendas" />
-        <Dato etiqueta="Monto total" valor={`S/ ${soles(resumen.totalCalculado)}`} destacado detalle="metraje × factor" />
-        <Dato etiqueta="A cargo de la galería" valor={`S/ ${soles(resumen.aCargoGaleria)}`}
-              detalle={`${resumen.sinContrato} sin contrato`} />
+        <Dato etiqueta="Monto calculado" valor={`S/ ${soles(resumen.totalCalculado)}`}
+              detalle={redondear ? 'metraje × factor, en soles enteros' : 'metraje × factor'} />
+        <Dato etiqueta="A pagar" valor={`S/ ${soles(resumen.importeARegistrar)}`} destacado
+              detalle={plural(resumen.aRegistrar, 'tienda marcada', 'tiendas marcadas')} />
 
         <div className="ms-auto d-flex flex-wrap align-items-center gap-2">
           {children}
