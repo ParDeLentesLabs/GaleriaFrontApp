@@ -15,6 +15,7 @@ import ControlCobranzaUsuariosView from './ControlCobranza';
 import CuentaCorrienteView from './CuentaCorriente';
 import DeudaAlquilerView from './DeudaAlquiler';
 import DeudaArbitriosView from './DeudaArbitrios';
+import DeudaEnergiaView from './DeudaEnergia';
 import DeudaServicioView from './DeudaServicio';
 import DeudasVariasView from './DeudasVarias';
 import DescuentosView from './Descuentos';
@@ -24,10 +25,9 @@ import GastosMantenimientoView from './GastosMantenimiento';
 import RecibosMantenimientoView from './RecibosMantenimiento';
 import NotImplementedSubmoduleView from './NotImplemented';
 
-// Energia y agua son la misma pantalla de lectura de medidores; solo cambia el
-// servicio. Cada menu conserva su ruta y el combo de la pantalla salta entre ambos.
-const DeudaEnergiaView = () => <DeudaServicioView servicio="luz" />;
-const DeudaAguaView    = () => <DeudaServicioView servicio="agua" />;
+// Energía tiene su propia pantalla, la de FoxPro: lecturas guardadas, los tres pasos y la deuda E004.
+// Agua sigue en la pantalla compartida de lectura de medidores.
+const DeudaAguaView = () => <DeudaServicioView servicio="agua" />;
 
 const SUBMODULE_COMPONENTS = {
   'deuda-alquiler': DeudaAlquilerView,

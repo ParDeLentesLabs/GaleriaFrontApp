@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useLecturaLuz } from './hooks/useLecturaLuz';
 import LecturaLuzHeader from './components/LecturaLuzHeader';
@@ -34,35 +35,16 @@ function LecturaLuz() {
           <div className="alert alert-info border-0 py-2 px-3 mb-3 d-flex flex-wrap gap-2 align-items-center" style={{ fontSize: '0.80rem' }}>
             <i className="bi bi-lightning-fill text-warning" />
             <span>
-              Ingresa la <strong>Lectura Actual</strong> de cada medidor. El consumo se calcula automáticamente
-              (Actual − Anterior). El importe = Consumo × Tarifa kWh.
+              Imprima la hoja, salga a leer los medidores y anote aquí la <strong>Lectura Actual</strong> de cada uno:
+              queda como <strong>lectura manual</strong> de la tienda. Para pasarla a L. Actual y generar la deuda use{' '}
+              <Link to="/comprobantes/deuda-energia-electrica">Cálculo de Consumo de Energía Eléctrica</Link> (pasos 2 y 3).
             </span>
-            <span className="text-muted">· Presiona <kbd>Tab</kbd> o <kbd>Enter</kbd> para pasar al siguiente campo.</span>
           </div>
 
           <div className="lectura-luz-actions mb-3">
-            <div className="d-flex align-items-center gap-2 me-auto lectura-factor-group">
-              <label className="form-label mb-0 fw-semibold small text-nowrap">
-                Tarifa kWh (S/)
-                <span
-                  className="ms-1 text-muted"
-                  title="Costo por kilowatt-hora según la tarifa eléctrica actual. Se aplica a todas las tiendas. Cámbiala si la tarifa de tu galería cambió."
-                  style={{ cursor: 'help' }}
-                >
-                  <i className="bi bi-question-circle" style={{ fontSize: '0.75rem' }} />
-                </span>
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                className="form-control form-control-sm"
-                style={{ width: '90px' }}
-                value={hooks.factor}
-                onChange={e => hooks.handleFactorChange(e.target.value)}
-                disabled={hooks.loading}
-              />
-            </div>
+            <span className="me-auto small text-muted">
+              {hooks.pendientes > 0 ? `${hooks.pendientes} lectura(s) sin guardar` : 'Sin cambios pendientes'}
+            </span>
 
             <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)}>
               <i className="bi bi-question-circle me-1" />Ayuda
@@ -70,7 +52,7 @@ function LecturaLuz() {
             <button
               className="btn btn-primary"
               onClick={hooks.handleGuardar}
-              disabled={hooks.saving || hooks.loading}
+              disabled={hooks.saving || hooks.loading || hooks.pendientes === 0}
             >
               {hooks.saving
                 ? <><ButtonSpinner />Guardando...</>
@@ -95,7 +77,6 @@ function LecturaLuz() {
           ) : (
             <LecturaLuzTable
               rows={hooks.rows}
-              lecturas={hooks.lecturas}
               onLecturaChange={hooks.handleLecturaChange}
             />
           )}

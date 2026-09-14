@@ -116,6 +116,18 @@ export const ARBITRIOS_ENDPOINTS = {
   GENERACION:       (id) => `/api/arbitrios/generaciones/${id}`,
 };
 
+// Endpoints de Energía Eléctrica: lecturas de los medidores, los pasos para convertirlas y la
+// deuda del mes (CtaCte E004). Reemplazan a padron-luz y lecturas de gastos-mantenimiento.
+export const ENERGIA_ENDPOINTS = {
+  CALCULO:            (mes, anno) => `/api/energia/calculo?mes=${mes}&anno=${anno}`,
+  CONFIGURACION:      '/api/energia/configuracion',
+  LECTURA:            (padronId, mes, anno) => `/api/energia/lecturas/${padronId}?mes=${mes}&anno=${anno}`,
+  LECTURAS_MANUALES:  '/api/energia/lecturas-manuales',
+  ACTUAL_EN_ANTERIOR: '/api/energia/convertir/actual-en-anterior',
+  MANUAL_EN_ACTUAL:   '/api/energia/convertir/manual-en-actual',
+  GENERAR:            '/api/energia/generar',
+};
+
 // Endpoints de Cobranzas
 export const COBRANZAS_ENDPOINTS = {
   REGISTRAR_PAGO: '/api/cobranzas',
