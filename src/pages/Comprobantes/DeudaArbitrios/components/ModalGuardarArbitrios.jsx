@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
 import {
-  confirmacionValida, factorTexto, nombrePeriodo, plural, soles, textoConfirmacion,
+  confirmacionValida, factorTexto, fechaHora, nombrePeriodo, plural, soles, textoConfirmacion,
 } from '../hooks/useArbitrios';
 
 function Linea({ texto, detalle, cantidad, importe, fuerte = false }) {
@@ -18,15 +18,13 @@ function Linea({ texto, detalle, cantidad, importe, fuerte = false }) {
 }
 
 /**
- * Guardar los arbitrios crea la deuda de todo un período de una vez. Antes se muestra qué va a
- * pasar con cada grupo de tiendas y se pide escribir el período; el servidor vuelve a comprobar
- * ese texto, así que no basta con saltarse la pantalla. Se monta al abrirse: cada apertura
- * empieza con la confirmación vacía.
+ * Guardar registra lo que la administración paga de arbitrios por cada tienda del período y
+ * reemplaza al guardado anterior del mismo período. Antes se muestra el resumen y se pide escribir
+ * el período; el servidor vuelve a comprobar ese texto. Se monta al abrirse: cada apertura empieza
+ * con la confirmación vacía.
  */
 export default function ModalGuardarArbitrios({
-  mes, anno, factor, resumen,
-  fechaEmision, setFechaEmision, fechaVencimiento, setFechaVencimiento,
-  onGuardar, onClose,
+  mes, anno, factor, resumen, ultimoGuardado, redondear, onGuardar, onClose,
 }) {
   const [texto, setTexto] = useState('');
   const [guardando, setGuardando] = useState(false);
@@ -36,8 +34,6 @@ export default function ModalGuardarArbitrios({
   const clave = textoConfirmacion(mes, anno);
   const valida = confirmacionValida(texto, mes, anno);
   const noCoincide = !valida && texto.trim().length >= clave.length;
-  const faltanFechas = !fechaEmision || !fechaVencimiento;
-  const venceAntes = !faltanFechas && fechaVencimiento < fechaEmision;
 
   useEffect(() => {
     const alPulsar = (e) => { if (e.key === 'Escape' && !guardando) onClose(); };
@@ -47,7 +43,7 @@ export default function ModalGuardarArbitrios({
 
   const guardar = async (e) => {
     e.preventDefault();
-    if (!valida || faltanFechas || guardando) return;
+    if (!valida || guardando) return;
     setGuardando(true);
     setError('');
     try {
@@ -58,6 +54,8 @@ export default function ModalGuardarArbitrios({
       setGuardando(false);
     }
   };
+
+  const conContrato = resumen.aRegistrar - resumen.aRegistrarSinContrato;
 
   return (
     <div className="modal show d-block" tabIndex="-1" role="dialog" aria-modal="true"
@@ -76,69 +74,44 @@ export default function ModalGuardarArbitrios({
             <div className="alert alert-warning d-flex gap-2 py-2 small mb-3">
               <i className="bi bi-exclamation-triangle-fill mt-1" />
               <div>
-                {resumen.aCobrar > 0 ? (
+                Se registrará lo que la administración paga de arbitrios por{' '}
+                <strong>{plural(resumen.aRegistrar, 'tienda', 'tiendas')}</strong>:{' '}
+                <strong>S/ {soles(resumen.importeARegistrar)}</strong>. No se les cobra nada a los inquilinos.
+                {ultimoGuardado && (
                   <>
-                    Se creará la deuda de arbitrios de <strong>{plural(resumen.aCobrar, 'tienda', 'tiendas')}</strong>
-                    {' '}por <strong>S/ {soles(resumen.importeACobrar)}</strong> y aparecerá en Cobranzas.
+                    {' '}Reemplaza al guardado del {fechaHora(ultimoGuardado.fechaRegistro)}
+                    {' '}(S/ {soles(ultimoGuardado.totalGenerado)}), que queda en el historial.
                   </>
-                ) : (
-                  <>No se crea ninguna deuda: solo queda registrado a qué tiendas no se les cobra.</>
                 )}
-                {' '}No se deshace desde esta pantalla.
               </div>
             </div>
 
             <table className="table table-sm small mb-2" style={{ fontVariantNumeric: 'tabular-nums' }}>
               <tbody>
-                <Linea texto="Se les cobrará" fuerte
-                       cantidad={plural(resumen.aCobrar, 'tienda', 'tiendas')}
-                       importe={`S/ ${soles(resumen.importeACobrar)}`}
-                       detalle={resumen.editados > 0
-                         ? `${plural(resumen.editados, 'importe escrito', 'importes escritos')} a mano`
-                         : null} />
+                <Linea texto="Se registran" fuerte
+                       cantidad={plural(resumen.aRegistrar, 'tienda', 'tiendas')}
+                       importe={`S/ ${soles(resumen.importeARegistrar)}`}
+                       detalle={[
+                         `${conContrato} con contrato · ${resumen.aRegistrarSinContrato} sin contrato`,
+                         resumen.editados > 0
+                           ? `${plural(resumen.editados, 'importe escrito', 'importes escritos')} a mano`
+                           : null,
+                       ].filter(Boolean).join(' · ')} />
                 {resumen.desmarcadas > 0 && (
-                  <Linea texto="No se les cobrará" detalle="desmarcadas; quedan así en el historial"
-                         cantidad={plural(resumen.desmarcadas, 'tienda', 'tiendas')}
-                         importe={`S/ ${soles(resumen.importeDesmarcadas)}`} />
+                  <Linea texto="Desmarcadas" detalle="sin arbitrio este mes; quedan así en el historial"
+                         cantidad={plural(resumen.desmarcadas, 'tienda', 'tiendas')} />
                 )}
                 {resumen.sinImporte > 0 && (
-                  <Linea texto="Importe cero" detalle="marcadas pero sin importe: no se les cobra"
+                  <Linea texto="Importe cero" detalle="sin metraje o puestas en cero"
                          cantidad={plural(resumen.sinImporte, 'tienda', 'tiendas')} />
                 )}
-                {resumen.guardadas > 0 && (
-                  <Linea texto="Guardadas antes" detalle="ya tienen su cargo; no cambian"
-                         cantidad={plural(resumen.guardadas, 'tienda', 'tiendas')}
-                         importe={`S/ ${soles(resumen.importeGuardado)}`} />
-                )}
-                <Linea texto="Sin contrato" detalle="a cargo de la galería, sin deuda"
-                       cantidad={plural(resumen.sinContrato, 'tienda', 'tiendas')}
-                       importe={`S/ ${soles(resumen.aCargoGaleria)}`} />
               </tbody>
             </table>
             <p className="small text-muted mb-3">
-              Factor S/ {factorTexto(factor?.valor)} por m². Las {resumen.total} tiendas quedan en el historial
-              de este guardado con su metraje, su importe y lo que pasó con cada una.
+              Factor S/ {factorTexto(factor?.valor)} por m², importes {redondear ? 'en soles enteros' : 'con céntimos'}.
+              Las {resumen.total} tiendas quedan en el historial
+              de este guardado con su metraje y su importe.
             </p>
-
-            <div className="row g-2 mb-3">
-              <div className="col-6">
-                <label className="form-label small fw-semibold mb-1" htmlFor="arbGuardarEmision">Fecha de emisión</label>
-                <input id="arbGuardarEmision" type="date" className="form-control form-control-sm" required
-                       value={fechaEmision} onChange={e => setFechaEmision(e.target.value)} disabled={guardando} />
-              </div>
-              <div className="col-6">
-                <label className="form-label small fw-semibold mb-1" htmlFor="arbGuardarVence">Fecha de vencimiento</label>
-                <input id="arbGuardarVence" type="date" className="form-control form-control-sm" required
-                       value={fechaVencimiento} onChange={e => setFechaVencimiento(e.target.value)} disabled={guardando} />
-              </div>
-              {venceAntes && (
-                <div className="col-12">
-                  <div className="form-text text-warning-emphasis mt-0">
-                    <i className="bi bi-exclamation-circle me-1" />Vence antes de la fecha de emisión.
-                  </div>
-                </div>
-              )}
-            </div>
 
             <label className="form-label small mb-1" htmlFor="arbGuardarConfirmacion">
               Para confirmar, escriba <strong className="font-monospace">{clave}</strong>
@@ -159,7 +132,7 @@ export default function ModalGuardarArbitrios({
             <button type="button" className="btn btn-secondary" onClick={onClose} disabled={guardando}>
               Cancelar
             </button>
-            <button type="submit" className="btn btn-primary" disabled={!valida || faltanFechas || guardando}>
+            <button type="submit" className="btn btn-primary" disabled={!valida || guardando}>
               {guardando ? <ButtonSpinner /> : <i className="bi bi-shield-check me-1" />}
               Guardar arbitrios
             </button>

@@ -244,7 +244,7 @@
         },
         {
           "id": "deuda-arbitrios",
-          "label": "Generación de Deudas de Arbitrios",
+          "label": "Cálculo de Arbitrios",
           "path": "/comprobantes/deuda-arbitrios",
           "icon": "bi-receipt",
           "roles": [
@@ -254,7 +254,7 @@
             "AdministradorGaleria",
             "AdministradorTiendas"
           ],
-          "description": "Generar deudas de arbitrios"
+          "description": "Calcular y guardar los arbitrios que paga la administración"
         },
         {
           "id": "gastos-mantenimiento",

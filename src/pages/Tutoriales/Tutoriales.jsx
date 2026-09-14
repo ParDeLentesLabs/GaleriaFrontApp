@@ -13,7 +13,7 @@ const MODULOS = [
   { key: 'gastos-mantenimiento',label: 'Gastos Mantenimiento',  grupo: 'Comprobantes',   icono: 'bi-tools',                 color: 'warning' },
   { key: 'deuda-energia-electrica',label:'Energía Eléctrica',   grupo: 'Comprobantes',   icono: 'bi-lightning-charge',      color: 'warning' },
   { key: 'deuda-agua',         label: 'Deuda de Agua',          grupo: 'Comprobantes',   icono: 'bi-droplet',               color: 'info'    },
-  { key: 'deuda-arbitrios',    label: 'Deuda de Arbitrios',     grupo: 'Comprobantes',   icono: 'bi-building-check',        color: 'secondary'},
+  { key: 'deuda-arbitrios',    label: 'Cálculo de Arbitrios',   grupo: 'Comprobantes',   icono: 'bi-building-check',        color: 'secondary'},
   { key: 'deudas-varias',      label: 'Deudas Varias',          grupo: 'Comprobantes',   icono: 'bi-receipt',               color: 'secondary'},
   { key: 'descuentos',         label: 'Descuentos',             grupo: 'Comprobantes',   icono: 'bi-percent',               color: 'info'    },
   { key: 'cobranzas',          label: 'Cobranzas',              grupo: 'Comprobantes',   icono: 'bi-cash-coin',             color: 'success' },
