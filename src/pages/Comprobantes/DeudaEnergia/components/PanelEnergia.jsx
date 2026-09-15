@@ -4,8 +4,8 @@ import { ANNO_MAX, ANNO_MIN, MESES_NOMBRE, plural, soles } from '../hooks/useEne
 
 function Campo({ etiqueta, htmlFor, children }) {
   return (
-    <div className="energia-campo">
-      <label className="energia-etiqueta" htmlFor={htmlFor}>{etiqueta}</label>
+    <div className="pantalla-campo">
+      <label className="pantalla-etiqueta" htmlFor={htmlFor}>{etiqueta}</label>
       {children}
     </div>
   );
@@ -30,8 +30,8 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
   };
 
   return (
-    <aside className="energia-panel" aria-label="Datos del cálculo y pasos">
-      <div className="energia-panel-grupo">
+    <aside className="pantalla-panel" aria-label="Datos del cálculo y pasos">
+      <div className="pantalla-panel-grupo">
         <Campo etiqueta="Factor" htmlFor="energiaFactor">
           <div className="input-group input-group-sm">
             <span className="input-group-text">S/</span>
@@ -59,7 +59,7 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
                     onChange={e => en.cambiarPeriodo(Number(e.target.value), en.anno)} disabled={ocupado}>
               {MESES_NOMBRE.map((m, i) => <option key={m} value={i + 1}>{m.toUpperCase()}</option>)}
             </select>
-            <span className="form-control form-control-sm text-center fw-semibold energia-mes-numero" aria-hidden="true">
+            <span className="form-control form-control-sm text-center fw-semibold pantalla-mes-numero" aria-hidden="true">
               {en.mes}
             </span>
           </div>
@@ -83,8 +83,8 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
         </Campo>
       </div>
 
-      <div className="energia-panel-grupo">
-        <div className="energia-resumen">
+      <div className="pantalla-panel-grupo">
+        <div className="pantalla-resumen">
           <span>
             A generar: <strong>{plural(resumen.aGenerar, 'tienda', 'tiendas')}</strong> · <strong>S/ {soles(resumen.importeAGenerar)}</strong>
           </span>
@@ -94,26 +94,26 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
             </span>
           )}
         </div>
-        <button type="button" className="btn energia-btn energia-btn-principal" onClick={onGenerar}
+        <button type="button" className="btn pantalla-btn pantalla-btn-principal" onClick={onGenerar}
                 disabled={ocupado || resumen.aGenerar === 0}
                 title={resumen.aGenerar === 0 ? 'Ninguna tienda marcada tiene consumo sin su deuda del mes' : undefined}>
           {procesando === 'generar' ? <ButtonSpinner /> : <i className="bi bi-gear-fill me-1" />}Generar Deuda
         </button>
-        <div className="energia-fila-botones">
-          <button type="button" className="btn energia-btn" onClick={onLecturaMedidores} disabled={ocupado}
+        <div className="pantalla-fila-botones">
+          <button type="button" className="btn pantalla-btn" onClick={onLecturaMedidores} disabled={ocupado}
                   title="Consumo en kW de las tiendas marcadas">
             Lectura de Medidores
           </button>
-          <button type="button" className="btn energia-btn" onClick={onImprimirLectura} disabled={ocupado}
+          <button type="button" className="btn pantalla-btn" onClick={onImprimirLectura} disabled={ocupado}
                   title="Hoja para anotar la lectura de cada medidor">
             Imprimir Lectura
           </button>
         </div>
-        <div className="energia-fila-botones">
-          <button type="button" className="btn energia-btn" onClick={() => en.marcarVisibles(false)} disabled={ocupado}>
+        <div className="pantalla-fila-botones">
+          <button type="button" className="btn pantalla-btn" onClick={() => en.marcarVisibles(false)} disabled={ocupado}>
             Desmarcar Todo
           </button>
-          <button type="button" className="btn energia-btn" onClick={() => en.marcarVisibles(true)} disabled={ocupado}>
+          <button type="button" className="btn pantalla-btn" onClick={() => en.marcarVisibles(true)} disabled={ocupado}>
             Marcar Todo
           </button>
         </div>
@@ -127,7 +127,7 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
           </div>
         </li>
         <li>
-          <button type="button" className="btn energia-btn energia-paso" onClick={onPaso2}
+          <button type="button" className="btn pantalla-btn energia-paso" onClick={onPaso2}
                   disabled={ocupado || resumen.paso2 === 0}
                   title={resumen.paso2 > 0
                     ? `${plural(resumen.paso2, 'tienda tiene', 'tiendas tienen')} L. Actual`
@@ -137,7 +137,7 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
           </button>
         </li>
         <li>
-          <button type="button" className="btn energia-btn energia-paso" onClick={onPaso3}
+          <button type="button" className="btn pantalla-btn energia-paso" onClick={onPaso3}
                   disabled={ocupado || resumen.paso3 === 0}
                   title={resumen.paso3 > 0
                     ? `${plural(resumen.paso3, 'lectura lista', 'lecturas listas')} para pasar`
@@ -148,7 +148,7 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
         </li>
       </ol>
       {resumen.paso3 === 0 && resumen.paso3Bloqueadas > 0 && (
-        <div className="energia-paso-detalle">
+        <div className="pantalla-detalle">
           <i className="bi bi-info-circle me-1" />
           {plural(resumen.paso3Bloqueadas, 'lectura manual espera', 'lecturas manuales esperan')} el paso 2.
         </div>
