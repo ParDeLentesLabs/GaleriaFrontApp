@@ -1,176 +1,203 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import Spinner, { ButtonSpinner } from '../../../components/Spinner';
-import QuickReportLink from '../../../components/QuickReportLink';
 import ModalConfirmar from '../../../components/ModalConfirmar';
-import ControlesGastoMantenimiento from './components/ControlesGastoMantenimiento';
+import useAltoDeVentana from '../../../hooks/useAltoDeVentana';
 import TablaGastoMantenimiento from './components/TablaGastoMantenimiento';
-import { useGastosMantenimiento, MESES_NOMBRE } from './hooks/useGastosMantenimiento';
+import PanelGastoMantenimiento from './components/PanelGastoMantenimiento';
+import ModalGenerarGastoMantenimiento from './components/ModalGenerarGastoMantenimiento';
+import {
+  MESES_NOMBRE, VISTAS, nombrePeriodo, plural, soles, useGastosMantenimiento,
+} from './hooks/useGastosMantenimiento';
+import '../../../styles/pages/PantallaCompleta.css';
+import '../../../styles/pages/GastosMantenimiento.css';
 
-export default function GastosMantenimientoView() {
+const VACIO = {
+  todas:       'No hay tiendas activas en el padrón.',
+  faltan:      'Todas las tiendas tienen la deuda del mes.',
+  sinMonto:    'Todas las tiendas marcadas sin la deuda del mes tienen monto.',
+  generadas:   'Ninguna tienda tiene todavía la deuda del mes.',
+  desmarcadas: 'No hay tiendas desmarcadas.',
+};
+
+/**
+ * Gastos de Mantenimiento, como el formulario FoxPro: la grilla del padrón a la izquierda, con el monto y
+ * la marca de cada tienda, y a la derecha el concepto, el período, las fechas, el cálculo y los botones.
+ * Se muestra sin la tarjeta de título del submódulo: el título, Ayuda y Salir van en la franja azul.
+ */
+export default function GastosMantenimientoView({ titulo, onAyuda, onBack }) {
   const gm = useGastosMantenimiento();
-  const [confirmar, setConfirmar] = useState(false);
+  const navigate = useNavigate();
+  const [verGenerar, setVerGenerar] = useState(false);
+  const [pedido, setPedido] = useState(null);
+  const layoutRef = useRef(null);
+  useAltoDeVentana(layoutRef, !gm.loading);
 
   if (gm.loading) return <div className="p-4"><Spinner /></div>;
 
-  const periodo = `${MESES_NOMBRE[gm.mes - 1]} ${gm.anno}`;
+  const periodo = nombrePeriodo(gm.mes, gm.anno);
+  const filtrando = Boolean(gm.filtro.trim());
+  const salir = onBack ?? (() => navigate('/comprobantes'));
   const { resumen } = gm;
+
+  const mensajeVacio = gm.filas.length === 0
+    ? VACIO.todas
+    : filtrando ? 'Ninguna tienda coincide con el filtro.' : VACIO[gm.vista];
+
+  // Cambiar de período o de concepto descarta los montos y las marcas sin generar: se pregunta antes.
+  const pedirPeriodo = (m, a) => {
+    if (m === gm.mes && a === gm.anno) return;
+    if (resumen.cambios > 0) setPedido({ mes: m, anno: a });
+    else gm.cambiarPeriodo(m, a);
+  };
+
+  const pedirConcepto = (codigo) => {
+    if (codigo === gm.cconcepto) return;
+    if (resumen.cambios > 0) setPedido({ cconcepto: codigo });
+    else gm.cambiarConcepto(codigo);
+  };
+
+  const confirmarPedido = () => {
+    if (pedido.cconcepto) gm.cambiarConcepto(pedido.cconcepto);
+    else gm.cambiarPeriodo(pedido.mes, pedido.anno);
+    setPedido(null);
+  };
+
+  let destino = '';
+  if (pedido?.cconcepto) {
+    const nombre = gm.conceptos.find(c => c.cconcepto === pedido.cconcepto)?.concepto ?? '';
+    destino = `al concepto ${nombre} (${pedido.cconcepto})`;
+  } else if (pedido) {
+    destino = `a ${nombrePeriodo(pedido.mes, pedido.anno)}`;
+  }
 
   return (
     <div className="container-fluid px-0">
-      {gm.toast && (
-        <div className={`alert alert-${gm.toast.type} alert-dismissible position-fixed top-0 end-0 m-3`}
-             style={{ zIndex: 9999, maxWidth: 460 }} role="alert">
+      {/* Abajo y al centro, sobre la grilla: no tapa el panel. Va en <body> para que ningún contenedor de la
+          página lo recorte ni lo tape. */}
+      {gm.toast && createPortal(
+        <div className={`alert alert-${gm.toast.type} alert-dismissible shadow pantalla-toast`} role="status">
           {gm.toast.msg}
-          <button type="button" className="btn-close" onClick={() => gm.setToast(null)} />
-        </div>
+          <button type="button" className="btn-close" onClick={() => gm.setToast(null)} aria-label="Cerrar" />
+        </div>,
+        document.body,
       )}
 
-      {/* Qué se está mirando y cómo va el período */}
-      <div className="card border-0 shadow-sm mb-3">
-        <div className="card-body py-2 px-3 d-flex flex-wrap align-items-center gap-2 gap-md-4">
-          <span className="fw-semibold text-primary">
-            <i className="bi bi-tools me-1" />{gm.concepto} · {periodo}
-          </span>
-          <span className="small">
-            <strong>{resumen.faltan}</strong> tienda(s) sin cargo ·{' '}
-            <strong>{resumen.generadas - resumen.cobradas}</strong> por cobrar ·{' '}
-            <strong>{resumen.cobradas}</strong> cobrada(s)
-          </span>
-          <span className="ms-auto small text-muted">
-            Facturado: <strong className="text-dark">S/ {resumen.importeGenerado.toFixed(2)}</strong>
-            {' '}sobre {resumen.total} tienda(s) activas
-          </span>
+      <div className="pantalla-banner mb-2">
+        <span className="pantalla-banner-titulo">
+          <i className="bi bi-tools text-warning me-2" />
+          {titulo || 'Gastos de Mantenimiento'}
+        </span>
+        <span className="pantalla-banner-aviso">
+          PARA MARCAR O DESMARCAR PRESIONE LA BARRA ESPACIADORA EN LA COLUMNA MARCA
+        </span>
+        <span className="pantalla-banner-periodo">
+          {gm.concepto ? `${gm.concepto} (${gm.cconcepto})` : 'Deuda'} de {periodo}
+        </span>
+        <div className="d-flex gap-1">
+          {onAyuda && (
+            <button type="button" className="btn btn-sm btn-light py-0" onClick={onAyuda} title="Manual del módulo">
+              <i className="bi bi-question-circle me-1" />Ayuda
+            </button>
+          )}
+          <button type="button" className="btn btn-sm btn-outline-light py-0" onClick={salir}>
+            <i className="bi bi-box-arrow-left me-1" />Salir
+          </button>
         </div>
       </div>
 
-      <ControlesGastoMantenimiento
-        conceptos={gm.conceptos}
-        cconcepto={gm.cconcepto}
-        concepto={gm.concepto}
-        cambiarConcepto={gm.cambiarConcepto}
-        calcTipo={gm.calcTipo}
-        setCalcTipo={gm.setCalcTipo}
-        monto={gm.monto}
-        setMonto={gm.setMonto}
-        aplicarATodas={gm.aplicarATodas}
-        mes={gm.mes}
-        anno={gm.anno}
-        cambiarMes={gm.cambiarMes}
-        cambiarAnno={gm.cambiarAnno}
-        fechaEmision={gm.fechaEmision}
-        setFechaEmision={gm.setFechaEmision}
-        fechaVencimiento={gm.fechaVencimiento}
-        setFechaVencimiento={gm.setFechaVencimiento}
-        lecturaHasta={gm.lecturaHasta}
-        setLecturaHasta={gm.setLecturaHasta}
-        proximoRecibo={gm.proximoRecibo}
-        refrescar={gm.refrescar}
-        loadingGrilla={gm.loadingGrilla}
-      />
+      <div className="pantalla-layout" ref={layoutRef}>
+        <div className="pantalla-principal">
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            <div className="input-group input-group-sm" style={{ maxWidth: 260 }}>
+              <span className="input-group-text bg-white"><i className="bi bi-search text-secondary" /></span>
+              <input type="text" className="form-control" placeholder="Tienda, nombre o piso…"
+                     aria-label="Filtrar por tienda, nombre o piso"
+                     value={gm.filtro} onChange={e => gm.setFiltro(e.target.value)} />
+              {gm.filtro && (
+                <button className="btn btn-outline-secondary" type="button" onClick={() => gm.setFiltro('')}
+                        aria-label="Quitar el filtro"><i className="bi bi-x" /></button>
+              )}
+            </div>
 
-      {/* Acciones: generar es la principal, el resto ayuda a llenar los importes */}
-      <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
-        <button
-          className="btn btn-primary btn-sm d-flex align-items-center gap-2"
-          style={{ height: 38 }}
-          onClick={() => setConfirmar(true)}
-          disabled={gm.loadingGen || gm.listas.length === 0}
-          title={gm.listas.length === 0
-            ? 'Escriba el importe de al menos una tienda'
-            : `Generar el cargo de ${gm.listas.length} tienda(s)`}
-        >
-          {gm.loadingGen ? <ButtonSpinner /> : <i className="bi bi-lightning-charge-fill" />}
-          Generar {gm.listas.length > 0 ? `${gm.listas.length} cargo(s)` : 'cargos'}
-          {gm.listas.length > 0 && (
-            <span className="badge bg-white text-primary">S/ {gm.totalListas.toFixed(2)}</span>
-          )}
-        </button>
+            <div className="btn-group btn-group-sm flex-wrap" role="group" aria-label="Qué tiendas ver">
+              {VISTAS.map(v => {
+                const activa = gm.vista === v.valor;
+                return (
+                  <button key={v.valor} type="button" aria-pressed={activa}
+                          className={`btn ${activa ? 'btn-secondary' : 'btn-outline-secondary'}`}
+                          onClick={() => gm.setVista(v.valor)}>
+                    {v.texto}
+                    <span className={`badge rounded-pill ms-1 ${activa ? 'text-bg-light' : 'text-bg-secondary'}`}>
+                      {gm.conteos[v.valor]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-        <button className="btn btn-outline-info btn-sm d-flex align-items-center gap-2"
-                style={{ height: 38 }}
-                onClick={gm.copiarMesAnterior} disabled={gm.loadingMes}
-                title="Copia los importes del mes anterior en las tiendas a las que les falta el cargo">
-          {gm.loadingMes ? <ButtonSpinner /> : <i className="bi bi-cloud-arrow-down" />}
-          Copiar importes del mes anterior
-        </button>
+            <button type="button" className="btn btn-sm btn-outline-secondary ms-auto d-flex align-items-center gap-1"
+                    onClick={gm.refrescar} disabled={gm.loadingGrilla || Boolean(gm.procesando)}
+                    title="Vuelve a leer el padrón y la deuda del mes sin perder lo marcado ni lo escrito">
+              {gm.loadingGrilla ? <ButtonSpinner /> : <i className="bi bi-arrow-clockwise" />}Actualizar
+            </button>
+          </div>
 
-        <button className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
-                style={{ height: 38 }} onClick={gm.limpiarImportes}
-                title="Deja en blanco los importes escritos; lo ya generado no se toca">
-          <i className="bi bi-eraser" />
-          Limpiar importes
-        </button>
+          <TablaGastoMantenimiento
+            filas={gm.filasVisibles}
+            total={gm.filas.length}
+            nombreMes={MESES_NOMBRE[gm.mes - 1]}
+            loadingGrilla={gm.loadingGrilla}
+            bloqueada={Boolean(gm.procesando)}
+            mensajeVacio={mensajeVacio}
+            onCambiarMonto={gm.cambiarMonto}
+            onCambiarMarca={gm.cambiarMarca}
+          />
 
-        <QuickReportLink
-          to="/reportes/deudas-mantenimiento"
-          label="Ver deudas mantenimiento"
-          icon="bi-journal-text"
+          <div className="small d-flex flex-wrap column-gap-3 row-gap-1 px-1" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {resumen.pendientes > 0 ? (
+              <span>
+                Marcadas: <strong>{resumen.marcadas}</strong> de {plural(resumen.pendientes, 'tienda', 'tiendas')} sin la
+                deuda del mes
+              </span>
+            ) : resumen.total > 0 && (
+              <span className="text-success-emphasis">
+                <i className="bi bi-check2-circle me-1" />Todas las tiendas tienen la deuda de {periodo}.
+              </span>
+            )}
+            <span>
+              A generar: <strong>{plural(resumen.aGenerar, 'tienda', 'tiendas')}</strong>,{' '}
+              <strong>S/ {soles(resumen.importeAGenerar)}</strong>
+            </span>
+            <span className="text-muted ms-auto">
+              Escriba el monto en la columna celeste o use «Calcular»; Enter pasa a la tienda siguiente.
+            </span>
+          </div>
+        </div>
+
+        <PanelGastoMantenimiento
+          gm={gm}
+          onGenerar={() => setVerGenerar(true)}
+          onPedirPeriodo={pedirPeriodo}
+          onPedirConcepto={pedirConcepto}
         />
       </div>
 
-      {/* Filtro */}
-      <div className="mb-2 d-flex flex-wrap align-items-center gap-3">
-        <div className="input-group input-group-sm" style={{ maxWidth: 340 }}>
-          <span className="input-group-text bg-white"><i className="bi bi-search text-secondary" /></span>
-          <input type="text" className="form-control" style={{ fontSize: '0.85rem' }}
-                 placeholder="Filtrar por tienda, cliente o piso…"
-                 value={gm.filtro} onChange={e => gm.setFiltro(e.target.value)} />
-          {gm.filtro && (
-            <button className="btn btn-outline-secondary" type="button"
-                    onClick={() => gm.setFiltro('')} aria-label="Quitar el filtro">
-              <i className="bi bi-x" />
-            </button>
-          )}
-        </div>
-
-        <div className="form-check form-switch mb-0">
-          <input className="form-check-input" type="checkbox" id="gmSoloFaltan"
-                 checked={gm.soloFaltan} onChange={e => gm.setSoloFaltan(e.target.checked)} />
-          <label className="form-check-label small" htmlFor="gmSoloFaltan">
-            Ver solo las que faltan
-          </label>
-        </div>
-
-        {(gm.filtro || gm.soloFaltan) && (
-          <span className="text-muted small">
-            {gm.rowsFiltrados.length} de {gm.rows.length} tiendas
-          </span>
-        )}
-      </div>
-
-      <TablaGastoMantenimiento
-        rows={gm.rows}
-        rowsFiltrados={gm.rowsFiltrados}
-        loadingGrilla={gm.loadingGrilla}
-        cambiarMonto={gm.cambiarMonto}
-        generarUna={gm.generarUna}
-        generandoPuesto={gm.generandoPuesto}
-        loadingGen={gm.loadingGen}
-      />
-
-      <p className="mt-2 text-muted mb-0" style={{ fontSize: '0.78rem' }}>
-        <i className="bi bi-info-circle me-1" />
-        Se cobra a la tienda que tenga importe escrito y le falte el cargo del mes. Para dejar
-        una fuera, basta con borrar su importe.
-      </p>
+      {verGenerar && <ModalGenerarGastoMantenimiento gm={gm} onClose={() => setVerGenerar(false)} />}
 
       <ModalConfirmar
-        show={confirmar}
-        titulo="Generar deuda de mantenimiento"
-        confirmLabel="Generar"
-        onConfirm={() => { setConfirmar(false); gm.generarLote(); }}
-        onCancel={() => setConfirmar(false)}
-        disabled={gm.loadingGen}
+        show={Boolean(pedido)}
+        titulo="Cambios sin generar"
+        confirmLabel={pedido?.cconcepto ? 'Cambiar de concepto' : 'Cambiar de período'}
+        maxWidth="460px"
+        onConfirm={confirmarPedido}
+        onCancel={() => setPedido(null)}
       >
-        <p className="mb-2">
-          Se generará el cargo de <strong>{gm.listas.length}</strong> tienda(s).
+        <p className="mb-0">
+          En {periodo} hay {plural(resumen.cambios, 'tienda', 'tiendas')} con montos o marcas que todavía no se
+          generaron. Si pasa {destino}, esos cambios se pierden.
         </p>
-        <ul className="mb-0 ps-3 small text-muted">
-          <li>Concepto: <strong>{gm.concepto}</strong> ({gm.cconcepto})</li>
-          <li>Período: <strong>{periodo}</strong></li>
-          <li>Vence el: <strong>{gm.fechaVencimiento}</strong></li>
-          <li>Total: <strong>S/ {gm.totalListas.toFixed(2)}</strong></li>
-        </ul>
       </ModalConfirmar>
     </div>
   );

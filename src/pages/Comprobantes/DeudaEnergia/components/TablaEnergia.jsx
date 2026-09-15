@@ -30,7 +30,7 @@ function CeldaLectura({ fila, campo, valor, enBlanco = false, guardando, disable
       inputMode="decimal"
       autoComplete="off"
       data-celda={campo}
-      className={`form-control form-control-sm text-end energia-celda ${guardando ? 'energia-celda-guardando' : ''}`}
+      className={`form-control form-control-sm text-end pantalla-celda ${guardando ? 'pantalla-celda-guardando' : ''}`}
       value={texto}
       placeholder={enBlanco ? '—' : '0.00'}
       disabled={disabled}
@@ -91,7 +91,7 @@ export default function TablaEnergia({
   };
 
   return (
-    <div className="table-responsive energia-grilla border rounded bg-white">
+    <div className="table-responsive pantalla-grilla border rounded bg-white">
       <table className="table table-sm table-bordered align-middle mb-0">
         <thead>
           <tr>
@@ -124,7 +124,7 @@ export default function TablaEnergia({
             const esperandoLectura = Number(fila.lecturaActual) === 0 && Number(fila.lecturaAnterior) > 0;
 
             return (
-              <tr key={fila.padronId} className={fila.marcada ? '' : 'energia-desmarcada'}>
+              <tr key={fila.padronId} className={fila.marcada ? '' : 'pantalla-desmarcada'}>
                 <td className="fw-semibold">{fila.puesto}</td>
                 <td className="text-nowrap">{fila.piso}</td>
                 <td>
@@ -142,7 +142,7 @@ export default function TablaEnergia({
                 </td>
                 <td className="text-center p-0">
                   <button type="button" data-celda="marca" aria-pressed={fila.marcada}
-                          className="btn btn-sm energia-marca" disabled={bloqueada}
+                          className="btn btn-sm pantalla-marca" disabled={bloqueada}
                           onClick={() => onCambiarMarca(fila.padronId)}
                           onKeyDown={e => {
                             if (e.key === 'ArrowDown') { e.preventDefault(); moverFoco(e.currentTarget, 'marca', 1); }
