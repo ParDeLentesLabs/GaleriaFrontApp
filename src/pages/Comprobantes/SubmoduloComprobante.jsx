@@ -31,7 +31,7 @@ const DeudaAguaView = () => <DeudaServicioView servicio="agua" />;
 
 // Pantallas de trabajo que ocupan el alto de la ventana, como su formulario maximizado de FoxPro: van
 // sin la tarjeta de título; el título, Ayuda y Salir quedan dentro de la pantalla.
-const PANTALLA_COMPLETA = new Set(['deuda-energia-electrica']);
+const PANTALLA_COMPLETA = new Set(['deuda-energia-electrica', 'gastos-mantenimiento']);
 
 const SUBMODULE_COMPONENTS = {
   'deuda-alquiler': DeudaAlquilerView,
