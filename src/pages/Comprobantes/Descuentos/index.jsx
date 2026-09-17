@@ -1,228 +1,169 @@
-import React, { useState, useCallback } from 'react';
-import descuentoService from '../../../api/services/descuentoService';
+import React, { useState } from 'react';
 import { exportXlsx } from '../../../utils/exportXlsx';
-import { formatNumber } from '../../../utils/formatters';
-import { ButtonSpinner } from '../../../components/Spinner';
+import { useToast } from '../../../context/ToastContext';
+import ModalConfirmar from '../../../components/ModalConfirmar';
+import { SectionSpinner } from '../../../components/Spinner';
+import useDescuentos, { ESTADOS, MESES, fechaCorta, periodoCorto, soles } from './hooks/useDescuentos';
+import TablaDescuentos from './components/TablaDescuentos';
+import ModalAplicarDescuentos from './components/ModalAplicarDescuentos';
+import '../../../styles/pages/Descuentos.css';
 
-const MESES = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+const FILTROS = [
+  { id: 'todos',      texto: 'Todos',       cuenta: r => r.contratos },
+  { id: 'porAplicar', texto: 'Por aplicar', cuenta: r => r.porAplicar },
+  { id: 'aplicados',  texto: 'Aplicados',   cuenta: r => r.aplicados },
+  { id: 'otros',      texto: 'Sin cuota',   cuenta: r => r.sinMantenimiento + r.mesCobrado },
 ];
 
-const fmt2 = (n) => formatNumber(n, 2);
-
 export default function DescuentosView() {
-  const now = new Date();
-  const [mes,       setMes]       = useState(now.getMonth() + 1);
-  const [anno,      setAnno]      = useState(now.getFullYear());
-  const [filas,     setFilas]     = useState([]);
-  const [cargando,  setCargando]  = useState(false);
-  const [grabando,  setGrabando]  = useState(false);
-  const [mostrado,  setMostrado]  = useState(false);
-  const [toast,     setToast]     = useState(null);
-  const [error,     setError]     = useState('');
+  const d = useDescuentos();
+  const { notify } = useToast();
+  const [confirmarAplicar, setConfirmarAplicar] = useState(false);
+  const [aQuitar, setAQuitar] = useState(null);
+  const [quitando, setQuitando] = useState(false);
+  const { resumen } = d;
+  const periodo = `${MESES[d.mes - 1]} ${d.anno}`;
 
-  const showToast = (msg, type = 'success') => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 4500);
+  const exportar = () => exportXlsx([
+    { label: 'Tienda',            value: f => f.tienda },
+    { label: 'Contrato',          value: f => f.reg },
+    { label: 'Inquilino',         value: f => f.inquilino ?? '' },
+    { label: 'Inicio',            value: f => fechaCorta(f.fechaInicio) },
+    { label: 'Días libres',       value: f => f.diasSinOcupar },
+    { label: 'Días del mes',      value: f => f.diasMes },
+    { label: 'Mantenimiento S/',  value: f => f.mantenimiento },
+    { label: 'Descuento S/',      value: f => (f.estado === 'APLICADO' ? f.descuentoAplicado : Number(d.importes[f.reg] ?? f.sugerido)) },
+    { label: 'Cuota',             value: f => (f.mesDestino ? periodoCorto(f.mesDestino, f.annoDestino) : '') },
+    { label: 'Estado',            value: f => ESTADOS[f.estado]?.texto ?? f.estado },
+    { label: 'Renovación',        value: f => (f.esRenovacion ? 'Sí' : '') },
+  ], d.visibles, `Descuentos_${MESES[d.mes - 1]}_${d.anno}.xlsx`, {
+    title: `Descuentos por inicio de contrato — ${periodo}`,
+  });
+
+  const quitar = async () => {
+    const fila = aQuitar;
+    setQuitando(true);
+    try {
+      const r = await d.quitar(fila);
+      notify(r?.message ?? `Se quitó el descuento de la tienda ${fila.tienda}.`, 'success', 6000);
+      setAQuitar(null);
+    } catch (e) {
+      notify(e?.response?.data?.message ?? 'No se pudo quitar el descuento.', 'danger', 8000);
+    } finally {
+      setQuitando(false);
+    }
   };
 
-  const handleMostrar = useCallback(async () => {
-    setError('');
-    setFilas([]);
-    setMostrado(false);
-    setCargando(true);
-    try {
-      const data = await descuentoService.calcular(mes, anno);
-      setFilas(data);
-      setMostrado(true);
-      if (data.length === 0) {
-        setError(`No hay inquilinos que hayan iniciado a mediados de ${MESES[mes - 1]} ${anno}.`);
-      }
-    } catch (e) {
-      setError(e?.response?.data?.message ?? 'Error al calcular descuentos.');
-    } finally {
-      setCargando(false);
-    }
-  }, [mes, anno]);
-
-  const handleGrabar = useCallback(async () => {
-    if (filas.length === 0) return;
-    setGrabando(true);
-    try {
-      const result = await descuentoService.grabar(filas);
-      showToast(`Se grabaron ${result.afectados} descuento(s) en la tabla de descuentos.`);
-    } catch (e) {
-      setError(e?.response?.data?.message ?? 'Error al grabar los descuentos.');
-    } finally {
-      setGrabando(false);
-    }
-  }, [filas]);
-
-  const totalDescuento = filas.reduce((s, f) => s + Number(f.totalDescuento ?? 0), 0);
-  const totalMensual   = filas.reduce((s, f) => s + Number(f.totalMensual  ?? 0), 0);
-  const totalPagoNeto  = filas.reduce((s, f) => s + Number(f.pagoNeto      ?? 0), 0);
-
   return (
-    <div className="container-fluid">
-      {toast && (
-        <div
-          className={`alert alert-${toast.type} alert-dismissible position-fixed top-0 end-0 m-3`}
-          style={{ zIndex: 1090 }}
-          role="alert"
-        >
-          {toast.msg}
-          <button type="button" className="btn-close" onClick={() => setToast(null)} />
+    <div className="card shadow-sm mb-4">
+      <div className="card-body p-4">
+        <div className="d-flex flex-wrap align-items-end gap-3 mb-3">
+          <div>
+            <label className="form-label fw-semibold mb-1" htmlFor="desc-mes">Mes de inicio</label>
+            <select id="desc-mes" className="form-select" value={d.mes}
+                    onChange={e => d.setMes(Number(e.target.value))} disabled={quitando}>
+              {MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+            </select>
+          </div>
+          <div style={{ width: 110 }}>
+            <label className="form-label fw-semibold mb-1" htmlFor="desc-anno">Año</label>
+            <input id="desc-anno" type="number" className="form-control" min={2000} max={2100}
+                   value={d.anno} onChange={e => d.setAnno(Number(e.target.value))} disabled={quitando} />
+          </div>
+          <button type="button" className="btn btn-outline-secondary" onClick={d.refrescar}
+                  disabled={d.cargando || quitando} title="Volver a leer los contratos y las cuotas">
+            <i className="bi bi-arrow-clockwise me-1" />Actualizar
+          </button>
+          <div className="ms-auto d-flex flex-wrap gap-2">
+            <button type="button" className="btn btn-outline-success" onClick={exportar}
+                    disabled={d.visibles.length === 0}>
+              <i className="bi bi-file-earmark-excel me-1" />Excel
+            </button>
+            <button type="button" className="btn btn-primary" onClick={() => setConfirmarAplicar(true)}
+                    disabled={!d.seleccionValida || d.cargando || quitando}>
+              <i className="bi bi-check2-circle me-1" />
+              Aplicar {d.seleccion.length > 0 ? `${d.seleccion.length} · S/ ${soles(resumen.totalSeleccion)}` : 'descuentos'}
+            </button>
+          </div>
         </div>
+
+        <p className="desc-explicacion">
+          Contratos que empiezan después del día 1 de {periodo}. Al inquilino se le descuentan los días que no ocupó la
+          tienda: días libres × mantenimiento del mes ÷ días del mes. El descuento
+          rebaja la cuota de mantenimiento que cobra Cobranza.
+        </p>
+
+        {d.error && <div className="alert alert-danger py-2" role="alert">{d.error}</div>}
+
+        {d.calculado && d.filas.length > 0 && (
+          <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <div className="btn-group btn-group-sm" role="group" aria-label="Filtrar contratos">
+              {FILTROS.map(f => (
+                <button key={f.id} type="button"
+                        className={`btn ${d.filtro === f.id ? 'btn-secondary' : 'btn-outline-secondary'}`}
+                        onClick={() => d.setFiltro(f.id)} aria-pressed={d.filtro === f.id}>
+                  {f.texto} <span className="badge text-bg-light ms-1">{f.cuenta(resumen)}</span>
+                </button>
+              ))}
+            </div>
+            <span className="small text-muted ms-auto">
+              {resumen.aplicados > 0 && <>Aplicado: <strong className="text-body">S/ {soles(resumen.totalAplicado)}</strong></>}
+              {resumen.renovaciones > 0 && <> · {resumen.renovaciones} renovación(es) sin marcar</>}
+            </span>
+          </div>
+        )}
+
+        {d.cargando && d.filas.length === 0 ? (
+          <SectionSpinner message="Calculando descuentos…" />
+        ) : d.calculado && d.filas.length === 0 ? (
+          <div className="alert alert-light border mb-0">
+            Ningún contrato empieza a mitad de {periodo}: no hay descuentos que aplicar.
+          </div>
+        ) : d.visibles.length === 0 && d.filas.length > 0 ? (
+          <div className="alert alert-light border mb-0">No hay contratos en este filtro.</div>
+        ) : d.filas.length > 0 ? (
+          <div className={d.cargando ? 'opacity-50' : ''} aria-busy={d.cargando}>
+            <TablaDescuentos d={d} onQuitar={setAQuitar} deshabilitado={d.cargando || quitando} />
+          </div>
+        ) : null}
+
+        {(resumen.sinMantenimiento > 0 || resumen.mesCobrado > 0) && (
+          <p className="small text-muted mt-2 mb-0">
+            <i className="bi bi-info-circle me-1" />
+            {resumen.sinMantenimiento > 0 && <>«Sin mantenimiento»: genere primero el mantenimiento de {periodo} en Gastos de Mantenimiento. </>}
+            {resumen.mesCobrado > 0 && <>«Mes ya cobrado»: el descuento se aplicará a la siguiente cuota de mantenimiento cuando se genere.</>}
+          </p>
+        )}
+      </div>
+
+      {confirmarAplicar && (
+        <ModalAplicarDescuentos
+          d={d}
+          onClose={() => setConfirmarAplicar(false)}
+          onAplicado={(r) => {
+            setConfirmarAplicar(false);
+            notify(r?.message ?? 'Descuentos aplicados.', 'success', 6000);
+          }}
+        />
       )}
 
-      <div className="card shadow-sm">
-        <div className="card-body p-4">
-          <div className="mb-4">
-            <h1 className="h4 mb-1">Descuentos por Inicio a Mediados de Mes</h1>
-            <p className="text-muted mb-0 small">
-              Calcula el descuento pro-rata para inquilinos que comenzaron a mediados del mes seleccionado.
-            </p>
-          </div>
-
-          {/* Selector mes/año */}
-          <div className="row g-3 mb-3">
-            <div className="col-md-3">
-              <label className="form-label fw-semibold">Mes</label>
-              <select
-                className="form-select"
-                value={mes}
-                onChange={(e) => { setMes(Number(e.target.value)); setMostrado(false); setFilas([]); }}
-              >
-                {MESES.map((m, i) => (
-                  <option key={i + 1} value={i + 1}>{m}</option>
-                ))}
-              </select>
-            </div>
-            <div className="col-md-2">
-              <label className="form-label fw-semibold">Año</label>
-              <input
-                type="number"
-                className="form-control"
-                value={anno}
-                min={2000}
-                max={2100}
-                onChange={(e) => { setAnno(Number(e.target.value)); setMostrado(false); setFilas([]); }}
-              />
-            </div>
-            <div className="col-md-3 d-flex align-items-end gap-2 flex-wrap">
-              <button
-                className="btn btn-primary px-4"
-                onClick={handleMostrar}
-                disabled={cargando || grabando}
-              >
-                {cargando
-                  ? <><ButtonSpinner />Calculando...</>
-                  : <><i className="bi bi-calculator me-1" />Mostrar</>
-                }
-              </button>
-              {filas.length > 0 && (
-                <>
-                  <button
-                    className="btn btn-success px-4"
-                    onClick={handleGrabar}
-                    disabled={grabando || cargando}
-                  >
-                    {grabando
-                      ? <><ButtonSpinner />Grabando...</>
-                      : <><i className="bi bi-floppy me-1" />Grabar</>
-                    }
-                  </button>
-                  <button
-                    className="btn btn-outline-success"
-                    onClick={() => exportXlsx([
-                      { label: 'Tienda',       value: f => f.tienda },
-                      { label: 'Inquilino',    value: f => f.inquilino ?? '' },
-                      { label: 'F. Inicio',    value: f => f.fechaInicio ?? '' },
-                      { label: 'Días ant.',    value: f => f.diasAnticipados },
-                      { label: 'Días mes',     value: f => f.diasMes },
-                      { label: 'Mant. S/',     value: f => f.montoMant },
-                      { label: 'Arb. S/',      value: f => f.montoArb },
-                      { label: 'Total mes S/', value: f => f.totalMensual },
-                      { label: 'Dscto. S/',    value: f => f.totalDescuento },
-                      { label: 'Pago neto S/', value: f => f.pagoNeto },
-                    ], filas, `Descuentos_${MESES[mes-1]}_${anno}.xlsx`, {
-                      title: `Descuentos — ${MESES[mes-1]} ${anno}`,
-                    })}
-                    title="Exportar a Excel"
-                  >
-                    <i className="bi bi-file-earmark-excel me-1" />Excel
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-
-          {error && (
-            <div className="alert alert-warning py-2 mb-3">{error}</div>
-          )}
-
-          {/* Tabla de resultados */}
-          {mostrado && filas.length > 0 && (
-            <>
-              <div className="alert alert-info py-2 mb-3 small">
-                <i className="bi bi-info-circle me-1" />
-                Se encontraron <strong>{filas.length}</strong> inquilino(s) que iniciaron a mediados de{' '}
-                <strong>{MESES[mes - 1]} {anno}</strong>. Revise los montos y presione <strong>Grabar</strong> para
-                guardarlos en la tabla de descuentos.
-              </div>
-
-              <div className="table-responsive">
-                <table className="table table-sm table-bordered table-hover align-middle mb-0" style={{ fontSize: '0.84rem' }}>
-                  <thead className="table-dark">
-                    <tr>
-                      <th>Tienda</th>
-                      <th>Inquilino</th>
-                      <th>F. Inicio</th>
-                      <th className="text-center">Días ant.</th>
-                      <th className="text-center">Días mes</th>
-                      <th className="text-end">Mant. S/</th>
-                      <th className="text-end">Arb. S/</th>
-                      <th className="text-end">Total mes S/</th>
-                      <th className="text-end text-danger">Dscto. S/</th>
-                      <th className="text-end text-success">Pago neto S/</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filas.map((f, i) => (
-                      <tr key={i}>
-                        <td className="fw-semibold">{f.tienda}</td>
-                        <td>{f.inquilino ?? '—'}</td>
-                        <td>{f.fechaInicio ?? '—'}</td>
-                        <td className="text-center">{f.diasAnticipados}</td>
-                        <td className="text-center">{f.diasMes}</td>
-                        <td className="text-end">{fmt2(f.montoMant)}</td>
-                        <td className="text-end">{fmt2(f.montoArb)}</td>
-                        <td className="text-end fw-semibold">{fmt2(f.totalMensual)}</td>
-                        <td className="text-end text-danger fw-semibold">{fmt2(f.totalDescuento)}</td>
-                        <td className="text-end text-success fw-bold">{fmt2(f.pagoNeto)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot className="table-light fw-bold">
-                    <tr>
-                      <td colSpan={7} className="text-end text-muted">TOTALES</td>
-                      <td className="text-end">{fmt2(totalMensual)}</td>
-                      <td className="text-end text-danger">{fmt2(totalDescuento)}</td>
-                      <td className="text-end text-success">{fmt2(totalPagoNeto)}</td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-
-              <p className="text-muted small mt-2">
-                <i className="bi bi-info-circle me-1" />
-                Fórmula: Descuento = (Días antes de inicio × Total mensual) ÷ Días del mes
-              </p>
-            </>
-          )}
-        </div>
-      </div>
+      <ModalConfirmar
+        show={!!aQuitar}
+        titulo="Quitar descuento"
+        danger
+        confirmLabel={quitando ? 'Quitando…' : 'Quitar descuento'}
+        disabled={quitando}
+        onCancel={() => !quitando && setAQuitar(null)}
+        onConfirm={quitar}
+      >
+        {aQuitar && (
+          <p className="mb-0">
+            La cuota de mantenimiento {periodoCorto(aQuitar.mesDestino, aQuitar.annoDestino)} de la tienda{' '}
+            <strong>{aQuitar.tienda}</strong> vuelve a subir <strong>S/ {soles(aQuitar.descuentoAplicado)}</strong> y
+            Cobranza cobrará el importe completo.
+          </p>
+        )}
+      </ModalConfirmar>
     </div>
   );
 }

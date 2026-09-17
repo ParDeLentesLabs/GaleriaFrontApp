@@ -261,24 +261,27 @@ export const AYUDA = {
     titulo: 'Cuenta Corriente',
     icono: 'bi-journal-bookmark',
     color: 'secondary',
-    resumen: 'Consulta el historial de deudas y pagos de una tienda para ver su saldo actual.',
+    resumen: 'Consulta los cargos, pagos y descuentos de una tienda y su saldo por moneda.',
     finalidad:
-      'Ver el estado de cuenta de una tienda: deudas emitidas, pagos realizados, saldos pendientes y créditos. ' +
-      'Es la vista contable completa del inquilino.',
+      'Ver el estado de cuenta de una tienda: cargos emitidos (alquiler, mantenimiento, luz, agua), pagos recibidos ' +
+      'y descuentos, con el saldo acumulado. Incluye todos los contratos de la tienda. El botón Deudores lista las ' +
+      'tiendas con saldo pendiente.',
     pasos: [
-      { titulo: 'Buscar tienda', desc: 'Ingresa el código o nombre de la tienda.', icono: 'bi-search' },
-      { titulo: 'Revisar movimientos', desc: 'Verás todos los cargos y abonos ordenados por fecha.', icono: 'bi-list-ul' },
-      { titulo: 'Verificar saldo', desc: 'El saldo final muestra si hay deuda pendiente (negativo) o crédito a favor (positivo).', icono: 'bi-calculator' },
+      { titulo: 'Buscar tienda', desc: 'Pulsa la lupa y elige la tienda en la lista.', icono: 'bi-search' },
+      { titulo: 'Elegir el tipo', desc: 'Alquiler, Mantenimiento o Ambos.', icono: 'bi-ui-radios' },
+      { titulo: 'Ver Cta. Cte.', desc: 'Salen los movimientos por fecha, con el saldo acumulado de cada moneda.', icono: 'bi-list-ul' },
+      { titulo: 'Revisar los totales', desc: 'Al pie: cargos, pagos, descuentos y saldo, uno por moneda (soles y dólares no se suman).', icono: 'bi-calculator' },
     ],
     tips: [
-      'Un saldo negativo significa que el inquilino adeuda esa cantidad.',
-      'Un saldo positivo es un crédito que se aplicará al próximo cobro.',
-      'Úsala para resolver disputas con el inquilino — muestra el historial completo.',
+      'Saldo positivo (rojo): el inquilino debe ese importe. Saldo negativo (verde): tiene saldo a favor.',
+      'Un contrato de alquiler en dólares y su mantenimiento en soles se muestran con saldos separados.',
+      'El descuento por inicio de contrato aparece como una línea «Descuento»; el cargo se ve con su importe original.',
+      'Úsala para resolver dudas con el inquilino: muestra el historial completo.',
     ],
     errores: [],
-    queHacerDespues: ['Si hay saldo pendiente, ir a Cobranzas para registrar el pago.'],
-    reporte: 'Esta pantalla ES el reporte de cuenta corriente.',
-    pasoAPaso: ['Buscar la tienda.', 'Revisar el listado de movimientos.', 'Verificar el saldo final.'],
+    queHacerDespues: ['Si hay saldo pendiente, registrar el pago en Cobranza.'],
+    reporte: 'Esta pantalla es el reporte de cuenta corriente (con exportación a Excel).',
+    pasoAPaso: ['Buscar la tienda.', 'Elegir el tipo.', 'Ver Cta. Cte. y revisar el saldo de cada moneda.'],
   },
 
   'anulacion-recibos': {
@@ -334,20 +337,32 @@ export const AYUDA = {
     titulo: 'Descuentos',
     icono: 'bi-percent',
     color: 'info',
-    resumen: 'Aplica descuentos pro-rata sobre deudas de alquiler de un período específico.',
+    resumen: 'Descuenta del mantenimiento los días que la tienda no estuvo ocupada cuando el contrato empieza a mitad de mes.',
     finalidad:
-      'Aplicar descuentos pro-rata a las deudas de alquiler de un período determinado. ' +
-      'El sistema calcula automáticamente el monto proporcional según los días del período.',
+      'El mantenimiento del mes se genera completo. Si un contrato empieza, por ejemplo, el día 4, el inquilino no ' +
+      'ocupó la tienda 3 días: se le descuenta días libres × mantenimiento del mes ÷ días del mes. Al aplicarlo se ' +
+      'rebaja su cuota de mantenimiento, así que Cobranza cobra el importe rebajado y el estado de cuenta muestra el ' +
+      'descuento como una línea aparte.',
     pasos: [
-      { titulo: 'Seleccionar período', desc: 'Elige el mes y año sobre el cual aplicar el descuento.', icono: 'bi-calendar' },
-      { titulo: 'Calcular', desc: 'Clic en "Mostrar" para que el sistema calcule el monto pro-rata por tienda.', icono: 'bi-calculator' },
-      { titulo: 'Revisar y grabar', desc: 'Revisa los montos calculados y clic en "Grabar" para aplicarlos.', icono: 'bi-floppy' },
+      { titulo: 'Elegir el mes', desc: 'Elige el mes y año en que empiezan los contratos. La lista se calcula sola.', icono: 'bi-calendar' },
+      { titulo: 'Revisar cada contrato', desc: 'Mira el mantenimiento del mes, el descuento sugerido y la cuota a la que se aplicará. Puedes cambiar el importe.', icono: 'bi-search' },
+      { titulo: 'Marcar', desc: 'Quedan marcados los que están «Por aplicar», salvo las renovaciones (la tienda no estuvo libre).', icono: 'bi-check2-square' },
+      { titulo: 'Aplicar', desc: 'Pulsa Aplicar, revisa el resumen y confirma. Los contratos pasan a «Aplicado».', icono: 'bi-check2-circle' },
     ],
-    tips: ['Usa este módulo cuando un inquilino desocupa la tienda a mitad de mes.', 'El cálculo es proporcional a los días ocupados.'],
-    errores: ['Verifica las fechas de inicio/fin antes de calcular el pro-rata.'],
-    queHacerDespues: ['El descuento se aplica en la siguiente cobranza de alquiler.'],
-    reporte: 'Reportes → Detalle de Ingresos (incluye descuentos aplicados)',
-    pasoAPaso: ['Seleccionar período.', 'Clic en Mostrar para calcular.', 'Revisar montos.', 'Grabar.'],
+    tips: [
+      'Genera primero el mantenimiento del mes en Gastos de Mantenimiento: sin él el contrato sale «Sin mantenimiento».',
+      'Si el mantenimiento del mes ya se cobró, el descuento va a la siguiente cuota de mantenimiento pendiente.',
+      'Un descuento aplicado se puede quitar con «Quitar» mientras su cuota no se cobre.',
+      'Solo se descuenta el mantenimiento: la luz y el agua son consumo del inquilino.',
+    ],
+    errores: [
+      '«Mes ya cobrado»: no hay otra cuota de mantenimiento pendiente; genera el mes siguiente y vuelve a intentarlo.',
+      '«…ya se cobró con el descuento»: para quitarlo, anula primero ese recibo en Anulación de Recibos.',
+      'Para eliminar un recibo con descuento en Eliminar Recibos, quita antes el descuento.',
+    ],
+    queHacerDespues: ['Cobrar en Cobranza: la cuota ya sale rebajada.', 'Revisar el estado de cuenta en Cuenta Corriente.'],
+    reporte: 'Comprobantes → Cuenta Corriente (línea «DESCUENTO INICIO DE CONTRATO»).',
+    pasoAPaso: ['Elegir mes y año.', 'Revisar descuentos y cuotas.', 'Aplicar.', 'Quitar si hubo un error.'],
   },
 
   'deudas-varias': {
@@ -540,18 +555,29 @@ export const AYUDA = {
     titulo: 'Eliminar Recibos',
     icono: 'bi-trash',
     color: 'danger',
-    resumen: 'Elimina recibos generados por error antes de ser cobrados.',
-    finalidad: 'Eliminar comprobantes de deuda que fueron generados incorrectamente y no han sido cobrados aún.',
+    resumen: 'Borra los recibos de deuda generados por error, con su deuda en Cobranza.',
+    finalidad:
+      'Quitar los recibos que Gastos de Mantenimiento, Energía, Agua o Deudas Varias generaron por error ' +
+      '(monto o mes equivocado, tienda que no correspondía). Al borrar un recibo por cobrar también desaparece ' +
+      'su deuda en Cobranza y se resta del saldo de mantenimiento, así que se puede volver a generar bien.',
     pasos: [
-      { titulo: 'Buscar recibo', desc: 'Ingresa el número de recibo o filtra por tienda y período.', icono: 'bi-search' },
-      { titulo: 'Verificar estado', desc: 'Solo puedes eliminar recibos NO cobrados. Los cobrados deben anularse desde Anulación de Recibos.', icono: 'bi-check-circle' },
-      { titulo: 'Eliminar', desc: 'Confirma la eliminación. Esta acción es irreversible.', icono: 'bi-trash' },
+      { titulo: 'Buscar el rango', desc: 'Escribe el primer y el último número de recibo y pulsa Buscar (o Enter).', icono: 'bi-search' },
+      { titulo: 'Revisar la columna Cobranza', desc: '«Por cobrar» y «Solo cuenta corriente» se pueden borrar. «Cobrado», «Pago a cuenta» y «Con descuento» quedan bloqueados.', icono: 'bi-check-circle' },
+      { titulo: 'Marcar', desc: 'Haz clic en las filas a borrar o usa la casilla del encabezado para marcar todas las que se pueden borrar.', icono: 'bi-check2-square' },
+      { titulo: 'Eliminar', desc: 'Pulsa Eliminar seleccionados, revisa el resumen (recibos, importe y deudas de Cobranza) y confirma.', icono: 'bi-trash' },
     ],
-    tips: ['Úsalo cuando generaste un recibo duplicado o con datos incorrectos.', 'Si ya fue cobrado, usa Anulación de Recibos.'],
-    errores: ['No elimines recibos correctos — solo los generados por error.'],
-    queHacerDespues: ['Generar el recibo correcto si fue un error de datos.'],
-    reporte: 'Ninguno.',
-    pasoAPaso: ['Buscar el recibo.', 'Confirmar que no está cobrado.', 'Eliminar.'],
+    tips: [
+      'Después de borrar, vuelve a generar el mes desde su pantalla: ya no aparecerá como generado.',
+      'Si el recibo tiene un descuento por inicio de contrato, quítalo primero en Comprobantes → Descuentos.',
+      'Si ya se cobró (todo o una parte), anula primero el recibo de cobranza en Anulación de Recibos.',
+    ],
+    errores: [
+      '«No se eliminó nada…»: algún recibo marcado tiene cobros o descuento; el mensaje dice cuál. No se borra ninguno hasta resolverlo.',
+      '«La deuda del recibo … cambió mientras se eliminaba»: alguien la cobró en ese momento. Vuelve a buscar.',
+    ],
+    queHacerDespues: ['Generar otra vez la deuda correcta del mes.', 'Revisar la tienda en Cobranza o en Cuenta Corriente.'],
+    reporte: 'Comprobantes → Cuenta Corriente (el recibo borrado ya no aparece).',
+    pasoAPaso: ['Buscar el rango de recibos.', 'Marcar los que se generaron por error.', 'Revisar el resumen y confirmar.'],
   },
 
   'series': {
@@ -803,7 +829,30 @@ export const AYUDA = {
 
   'reporte-egreso-caja': { titulo: 'Reporte de Egreso de Caja', icono: 'bi-cash-stack', color: 'danger', resumen: 'Detalle de todos los egresos de caja del período seleccionado.', finalidad: 'Auditar y revisar los egresos de caja registrados en el período.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el día, semana o mes.', icono: 'bi-calendar' }, { titulo: 'Revisar', desc: 'Verás cada egreso con su concepto, monto y usuario que lo registró.', icono: 'bi-list' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar egresos.', 'Exportar.'] },
 
-  'consulta-cobranzas': { titulo: 'Consulta de Cobranzas', icono: 'bi-search', color: 'primary', resumen: 'Busca y consulta cobranzas realizadas por tienda, fecha o concepto.', finalidad: 'Consultar el historial de cobranzas para verificar pagos anteriores.', pasos: [{ titulo: 'Filtrar', desc: 'Filtra por tienda, fecha, concepto o número de recibo.', icono: 'bi-funnel' }, { titulo: 'Revisar', desc: 'Cada fila muestra el detalle del cobro realizado.', icono: 'bi-eye' }], tips: ['Úsala para verificar si un inquilino pagó un recibo específico.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES la consulta.', pasoAPaso: ['Aplicar filtros.', 'Revisar resultados.'] },
+  'consulta-cobranzas': {
+    titulo: 'Control de Cobranzas',
+    icono: 'bi-search',
+    color: 'primary',
+    resumen: 'Revisa lo que cobró cada cajero y da por revisados sus recibos (Control de Cobranza de Usuarios).',
+    finalidad:
+      'Buscar los recibos cobrados por tienda, cliente, concepto, fechas o cajero, ver el total cobrado por moneda y ' +
+      'marcar los recibos ya controlados. La marca guarda la fecha y la hora del control, como el formulario de FoxPro.',
+    pasos: [
+      { titulo: 'Filtrar', desc: 'Elige el cajero (Usuario), las fechas y, si quieres, «Sin revisar» en Control.', icono: 'bi-funnel' },
+      { titulo: 'Buscar', desc: 'Arriba de la tabla verás cuántos recibos hay, el total cobrado en soles y en dólares y cuántos faltan revisar.', icono: 'bi-search' },
+      { titulo: 'Marcar', desc: 'Marca las filas (o la casilla del encabezado para toda la página) y pulsa «Dar por revisados».', icono: 'bi-check2-all' },
+      { titulo: 'Corregir', desc: 'Si marcaste uno por error, selecciónalo y pulsa «Quitar revisión».', icono: 'bi-arrow-counterclockwise' },
+    ],
+    tips: [
+      '«Incluir anulados» muestra también los recibos anulados, tachados; no suman al total.',
+      'Un recibo ya revisado conserva la fecha y la hora de su primera revisión.',
+      'El Excel incluye la columna Control.',
+    ],
+    errores: [],
+    queHacerDespues: ['Para anular un recibo mal cobrado, usa Anulación de Recibos.'],
+    reporte: 'Esta pantalla es el control; para totales por día usa Reportes → Movimiento de Caja.',
+    pasoAPaso: ['Filtrar por cajero y fechas.', 'Buscar.', 'Marcar los recibos revisados.', 'Dar por revisados.'],
+  },
 
   'gastos': { titulo: 'Registro de Gastos', icono: 'bi-receipt', color: 'warning', resumen: 'Registra gastos operativos de la galería.', finalidad: 'Ingresar gastos operativos asociados al funcionamiento de la galería.', pasos: [{ titulo: 'Nuevo gasto', desc: 'Ingresa concepto, monto y fecha.', icono: 'bi-plus' }], tips: [], errores: [], queHacerDespues: ['Ver en Reportes → Detalle de Gastos.'], reporte: 'Reportes → Detalle de Gastos', pasoAPaso: ['Nuevo gasto.', 'Ingresar datos.', 'Guardar.'] },
 

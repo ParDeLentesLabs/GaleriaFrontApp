@@ -5,20 +5,17 @@ const descuentoService = {
   listar: () =>
     mantenimientoApi.get(DESCUENTO_ENDPOINTS.GET_ALL).then(r => r.data),
 
-  crear: (dto) =>
-    mantenimientoApi.post(DESCUENTO_ENDPOINTS.CREATE, dto).then(r => r.data),
-
-  actualizar: (id, dto) =>
-    mantenimientoApi.put(DESCUENTO_ENDPOINTS.UPDATE(id), dto).then(r => r.data),
-
-  eliminar: (id) =>
-    mantenimientoApi.delete(DESCUENTO_ENDPOINTS.DELETE(id)).then(r => r.data),
-
+  /** Contratos que empiezan a mitad del mes, con el descuento sugerido y su estado. */
   calcular: (mes, anno) =>
     mantenimientoApi.get(DESCUENTO_ENDPOINTS.CALCULAR(mes, anno)).then(r => r.data),
 
-  grabar: (filas) =>
-    mantenimientoApi.post(DESCUENTO_ENDPOINTS.GRABAR, { filas }).then(r => r.data),
+  /** Rebaja la cuota de mantenimiento de cada contrato. filas: [{ reg, descuento }] */
+  aplicar: (mes, anno, filas) =>
+    mantenimientoApi.post(DESCUENTO_ENDPOINTS.APLICAR, { mes, anno, filas }).then(r => r.data),
+
+  /** Devuelve a la cuota lo descontado. */
+  quitar: (id) =>
+    mantenimientoApi.post(DESCUENTO_ENDPOINTS.QUITAR(id)).then(r => r.data),
 };
 
 export default descuentoService;
