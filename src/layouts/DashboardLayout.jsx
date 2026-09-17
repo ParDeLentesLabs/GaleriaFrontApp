@@ -42,8 +42,9 @@ function DashboardLayout() {
   }, []);
 
   const handleLogout = () => {
-    localStorage.clear();
-    navigate('/');
+    setIsDropdownOpen(false);
+    authContext?.logout();
+    navigate('/', { replace: true });
   };
 
   const userEmail = user?.email || user?.nombreUsuario || 'Usuario';
