@@ -192,8 +192,9 @@ const Accesos = () => {
               <i className="bi bi-person-plus me-2" />Nuevo usuario
             </button>
           )}
-          <button className="btn btn-outline-secondary btn-icon" onClick={refrescarTodo} title="Actualizar todo" disabled={hooks.loading}>
-            <i className={`bi bi-arrow-clockwise${hooks.loading ? ' spin' : ''}`} />
+          <button className="btn btn-outline-secondary btn-icon" onClick={refrescarTodo} title="Actualizar todo"
+                  disabled={hooks.loading || hooks.refrescando}>
+            <i className={`bi bi-arrow-clockwise${hooks.loading || hooks.refrescando ? ' spin' : ''}`} />
           </button>
           <button className="btn btn-outline-secondary btn-icon" onClick={() => setShowAyuda(true)} title="Manual del módulo">
             <i className="bi bi-question-lg" />
