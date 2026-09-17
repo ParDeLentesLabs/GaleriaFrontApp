@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
 import CobranzasDeudasList from './CobranzasDeudasList';
+import { dolaresASoles, solesADolares } from '../../../../utils/tipoCambio';
 
 function CobranzasPagos({
   rows,
@@ -34,7 +35,7 @@ function CobranzasPagos({
     const pagos = parseFloat(rows[0].pagos) || 0;
     const tc = parseFloat(rows[0].tipoCambio) || 0;
     if (pagos > 0 && tc > 0) {
-      updateRow(0, 'soles', String(Math.round(pagos * tc * 100) / 100));
+      updateRow(0, 'soles', String(dolaresASoles(pagos, tc)));
     }
   };
 
@@ -45,9 +46,9 @@ function CobranzasPagos({
     const soles = parseFloat(rows[0].soles) || 0;
     if (tc === 0) return;
     if (soles > 0) {
-      updateRow(0, 'pagos', String(Math.round((soles / tc) * 100) / 100));
+      updateRow(0, 'pagos', String(solesADolares(soles, tc)));
     } else {
-      updateRow(0, 'soles', String(Math.round(pagos * tc * 100) / 100));
+      updateRow(0, 'soles', String(dolaresASoles(pagos, tc)));
     }
   };
 
@@ -57,7 +58,7 @@ function CobranzasPagos({
     const soles = parseFloat(rows[0].soles) || 0;
     if (tc === 0) return;
     if (soles > 0) {
-      updateRow(0, 'pagos', String(Math.round((soles / tc) * 100) / 100));
+      updateRow(0, 'pagos', String(solesADolares(soles, tc)));
     }
   };
 

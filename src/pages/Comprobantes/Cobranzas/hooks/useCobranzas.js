@@ -4,9 +4,11 @@ import { mantenimientoService } from '../../../../api/services';
 import cobranzasService from '../../../../api/services/cobranzasService';
 import { logError } from '../../../../utils/errorLog';
 import { saldoCuota, montoACobrar } from '../utils/cuotas';
+import { toLocalISODate } from '../../../../utils/formatters';
 
 const TODAY = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-const TODAY_ISO = new Date().toISOString().split('T')[0];
+// Se calcula en cada uso: una constante del módulo se quedaba con el día en que se abrió la app.
+const todayISO = () => toLocalISODate();
 
 const parseNumber = (val) => {
   const raw = val === null || val === undefined ? '' : String(val).trim().replace(',', '.');
@@ -48,7 +50,7 @@ function calcRatios(nMeses, total, aCta, fInicio) {
 
 export const useCobranzas = (tiendaData) => {
   const [recibo, setRecibo] = useState('');
-  const [fecha, setFecha] = useState(TODAY_ISO);
+  const [fecha, setFecha] = useState(todayISO);
   const [tienda, setTienda] = useState('');
   const [dni, setDni] = useState('');
   const [nMeses, setNMeses] = useState('');
@@ -61,7 +63,7 @@ export const useCobranzas = (tiendaData) => {
   const [fInicio, setFInicio] = useState('');
   const [fFinal, setFFinal] = useState('');
   const [hasta, setHasta] = useState('');
-  const [fechaVencMant, setFechaVencMant] = useState(TODAY_ISO);
+  const [fechaVencMant, setFechaVencMant] = useState(todayISO);
   const [rows, setRows] = useState(EMPTY_ROWS);
   const [obs, setObs] = useState('');
   const [nota, setNota] = useState('');
@@ -912,7 +914,7 @@ export const useCobranzas = (tiendaData) => {
 
   const handleNuevo = () => {    setRecibo(''); setTienda(''); setDni(''); setNMeses(''); setPagoMensual('');
     setInquilino(''); setReg(''); setPiso(''); setFInicio(''); setFFinal(''); setHasta('');
-    setFechaVencMant(TODAY_ISO); setRows(EMPTY_ROWS());
+    setFechaVencMant(todayISO()); setRows(EMPTY_ROWS());
     setObs(''); setNota(''); setReimprimir('');
     setR1(''); setR2(''); setR3('');
     setMovimientos([]);

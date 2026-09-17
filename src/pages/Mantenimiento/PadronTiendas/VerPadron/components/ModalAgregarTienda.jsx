@@ -1,8 +1,9 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../../../../../context/AuthContext';
 import { inquilinosService, localesService, mantenimientoService, pisosEdificioService } from '../../../../../api/services';
+import { toLocalISODate } from '../../../../../utils/formatters';
 
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const todayStr = () => toLocalISODate();
 
 const toDateInput = (value) => {
   if (!value) return '';

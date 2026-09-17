@@ -5,6 +5,7 @@ import planCuentasService from '../../../api/services/planCuentasService';
 import './Gastos.css';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { ButtonSpinner } from '../../../components/Spinner';
+import { toLocalISODate } from '../../../utils/formatters';
 
 const MESES = [
   'ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
@@ -13,10 +14,7 @@ const MESES = [
 const MESES_CODIGO = MESES.map((_, index) => String(index + 1).padStart(2, '0'));
 const MES_POR_NOMBRE = Object.fromEntries(MESES.map((nombre, index) => [nombre, String(index + 1).padStart(2, '0')]));
 
-const today = () => {
-  const d = new Date();
-  return d.toISOString().split('T')[0];
-};
+const today = () => toLocalISODate();
 const currentMes = () => String(new Date().getMonth() + 1).padStart(2, '0');
 const currentAnno = () => new Date().getFullYear();
 const normalizeMes = (value) => {

@@ -3,11 +3,12 @@ import deudasService from '../../../api/services/deudasService';
 import ModalBuscarTienda from './components/ModalBuscarTienda';
 import QuickReportLink from '../../../components/QuickReportLink';
 import ModalConfirmar from '../../../components/ModalConfirmar';
+import { toLocalISODate } from '../../../utils/formatters';
 
 const getCurrentMonthStart = () => {
   const d = new Date();
   d.setDate(1);
-  return d.toISOString().split('T')[0];
+  return toLocalISODate(d);
 };
 
 function DeudaAlquilerView() {
