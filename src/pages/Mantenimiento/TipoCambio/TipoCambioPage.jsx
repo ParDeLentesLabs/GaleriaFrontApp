@@ -6,6 +6,7 @@ import { AYUDA } from '../../../data/ayudaContent';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import '../../../styles/pages/TipoCambio.css';
 import { SectionSpinner, ButtonSpinner } from '../../../components/Spinner';
+import { toLocalISODate } from '../../../utils/formatters';
 
 const MESES = [
   { v: 1, l: 'Enero' }, { v: 2, l: 'Febrero' }, { v: 3, l: 'Marzo' },
@@ -115,7 +116,7 @@ export default function TipoCambioPage() {
                     className="form-control form-control-sm"
                     value={h.fechaSinc}
                     onChange={(e) => h.setFechaSinc(e.target.value)}
-                    max={new Date().toISOString().split('T')[0]}
+                    max={toLocalISODate()}
                   />
                 </div>
                 <div className="col-auto">
@@ -159,7 +160,7 @@ export default function TipoCambioPage() {
                     className="form-control form-control-sm"
                     value={h.rangoDesde}
                     onChange={(e) => h.setRangoDesde(e.target.value)}
-                    max={new Date().toISOString().split('T')[0]}
+                    max={toLocalISODate()}
                   />
                 </div>
                 <div className="col-auto">
@@ -169,7 +170,7 @@ export default function TipoCambioPage() {
                     className="form-control form-control-sm"
                     value={h.rangoHasta}
                     onChange={(e) => h.setRangoHasta(e.target.value)}
-                    max={new Date().toISOString().split('T')[0]}
+                    max={toLocalISODate()}
                   />
                 </div>
                 <div className="col-auto">

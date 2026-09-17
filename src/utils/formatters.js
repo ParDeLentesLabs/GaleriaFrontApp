@@ -169,11 +169,33 @@ export const esDolares = (moneda) => {
 /** 'US$' o 'S/' segun la moneda, tolerando tildes y codigos heredados. */
 export const simboloMoneda = (moneda) => (esDolares(moneda) ? 'US$' : 'S/');
 
+/**
+ * Fecha local en formato AAAA-MM-DD, el que usan los <input type="date">.
+ * toISOString() da la fecha en UTC: en Perú, desde las 19:00 ya es el día siguiente.
+ * @param {Date|string|number} [date] - Fecha a convertir (por defecto, ahora)
+ * @returns {string} Fecha local o '' si no es válida
+ */
+export const toLocalISODate = (date = new Date()) => {
+  // Un 'AAAA-MM-DD' ya es la fecha: new Date() lo leería como medianoche UTC, el día anterior en Perú.
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(date)) return date.slice(0, 10);
+
+  const dateObj = date instanceof Date ? date : new Date(date);
+
+  if (isNaN(dateObj.getTime())) return '';
+
+  const day = String(dateObj.getDate()).padStart(2, '0');
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const year = dateObj.getFullYear();
+
+  return `${year}-${month}-${day}`;
+};
+
 export default {
   formatCurrency,
   formatNumber,
   formatDate,
   formatDateTime,
+  toLocalISODate,
   formatPhone,
   formatRUC,
   capitalize,

@@ -6,10 +6,10 @@ import useMenusByRole from '../../hooks/useMenusByRole';
 import { mantenimientoService } from '../../api/services';
 import reportesService from '../../api/services/reportesService';
 import { getSubmoduleHighlight } from '../../utils/submoduleHighlights';
-import { formatNumber } from '../../utils/formatters';
+import { formatNumber, toLocalISODate } from '../../utils/formatters';
 import '../../styles/pages/Home.css';
 
-const hoy = new Date().toISOString().split('T')[0];
+const hoy = toLocalISODate();
 const primerDiaMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
   .toISOString().split('T')[0];
 

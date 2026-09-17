@@ -2,6 +2,7 @@
 import cobranzasService from '../../../api/services/cobranzasService';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import { ButtonSpinner } from '../../../components/Spinner';
+import { toLocalISODate } from '../../../utils/formatters';
 
 function fmt2(n) {
   return Number(n ?? 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -10,7 +11,7 @@ function fmtDate(d) {
   if (!d) return '';
   return new Date(d).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
-function hoy() { return new Date().toISOString().slice(0, 10); }
+function hoy() { return toLocalISODate(); }
 function primerDiaMes() {
   const d = new Date();
   return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10);

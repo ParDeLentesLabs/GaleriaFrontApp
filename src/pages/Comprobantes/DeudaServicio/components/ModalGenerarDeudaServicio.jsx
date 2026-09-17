@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
+import { toLocalISODate } from '../../../../utils/formatters';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                'Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
@@ -24,7 +25,7 @@ function ModalGenerarDeudaServicio({
   const [mes,             setMes]             = useState(today.getMonth() + 1);
   const [anno,            setAnno]            = useState(today.getFullYear());
   const [fechaEmision,    setFechaEmision]    = useState(day28ISO(today.getMonth() + 1, today.getFullYear()));
-  const [fechaVencimiento,setFechaVencimiento]= useState(today.toISOString().slice(0, 10));
+  const [fechaVencimiento,setFechaVencimiento]= useState(toLocalISODate(today));
   const fechaEmisionRef = useRef(null);
   const fechaVencRef    = useRef(null);
 

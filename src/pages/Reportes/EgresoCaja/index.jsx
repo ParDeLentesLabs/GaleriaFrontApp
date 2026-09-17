@@ -7,8 +7,9 @@ import { ButtonSpinner } from '../../../components/Spinner';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
 import '../../../styles/pages/NuevosModulos.css';
+import { toLocalISODate } from '../../../utils/formatters';
 
-const hoy           = new Date().toISOString().split('T')[0];
+const hoy           = toLocalISODate();
 const primerDiaMes  = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
 const fmt  = (n) => (n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtF = (d) => d ? new Date(d).toLocaleDateString('es-PE') : '';

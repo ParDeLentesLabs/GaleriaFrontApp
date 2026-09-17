@@ -173,7 +173,6 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
         return;
       }
 
-      const recibo = await gastosMantenimientoService.getProximoRecibo();
       const result = await gastosMantenimientoService.generar({
         cconcepto:     cfg.cconcepto,
         concepto:      cfg.concepto,
@@ -182,7 +181,9 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
         fechaEmision,
         fechaVencimiento,
         lecturaHasta:  fechaEmision,
-        numeroInicial: recibo.numero ?? 1,
+        // En cero el servidor numera los recibos con candado: el número leído antes en la
+        // pantalla se repetía si otra generación se adelantaba.
+        numeroInicial: 0,
         lineas:        lineasGenerar,
       });
 

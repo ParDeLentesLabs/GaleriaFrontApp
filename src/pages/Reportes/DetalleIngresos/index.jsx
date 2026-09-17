@@ -4,14 +4,15 @@ import { cobranzasService } from '../../../api/services';
 import { resolveEffectiveRole } from '../../../utils/roleUtils';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import { ButtonSpinner } from '../../../components/Spinner';
+import { toLocalISODate } from '../../../utils/formatters';
 
 /* ── helpers ────────────────────────────────────────────────────────────────── */
-const todayISO = () => new Date().toISOString().split('T')[0];
+const todayISO = () => toLocalISODate();
 
 const daysAgoISO = (n) => {
   const d = new Date();
   d.setDate(d.getDate() - n);
-  return d.toISOString().split('T')[0];
+  return toLocalISODate(d);
 };
 
 const fmtDate = (val) => {
@@ -101,7 +102,7 @@ export default function DetalleIngresos({ onBack }) {
     if (!nivel1 && check4) {
       const d = new Date();
       d.setDate(d.getDate() - 15);
-      desde = d.toISOString().split('T')[0];
+      desde = toLocalISODate(d);
       hasta = todayISO();
     }
 

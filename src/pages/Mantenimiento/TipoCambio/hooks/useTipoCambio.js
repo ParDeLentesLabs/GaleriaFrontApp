@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import tipoCambioService from '../../../../api/services/tipoCambioService';
+import { toLocalISODate } from '../../../../utils/formatters';
 
 const ANIO_ACTUAL = new Date().getFullYear();
 const ANIOS = Array.from({ length: 5 }, (_, i) => ANIO_ACTUAL - i);
@@ -106,7 +107,7 @@ export function useTipoCambio() {
       setMensajeSinc(`TC del ${fechaSinc}: Compra S/ ${data.compra} — Venta S/ ${data.venta}`);
       setFechaSinc('');
       await cargarLista(pagina, filters);
-      if (fechaSinc === new Date().toISOString().split('T')[0]) {
+      if (fechaSinc === toLocalISODate()) {
         await cargarHoy();
       }
     } catch (e) {
