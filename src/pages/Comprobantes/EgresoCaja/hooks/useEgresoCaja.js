@@ -4,8 +4,9 @@ import mantenimientoService from '../../../../api/services/mantenimientoService'
 import conceptoEgresoService from '../../../../api/services/conceptoEgresoService';
 import { useToast } from '../../../../context/ToastContext';
 import { logError } from '../../../../utils/errorLog';
+import { toLocalISODate } from '../../../../utils/formatters';
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+const todayIso = () => toLocalISODate();
 
 const emptyForm = () => ({
   recibo: '',

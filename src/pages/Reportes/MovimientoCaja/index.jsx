@@ -3,9 +3,10 @@ import reportesService from '../../../api/services/reportesService';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import '../../../styles/pages/NuevosModulos.css';
 import { ButtonSpinner } from '../../../components/Spinner';
+import { toLocalISODate } from '../../../utils/formatters';
 
 const GRUPOS = ['ALQUILER', 'MANTENIMIENTO', 'OTROS'];
-const hoy = new Date().toISOString().split('T')[0];
+const hoy = toLocalISODate();
 const primerDiaMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
 
 const GRUPO_COLOR = { ALQUILER: '#1d4ed8', MANTENIMIENTO: '#065f46', OTROS: '#6b21a8' };

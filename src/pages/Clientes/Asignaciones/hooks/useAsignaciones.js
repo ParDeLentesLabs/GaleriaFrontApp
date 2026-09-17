@@ -6,10 +6,11 @@ import { localesService, mantenimientoService, pisosEdificioService } from '../.
 import { AuthContext } from '../../../../context/AuthContext';
 import { useToast } from '../../../../context/ToastContext';
 import { logError } from '../../../../utils/errorLog';
+import { toLocalISODate } from '../../../../utils/formatters';
 
 const PAGE_SIZE = 20;
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => toLocalISODate();
 
 const EMPTY_FORM = {
   puesto:             '',

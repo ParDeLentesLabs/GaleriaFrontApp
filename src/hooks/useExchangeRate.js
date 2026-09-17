@@ -6,6 +6,7 @@
  * Endpoint: https://open.er-api.com/v6/latest/USD
  */
 import { useState, useCallback, useEffect } from 'react';
+import { toLocalISODate } from '../utils/formatters';
 
 const API_URL = 'https://open.er-api.com/v6/latest/USD';
 const CACHE_KEY = 'exchangeRate_USD_PEN';
@@ -52,8 +53,8 @@ export default function useExchangeRate() {
       if (json?.result && json.result !== 'success') throw new Error('API error');
       const r = json?.rates?.PEN;
       const d = json?.time_last_update_unix
-        ? new Date(json.time_last_update_unix * 1000).toISOString().slice(0, 10)
-        : new Date().toISOString().slice(0, 10);
+        ? toLocalISODate(new Date(json.time_last_update_unix * 1000))
+        : toLocalISODate();
       if (!r) throw new Error('Sin dato PEN');
       const data = { rate: r, date: d };
       saveCache(data);

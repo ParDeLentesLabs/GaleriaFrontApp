@@ -3,8 +3,9 @@ import reportesService from '../../../api/services/reportesService';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import '../../../styles/pages/NuevosModulos.css';
 import { ButtonSpinner } from '../../../components/Spinner';
+import { toLocalISODate } from '../../../utils/formatters';
 
-const hoy = new Date().toISOString().split('T')[0];
+const hoy = toLocalISODate();
 const primerDiaMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
 
 const fmt  = (n) => (n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

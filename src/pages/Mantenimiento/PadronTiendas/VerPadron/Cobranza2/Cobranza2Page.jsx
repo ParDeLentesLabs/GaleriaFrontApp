@@ -10,6 +10,7 @@ import { mantenimientoService } from '../../../../../api/services';
 import { saldoCuota } from '../../../../Comprobantes/Cobranzas/utils/cuotas';
 import './Cobranza2.css';
 import { ButtonSpinner } from '../../../../../components/Spinner';
+import { dolaresASoles, solesADolares } from '../../../../../utils/tipoCambio';
 
 const parseNumber = (value) => {
   const raw = value === null || value === undefined ? '' : String(value).trim().replace(',', '.');
@@ -198,8 +199,8 @@ function Cobranza2Page() {
     );
   }, [padronLista, busquedaQ]);
 
-  const calcSoles   = () => { const p = parseNumber(alquilerRow.pagos), tc = parseNumber(alquilerRow.tipoCambio); if (tc > 0) updateRow(0, 'soles', String(Math.round(p * tc * 100) / 100)); };
-  const calcDolares = () => { const s = parseNumber(alquilerRow.soles), tc = parseNumber(alquilerRow.tipoCambio); if (tc > 0) updateRow(0, 'pagos', String(Math.round((s / tc) * 100) / 100)); };
+  const calcSoles   = () => { const p = parseNumber(alquilerRow.pagos), tc = parseNumber(alquilerRow.tipoCambio); if (tc > 0) updateRow(0, 'soles', String(dolaresASoles(p, tc))); };
+  const calcDolares = () => { const s = parseNumber(alquilerRow.soles), tc = parseNumber(alquilerRow.tipoCambio); if (tc > 0) updateRow(0, 'pagos', String(solesADolares(s, tc))); };
 
   const StepBadge = ({ n, color = 'primary' }) => (
     <span className={`badge bg-${color} rounded-pill me-2`} style={{ fontSize: '0.78rem', padding: '0.35em 0.7em' }}>

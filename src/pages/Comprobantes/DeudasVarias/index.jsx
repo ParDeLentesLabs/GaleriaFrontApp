@@ -3,12 +3,13 @@ import { CardHeader } from '../shared';
 import conceptoEgresoService from '../../../api/services/conceptoEgresoService';
 import deudasService from '../../../api/services/deudasService';
 import { SectionSpinner, ButtonSpinner } from '../../../components/Spinner';
+import { toLocalISODate } from '../../../utils/formatters';
 
 const MESES = ['01','02','03','04','05','06','07','08','09','10','11','12'];
 const MES_NOMBRE = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                     'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-function hoy() { return new Date().toISOString().slice(0, 10); }
+function hoy() { return toLocalISODate(); }
 function mesActual() { return (new Date().getMonth() + 1).toString().padStart(2, '0'); }
 function anioActual() { return new Date().getFullYear(); }
 
