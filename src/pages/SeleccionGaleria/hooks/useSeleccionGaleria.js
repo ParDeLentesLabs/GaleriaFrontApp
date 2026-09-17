@@ -92,8 +92,9 @@ export const useSeleccionGaleria = () => {
   const galeriaPrevia = JSON.parse(localStorage.getItem('selectedGaleria') || 'null');
 
   const handleLogout = () => {
-    authService.logout();
-    navigate('/');
+    if (authContext?.logout) authContext.logout();
+    else authService.clearAuthStorage();
+    navigate('/', { replace: true });
   };
 
   const handleGoBack = () => navigate(-1);

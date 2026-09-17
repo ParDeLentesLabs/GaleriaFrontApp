@@ -3,6 +3,15 @@ import axios from 'axios';
 // Default backend for local frontend development when no .env variables are provided.
 const DEFAULT_API_BASE_URL = 'http://localhost:5094';
 
+// Lo que se borra cuando la sesión vence (lo mismo que authService.clearAuthStorage, que no se
+// importa aquí para no crear una dependencia circular).
+const CLAVES_SESION = ['authToken', 'user', 'selectedGaleria', 'empresasDisponibles', 'preAuthEmail'];
+
+// En estos pedidos un 401 significa usuario o contraseña incorrectos: lo muestra el formulario.
+// Recargar la página, como con una sesión vencida, borraba el mensaje antes de que se viera.
+const RUTAS_DE_INGRESO = ['/api/auth/login', '/api/auth/google'];
+const esRutaDeIngreso = (url = '') => RUTAS_DE_INGRESO.some((ruta) => url.split('?')[0].endsWith(ruta));
+
 // Configuración base de Axios
 const createApiInstance = (baseURL, timeout = 20000) => {
   const instance = axios.create({
@@ -50,9 +59,9 @@ const createApiInstance = (baseURL, timeout = 20000) => {
 
         switch (status) {
           case 401:
-            localStorage.removeItem('authToken');
-            localStorage.removeItem('user');
-            window.location.href = '/';
+            if (esRutaDeIngreso(config?.url)) break;
+            CLAVES_SESION.forEach((clave) => localStorage.removeItem(clave));
+            if (window.location.pathname !== '/') window.location.href = '/';
             break;
           case 403:
             console.warn(`[API 403] Acceso prohibido — ${config?.method?.toUpperCase()} ${config?.url}`);

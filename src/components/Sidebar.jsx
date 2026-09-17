@@ -18,8 +18,8 @@ function Sidebar({ onNavigate }) {
   const menus = useMenusByRole(userRole, user?.menu || []);
 
   const handleLogout = () => {
-    localStorage.clear();
-    navigate('/');
+    authContext?.logout();
+    navigate('/', { replace: true });
     if (onNavigate) onNavigate();
   };
 
