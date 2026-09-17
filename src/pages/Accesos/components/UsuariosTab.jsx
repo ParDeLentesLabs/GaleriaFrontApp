@@ -362,14 +362,12 @@ export default function UsuariosTab({
         )}
       </div>
 
+      {/* La key reinicia el modal al cambiar de usuario; recargar la lista no lo toca. */}
       <ModalEditarUsuario
-
+        key={usuarioEditando?.usuarioId ?? 'cerrado'}
         usuario={usuarioEditando}
-
         onClose={() => setUsuarioEditando(null)}
-
         onGuardado={loadData}
-
       />
 
       <ModalCambiarRol

@@ -1,32 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
 import accesosService from '../../../../api/services/accesosService';
+
+const formDe = (usuario) => ({
+  nombre: usuario?.nombre ?? '',
+  apellido: usuario?.apellido ?? '',
+  email: usuario?.email ?? '',
+  telefono: usuario?.telefono ?? '',
+});
 
 /**
  * Corrige los datos de un usuario y permite restablecerle la contraseña.
  * Antes no existía: un nombre mal escrito quedaba mal para siempre, cambiar de
  * correo obligaba a crear otra cuenta perdiendo el historial, y una contraseña
  * olvidada solo se arreglaba tocando la base de datos.
+ *
+ * El padre le pone `key` con el id del usuario: el estado se reinicia al abrirlo para otra
+ * persona y no cuando se recarga la lista, que es lo que borraba la contraseña temporal.
  */
 export default function ModalEditarUsuario({ usuario, onClose, onGuardado }) {
-  const [form, setForm] = useState({ nombre: '', apellido: '', email: '', telefono: '' });
+  const [form, setForm] = useState(() => formDe(usuario));
   const [guardando, setGuardando] = useState(false);
   const [restableciendo, setRestableciendo] = useState(false);
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
   const [temporal, setTemporal] = useState('');
+  const [copiada, setCopiada] = useState(false);
   const [confirmarReset, setConfirmarReset] = useState(false);
-
-  useEffect(() => {
-    if (!usuario) return;
-    setForm({
-      nombre: usuario.nombre ?? '',
-      apellido: usuario.apellido ?? '',
-      email: usuario.email ?? '',
-      telefono: usuario.telefono ?? '',
-    });
-    setError(''); setAviso(''); setTemporal(''); setConfirmarReset(false);
-  }, [usuario]);
 
   if (!usuario) return null;
 
@@ -53,8 +53,18 @@ export default function ModalEditarUsuario({ usuario, onClose, onGuardado }) {
     }
   };
 
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(temporal);
+      setCopiada(true);
+    } catch {
+      setCopiada(false);
+      setError('No se pudo copiar: selecciónela y cópiela a mano.');
+    }
+  };
+
   const restablecer = async () => {
-    setRestableciendo(true); setError(''); setAviso(''); setTemporal('');
+    setRestableciendo(true); setError(''); setAviso(''); setTemporal(''); setCopiada(false);
     try {
       const res = await accesosService.restablecerPassword(usuario.usuarioId);
       const clave = res?.data?.passwordTemporal ?? res?.passwordTemporal;
@@ -154,13 +164,14 @@ export default function ModalEditarUsuario({ usuario, onClose, onGuardado }) {
                   <i className="bi bi-shield-lock me-1" />Contraseña temporal — anótela ahora
                 </div>
                 <div className="d-flex align-items-center gap-2">
-                  <code className="fs-6 px-2 py-1 bg-white rounded border">{temporal}</code>
+                  <code className="fs-6 px-2 py-1 bg-white rounded border user-select-all">{temporal}</code>
                   <button
-                    className="btn btn-outline-secondary btn-sm"
-                    onClick={() => navigator.clipboard?.writeText(temporal)}
-                    title="Copiar"
+                    className={`btn btn-sm ${copiada ? 'btn-success' : 'btn-outline-secondary'}`}
+                    onClick={copiar}
+                    title="Copiar al portapapeles"
                   >
-                    <i className="bi bi-clipboard" />
+                    <i className={`bi ${copiada ? 'bi-clipboard-check' : 'bi-clipboard'} me-1`} />
+                    {copiada ? 'Copiada' : 'Copiar'}
                   </button>
                 </div>
                 <div className="small text-muted mt-1">No vuelve a mostrarse al cerrar esta ventana.</div>
