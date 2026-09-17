@@ -21,6 +21,9 @@ export const useAccesos = () => {
   // Usuarios es el caso de uso principal del módulo; Roles y Auditoría son secundarios
   const [activeTab, setActiveTab] = useState('usuarios');
   const [loading, setLoading] = useState(true);
+  // Recargas posteriores a la primera: la pantalla sigue montada. Con `loading` el contenido se
+  // cambiaba por el spinner y se perdía lo abierto, como la contraseña temporal recién generada.
+  const [refrescando, setRefrescando] = useState(false);
 
   const [roles, setRoles] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
@@ -174,7 +177,7 @@ export const useAccesos = () => {
   const loadData = async () => {
     try {
       clearAlerts();
-      setLoading(true);
+      setRefrescando(true);
       const [rolesResult, usuariosResult, auditoriaResult, empresasResult] = await Promise.allSettled([
         accesosService.getRoles(),
         accesosService.getUsuarios(),
@@ -213,7 +216,7 @@ export const useAccesos = () => {
     } catch (e) {
       showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo cargar el módulo de accesos');
     } finally {
-      setLoading(false);
+      setRefrescando(false);
     }
   };
 
@@ -292,7 +295,7 @@ export const useAccesos = () => {
   };
 
   return {
-    activeTab, setActiveTab, loading,
+    activeTab, setActiveTab, loading, refrescando,
     roles, usuarios, auditoria, rolesPage, setRolesPage, usuariosPage, setUsuariosPage,
     auditoriaPage, setAuditoriaPage, selectedRoleByUser, setSelectedRoleByUser,
     filtroTexto, setFiltroTexto, filtroRol, setFiltroRol, filtroEstado, setFiltroEstado,
