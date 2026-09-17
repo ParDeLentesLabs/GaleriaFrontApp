@@ -24,7 +24,7 @@ function EliminarRecibos() {
             <div>
               <h1 className="h4 mb-1">Eliminación de Recibos Generados</h1>
               <p className="text-muted mb-0">
-                Busca por rango de recibo, selecciona los registros y elimínalos de CtaCte
+                Busca por rango de recibo, marca los generados por error y elimínalos junto con su deuda en Cobranza
               </p>
             </div>
             <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)}>
@@ -38,8 +38,11 @@ function EliminarRecibos() {
             reciboHasta={hooks.reciboHasta}
             setReciboHasta={hooks.setReciboHasta}
             filas={hooks.filas}
+            eliminables={hooks.eliminables}
             seleccionados={hooks.seleccionados}
+            resumen={hooks.resumen}
             buscando={hooks.buscando}
+            buscado={hooks.buscado}
             eliminando={hooks.eliminando}
             confirmar={hooks.confirmar}
             error={hooks.error}

@@ -96,12 +96,23 @@ const cobranzasService = {
 
   /**
    * Historial de cobros registrados con filtros opcionales.
-   * @param {{ tienda?, piso?, busqueda?, grupo?, fechaDesde?, fechaHasta? }} params
+   * @param {{ tienda?, piso?, busqueda?, grupo?, fechaDesde?, fechaHasta?, usuario?,
+   *           incluirAnulados?, control?: 'marcados'|'sinMarcar' }} params
    */
   getHistorial: async (params = {}) => {
     const response = await mantenimientoApi.get(
       COBRANZAS_ENDPOINTS.GET_HISTORIAL(params)
     );
+    return response.data;
+  },
+
+  /**
+   * Control de Cobranza: da por revisados los recibos (fecha y hora de control) o les quita la marca.
+   * @param {number[]} ids - MovimientoId de los recibos
+   * @param {boolean} marcar
+   */
+  marcarControl: async (ids, marcar = true) => {
+    const response = await mantenimientoApi.post(COBRANZAS_ENDPOINTS.MARCAR_CONTROL, { ids, marcar });
     return response.data;
   },
 
