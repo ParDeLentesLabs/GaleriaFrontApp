@@ -87,11 +87,14 @@ export const AuthProvider = ({ children }) => {
   };
 
   /**
-   * Cerrar sesión
+   * Cerrar sesión: borra lo guardado de la sesión (no las preferencias, como el correo
+   * recordado) y deja el contexto sin usuario. Todos los botones «Salir» deben pasar por
+   * aquí: si solo se borra localStorage, el contexto sigue creyendo que hay sesión y el
+   * login y las rutas protegidas se redirigen entre sí hasta dejar la página en blanco.
    */
-  const logout = async () => {
+  const logout = () => {
     try {
-      authService.logout();
+      authService.clearAuthStorage();
     } catch (error) {
       console.error('Error al cerrar sesión:', error);
     } finally {

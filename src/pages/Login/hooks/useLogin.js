@@ -2,6 +2,16 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../../../api/services';
 
+// El backend responde 401 sin detalle a propósito (no dice si el usuario existe). Sin respuesta
+// es otra cosa: el servidor no está disponible.
+const mensajeDeError = (error, credenciales) => {
+  const backendMessage = error?.response?.data?.message;
+  if (backendMessage) return backendMessage;
+  if (error?.response?.status === 401) return credenciales;
+  if (error?.response) return 'No se pudo iniciar sesión. Inténtelo de nuevo en unos minutos.';
+  return 'Error al conectar con el servidor de autenticación.';
+};
+
 export const useLogin = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -32,8 +42,8 @@ export const useLogin = () => {
 
       navigate('/seleccion-galeria');
     } catch (error) {
-      const backendMessage = error?.response?.data?.message;
-      setErrorMessage(backendMessage || 'Error al conectar con el servidor de autenticación.');
+      setErrorMessage(mensajeDeError(error,
+        'No se pudo iniciar sesión con Google: la cuenta no está registrada o no tiene una galería asignada.'));
     } finally {
       setIsLoading(false);
     }
@@ -100,8 +110,8 @@ export const useLogin = () => {
 
       navigate('/seleccion-galeria');
     } catch (error) {
-      const backendMessage = error?.response?.data?.message;
-      setErrorMessage(backendMessage || 'Error al conectar con el servidor de autenticación.');
+      setErrorMessage(mensajeDeError(error,
+        'Usuario o contraseña incorrectos, o la cuenta no tiene una galería asignada.'));
     } finally {
       setIsLoading(false);
     }
