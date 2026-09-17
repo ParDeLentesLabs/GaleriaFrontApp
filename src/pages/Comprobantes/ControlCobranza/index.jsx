@@ -1,10 +1,21 @@
 import React from 'react';
+import { useToast } from '../../../context/ToastContext';
 import { useControlCobranza } from './hooks/useControlCobranza';
 import ControlCobranzaForm from './components/ControlCobranzaForm';
 import ControlCobranzaTable from './components/ControlCobranzaTable';
 
 function ControlCobranzaUsuariosView({ onBack }) {
   const hooks = useControlCobranza();
+  const { notify } = useToast();
+
+  const marcar = async (valor) => {
+    try {
+      const r = await hooks.marcar(valor);
+      if (r?.message) notify(r.message, 'success');
+    } catch (e) {
+      notify(e?.response?.data?.message ?? 'No se pudo guardar el control.', 'danger', 7000);
+    }
+  };
 
   return (
     <div className="control-cobranza-module position-relative">
@@ -16,6 +27,9 @@ function ControlCobranzaUsuariosView({ onBack }) {
         fechaDesde={hooks.fechaDesde} setFechaDesde={hooks.setFechaDesde}
         fechaHasta={hooks.fechaHasta} setFechaHasta={hooks.setFechaHasta}
         usuario={hooks.usuario}       setUsuario={hooks.setUsuario}
+        control={hooks.control}       setControl={hooks.setControl}
+        incluirAnulados={hooks.incluirAnulados} setIncluirAnulados={hooks.setIncluirAnulados}
+        usuarios={hooks.usuarios}
         cargando={hooks.cargando}
         buscar={hooks.buscar}
         limpiar={hooks.limpiar}
@@ -31,6 +45,15 @@ function ControlCobranzaUsuariosView({ onBack }) {
         setPagina={hooks.setPagina}
         totalPaginas={hooks.totalPaginas}
         pageSize={hooks.pageSize}
+        resumen={hooks.resumen}
+        seleccion={hooks.seleccion}
+        toggleFila={hooks.toggleFila}
+        togglePagina={hooks.togglePagina}
+        porMarcar={hooks.porMarcar}
+        porDesmarcar={hooks.porDesmarcar}
+        marcando={hooks.marcando || hooks.cargando}
+        onMarcar={() => marcar(true)}
+        onDesmarcar={() => marcar(false)}
       />
 
       <div className="card-footer bg-transparent d-flex justify-content-end py-3 border-0 mt-2 px-0">

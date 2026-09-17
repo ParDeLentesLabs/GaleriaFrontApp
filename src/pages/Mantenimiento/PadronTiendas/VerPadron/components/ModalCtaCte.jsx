@@ -2,16 +2,13 @@ import { useEffect, useState } from 'react';
 import { ButtonSpinner } from '../../../../../components/Spinner';
 import ModalImpresionGenerico from '../../../../../components/shared/ModalImpresionGenerico';
 import cobranzasService from '../../../../../api/services/cobranzasService';
+import { simboloMoneda } from '../../../../../utils/formatters';
+import { TIPOS_LINEA, ordenarLineas, tipoLinea, totalesPorMoneda } from '../../../../../utils/estadoCuenta';
 
 const GRUPO_POR_CONCEPTO = {
   Alquileres: 'ALQUILER',
   Mantenimiento: 'MANTENIMIENTO',
   Ambos: '',
-};
-
-const OP_BADGE = {
-  E: { cls: 'bg-danger', label: 'Cargo' },
-  S: { cls: 'bg-success', label: 'Pago' },
 };
 
 function fmtNum(v) {
@@ -49,11 +46,7 @@ function ModalCtaCte({ show, onClose, tiendaData }) {
 
   const buildPreviewConfig = (kind, rows) => {
     if (kind === 'cta') {
-      const ordenadas = [...rows].sort((a, b) => {
-        const fechaA = a.fecha ? new Date(a.fecha) : new Date(0);
-        const fechaB = b.fecha ? new Date(b.fecha) : new Date(0);
-        return fechaA - fechaB;
-      });
+      const ordenadas = ordenarLineas(rows);
 
       return {
         kind,
@@ -145,9 +138,8 @@ function ModalCtaCte({ show, onClose, tiendaData }) {
     : [];
 
   const renderCtaTable = (viewRows, summaryRows, includePageRange = false, pageRangeStart = 0, pageRangeEnd = 0) => {
-    const totalCargos = summaryRows.filter((l) => l.op === 'E').reduce((sum, l) => sum + Number(l.monto ?? 0), 0);
-    const totalPagos = summaryRows.filter((l) => l.op === 'S').reduce((sum, l) => sum + Number(l.monto ?? 0), 0);
-    const saldo = totalCargos - totalPagos;
+    // Un total por moneda: el alquiler puede estar en dólares y el mantenimiento en soles.
+    const totales = totalesPorMoneda(summaryRows);
 
     return (
       <>
@@ -171,17 +163,17 @@ function ModalCtaCte({ show, onClose, tiendaData }) {
             </tr>
           ) : (
             viewRows.map((row, index) => {
-              const badge = OP_BADGE[row.op] ?? { cls: 'bg-secondary', label: row.op ?? '—' };
+              const badge = TIPOS_LINEA[tipoLinea(row)];
               return (
                 <tr key={row.recibo ? `${row.recibo}-${index}` : index}>
-                  <td><span className={`badge ${badge.cls}`}>{badge.label}</span></td>
+                  <td><span className={`badge ${badge.clase}`}>{badge.texto}</span></td>
                   <td>{fmtDate(row.fecha)}</td>
                   <td>{row.recibo ?? '—'}</td>
                   <td>{row.concepto ?? '—'}</td>
                   <td className="text-center">{row.mes ?? '—'}</td>
                   <td className="text-center">{row.anno ?? '—'}</td>
                   <td className="text-end fw-semibold">{fmtNum(row.monto)}</td>
-                  <td>{row.moneda ?? '—'}</td>
+                  <td>{simboloMoneda(row.moneda)}</td>
                   <td>{row.piso ?? '—'}</td>
                 </tr>
               );
@@ -189,12 +181,24 @@ function ModalCtaCte({ show, onClose, tiendaData }) {
           )}
         </tbody>
         <tfoot>
-          <tr>
-            <th colSpan="6" className="text-end">Totales {includePageRange ? `(${pageRangeStart}-${pageRangeEnd} de ${summaryRows.length})` : ''}</th>
-            <th className="text-end text-danger">{fmtNum(totalCargos)}</th>
-            <th className="text-end text-success">Pagos: {fmtNum(totalPagos)}</th>
-            <th className={saldo > 0 ? 'text-danger' : 'text-success'}>Saldo: {fmtNum(saldo)}</th>
-          </tr>
+          {totales.length === 0 && (
+            <tr>
+              <th colSpan="9" className="text-end">Totales {includePageRange ? `(${pageRangeStart}-${pageRangeEnd} de ${summaryRows.length})` : ''}</th>
+            </tr>
+          )}
+          {totales.map((t, i) => (
+            <tr key={t.codigo}>
+              <th colSpan="6" className="text-end">
+                {i === 0 ? `Totales ${includePageRange ? `(${pageRangeStart}-${pageRangeEnd} de ${summaryRows.length}) ` : ''}` : ''}
+                {t.codigo === 'USD' ? 'Dólares' : 'Soles'}
+              </th>
+              <th className="text-end text-danger">{t.simbolo} {fmtNum(t.cargos)}</th>
+              <th className="text-end text-success">
+                Abonos: {t.simbolo} {fmtNum(t.pagos + t.descuentos)}
+              </th>
+              <th className={t.saldo > 0 ? 'text-danger' : 'text-success'}>Saldo: {t.simbolo} {fmtNum(t.saldo)}</th>
+            </tr>
+          ))}
         </tfoot>
       </>
     );

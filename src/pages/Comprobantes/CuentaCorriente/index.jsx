@@ -1,20 +1,16 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CardHeader } from '../shared';
 import cobranzasService from '../../../api/services/cobranzasService';
 import ModalBuscarTienda from '../DeudaAlquiler/components/ModalBuscarTienda';
 import { exportXlsx } from '../../../utils/exportXlsx';
-import { formatNumber } from '../../../utils/formatters';
+import { formatNumber, simboloMoneda } from '../../../utils/formatters';
 import { ButtonSpinner } from '../../../components/Spinner';
+import { TIPOS_LINEA, conSaldoCorrido, ordenarLineas, tipoLinea, totalesPorMoneda } from '../../../utils/estadoCuenta';
 
 const GRUPO_MAP = {
   alquiler:      'ALQUILER',
   mantenimiento: 'MANTENIMIENTO',
   ambos:         '',
-};
-
-const OP_BADGE = {
-  E: { cls: 'bg-danger',  label: 'Cargo' },
-  S: { cls: 'bg-success', label: 'Pago'  },
 };
 
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
@@ -70,15 +66,11 @@ function CuentaCorrienteView({ onBack }) {
           cobranzasService.getEstadoCuenta(tienda.trim(), Number(reg) || 0, 'ALQUILER'),
           cobranzasService.getEstadoCuenta(tienda.trim(), Number(reg) || 0, 'MANTENIMIENTO'),
         ]);
-        result = [...alq, ...mant].sort((a, b) => {
-          const da = a.fecha ? new Date(a.fecha) : new Date(0);
-          const db = b.fecha ? new Date(b.fecha) : new Date(0);
-          return da - db;
-        });
+        result = [...alq, ...mant];
       } else {
         result = await cobranzasService.getEstadoCuenta(tienda.trim(), Number(reg) || 0, grupo);
       }
-      setLineas(result);
+      setLineas(ordenarLineas(result));
       setConsultado(true);
     } catch (e) {
       setErrorCta(e?.response?.data?.message ?? 'Error al consultar el estado de cuenta.');
@@ -104,10 +96,11 @@ function CuentaCorrienteView({ onBack }) {
     }
   }
 
-  /* ── totales Estado de Cuenta ── */
-  const totalCargos = lineas.filter(l => l.op === 'E').reduce((s, l) => s + (l.monto ?? 0), 0);
-  const totalPagos  = lineas.filter(l => l.op === 'S').reduce((s, l) => s + (l.monto ?? 0), 0);
-  const saldo       = totalCargos - totalPagos;
+  /* ── totales Estado de Cuenta ──
+     Cada línea va en su moneda: el alquiler puede estar en dólares y el mantenimiento en soles,
+     así que el saldo se lleva por moneda y nunca se suman juntas. */
+  const lineasConSaldo = useMemo(() => conSaldoCorrido(lineas), [lineas]);
+  const totales = useMemo(() => totalesPorMoneda(lineas), [lineas]);
 
   return (
     <div className="card shadow-sm">
@@ -157,7 +150,8 @@ function CuentaCorrienteView({ onBack }) {
               <label className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>
                 Reg
               </label>
-              <input className="form-control form-control-sm" value={reg} readOnly placeholder="—" />
+              <input className="form-control form-control-sm" value={reg} readOnly
+                     placeholder={tienda ? 'Todos' : '—'} title="Se muestran todos los contratos de la tienda" />
             </div>
 
             {/* Piso */}
@@ -257,16 +251,17 @@ function CuentaCorrienteView({ onBack }) {
                 <button
                   className="btn btn-outline-success btn-sm"
                   onClick={() => exportXlsx([
-                    { label: 'Op',       value: l => l.op === 'E' ? 'Cargo' : 'Pago' },
+                    { label: 'Op',       value: l => TIPOS_LINEA[tipoLinea(l)].texto },
                     { label: 'Fecha',    value: l => fmtDate(l.fecha) },
                     { label: 'Recibo',   value: l => l.recibo ?? '' },
                     { label: 'Concepto', value: l => l.concepto ?? '' },
                     { label: 'Mes',      value: l => l.mes ?? '' },
                     { label: 'Año',      value: l => l.anno ?? '' },
+                    { label: 'Moneda',   value: l => simboloMoneda(l.moneda) },
                     { label: 'Monto',    value: l => l.monto ?? 0 },
-                    { label: 'Moneda',   value: l => l.moneda ?? '' },
+                    { label: 'Saldo',    value: l => l.saldo },
                     { label: 'Piso',     value: l => l.piso ?? '' },
-                  ], lineas, `CuentaCorriente_${tienda}.xlsx`, {
+                  ], lineasConSaldo, `CuentaCorriente_${tienda}.xlsx`, {
                     title: `Cuenta Corriente — ${tienda} ${inquilino}`,
                   })}
                   title="Exportar a Excel"
@@ -293,18 +288,19 @@ function CuentaCorrienteView({ onBack }) {
                         <th className="text-center">Mes</th>
                         <th className="text-center">Año</th>
                         <th className="text-end">Monto</th>
-                        <th>Moneda</th>
+                        <th className="text-end" title="Saldo acumulado en la moneda de la línea">Saldo</th>
                         <th>Piso</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {lineas.map((l, i) => {
-                        const badge = OP_BADGE[l.op] ?? { cls: 'bg-secondary', label: l.op };
+                    <tbody style={{ fontVariantNumeric: 'tabular-nums' }}>
+                      {lineasConSaldo.map((l, i) => {
+                        const badge = TIPOS_LINEA[tipoLinea(l)];
+                        const simbolo = simboloMoneda(l.moneda);
                         return (
                           <tr key={i}>
                             <td>
-                              <span className={`badge ${badge.cls}`} style={{ fontSize: '0.70rem' }}>
-                                {badge.label}
+                              <span className={`badge ${badge.clase}`} style={{ fontSize: '0.70rem' }}>
+                                {badge.texto}
                               </span>
                             </td>
                             <td>{fmtDate(l.fecha)}</td>
@@ -312,8 +308,12 @@ function CuentaCorrienteView({ onBack }) {
                             <td>{l.concepto ?? '—'}</td>
                             <td className="text-center">{l.mes ?? '—'}</td>
                             <td className="text-center">{l.anno ?? '—'}</td>
-                            <td className="text-end fw-semibold">{fmtNum(l.monto)}</td>
-                            <td>{l.moneda ?? '—'}</td>
+                            <td className="text-end fw-semibold text-nowrap">
+                              {l.op === 'E' ? '' : '− '}{simbolo} {fmtNum(l.monto)}
+                            </td>
+                            <td className={`text-end text-nowrap ${l.saldo > 0 ? 'text-danger' : 'text-success'}`}>
+                              {simbolo} {fmtNum(l.saldo)}
+                            </td>
                             <td>{l.piso ?? '—'}</td>
                           </tr>
                         );
@@ -322,13 +322,19 @@ function CuentaCorrienteView({ onBack }) {
                   </table>
                 </div>
 
-                {/* Totales */}
-                <div className="d-flex gap-4 justify-content-end px-3 py-2 border-top bg-light" style={{ fontSize: '0.82rem' }}>
-                  <span>Cargos: <strong>{fmtNum(totalCargos)}</strong></span>
-                  <span>Pagos: <strong>{fmtNum(totalPagos)}</strong></span>
-                  <span className={saldo > 0 ? 'text-danger fw-bold' : 'text-success fw-bold'}>
-                    Saldo: {fmtNum(saldo)}
-                  </span>
+                {/* Totales: uno por moneda */}
+                <div className="px-3 py-2 border-top bg-light" style={{ fontSize: '0.82rem', fontVariantNumeric: 'tabular-nums' }}>
+                  {totales.map(t => (
+                    <div key={t.codigo} className="d-flex flex-wrap gap-4 justify-content-end">
+                      <span className="text-muted">{t.codigo === 'USD' ? 'Dólares' : 'Soles'}</span>
+                      <span>Cargos: <strong>{t.simbolo} {fmtNum(t.cargos)}</strong></span>
+                      <span>Pagos: <strong>{t.simbolo} {fmtNum(t.pagos)}</strong></span>
+                      {t.descuentos > 0 && <span>Descuentos: <strong>{t.simbolo} {fmtNum(t.descuentos)}</strong></span>}
+                      <span className={t.saldo > 0 ? 'text-danger fw-bold' : 'text-success fw-bold'}>
+                        Saldo: {t.simbolo} {fmtNum(t.saldo)}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </>
             )}

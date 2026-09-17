@@ -158,8 +158,11 @@ export const COBRANZAS_ENDPOINTS = {
     if (params.tipoOp)     q.set('tipoOp',     params.tipoOp);
     if (params.usuario)    q.set('usuario',    params.usuario);
     if (params.incluirAnulados) q.set('incluirAnulados', 'true');
+    if (params.control)    q.set('control',    params.control);
     return `/api/cobranzas/historial?${q.toString()}`;
   },
+  // Control de Cobranza: marca (o desmarca) recibos como revisados
+  MARCAR_CONTROL: '/api/cobranzas/control',
   ANULAR_RECIBO: (recibo) => `/api/cobranzas/recibo/${encodeURIComponent(recibo)}`,
   GET_DEUDAS_PENDIENTES: (tienda, reg, grupo = 'ALQUILER') =>
     `/api/cobranzas/deudas-pendientes?tienda=${encodeURIComponent(tienda)}${reg != null ? `&reg=${reg}` : ''}&grupo=${encodeURIComponent(grupo)}`,
@@ -185,11 +188,9 @@ export const GASTOS_MANT_ENDPOINTS = {
 // Endpoints de Descuentos
 export const DESCUENTO_ENDPOINTS = {
   GET_ALL:    '/api/descuentos',
-  CREATE:     '/api/descuentos',
-  UPDATE:     (id) => `/api/descuentos/${id}`,
-  DELETE:     (id) => `/api/descuentos/${id}`,
   CALCULAR:   (mes, anno) => `/api/descuentos/calcular?mes=${mes}&anno=${anno}`,
-  GRABAR:     '/api/descuentos/grabar',
+  APLICAR:    '/api/descuentos/aplicar',
+  QUITAR:     (id) => `/api/descuentos/${id}/quitar`,
 };
 
 // Endpoints de Gastos (Egresos)

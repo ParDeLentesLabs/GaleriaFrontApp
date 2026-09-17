@@ -1,6 +1,15 @@
 import React from 'react';
 import { formatNumber } from '../../shared';
 import { exportXlsx } from '../../../../utils/exportXlsx';
+import { simboloMoneda } from '../../../../utils/formatters';
+import { ButtonSpinner } from '../../../../components/Spinner';
+import { estaRevisado } from '../hooks/useControlCobranza';
+
+/** 'yyyy-MM-dd…' → 'dd/MM/yyyy' sin pasar por Date (evita el corrimiento de zona horaria). */
+const fechaCorta = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '');
+
+const textoControl = (r) =>
+  estaRevisado(r) ? `${fechaCorta(r.fechaCon)} ${(r.horaCon ?? '').trim()}`.trim() : '';
 
 function Paginacion({ pagina, totalPaginas, totalRows, pageSize, setPagina }) {
   if (totalPaginas <= 1) return null;
@@ -48,7 +57,10 @@ function Paginacion({ pagina, totalPaginas, totalRows, pageSize, setPagina }) {
   );
 }
 
-export default function ControlCobranzaTable({ rows, rowsPagina, totalRows, buscado, error, pagina, setPagina, totalPaginas, pageSize }) {
+export default function ControlCobranzaTable({
+  rows, rowsPagina, totalRows, buscado, error, pagina, setPagina, totalPaginas, pageSize,
+  resumen, seleccion, toggleFila, togglePagina, porMarcar, porDesmarcar, marcando, onMarcar, onDesmarcar,
+}) {
   if (!buscado) {
     return (
       <div className="bg-white p-4 rounded shadow-sm border border-light text-center text-muted">
@@ -89,6 +101,7 @@ export default function ControlCobranzaTable({ rows, rowsPagina, totalRows, busc
                 { label: 'Moneda',   value: r => r.moneda ?? '' },
                 { label: 'Estado',   value: r => r.estado ? 'Pagado' : 'Anulado' },
                 { label: 'Usuario',  value: r => r.usuario ?? '' },
+                { label: 'Control',  value: r => textoControl(r) || 'Sin revisar' },
               ], rows, 'Historial_Cobranzas.xlsx', { title: 'Historial de Cobranzas' })}
               title="Exportar todos los registros a Excel"
             >
@@ -97,10 +110,43 @@ export default function ControlCobranzaTable({ rows, rowsPagina, totalRows, busc
           )}
         </div>
       </div>
+      {totalRows > 0 && (
+        <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span className="small text-muted" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {resumen.recibos} recibo(s) · Cobrado: <strong className="text-body">S/ {formatNumber(resumen.soles)}</strong>
+            {resumen.dolares > 0 && <> · <strong className="text-body">US$ {formatNumber(resumen.dolares)}</strong></>}
+            {' '}· {resumen.revisados} revisado(s) · {resumen.sinRevisar} sin revisar
+            {resumen.anulados > 0 && <> · {resumen.anulados} anulado(s), no suman</>}
+          </span>
+          <div className="ms-auto d-flex gap-2">
+            <button type="button" className="btn btn-success btn-sm" onClick={onMarcar}
+                    disabled={marcando || porMarcar === 0}
+                    title="Guarda la fecha y la hora de control en los recibos marcados">
+              {marcando ? <ButtonSpinner /> : <i className="bi bi-check2-all me-1" />}
+              Dar por revisados{porMarcar > 0 ? ` (${porMarcar})` : ''}
+            </button>
+            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onDesmarcar}
+                    disabled={marcando || porDesmarcar === 0}>
+              <i className="bi bi-arrow-counterclockwise me-1" />
+              Quitar revisión{porDesmarcar > 0 ? ` (${porDesmarcar})` : ''}
+            </button>
+          </div>
+        </div>
+      )}
       <div className="table-responsive">
         <table className="table table-bordered table-hover table-sm align-middle mb-0">
           <thead className="table-primary">
             <tr>
+              <th className="text-center" style={{ width: 36 }}>
+                <input
+                  type="checkbox"
+                  className="form-check-input"
+                  aria-label="Seleccionar los recibos de esta página"
+                  checked={rowsPagina.length > 0 && rowsPagina.every(r => seleccion.has(r.movimientoId))}
+                  disabled={rowsPagina.length === 0 || marcando}
+                  onChange={togglePagina}
+                />
+              </th>
               <th>Fecha</th>
               <th>Recibo</th>
               <th>Tienda</th>
@@ -114,17 +160,31 @@ export default function ControlCobranzaTable({ rows, rowsPagina, totalRows, busc
               <th className="text-center">Moneda</th>
               <th className="text-center">Estado</th>
               <th>Usuario</th>
+              <th>Control</th>
             </tr>
           </thead>
           <tbody>
             {totalRows === 0 ? (
               <tr>
-                <td colSpan="13" className="text-center py-4 text-muted">
+                <td colSpan="15" className="text-center py-4 text-muted">
                   No se encontraron cobranzas para los filtros seleccionados.
                 </td>
               </tr>
             ) : rowsPagina.map((r) => (
-              <tr key={r.movimientoId}>
+              <tr key={r.movimientoId}
+                  className={seleccion.has(r.movimientoId) ? 'table-active' : (!r.estado ? 'text-body-secondary' : '')}
+                  onClick={() => !marcando && toggleFila(r.movimientoId)}
+                  style={{ cursor: marcando ? 'default' : 'pointer' }}>
+                <td className="text-center" onClick={(e) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    className="form-check-input"
+                    aria-label={`Recibo ${r.recibo ?? r.movimientoId}`}
+                    checked={seleccion.has(r.movimientoId)}
+                    disabled={marcando}
+                    onChange={() => toggleFila(r.movimientoId)}
+                  />
+                </td>
                 <td className="text-nowrap">
                   {r.fecha ? new Date(r.fecha).toLocaleDateString('es-PE') : '-'}
                 </td>
@@ -146,10 +206,12 @@ export default function ControlCobranzaTable({ rows, rowsPagina, totalRows, busc
                   </span>
                 </td>
                 <td className="small">{r.concepto || '-'}</td>
-                <td className="text-end fw-bold text-nowrap">{formatNumber(r.monto)}</td>
+                <td className={`text-end fw-bold text-nowrap ${!r.estado ? 'text-decoration-line-through' : ''}`}>
+                  {formatNumber(r.monto)}
+                </td>
                 <td className="text-center">
-                  <span className={`badge ${r.moneda?.trim().toUpperCase() === 'DOLARES' ? 'bg-success' : 'bg-primary'}`}>
-                    {r.moneda || '-'}
+                  <span className={`badge ${simboloMoneda(r.moneda) === 'US$' ? 'bg-success' : 'bg-primary'}`}>
+                    {simboloMoneda(r.moneda)}
                   </span>
                 </td>
                 <td className="text-center">
@@ -158,6 +220,11 @@ export default function ControlCobranzaTable({ rows, rowsPagina, totalRows, busc
                   </span>
                 </td>
                 <td className="text-muted small">{r.usuario || '-'}</td>
+                <td className="small text-nowrap">
+                  {estaRevisado(r)
+                    ? <span className="text-success"><i className="bi bi-check2-circle me-1" />{textoControl(r)}</span>
+                    : <span className="badge text-bg-light border">Sin revisar</span>}
+                </td>
               </tr>
             ))}
           </tbody>

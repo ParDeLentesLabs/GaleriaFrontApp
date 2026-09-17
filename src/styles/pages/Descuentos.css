@@ -1,0 +1,42 @@
+/* Descuentos por inicio de contrato a mitad de mes. */
+
+.desc-explicacion {
+  max-width: 88ch;
+  font-size: 0.85rem;
+  color: var(--bs-secondary-color);
+  margin-bottom: 1rem;
+}
+
+.desc-tabla table {
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.desc-tabla thead th {
+  background: var(--bs-tertiary-bg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border-bottom-width: 2px;
+}
+
+/* Segunda línea de cada celda: detalle en gris y más pequeño. */
+.desc-sub {
+  font-size: 0.72rem;
+  color: var(--bs-secondary-color);
+  line-height: 1.25;
+}
+
+.desc-tabla .btn-link.desc-sub {
+  text-decoration: none;
+}
+
+.desc-importe {
+  width: 6.5rem;
+  margin-left: auto;
+}
+
+.desc-tabla-modal {
+  font-variant-numeric: tabular-nums;
+}
