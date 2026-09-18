@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useEgresoCaja } from './hooks/useEgresoCaja';
+import { useEgresoCaja, esConceptoDeEgreso } from './hooks/useEgresoCaja';
 import EgresoCajaForm from './components/EgresoCajaForm';
 import UserSearchModal from './components/UserSearchModal';
 import ModalMantenimientoConcepto from './components/ModalMantenimientoConcepto';
@@ -11,7 +11,7 @@ function EgresoCajaView({ onBack }) {
 
   const handleConceptosChange = (updated) => {
     const activos = (updated || [])
-      .filter((c) => c.activo)
+      .filter(esConceptoDeEgreso)
       .sort((a, b) => String(a.cuenta).localeCompare(String(b.cuenta), 'es', { sensitivity: 'base' }));
     hooks.setConceptosEgreso(activos);
   };

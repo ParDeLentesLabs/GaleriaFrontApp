@@ -4,7 +4,7 @@ import { cobranzasService } from '../../../api/services';
 import { resolveEffectiveRole } from '../../../utils/roleUtils';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import { ButtonSpinner } from '../../../components/Spinner';
-import { toLocalISODate } from '../../../utils/formatters';
+import { toLocalISODate, esDolares } from '../../../utils/formatters';
 
 /* ── helpers ────────────────────────────────────────────────────────────────── */
 const todayISO = () => toLocalISODate();
@@ -119,18 +119,17 @@ export default function DetalleIngresos({ onBack }) {
     try {
       const params = { fechaDesde: desde, fechaHasta: hasta };
       if (grupo) params.grupo = grupo;
-      // Los filtros "sin X" miran Estado = false, que hoy solo marca los anulados:
-      // sin esto quedarian sin datos que mostrar.
-      if (check5 || check6) params.incluirAnulados = true;
+      // «Sin X» (FoxPro hora_con vacío) = recibos que el supervisor aún no revisó en Control
+      // de Cobranza. Antes se filtraba Estado = false, que son los ANULADOS.
+      if (check5 || check6) params.control = 'sinmarcar';
 
       let data = (await cobranzasService.getHistorial(params)) || [];
 
-      // Filtro "sin X" (Estado=false → no confirmado por sistema)
-      const currentUser = user?.username || user?.email || '';
+      // «Mi usuario sin X»: solo los recibos que registró quien consulta.
       if (!nivel1 && check5) {
-        data = data.filter((r) => !r.estado && r.usuario === currentUser);
-      } else if (check6) {
-        data = data.filter((r) => !r.estado);
+        const mios = [user?.nombreUsuario, user?.username, user?.email]
+          .filter(Boolean).map((u) => String(u).trim().toLowerCase());
+        data = data.filter((r) => mios.includes(String(r.usuario ?? '').trim().toLowerCase()));
       }
 
       // Ordenamiento
@@ -167,7 +166,8 @@ export default function DetalleIngresos({ onBack }) {
       { key: 'recibo',    label: 'Recibo',        value: (r) => r.recibo },
     ];
     if (check2) {
-      cols.push({ key: 'movimientoId', label: 'Nº Reg', value: (r) => r.movimientoId });
+      // Nº de registro del contrato (FoxPro «reg»), no el id interno del movimiento.
+      cols.push({ key: 'reg', label: 'Nº Reg', value: (r) => r.reg ?? '' });
     }
     cols.push(
       { key: 'inquilino', label: 'Socio / Inquilino', value: (r) => r.inquilino },
@@ -181,6 +181,9 @@ export default function DetalleIngresos({ onBack }) {
       { key: 'piso',    label: 'Piso',   value: (r) => r.piso },
       { key: 'moneda',  label: 'Moneda', value: (r) => r.moneda },
       { key: 'monto',   label: 'Monto',  value: (r) => fmtMoney(r.monto) },
+      // Recibo en dólares que el inquilino pagó en soles (FoxPro: T.C. y soles dolarizados).
+      { key: 'tc',      label: 'T.C.',        value: (r) => (Number(r.soles) > 0 && r.tipoCambio ? Number(r.tipoCambio).toFixed(3) : '') },
+      { key: 'soles',   label: 'Pagó en S/',  value: (r) => (Number(r.soles) > 0 ? fmtMoney(r.soles) : '') },
     );
     return cols;
   }, [check2, check3]);
@@ -206,10 +209,16 @@ export default function DetalleIngresos({ onBack }) {
   }, [filteredRows, currentPage, pageSize]);
 
   /* ── totales (sobre filas filtradas) ─────────────────────────────── */
-  const totSoles   = filteredRows.filter((r) => r.moneda === 'SOLES')
+  // Como el resumen de FoxPro: los dólares que se pagaron en soles no entran como dólares
+  // en efectivo sino como «soles dolarizados».
+  const totSoles   = filteredRows.filter((r) => !esDolares(r.moneda))
     .reduce((acc, r) => acc + (r.monto || 0), 0);
-  const totDolares = filteredRows.filter((r) => r.moneda === 'DOLARES')
+  const totDolares = filteredRows.filter((r) => esDolares(r.moneda))
     .reduce((acc, r) => acc + (r.monto || 0), 0);
+  const pagadosEnSoles = filteredRows.filter((r) => esDolares(r.moneda) && Number(r.soles) > 0);
+  const solesDolarizados = pagadosEnSoles.reduce((acc, r) => acc + (Number(r.soles) || 0), 0);
+  const dolaresEfectivo  = totDolares - pagadosEnSoles.reduce((acc, r) => acc + (r.monto || 0), 0);
+  const solesEfectivo    = totSoles + solesDolarizados;
 
   /* reset página al cambiar filtro o datos ─────────────────────────── */
   const handleTableFilter = (val) => { setTableFilter(val); setCurrentPage(1); };
@@ -504,7 +513,7 @@ export default function DetalleIngresos({ onBack }) {
                           <td
                             key={c.key}
                             className={
-                              c.key === 'monto'  ? 'text-end font-monospace' :
+                              ['monto', 'tc', 'soles'].includes(c.key) ? 'text-end font-monospace' :
                               c.key === 'fecha'  ? 'text-nowrap' : ''
                             }
                           >
@@ -559,14 +568,26 @@ export default function DetalleIngresos({ onBack }) {
               {/* ── totales ── */}
               <div className="card-footer py-2 px-3 d-flex flex-wrap gap-3 justify-content-end" style={{ background: '#f8f9fa', borderTop: '2px solid #dee2e6' }}>
                 <div className="d-flex align-items-center gap-2">
-                  <span className="badge bg-secondary">S/</span>
-                  <span className="fw-bold font-monospace">{fmtMoney(totSoles)}</span>
-                  <span className="text-muted small">Total Soles</span>
-                </div>
-                <div className="d-flex align-items-center gap-2">
                   <span className="badge" style={{ background: '#1a6640' }}>$</span>
                   <span className="fw-bold font-monospace">{fmtMoney(totDolares)}</span>
-                  <span className="text-muted small">Total Dólares</span>
+                  <span className="text-muted small">Total dólares</span>
+                </div>
+                <div className="d-flex align-items-center gap-2" title="Dólares recibidos en efectivo: sin los que se pagaron en soles">
+                  <span className="fw-bold font-monospace">{fmtMoney(dolaresEfectivo)}</span>
+                  <span className="text-muted small">Dólares en efectivo</span>
+                </div>
+                <div className="d-flex align-items-center gap-2">
+                  <span className="badge bg-secondary">S/</span>
+                  <span className="fw-bold font-monospace">{fmtMoney(totSoles)}</span>
+                  <span className="text-muted small">Total soles</span>
+                </div>
+                <div className="d-flex align-items-center gap-2" title="Soles recibidos por recibos en dólares">
+                  <span className="fw-bold font-monospace">{fmtMoney(solesDolarizados)}</span>
+                  <span className="text-muted small">Soles dolarizados</span>
+                </div>
+                <div className="d-flex align-items-center gap-2" title="Total soles + soles dolarizados">
+                  <span className="fw-bold font-monospace">{fmtMoney(solesEfectivo)}</span>
+                  <span className="text-muted small">Soles en efectivo</span>
                 </div>
               </div>
             </>

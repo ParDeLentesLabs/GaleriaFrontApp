@@ -6,10 +6,15 @@ import { ButtonSpinner } from '../../../components/Spinner';
 import { toLocalISODate } from '../../../utils/formatters';
 
 const hoy = toLocalISODate();
-const primerDiaMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+const ahora = new Date();
+const primerDiaMes = toLocalISODate(new Date(ahora.getFullYear(), ahora.getMonth(), 1));
 
 const fmt  = (n) => (n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtF = (d) => d ? new Date(d).toLocaleDateString('es-PE') : '';
+// Fechas sin zona: new Date('AAAA-MM-DD') las corría un día en Lima.
+const fmtF = (d) => {
+  const [y, m, dd] = String(d ?? '').slice(0, 10).split('-');
+  return y && m && dd ? `${dd}/${m}/${y}` : '';
+};
 
 export default function DetalleGastosView() {
   const [items, setItems]     = useState([]);
@@ -45,12 +50,14 @@ export default function DetalleGastosView() {
     const map = {};
     filteredItems.forEach(r => {
       const k = r.concepto || 'SIN CONCEPTO';
-      if (!map[k]) map[k] = { concepto: k, cantidad: 0, totalS: 0 };
+      if (!map[k]) map[k] = { concepto: k, cantidad: 0, totalS: 0, totalD: 0 };
       map[k].cantidad++;
       map[k].totalS += r.montoS || 0;
+      map[k].totalD += r.montoD || 0;
     });
-    return Object.values(map).sort((a, b) => b.totalS - a.totalS);
-  }, [items]);
+    return Object.values(map).sort((a, b) => b.totalS - a.totalS || b.totalD - a.totalD);
+    // Dependía de `items`: al filtrar por concepto el panel seguía mostrando todo.
+  }, [filteredItems]);
 
   const maxTotalS = useMemo(() => Math.max(...porConcepto.map(c => c.totalS), 1), [porConcepto]);
 
@@ -60,11 +67,13 @@ export default function DetalleGastosView() {
       { label: 'Recibo',    value: r => r.recibo },
       { label: 'Fecha',     value: r => r.fecha ? new Date(r.fecha).toLocaleDateString('es-PE') : '' },
       { label: 'Concepto',  value: r => r.concepto },
+      { label: 'Caja',      value: r => r.grupo ?? '' },
       { label: 'Proveedor', value: r => r.afiliado || r.proveedor },
-      { label: 'Monto S/',  value: r => (r.montoS || 0).toFixed(2) },
-      { label: 'Monto $',   value: r => (r.montoD || 0).toFixed(2) },
+      { label: 'Descripción', value: r => r.obs ?? '' },
+      { label: 'Monto S/',  value: r => Number(r.montoS) || 0 },
+      { label: 'Monto $',   value: r => Number(r.montoD) || 0 },
       { label: 'Usuario',   value: r => r.usuario },
-    ], filteredItems, 'DETALLE_GASTOS.csv');
+    ], filteredItems, 'DETALLE_GASTOS.xlsx');
   }, [filteredItems]);
 
   return (
@@ -148,7 +157,9 @@ export default function DetalleGastosView() {
                   <div key={i} style={{ padding: '.5rem 0', borderBottom: i < porConcepto.length - 1 ? '1px solid #f0f3f8' : 'none' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '.25rem' }}>
                       <span style={{ fontWeight: 600, fontSize: '.83rem', color: '#1a2340' }}>{c.concepto}</span>
-                      <span style={{ fontSize: '.8rem', color: '#dc3545', fontWeight: 700 }}>S/ {fmt(c.totalS)}</span>
+                      <span style={{ fontSize: '.8rem', color: '#dc3545', fontWeight: 700 }}>
+                        S/ {fmt(c.totalS)}{c.totalD > 0 && <> · US$ {fmt(c.totalD)}</>}
+                      </span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem' }}>
                       <div className="nm-deuda-bar" style={{ flex: 1 }}>
@@ -186,7 +197,7 @@ export default function DetalleGastosView() {
                     <th>Recibo</th>
                     <th>Fecha</th>
                     <th>Concepto</th>
-                    <th>Proveedor</th>
+                    <th>Proveedor / Descripción</th>
                     <th className="text-end">Monto S/</th>
                     <th className="text-end">Monto $</th>
                     <th>Usuario</th>
@@ -211,8 +222,14 @@ export default function DetalleGastosView() {
                     <tr key={i}>
                       <td><code style={{ color: '#dc3545', fontSize: '.78rem' }}>{r.recibo}</code></td>
                       <td className="text-nowrap" style={{ fontSize: '.82rem' }}>{fmtF(r.fecha)}</td>
-                      <td><small style={{ fontWeight: 600 }}>{r.concepto}</small></td>
-                      <td><small style={{ color: '#6b7280' }}>{r.afiliado || r.proveedor || '—'}</small></td>
+                      <td>
+                        <small style={{ fontWeight: 600 }}>{r.concepto}</small>
+                        {r.grupo && <div className="small text-muted">{r.grupo}</div>}
+                      </td>
+                      <td>
+                        <small style={{ color: '#6b7280' }}>{r.afiliado || r.proveedor || '—'}</small>
+                        {r.obs && <div className="small text-muted">{r.obs}</div>}
+                      </td>
                       <td className="text-end fw-semibold" style={{ color: '#dc3545' }}>
                         {r.montoS > 0 ? `S/ ${fmt(r.montoS)}` : <span style={{ color: '#9ca3af' }}>—</span>}
                       </td>

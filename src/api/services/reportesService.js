@@ -12,6 +12,14 @@ const reportesService = {
     } catch (e) { throw new Error(parseError(e)); }
   },
 
+  /** Caja completa: { saldoAnteriorSoles, saldoAnteriorDolares, movimientos[] }. */
+  caja: async (params = {}) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.CAJA(params));
+      return res.data?.data ?? res.data ?? { saldoAnteriorSoles: 0, saldoAnteriorDolares: 0, movimientos: [] };
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
   recibosAnulados: async (params = {}) => {
     try {
       const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.RECIBOS_ANULADOS(params));

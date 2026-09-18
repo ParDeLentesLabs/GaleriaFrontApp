@@ -3,11 +3,16 @@ import { CardHeader } from '../shared';
 import cobranzasService from '../../../api/services/cobranzasService';
 import ModalSeleccionTienda from './ModalSeleccionTienda';
 import ModalSeleccionPiso from './ModalSeleccionPiso';
-import { formatNumber } from '../../../utils/formatters';
+import { formatNumber, esDolares } from '../../../utils/formatters';
 import { ButtonSpinner } from '../../../components/Spinner';
 
 const fmt = (v) => formatNumber(v, 2);
-const fmtFecha = (f) => f ? new Date(f).toLocaleDateString('es-PE') : '—';
+// La API manda la fecha sin hora: new Date('AAAA-MM-DD') es medianoche UTC y en Lima
+// mostraba el día anterior.
+const fmtFecha = (f) => {
+  const [y, m, d] = String(f ?? '').slice(0, 10).split('-');
+  return y && m && d ? `${d}/${m}/${y}` : '—';
+};
 
 function AnulacionRecibosView({ onBack }) {
   // ── Filtros ────────────────────────────────────────────────────────────────
@@ -51,7 +56,8 @@ function AnulacionRecibosView({ onBack }) {
           dni: mov.dni,
           concepto: mov.concepto,
           grupo: mov.grupo,
-          monto: mov.moneda === 'D' ? mov.montoD : mov.montoS,
+          // La API devuelve 'DOLARES' (nunca 'D'): se mostraba «S/» y el monto vacío.
+          monto: esDolares(mov.moneda) ? (mov.montoD ?? mov.montoS) : (mov.montoS ?? mov.montoD),
           moneda: mov.moneda,
           piso: mov.piso,
           estado: mov.estado ?? true,
@@ -251,7 +257,7 @@ function AnulacionRecibosView({ onBack }) {
                         <td>{row.grupo ?? '—'}</td>
                         <td>{row.concepto ?? '—'}</td>
                         <td className="text-end">
-                          {row.moneda === 'D'
+                          {esDolares(row.moneda)
                             ? `$ ${fmt(row.monto)}`
                             : `S/ ${fmt(row.monto)}`}
                         </td>
@@ -326,7 +332,7 @@ function AnulacionRecibosView({ onBack }) {
                       <tr>
                         <th>Monto</th>
                         <td>
-                          {movDetail.moneda === 'D'
+                          {esDolares(movDetail.moneda)
                             ? `$ ${fmt(movDetail.montoD)}`
                             : `S/ ${fmt(movDetail.montoS)}`}
                         </td>
@@ -343,7 +349,7 @@ function AnulacionRecibosView({ onBack }) {
                       <tr>
                         <th>Monto</th>
                         <td>
-                          {confirmRow.moneda === 'D'
+                          {esDolares(confirmRow.moneda)
                             ? `$ ${fmt(confirmRow.monto)}`
                             : `S/ ${fmt(confirmRow.monto)}`}
                         </td>
