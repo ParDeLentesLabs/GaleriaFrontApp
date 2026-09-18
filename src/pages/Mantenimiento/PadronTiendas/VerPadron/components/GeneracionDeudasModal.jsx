@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import './ModalCobranza.css'; // Reuse existing styles for consistency
 import { deudasService, mantenimientoService, localesService } from '../../../../../api/services';
 import { ButtonSpinner } from '../../../../../components/Spinner';
+import { sumarMeses } from '../../../../../utils/formatters';
 
 function GeneracionDeudasModal({ show, onClose, onSaved, tiendaData }) {
   const [lineas, setLineas] = useState([]);
@@ -64,9 +65,7 @@ function GeneracionDeudasModal({ show, onClose, onSaved, tiendaData }) {
     const val = e.target.value;
     setMeses(val);
     if (desde && val && !isNaN(val)) {
-      const d = new Date(`${desde}T00:00:00`);
-      d.setMonth(d.getMonth() + parseInt(val, 10));
-      setHasta(d.toISOString().slice(0, 10));
+      setHasta(sumarMeses(desde, parseInt(val, 10)));
     }
   };
 
@@ -74,9 +73,7 @@ function GeneracionDeudasModal({ show, onClose, onSaved, tiendaData }) {
     const val = e.target.value;
     setDesde(val);
     if (val && meses && !isNaN(meses)) {
-      const d = new Date(`${val}T00:00:00`);
-      d.setMonth(d.getMonth() + parseInt(meses, 10));
-      setHasta(d.toISOString().slice(0, 10));
+      setHasta(sumarMeses(val, parseInt(meses, 10)));
     }
   };
 
@@ -146,22 +143,20 @@ function GeneracionDeudasModal({ show, onClose, onSaved, tiendaData }) {
     const nuevasLineas = [];
     const importeBase = pagoMensual && !isNaN(Number(pagoMensual)) ? Number(pagoMensual).toFixed(2) : '0.00';
     
+    // Inicio + i meses, como el servidor: con setMonth un inicio el 29, 30 o 31 saltaba febrero.
     for (let i = 0; i < numMeses; i++) {
-      const dDesde = new Date(`${desde}T00:00:00`);
-      dDesde.setMonth(dDesde.getMonth() + i);
-      
-      const dHasta = new Date(`${desde}T00:00:00`);
-      dHasta.setMonth(dHasta.getMonth() + i + 1);
+      const inicio = sumarMeses(desde, i);
+      const [anno, mes] = inicio.split('-');
 
       nuevasLineas.push({
         id: Date.now() + i,
         tienda: tiendaData?.tienda || '',
-        fechaVencimiento: dDesde.toISOString().slice(0, 10),
-        desde: dDesde.toISOString().slice(0, 10),
-        hasta: dHasta.toISOString().slice(0, 10),
+        fechaVencimiento: inicio,
+        desde: inicio,
+        hasta: sumarMeses(desde, i + 1),
         importe: importeBase,
-        mes: String(dDesde.getMonth() + 1).padStart(2, '0'),
-        año: String(dDesde.getFullYear())
+        mes,
+        año: anno
       });
     }
     setLineas(nuevasLineas);

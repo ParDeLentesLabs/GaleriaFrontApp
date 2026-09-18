@@ -11,19 +11,21 @@ export default function DeudasMantenimientoView() {
   const [error, setError]       = useState(null);
   const [busqueda, setBusqueda] = useState('');
   const [soloDeudores, setSoloDeudores] = useState(true);
+  // Solo lo vencido, como Deudores (FoxPro: F_FINAL < DATE()); marcado suma lo que aún no vence.
+  const [porVencer, setPorVencer] = useState(false);
 
   const cargar = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await reportesService.deudasMantenimiento({});
+      const data = await reportesService.deudasMantenimiento({ incluirPorVencer: porVencer });
       setItems(Array.isArray(data) ? data : []);
     } catch (e) {
       setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [porVencer]);
 
   useEffect(() => { cargar(); }, [cargar]);
 
@@ -102,6 +104,16 @@ export default function DeudasMantenimientoView() {
               <label className="form-check-label small" htmlFor="soloDeudores">Solo con deuda</label>
             </div>
           </div>
+          <div className="col-auto">
+            <div className="form-check form-switch mb-0">
+              <input className="form-check-input" type="checkbox" id="porVencerMant"
+                checked={porVencer} disabled={loading} onChange={e => setPorVencer(e.target.checked)} />
+              <label className="form-check-label small" htmlFor="porVencerMant"
+                title="Sin marcar, solo cuenta lo vencido, como el sistema anterior">
+                Incluir lo que aún no vence
+              </label>
+            </div>
+          </div>
           <div className="col-auto ms-auto">
             <button className="btn btn-outline-secondary btn-sm" onClick={cargar} disabled={loading}>
               <i className="bi bi-arrow-clockwise me-1" />Actualizar
@@ -121,7 +133,7 @@ export default function DeudasMantenimientoView() {
       <div className="nm-table-card">
         <div className="nm-table-header">
           <h6 className="nm-table-title">
-            <i className="bi bi-tools me-2" style={{ color: '#d97706' }} />Saldos Pendientes — Mantenimiento
+            <i className="bi bi-tools me-2" style={{ color: '#d97706' }} />{porVencer ? 'Saldos Pendientes' : 'Saldos Vencidos'} — Mantenimiento
           </h6>
           <div className="d-flex align-items-center gap-2">
             {!loading && <span className="nm-table-count">{filtrados.length} registro(s)</span>}

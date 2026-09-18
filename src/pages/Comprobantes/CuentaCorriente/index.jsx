@@ -220,7 +220,7 @@ function CuentaCorrienteView({ onBack }) {
             <span>
               <strong>¿Cómo usar?</strong> Haz clic en <i className="bi bi-search mx-1" /> para seleccionar una tienda,
               luego presiona <strong>Ver Cta. Cte.</strong> para ver el historial de cargos y pagos,
-              o <strong>Deudores</strong> para ver todas las tiendas con saldo pendiente.
+              o <strong>Deudores</strong> para ver todas las tiendas con saldo vencido.
             </span>
           </div>
         )}
@@ -348,6 +348,7 @@ function CuentaCorrienteView({ onBack }) {
               <span className="fw-semibold" style={{ fontSize: '0.88rem' }}>
                 Deudores — {tipoCta === 'ambos' ? 'Todos los grupos' : GRUPO_MAP[tipoCta] || '—'}
               </span>
+              <span className="small text-secondary">solo lo vencido</span>
               <span className="badge bg-secondary ms-auto">
                 {deudores.length} tienda{deudores.length !== 1 ? 's' : ''}
               </span>
@@ -372,7 +373,7 @@ function CuentaCorrienteView({ onBack }) {
 
             {deudores.length === 0 ? (
               <div className="text-center text-muted py-4" style={{ fontSize: '0.85rem' }}>
-                <i className="bi bi-check-circle me-2 text-success" />Sin deudores con saldo pendiente.
+                <i className="bi bi-check-circle me-2 text-success" />Sin deudores con saldo vencido.
               </div>
             ) : (
               <div className="table-responsive">

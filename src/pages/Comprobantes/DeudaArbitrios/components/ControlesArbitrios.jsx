@@ -82,8 +82,8 @@ export default function ControlesArbitrios({
                   className={`btn btn-sm ${redondear ? 'btn-primary' : 'btn-outline-secondary'}`}
                   onClick={() => onCambiarRedondeo(!redondear)} disabled={loadingGrilla}
                   title={redondear
-                    ? 'Activo: al guardar, los importes quedan en soles enteros. Pulse para usar céntimos.'
-                    : 'Inactivo: al guardar, los importes quedan con céntimos. Pulse para redondear a soles enteros.'}>
+                    ? 'Activo: al guardar, los importes suben al sol entero siguiente. Pulse para usar céntimos.'
+                    : 'Inactivo: al guardar, los importes quedan con céntimos. Pulse para redondear hacia arriba a soles enteros.'}>
             <i className={`bi ${redondear ? 'bi-check2-square' : 'bi-square'} me-1`} />Redondear
           </button>
         </div>
@@ -91,7 +91,7 @@ export default function ControlesArbitrios({
         <Dato etiqueta="Tiendas" valor={resumen.total} detalle={`${resumen.conContrato} con contrato`} />
         <Dato etiqueta="Metros" valor={`${metros(resumen.totalMetros)} m²`} detalle="del catálogo de tiendas" />
         <Dato etiqueta="Monto calculado" valor={`S/ ${soles(resumen.totalCalculado)}`}
-              detalle={redondear ? 'metraje × factor, en soles enteros' : 'metraje × factor'} />
+              detalle={redondear ? 'metraje × factor, hacia arriba a soles enteros' : 'metraje × factor'} />
         <Dato etiqueta="A pagar" valor={`S/ ${soles(resumen.importeARegistrar)}`} destacado
               detalle={plural(resumen.aRegistrar, 'tienda marcada', 'tiendas marcadas')} />
 
