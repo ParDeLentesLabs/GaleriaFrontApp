@@ -72,25 +72,20 @@
   flex-shrink: 0;
 }
 
-/* ── Banner "Aceptar saldos" ─────────────────────────────────────────────── */
+/* ── Fecha del recibo y adelanto ─────────────────────────────────────────── */
 .c2-aceptar-banner {
   border: 2px solid transparent;
   transition: background 0.2s, border-color 0.2s;
 }
+/* Adelanto marcado: es la excepción, se resalta. */
 .c2-aceptar-pending {
   background: #fffbf0;
   border-color: #ffc107;
   color: #664d03;
 }
-.c2-aceptar-ok {
-  background: #f0faf4;
-  border-color: #198754;
-  color: #0a3622;
-}
-.c2-check-big {
-  width: 1.35rem !important;
-  height: 1.35rem !important;
-  cursor: pointer;
+.c2-opciones {
+  background: #fff;
+  border-color: #dee2e6;
 }
 
 /* ── Tira datos compacta (mobile/tablet) ─────────────────────────────────── */

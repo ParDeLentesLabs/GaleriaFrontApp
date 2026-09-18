@@ -16,6 +16,32 @@ const parseNumber = (val) => {
   return Number.isNaN(parsed) ? 0 : parsed;
 };
 
+/**
+ * Cobro mayor que la deuda (FoxPro: «El monto ingresado es mayor al SALDO»). Con saldo
+ * pendiente nunca se cobra de más; con el saldo en cero solo pasa un adelanto marcado a
+ * propósito. El servidor aplica la misma regla.
+ */
+const errorExceso = (pagos, deuda, aceptarSinSaldo, simbolo) => {
+  if (!(pagos - deuda > 0.005)) return null;
+  if (deuda > 0.005) {
+    return `El monto (${simbolo} ${pagos.toFixed(2)}) es mayor que el saldo pendiente (${simbolo} ${deuda.toFixed(2)}).`;
+  }
+  if (!aceptarSinSaldo) {
+    return 'La tienda no tiene saldo pendiente. Para registrar un adelanto marque «Aceptar pago sin saldo».';
+  }
+  return null;
+};
+
+/** Fecha del recibo con la hora actual de la PC: el recibo imprimía siempre las 19:00. */
+const fechaConHora = (fechaIso) => {
+  const dia = String(fechaIso || toLocalISODate()).slice(0, 10);
+  const ahora = new Date();
+  const hh = String(ahora.getHours()).padStart(2, '0');
+  const mm = String(ahora.getMinutes()).padStart(2, '0');
+  const ss = String(ahora.getSeconds()).padStart(2, '0');
+  return `${dia}T${hh}:${mm}:${ss}`;
+};
+
 const EMPTY_ROWS = () => [
   { grupo: 'Alquileres', total: '', aCta: '', saldo: '', pagos: '0.00', moneda: 'DOLARES', tipoCambio: '0.00', soles: '0.00' },
   { grupo: 'Mantenimiento', total: '', aCta: '', saldo: '', pagos: '0.00', moneda: '', tipoCambio: '', soles: '' },
@@ -67,7 +93,12 @@ export const useCobranzas = (tiendaData) => {
   const [rows, setRows] = useState(EMPTY_ROWS);
   const [obs, setObs] = useState('');
   const [nota, setNota] = useState('');
-  const [chkAceptar, setChkAceptar] = useState(true);
+  // FoxPro Check6 «Para aceptar los pagos cuando saldo es igual a 0»: solo habilita un
+  // adelanto cuando la tienda no debe nada. Venía marcada y dejaba cobrar de más.
+  const [chkAceptar, setChkAceptar] = useState(false);
+  // La fecha solo se envía si un administrador la cambió; si no, el servidor pone la de hoy
+  // en Lima (una pantalla abierta desde ayer mandaría la fecha de ayer).
+  const [fechaManual, setFechaManual] = useState(false);
   const [reimprimir, setReimprimir] = useState('');
   const [chkAnulados, setChkAnulados] = useState(false);
   const [chkTodasDeudas, setChkTodasDeudas] = useState(false);
@@ -99,13 +130,13 @@ export const useCobranzas = (tiendaData) => {
     if (!tienda.trim()) { showToast('error', 'Debe seleccionar una tienda.'); return; }
     if (tipo === 'alquiler') {
       const pagos = parseNumber(rows[0].pagos);
-      const saldo = parseNumber(rows[0].saldo);
-      if (!chkAceptar && pagos > saldo) { showToast('error', 'El monto ingresado es mayor al SALDO.'); return; }
+      const error = errorExceso(pagos, parseNumber(rows[0].saldo), chkAceptar, rows[0].moneda === 'SOLES' ? 'S/' : 'US$');
+      if (error) { showToast('error', error); return; }
       if (pagos === 0 || !rows[0].moneda)  { showToast('error', 'Ingrese un monto en Pagos y seleccione la Moneda.'); return; }
     } else {
       const pagos = parseNumber(rows[1].pagos);
-      const saldo = parseNumber(rows[1].saldo);
-      if (!chkAceptar && pagos > saldo) { showToast('error', 'El monto ingresado es mayor al SALDO.'); return; }
+      const error = errorExceso(pagos, parseNumber(rows[1].saldo), chkAceptar, 'S/');
+      if (error) { showToast('error', error); return; }
       if (pagos === 0) { showToast('error', 'Ingrese un monto en Pagos.'); return; }
     }
     setConfirmarModal({ show: true, tipo });
@@ -163,6 +194,11 @@ export const useCobranzas = (tiendaData) => {
 
   const updateRow = (idx, field, value) =>
     setRows((prev) => prev.map((r, i) => i === idx ? { ...r, [field]: value } : r));
+
+  const cambiarFecha = useCallback((valor) => {
+    setFecha(valor || todayISO());
+    setFechaManual(Boolean(valor) && valor !== todayISO());
+  }, []);
 
   /** Carga datos en el formulario a partir de un objeto SituacionActualDto (camelCase) o Padron legacy. */
   const cargarDatosTienda = useCallback((found) => {
@@ -913,6 +949,7 @@ export const useCobranzas = (tiendaData) => {
   }, [buildConsolidadoData, showToast]);
 
   const handleNuevo = () => {    setRecibo(''); setTienda(''); setDni(''); setNMeses(''); setPagoMensual('');
+    setFecha(todayISO()); setFechaManual(false); setChkAceptar(false);
     setInquilino(''); setReg(''); setPiso(''); setFInicio(''); setFFinal(''); setHasta('');
     setFechaVencMant(todayISO()); setRows(EMPTY_ROWS());
     setObs(''); setNota(''); setReimprimir('');
@@ -944,13 +981,14 @@ export const useCobranzas = (tiendaData) => {
     if (submittingRef.current) return;
     const pagos  = parseNumber(rows[0].pagos);
     const moneda = rows[0].moneda;
-    // La deuda real es la mayor entre el saldo de la cuenta corriente y la suma de saldos
-    // de las cuotas pendientes: las cuotas generadas por la web no actualizan la cta. cte.
+    // La misma deuda que muestra la tarjeta: si el contrato tiene cuotas, ellas son la deuda;
+    // si no, el saldo heredado de la cuenta corriente.
     const saldoCuotas = deudasPendientes.reduce((sum, d) => sum + saldoCuota(d), 0);
-    const saldo = Math.max(parseNumber(rows[0].saldo), saldoCuotas);
+    const saldo = tieneCuotasAlq ? saldoCuotas : Math.max(parseNumber(rows[0].saldo), saldoCuotas);
 
-    if (!chkAceptar && pagos - saldo > 0.005) {
-      showToast('error', 'El monto ingresado es mayor a la deuda pendiente.');
+    const exceso = errorExceso(pagos, saldo, chkAceptar, moneda === 'SOLES' ? 'S/' : 'US$');
+    if (exceso) {
+      showToast('error', exceso);
       return;
     }
     if (pagos <= 0 || !moneda) {
@@ -985,6 +1023,8 @@ export const useCobranzas = (tiendaData) => {
         piso:        piso || null,
         fInicio:     fInicio || null,
         fFinal:      fFinal || null,
+        fecha:       fechaManual ? fecha : null,
+        aceptarSinSaldo: chkAceptar,
         deudaIds:    deudasSeleccionadas.size > 0
           ? [...deudasSeleccionadas]
           : deudasPendientes.map(d => d.movimientoId),
@@ -1004,7 +1044,7 @@ export const useCobranzas = (tiendaData) => {
         show: true,
         data: {
           numero:      result.recibo,
-          fecha:       fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
+          fecha:       fechaConHora(result.fecha ?? fecha),
           tienda:      tienda.trim(),
           inquilino:   result.afiliado || inquilino || null,
           piso:        piso || null,
@@ -1056,16 +1096,17 @@ export const useCobranzas = (tiendaData) => {
       submittingRef.current = false;
       setGrabando(false);
     }
-  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasSeleccionadas, deudasPendientes, montosDeuda, cargarDeudasPendientes]);
+  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasSeleccionadas, deudasPendientes, montosDeuda, cargarDeudasPendientes, tieneCuotasAlq, fecha, fechaManual]);
 
   const handleGrabarMantenimiento = useCallback(async () => {
     if (submittingRef.current) return;
     const pagos = parseNumber(rows[1].pagos);
     const saldoCuotasMant = deudasPendientesMant.reduce((sum, d) => sum + saldoCuota(d), 0);
-    const saldo = Math.max(parseNumber(rows[1].saldo), saldoCuotasMant);
+    const saldo = tieneCuotasMant ? saldoCuotasMant : Math.max(parseNumber(rows[1].saldo), saldoCuotasMant);
 
-    if (!chkAceptar && pagos - saldo > 0.005) {
-      showToast('error', 'El monto ingresado es mayor a la deuda pendiente.');
+    const exceso = errorExceso(pagos, saldo, chkAceptar, 'S/');
+    if (exceso) {
+      showToast('error', exceso);
       return;
     }
     if (pagos <= 0) {
@@ -1101,6 +1142,8 @@ export const useCobranzas = (tiendaData) => {
         fInicio:    fInicio || null,
         fFinal:     fFinal || null,
         fechaMod:   fechaVencMant || null,
+        fecha:      fechaManual ? fecha : null,
+        aceptarSinSaldo: chkAceptar,
         deudaIds:   deudasSeleccionadasMant.size > 0
           ? [...deudasSeleccionadasMant]
           : deudasPendientesMant.map(d => d.movimientoId),
@@ -1119,7 +1162,7 @@ export const useCobranzas = (tiendaData) => {
         show: true,
         data: {
           numero:      result.recibo,
-          fecha:       fecha ? new Date(fecha).toISOString() : new Date().toISOString(),
+          fecha:       fechaConHora(result.fecha ?? fecha),
           tienda:      tienda.trim(),
           inquilino:   result.afiliado || inquilino || null,
           piso:        piso || null,
@@ -1165,11 +1208,12 @@ export const useCobranzas = (tiendaData) => {
       submittingRef.current = false;
       setGrabando(false);
     }
-  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasPendientesMant, deudasSeleccionadasMant, montosDeudaMant, cargarDeudasPendientesMant]);
+  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasPendientesMant, deudasSeleccionadasMant, montosDeudaMant, cargarDeudasPendientesMant, tieneCuotasMant, fecha, fechaManual, fechaVencMant]);
 
   return {
     recibo, setRecibo,
     fecha, setFecha,
+    fechaManual, cambiarFecha,
     tienda, setTienda,
     dni, setDni,
     nMeses, setNMeses,

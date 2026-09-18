@@ -253,6 +253,17 @@ export const REPORTES_ENDPOINTS = {
     if (params.grupo)      q.set('grupo',      params.grupo);
     return `/api/reportes/movimiento-caja?${q.toString()}`;
   },
+  // Caja completa: ingresos y salidas por moneda, saldo anterior (FoxPro saldos.scx).
+  CAJA: (params = {}) => {
+    const q = new URLSearchParams();
+    if (params.fechaDesde) q.set('fechaDesde', params.fechaDesde);
+    if (params.fechaHasta) q.set('fechaHasta', params.fechaHasta);
+    if (params.grupo)      q.set('grupo',      params.grupo);
+    if (params.concepto)   q.set('concepto',   params.concepto);
+    if (params.incluirAnulados)     q.set('incluirAnulados', 'true');
+    if (params.saldoAnteriorEnCero) q.set('saldoAnteriorEnCero', 'true');
+    return `/api/reportes/caja?${q.toString()}`;
+  },
   RECIBOS_ANULADOS: (params = {}) => {
     const q = new URLSearchParams();
     if (params.fechaDesde) q.set('fechaDesde', params.fechaDesde);

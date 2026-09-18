@@ -51,6 +51,16 @@ export const resolveEffectiveRole = (user) => {
   return '';
 };
 
+/**
+ * SuperAdmin o administrador de galería: lo que en FoxPro podía el nivel 1 y no el operador
+ * (por ejemplo, registrar un cobro con otra fecha). El servidor vuelve a comprobarlo.
+ */
+export const esAdministrador = (user) => {
+  if (user?.isSuperAdmin) return true;
+  const rol = resolveEffectiveRole(user);
+  return rol === 'SuperAdmin' || rol === 'AdminGaleria';
+};
+
 export const hasRoleAccess = (allowedRoles, role) => {
   if (!Array.isArray(allowedRoles) || !role) {
     return false;
