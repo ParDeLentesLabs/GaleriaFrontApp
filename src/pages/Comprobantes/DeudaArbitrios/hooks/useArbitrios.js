@@ -42,24 +42,23 @@ export const fechaHora = (valor) => {
 };
 
 /**
- * Lo mismo que calcula el backend: metraje × factor, mitad hacia arriba, a céntimos o, con
- * «Redondear», a soles enteros. Se trabaja en enteros (céntimos de m² × diezmilésimas de sol dan
- * millonésimas de sol) porque en coma flotante 10 × 1.0005 da 10.00499… y redondeaba a 10.00
- * donde el servidor da 10.01.
+ * Lo mismo que calcula el backend: metraje × factor a céntimos (mitad hacia arriba) o, con
+ * «Redondear», al sol entero siguiente, como el sistema anterior (69.30 → 70). Se trabaja en
+ * enteros (céntimos de m² × diezmilésimas de sol dan millonésimas de sol) porque en coma flotante
+ * 10 × 1.0005 da 10.00499… y redondeaba a 10.00 donde el servidor da 10.01.
  */
 export const calcularArbitrio = (metraje, factor, redondear = false) => {
   const m = Math.round(num(metraje) * 100);
   const f = Math.round(num(factor) * 10000);
   if (m <= 0 || f <= 0) return 0;
-  return redondear
-    ? Math.floor((m * f + 500000) / 1000000)
-    : Math.floor((m * f + 5000) / 10000) / 100;
+  const centimos = Math.floor((m * f + 5000) / 10000);
+  return redondear ? Math.ceil(centimos / 100) : centimos / 100;
 };
 
-/** A céntimos, o a soles enteros con «Redondear». Mitad hacia arriba, como el servidor. */
+/** A céntimos, o con «Redondear» al sol entero siguiente, como el servidor. */
 export const redondearMonto = (monto, aSolesEnteros) => {
   const centimos = Math.round(num(monto) * 100);
-  return aSolesEnteros ? Math.round(centimos / 100) : centimos / 100;
+  return aSolesEnteros ? Math.ceil(centimos / 100) : centimos / 100;
 };
 
 export const nombrePeriodo = (mes, anno) => `${MESES_NOMBRE[mes - 1] ?? mes} ${anno}`;

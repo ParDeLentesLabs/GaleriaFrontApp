@@ -33,6 +33,15 @@ export default function EgresoCajaForm({
     <div className="position-relative">
       <div className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
         <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">EGRESO DE CAJA</h6>
+        {form.anulado && (
+          <div className="alert alert-warning d-flex align-items-center gap-2 py-2" role="status">
+            <i className="bi bi-slash-circle" />
+            <span>
+              <strong>Egreso anulado</strong>
+              {form.fechaAnu ? ` el ${form.fechaAnu.split('-').reverse().join('/')}` : ''}. No cuenta en la caja y no se puede modificar.
+            </span>
+          </div>
+        )}
         <div className="row g-3">
           <div className="col-md-3">
             <label className="form-label fw-semibold small">Recibo:</label>
@@ -178,7 +187,7 @@ export default function EgresoCajaForm({
           <button type="button" className="btn btn-outline-secondary px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={handleNuevo} disabled={loading}>
             <i className="bi bi-file-earmark me-2"></i>Nuevo
           </button>
-          <button type="button" className="btn btn-outline-secondary px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={handleModificar} disabled={loading || !isLocked}>
+          <button type="button" className="btn btn-outline-secondary px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={handleModificar} disabled={loading || !isLocked || form.anulado}>
             <i className="bi bi-pencil me-2"></i>Modificar
           </button>
           <button type="button" className="btn btn-primary px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={handleGrabar} disabled={loading || isLocked && !reciboEditable}>
@@ -187,8 +196,8 @@ export default function EgresoCajaForm({
           <button type="button" className="btn btn-outline-secondary px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={handleImprimir} disabled={loading || !isLocked}>
             <i className="bi bi-printer me-2"></i>Imprimir
           </button>
-          <button type="button" className="btn btn-outline-danger px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={handleEliminar} disabled={loading}>
-            <i className="bi bi-trash me-2"></i>Eliminar
+          <button type="button" className="btn btn-outline-danger px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={handleEliminar} disabled={loading || form.anulado}>
+            <i className="bi bi-slash-circle me-2"></i>Anular
           </button>
         </div>
         

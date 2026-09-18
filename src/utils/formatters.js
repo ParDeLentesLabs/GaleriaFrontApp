@@ -190,12 +190,33 @@ export const toLocalISODate = (date = new Date()) => {
   return `${year}-${month}-${day}`;
 };
 
+/**
+ * Suma meses a una fecha 'AAAA-MM-DD' como AddMonths de .NET (el que usa el servidor al generar
+ * el cronograma): si el día no existe en el mes de destino, queda en el último día del mes.
+ * Con setMonth, 31/01 + 1 mes daba 03/03 y al contrato le faltaba la cuota de febrero.
+ * @param {string} iso - Fecha 'AAAA-MM-DD'
+ * @param {number} meses - Meses a sumar (entero; puede ser negativo)
+ * @returns {string} Fecha 'AAAA-MM-DD' o '' si la entrada no es válida
+ */
+export const sumarMeses = (iso, meses) => {
+  const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ''));
+  const n = Number(meses);
+  if (!partes || !Number.isInteger(n)) return '';
+  const total = Number(partes[1]) * 12 + (Number(partes[2]) - 1) + n;
+  const anno = Math.floor(total / 12);
+  const mes = total - anno * 12 + 1;
+  const ultimoDia = new Date(anno, mes, 0).getDate();
+  const dia = Math.min(Number(partes[3]), ultimoDia);
+  return `${String(anno).padStart(4, '0')}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+};
+
 export default {
   formatCurrency,
   formatNumber,
   formatDate,
   formatDateTime,
   toLocalISODate,
+  sumarMeses,
   formatPhone,
   formatRUC,
   capitalize,

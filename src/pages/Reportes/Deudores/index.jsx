@@ -2,12 +2,15 @@
 import cobranzasService from '../../../api/services/cobranzasService';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import { SectionSpinner, ButtonSpinner } from '../../../components/Spinner';
+import { toLocalISODate } from '../../../utils/formatters';
 
 const PAGE_SIZE = 50;
 
 function fmt2(n) {
   return Number(n ?? 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+
+const hoyTexto = () => toLocalISODate().split('-').reverse().join('/');
 
 const GRUPOS = [
   { value: '',              label: 'Todos' },
@@ -59,15 +62,18 @@ export default function ReporteDeudoresView() {
   const [error,      setError]      = useState('');
   const [filtro,     setFiltro]     = useState('');
   const [pagina,     setPagina]     = useState(1);
+  // Como FoxPro (DEUDORES: F_FINAL < DATE()), solo lo vencido. Marcado, suma también lo generado
+  // que aún no vence (cuotas del mes en curso o de meses siguientes).
+  const [porVencer,  setPorVencer]  = useState(false);
 
-  const consultar = useCallback(async (g) => {
+  const consultar = useCallback(async (g, incluirPorVencer) => {
     setError('');
     setCargando(true);
     setConsultado(false);
     setFiltro('');
     setPagina(1);
     try {
-      const data = await cobranzasService.getDeudores(g);
+      const data = await cobranzasService.getDeudores(g, incluirPorVencer);
       setDeudores(data);
       setConsultado(true);
     } catch (e) {
@@ -77,8 +83,8 @@ export default function ReporteDeudoresView() {
     }
   }, []);
 
-  // Auto-carga al cambiar grupo
-  useEffect(() => { consultar(grupo); }, [grupo, consultar]);
+  // Auto-carga al cambiar el grupo o la casilla
+  useEffect(() => { consultar(grupo, porVencer); }, [grupo, porVencer, consultar]);
 
   const deudoresFiltrados = useMemo(() => {
     const q = filtro.trim().toLowerCase();
@@ -118,8 +124,8 @@ export default function ReporteDeudoresView() {
       { label: 'Inquilino', value: d => d.nombre ?? '' },
       { label: 'Deuda S/',  value: d => (d.soles   ?? 0).toFixed(2) },
       { label: 'Deuda $',   value: d => (d.dolares ?? 0).toFixed(2) },
-    ], deudoresFiltrados, `DEUDORES_${grupoLabel.toUpperCase()}.csv`);
-  }, [deudoresFiltrados, grupo]);
+    ], deudoresFiltrados, `DEUDORES_${grupoLabel.toUpperCase()}${porVencer ? '_CON_POR_VENCER' : ''}.csv`);
+  }, [deudoresFiltrados, grupo, porVencer]);
 
   const grupoLabel = GRUPOS.find(g => g.value === grupo)?.label ?? grupo;
 
@@ -157,6 +163,18 @@ export default function ReporteDeudoresView() {
             </div>
 
             <div className="col-auto">
+              <label className="form-label fw-semibold mb-1 d-block" style={{ fontSize: '0.82rem' }}>Deuda</label>
+              <div className="form-check form-switch mb-0" style={{ fontSize: '0.82rem' }}>
+                <input className="form-check-input" type="checkbox" id="deudores-por-vencer"
+                  checked={porVencer} disabled={cargando}
+                  onChange={e => setPorVencer(e.target.checked)} />
+                <label className="form-check-label" htmlFor="deudores-por-vencer">
+                  Incluir lo que aún no vence
+                </label>
+              </div>
+            </div>
+
+            <div className="col-auto">
               <label className="form-label fw-semibold mb-1" style={{ fontSize: '0.82rem' }}>Buscar</label>
               <div className="input-group input-group-sm" style={{ minWidth: 220 }}>
                 <span className="input-group-text bg-white"><i className="bi bi-search text-secondary" /></span>
@@ -184,7 +202,7 @@ export default function ReporteDeudoresView() {
                 </span>
                 {totalSoles   > 0 && <span className="text-danger fw-semibold small">S/ {fmt2(totalSoles)}</span>}
                 {totalDolares > 0 && <span className="text-warning fw-semibold small">$ {fmt2(totalDolares)}</span>}
-                <button className="btn btn-outline-secondary btn-sm" onClick={() => consultar(grupo)} disabled={cargando} title="Actualizar">
+                <button className="btn btn-outline-secondary btn-sm" onClick={() => consultar(grupo, porVencer)} disabled={cargando} title="Actualizar">
                   <i className="bi bi-arrow-clockwise" />
                 </button>
                 {deudoresFiltrados.length > 0 && (
@@ -196,6 +214,12 @@ export default function ReporteDeudoresView() {
             )}
           </div>
         </div>
+
+        <p className="text-muted small mb-2">
+          {porVencer
+            ? 'Toda la deuda generada, venza o no.'
+            : `Solo la deuda vencida al ${hoyTexto()}: el alquiler cuando termina el período de la cuota y el mantenimiento a su vencimiento, como el sistema anterior.`}
+        </p>
 
         {error && (
           <div className="alert alert-danger py-2 px-3 mb-3 small">
@@ -212,7 +236,7 @@ export default function ReporteDeudoresView() {
             <div className="text-center text-muted py-5">
               <i className="bi bi-check-circle display-4 text-success d-block mb-3" />
               <h5>Sin deudores</h5>
-              <p className="small">No hay tiendas con saldo pendiente para "{grupoLabel}".</p>
+              <p className="small">No hay tiendas con saldo {porVencer ? 'pendiente' : 'vencido'} para "{grupoLabel}".</p>
             </div>
           ) : (
             <>

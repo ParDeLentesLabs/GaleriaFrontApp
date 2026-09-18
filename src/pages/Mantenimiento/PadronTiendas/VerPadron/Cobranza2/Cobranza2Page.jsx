@@ -1,6 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../../../../components/Breadcrumb';
+import { AuthContext } from '../../../../../context/AuthContext';
+import { esAdministrador } from '../../../../../utils/roleUtils';
+import { toLocalISODate } from '../../../../../utils/formatters';
 import { useCobranzas } from '../../../../Comprobantes/Cobranzas/hooks/useCobranzas';
 import ModalAyuda from '../../../../../components/ModalAyuda';
 import { AYUDA } from '../../../../../data/ayudaContent';
@@ -24,6 +27,11 @@ const fmt = (value) => {
   return Number.isNaN(n) ? '0.00' : n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
 
+const fechaCorta = (iso) => {
+  const [y, m, d] = String(iso || '').slice(0, 10).split('-');
+  return y && m && d ? `${d}/${m}/${y}` : '';
+};
+
 function Cobranza2Page() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -31,6 +39,9 @@ function Cobranza2Page() {
   const [clearedOnPay, setClearedOnPay] = useState(null);
   const tiendaData = location.state?.tiendaData;
   const hooks = useCobranzas(tiendaData);
+  const authContext = useContext(AuthContext);
+  // Como el nivel 1 de FoxPro: solo el administrador registra un cobro de otro día.
+  const puedeElegirFecha = esAdministrador(authContext?.user);
   // Item seleccionado (ver-padron o búsqueda inline): trae flags CANCELADO/PENDIENTE del padrón
   const [tiendaSel, setTiendaSel] = useState(tiendaData ?? null);
 
@@ -53,6 +64,7 @@ function Cobranza2Page() {
     deudasPendientesMant, deudasSeleccionadasMant, cargandoDeudasMant,
     handleToggleDeudaMant, handleToggleTodasDeudasMant,
     montosDeudaMant, handleMontoDeudaMant,
+    fecha, fechaManual, cambiarFecha,
   } = hooks;
 
   const alquilerRow  = rows[0] || {};
@@ -304,23 +316,48 @@ function Cobranza2Page() {
         </div>
       )}
 
-      {/* ── Checkbox "Aceptar saldos" ────────────────────────────────────────── */}
+      {/* ── Fecha del recibo y adelanto ──────────────────────────────────────── */}
       {hasSelection && (
-        <div className={`c2-aceptar-banner d-flex align-items-center gap-3 px-3 px-md-4 py-2 py-md-3 rounded-4 mb-3 shadow-sm ${chkAceptar ? 'c2-aceptar-ok' : 'c2-aceptar-pending'}`}>
-          <div className="form-check form-check-inline mb-0 me-0 flex-shrink-0">
+        <div className={`c2-aceptar-banner d-flex flex-wrap align-items-center gap-3 px-3 px-md-4 py-2 rounded-4 mb-3 shadow-sm ${chkAceptar ? 'c2-aceptar-pending' : 'c2-opciones'}`}>
+          <div className="d-flex align-items-center gap-2">
+            <label htmlFor="c2FechaRecibo" className="small fw-semibold text-secondary mb-0">
+              <i className="bi bi-calendar-event me-1" />Fecha del recibo
+            </label>
+            {puedeElegirFecha ? (
+              <input
+                id="c2FechaRecibo"
+                type="date"
+                className="form-control form-control-sm"
+                style={{ width: 150 }}
+                value={fechaManual ? fecha : toLocalISODate()}
+                max={toLocalISODate()}
+                onChange={(e) => cambiarFecha(e.target.value)}
+                title="Como administrador puede registrar un cobro de otro día (nunca uno futuro)."
+              />
+            ) : (
+              <span className="fw-semibold small" id="c2FechaRecibo">
+                {fechaCorta(toLocalISODate())} <span className="text-muted fw-normal">(hoy)</span>
+              </span>
+            )}
+            {fechaManual && <span className="badge text-bg-warning">Otro día</span>}
+          </div>
+          <div className="form-check mb-0 ms-md-auto">
             <input
-              className="form-check-input c2-check-big"
+              className="form-check-input"
               type="checkbox"
               id="chkAceptarSaldos"
               checked={chkAceptar}
               onChange={(e) => setChkAceptar(e.target.checked)}
             />
+            <label
+              htmlFor="chkAceptarSaldos"
+              className="form-check-label small fw-semibold"
+              style={{ cursor: 'pointer' }}
+              title="Solo cuando la tienda no debe nada. Con saldo pendiente nunca se cobra más que el saldo."
+            >
+              Aceptar pago sin saldo <span className="fw-normal text-muted">(adelanto)</span>
+            </label>
           </div>
-          <label htmlFor="chkAceptarSaldos" className="fw-semibold mb-0 small" style={{ cursor: 'pointer' }}>
-            {chkAceptar
-              ? <><i className="bi bi-check-circle-fill me-2 text-success" />Saldos verificados — puedes grabar</>
-              : <><i className="bi bi-circle me-2" />Marca aquí para confirmar que revisaste los montos</>}
-          </label>
         </div>
       )}
 
@@ -499,7 +536,7 @@ function Cobranza2Page() {
                   {alqSinDeuda && (
                     <div className="alert alert-success d-flex align-items-center gap-2 py-2 mb-3 rounded-3">
                       <i className="bi bi-check-circle-fill flex-shrink-0" />
-                      <span className="small"><strong>Alquiler al día.</strong> No hay saldo ni cuotas pendientes; no corresponde registrar pagos.</span>
+                      <span className="small"><strong>Alquiler al día.</strong> No hay saldo ni cuotas pendientes. Para cobrar un adelanto marque «Aceptar pago sin saldo».</span>
                     </div>
                   )}
 
@@ -603,8 +640,8 @@ function Cobranza2Page() {
                       if (result?.cleared)
                         setClearedOnPay(`Pago de alquiler registrado. Tienda ${tienda}${reg ? ` — Reg. ${reg}` : ''} marcada como CANCELADA.`);
                     }}
-                    disabled={grabando || !hasSelection || alqSinDeuda}
-                    title={alqSinDeuda ? 'La tienda no tiene deuda de alquiler pendiente' : undefined}
+                    disabled={grabando || !hasSelection || (alqSinDeuda && !chkAceptar)}
+                    title={alqSinDeuda && !chkAceptar ? 'La tienda no tiene deuda de alquiler pendiente' : undefined}
                   >
                     {grabando
                       ? <><ButtonSpinner />Guardando...</>
@@ -636,7 +673,7 @@ function Cobranza2Page() {
                   {mantSinDeuda && (
                     <div className="alert alert-success d-flex align-items-center gap-2 py-2 mb-3 rounded-3">
                       <i className="bi bi-check-circle-fill flex-shrink-0" />
-                      <span className="small"><strong>Mantenimiento al día.</strong> No hay saldo ni cuotas pendientes; no corresponde registrar pagos.</span>
+                      <span className="small"><strong>Mantenimiento al día.</strong> No hay saldo ni cuotas pendientes. Para cobrar un adelanto marque «Aceptar pago sin saldo».</span>
                     </div>
                   )}
 
@@ -704,8 +741,8 @@ function Cobranza2Page() {
                       if (result?.cleared)
                         setClearedOnPay(`Pago de mantenimiento registrado. Tienda ${tienda}${reg ? ` — Reg. ${reg}` : ''} marcada como CANCELADA.`);
                     }}
-                    disabled={grabando || !hasSelection || mantSinDeuda}
-                    title={mantSinDeuda ? 'La tienda no tiene deuda de mantenimiento pendiente' : undefined}
+                    disabled={grabando || !hasSelection || (mantSinDeuda && !chkAceptar)}
+                    title={mantSinDeuda && !chkAceptar ? 'La tienda no tiene deuda de mantenimiento pendiente' : undefined}
                   >
                     {grabando
                       ? <><ButtonSpinner />Guardando...</>

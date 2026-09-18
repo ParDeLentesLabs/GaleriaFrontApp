@@ -25,7 +25,13 @@ const emptyForm = () => ({
   banco: '',
   ctacte: '',
   efectivo: false,
+  anulado: false,
+  fechaAnu: '',
 });
+
+/** Solo conceptos de salida (FoxPro: plan_5 con tc="S"); antes aparecían también los de cobro. */
+export const esConceptoDeEgreso = (c) =>
+  Boolean(c?.activo) && String(c?.tc ?? 'S').trim().toUpperCase() === 'S';
 
 const normalizeDate = (value) => {
   if (!value) return todayIso();
@@ -122,7 +128,7 @@ export const useEgresoCaja = () => {
     conceptoEgresoService.getAll()
       .then((data) => setConceptosEgreso(
         (data || [])
-          .filter((c) => c.activo)
+          .filter(esConceptoDeEgreso)
           .sort((a, b) => String(a.cuenta).localeCompare(String(b.cuenta), 'es', { sensitivity: 'base' }))
       ))
       .catch(() => setConceptosEgreso([]));
@@ -189,7 +195,12 @@ export const useEgresoCaja = () => {
     setLoading(true);
     try {
       const egreso = await egresoCajaService.getByRecibo(recibo);
-      const monto = Number(egreso?.montoS ?? 0) > 0 ? egreso.montoS : (egreso?.montoD ?? 0);
+      // Cada importe está en la columna de su moneda (los egresos en dólares antiguos
+      // quedaron en MontoS: se toma la que tenga dato).
+      const enDolares = normalizeMoneda(egreso?.moneda) === 'DOLARES';
+      const monto = enDolares
+        ? (Number(egreso?.montoD ?? 0) || Number(egreso?.montoS ?? 0))
+        : (Number(egreso?.montoS ?? 0) || Number(egreso?.montoD ?? 0));
       setForm((current) => ({
         ...current,
         recibo: egreso.recibo || current.recibo,
@@ -205,10 +216,13 @@ export const useEgresoCaja = () => {
         codigo: egreso?.codigo ?? '',
         reg: egreso?.reg ? String(egreso.reg) : '',
         efectivo: false,
+        anulado: egreso?.estado === false,
+        fechaAnu: egreso?.fechaAnu ? normalizeDate(egreso.fechaAnu) : '',
       }));
       setIsLocked(true);
       setReciboEditable(false);
-      showToast('success', 'Registro cargado.');
+      showToast(egreso?.estado === false ? 'warning' : 'success',
+        egreso?.estado === false ? 'Este egreso está anulado.' : 'Registro cargado.');
     } catch (error) {
       if (error?.response?.status === 404) {
         setForm((current) => ({
@@ -271,9 +285,9 @@ export const useEgresoCaja = () => {
   }, []);
 
   const handleModificar = useCallback(() => {
-    if (!form.recibo) return;
+    if (!form.recibo || form.anulado) return;
     setIsLocked(false);
-  }, [form.recibo]);
+  }, [form.recibo, form.anulado]);
 
   const handleGrabar = useCallback(async () => {
     const monto = Number.parseFloat(form.monto) || 0;
@@ -297,8 +311,8 @@ export const useEgresoCaja = () => {
         afiliado: form.nombre || null,
         concepto: form.concepto || null,
         grupo: form.grupo || null,
+        // El servidor lo guarda en la columna de la moneda elegida.
         monto,
-        montoD: 0,
         moneda: form.moneda,
         reg: form.reg ? Number.parseInt(form.reg, 10) : null,
         obs: form.obs || null,
@@ -326,10 +340,14 @@ export const useEgresoCaja = () => {
       showToast('danger', 'Debe indicar un recibo.');
       return;
     }
+    if (form.anulado) {
+      showToast('warning', `El egreso ${recibo} ya está anulado.`);
+      return;
+    }
     setConfirmDlg({
       show: true,
-      titulo: 'Eliminar egreso de caja',
-      mensaje: `¿Eliminar el egreso de caja con recibo "${recibo}"? Esta acción no se puede deshacer.`,
+      titulo: 'Anular egreso de caja',
+      mensaje: `¿Anular el egreso de caja con recibo "${recibo}"? Deja de contar en la caja; el registro se conserva.`,
       danger: true,
       onConfirm: async () => {
         setConfirmDlg(d => ({ ...d, show: false }));
@@ -347,7 +365,7 @@ export const useEgresoCaja = () => {
         }
       },
     });
-  }, [form.recibo, handleReciboLookup, showToast]);
+  }, [form.recibo, form.anulado, handleReciboLookup, showToast]);
 
   const handleImprimir = useCallback(() => {
     if (!isLocked || !form.recibo) {

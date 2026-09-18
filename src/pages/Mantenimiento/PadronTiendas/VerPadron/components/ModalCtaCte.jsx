@@ -222,7 +222,7 @@ function ModalCtaCte({ show, onClose, tiendaData }) {
         <tbody>
           {viewRows.length === 0 ? (
             <tr>
-              <td colSpan="5" className="text-center py-4 text-muted">Sin deudores con saldo pendiente.</td>
+              <td colSpan="5" className="text-center py-4 text-muted">Sin deudores con saldo vencido.</td>
             </tr>
           ) : (
             viewRows.map((row, index) => (

@@ -27,7 +27,9 @@ function ModalBuscarTienda({ show, onClose, onSelect }) {
     mantenimientoService.getPadron()
       .then(data => {
         const lista = Array.isArray(data) ? data : (data?.data ?? []);
-        setTodos(lista);
+        // Solo contratos activos, como el BROWSE de FoxPro (activo<>"N"): a uno dado de baja
+        // no se le generan cuotas (el servidor lo rechaza).
+        setTodos(lista.filter(p => p.activo !== false));
       })
       .catch(() => setError('Error al cargar el padrón. Intente nuevamente.'))
       .finally(() => setCargando(false));

@@ -35,7 +35,7 @@ const emptyForm = () => ({
   ccodigo: '',
   grupo: '',
   monto: '0.00',
-  moneda: 'Soles',
+  moneda: 'SOLES',
   mes: currentMes(),
   anno: currentAnno(),
   obs: '',
@@ -95,6 +95,12 @@ export default function GastosView({ onBack }) {
     if (!doc || !rec) return;
     try {
       const gasto = await gastosService.getGasto(doc, rec);
+      // «Dólares» con tilde (grabado antes del arreglo) o DOLARES: el importe está en la
+      // columna de su moneda, o en MontoS si es de los antiguos.
+      const enDolares = String(gasto.moneda ?? '').trim().toUpperCase().startsWith('D');
+      const monto = enDolares
+        ? (Number(gasto.montoD ?? 0) || Number(gasto.montoS ?? 0))
+        : (Number(gasto.montoS ?? 0) || Number(gasto.montoD ?? 0));
       setForm(f => ({
         ...f,
         fecha:    gasto.fecha ? gasto.fecha.split('T')[0] : today(),
@@ -103,8 +109,8 @@ export default function GastosView({ onBack }) {
         concepto: gasto.concepto ?? '',
         ccodigo:  gasto.cCodigo ?? gasto.ccodigo ?? '',
         grupo:    gasto.grupo ?? '',
-        monto:    (gasto.montoS ?? 0).toFixed(2),
-        moneda:   gasto.moneda ?? 'Soles',
+        monto:    monto.toFixed(2),
+        moneda:   enDolares ? 'DOLARES' : 'SOLES',
         mes:      normalizeMes(gasto.mes),
         anno:     gasto.anno ?? currentAnno(),
         obs:      gasto.obs ?? '',
@@ -165,8 +171,10 @@ export default function GastosView({ onBack }) {
         concepto:  form.concepto || null,
         cCodigo:   form.ccodigo || null,
         grupo:     form.grupo || null,
-        montoS:    monto,
-        montoD:    0,
+        // Cada importe en la columna de su moneda: en dólares iba a MontoS y el detalle de
+        // gastos lo sumaba como soles.
+        montoS:    form.moneda === 'DOLARES' ? 0 : monto,
+        montoD:    form.moneda === 'DOLARES' ? monto : 0,
         moneda:    form.moneda,
         mes:       normalizeMes(form.mes),
         anno:      form.anno ? parseInt(form.anno) : null,
@@ -389,8 +397,8 @@ export default function GastosView({ onBack }) {
                 value={form.moneda}
                 onChange={handleChange}
               >
-                <option value="Soles">Soles</option>
-                <option value="Dólares">Dólares</option>
+                <option value="SOLES">Soles</option>
+                <option value="DOLARES">Dólares</option>
               </select>
             </div>
 
