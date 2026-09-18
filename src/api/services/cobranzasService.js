@@ -70,13 +70,14 @@ const cobranzasService = {
   },
 
   /**
-   * Tiendas con saldo neto de deuda pendiente (FoxPro: botón DEUDORES).
+   * Tiendas con saldo neto de deuda vencida (FoxPro: botón DEUDORES).
    * @param {string} grupo - 'ALQUILER' | 'MANTENIMIENTO' | '' (ambos)
+   * @param {boolean} [incluirPorVencer] - Sumar también lo generado que aún no vence
    * @returns {Promise<Array<{puesto, piso, nombre, soles, dolares}>>}
    */
-  getDeudores: async (grupo = '') => {
+  getDeudores: async (grupo = '', incluirPorVencer = false) => {
     const response = await mantenimientoApi.get(
-      COBRANZAS_ENDPOINTS.GET_DEUDORES(grupo)
+      COBRANZAS_ENDPOINTS.GET_DEUDORES(grupo, incluirPorVencer)
     );
     return response.data;
   },

@@ -202,8 +202,11 @@ export function useGastosMantenimiento() {
           return;
         }
         setConceptos(lista);
-        // Es la pantalla de mantenimiento: si existe ese concepto, es el que toca.
-        const preferido = lista.find(c => c.concepto?.toUpperCase().includes('MANTENIMIENTO')) ?? lista[0];
+        // Es la pantalla de mantenimiento: E006, el código con que FoxPro generó el mantenimiento
+        // (y con el que el cobro graba sus recibos); si no existe, el que se llame así.
+        const preferido = lista.find(c => c.cconcepto?.toUpperCase() === 'E006')
+          ?? lista.find(c => c.concepto?.toUpperCase().includes('MANTENIMIENTO'))
+          ?? lista[0];
         setCConcepto(preferido.cconcepto);
         await cargar(preferido.cconcepto, periodoRef.current.mes, periodoRef.current.anno, { silencioso: true });
       } catch (e) {

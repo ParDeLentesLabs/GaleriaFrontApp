@@ -100,7 +100,14 @@ export const LOCALES_COMERCIALES_ENDPOINTS = {
 // Endpoints de la API de Deudas
 export const DEUDAS_ENDPOINTS = {
   GENERAR_ALQUILER:  '/api/deudas/alquiler',
+  // Cuotas de alquiler ya generadas del contrato: ver, corregir (PUT) y borrar (DELETE) pendientes.
+  CUOTAS_ALQUILER:   '/api/deudas/alquiler/cuotas',
+  CUOTAS_ALQUILER_CONTRATO: (tienda, reg) =>
+    `/api/deudas/alquiler/cuotas?tienda=${encodeURIComponent(tienda)}&reg=${encodeURIComponent(reg)}`,
   GENERAR_VARIAS:    '/api/deudas/varias',
+  VARIAS_CONCEPTOS:  '/api/deudas/varias/conceptos',
+  VARIAS_TIENDAS:    ({ cconcepto, tiendaDe, tiendaA, mes, anno }) =>
+    `/api/deudas/varias/tiendas?${new URLSearchParams({ cconcepto, tiendaDe, tiendaA, mes, anno })}`,
   CTACTE_BUSCAR:     (desde, hasta) => `/api/deudas/ctacte/buscar?reciboDesde=${encodeURIComponent(desde)}&reciboHasta=${encodeURIComponent(hasta)}`,
   CTACTE_ELIMINAR:   '/api/deudas/ctacte',
 };
@@ -143,8 +150,8 @@ export const COBRANZAS_ENDPOINTS = {
   // Cuotas del contrato con saldo y pagos aplicados (incluye pagos parciales)
   GET_CUOTAS: (tienda, reg, grupo = 'ALQUILER') =>
     `/api/cobranzas/cuotas?tienda=${encodeURIComponent(tienda)}${reg ? `&reg=${reg}` : ''}&grupo=${encodeURIComponent(grupo)}`,
-  GET_DEUDORES: (grupo) =>
-    `/api/cobranzas/deudores?grupo=${encodeURIComponent(grupo ?? '')}`,
+  GET_DEUDORES: (grupo, incluirPorVencer = false) =>
+    `/api/cobranzas/deudores?grupo=${encodeURIComponent(grupo ?? '')}${incluirPorVencer ? '&incluirPorVencer=true' : ''}`,
   GET_SOBRE: (tienda, reg, incluirAnulados = false) =>
     `/api/cobranzas/sobre?tienda=${encodeURIComponent(tienda)}&reg=${reg}&incluirAnulados=${incluirAnulados}`,
   GET_HISTORIAL: (params = {}) => {
@@ -285,6 +292,7 @@ export const REPORTES_ENDPOINTS = {
   DEUDAS_MANTENIMIENTO: (params = {}) => {
     const q = new URLSearchParams();
     if (params.piso) q.set('piso', params.piso);
+    if (params.incluirPorVencer) q.set('incluirPorVencer', 'true');
     return `/api/reportes/deudas-mantenimiento?${q.toString()}`;
   },
 };

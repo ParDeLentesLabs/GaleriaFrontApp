@@ -69,35 +69,38 @@ export const AYUDA = {
     titulo: 'Deuda de Alquiler',
     icono: 'bi-house-door',
     color: 'primary',
-    resumen: 'Genera documentos de deuda de alquiler para una tienda por uno o varios meses.',
+    resumen: 'Genera, corrige y elimina las cuotas de alquiler de un contrato.',
     finalidad:
-      'Registrar deudas de alquiler pendientes para una tienda específica. ' +
-      'Permite generar documentos de deuda para uno o varios meses, con fechas calculadas automáticamente.',
+      'Armar el cronograma de cuotas de alquiler de un contrato (una por mes) y corregirlo mientras no se cobre: ' +
+      'cambio de renta o de moneda, importe mal digitado, mes de gracia o baja anticipada. ' +
+      'El alta y la renovación del contrato ya generan sus cuotas; aquí se completan o se corrigen.',
     pasos: [
-      { titulo: 'Buscar tienda', desc: 'Clic en la lupa y escribe el código o nombre de la tienda.', icono: 'bi-search' },
-      { titulo: 'Seleccionar período', desc: 'Elige el rango de meses a generar. Las fechas Desde/Hasta se calculan solas.', icono: 'bi-calendar-month' },
-      { titulo: 'Verificar montos', desc: 'Revisa el monto mensual. Si hubo cambio de precio, ajústalo antes de generar.', icono: 'bi-cash' },
-      { titulo: 'Generar', desc: 'Clic en "Generar" para crear el documento de deuda. Aparecerá en Cobranzas.', icono: 'bi-file-earmark-plus' },
+      { titulo: 'Buscar el contrato', desc: 'Clic en "Buscar Tienda" y elige la fila del contrato (tienda y Reg). Solo salen los contratos activos.', icono: 'bi-search' },
+      { titulo: 'Revisar las cuotas ya generadas', desc: 'Aparecen con su estado: pendiente, pago a cuenta, con descuento o cobrada.', icono: 'bi-list-check' },
+      { titulo: 'Corregir o eliminar pendientes', desc: 'En las pendientes se cambia el importe, la moneda o el vencimiento y se pulsa "Guardar cambios"; o se marcan y se pulsa "Eliminar".', icono: 'bi-pencil-square' },
+      { titulo: 'Generar meses que faltan', desc: 'Ajusta Desde y N° de meses, pulsa "Generar Deuda", revisa las líneas y "Guardar Deudas".', icono: 'bi-file-earmark-plus' },
     ],
     tips: [
-      'Genera mes a mes o en lote para todo el período del contrato.',
-      'Si el inquilino paga en dólares, verifica el tipo de cambio antes de generar.',
-      'Puedes generar retroactivamente meses anteriores si no se registraron en su momento.',
+      'Los meses que ya tienen cuota en el contrato no se vuelven a generar: se corrigen en "Cuotas ya generadas".',
+      'Un contrato que empieza el 29, 30 o 31 tiene su cuota de febrero con vencimiento el último día del mes.',
+      '"Eliminar Linea" quita la línea elegida: haz clic en la fila primero.',
+      'Solo se generan cuotas dentro del período del contrato: para ampliar el plazo se renueva el contrato.',
     ],
     errores: [
-      'No generes deuda si la tienda está en estado LIBRE — verifica el contrato primero.',
+      'Una cuota con pagos a cuenta o con descuento no se corrige ni se elimina: primero se anula el cobro o se quita el descuento.',
+      'Si el contrato está dado de baja, no se le generan cuotas.',
       'Si el monto está en 0, el contrato no tiene pago mensual configurado.',
     ],
     queHacerDespues: [
-      'Ir a Cobranzas para registrar el pago de la deuda generada.',
-      'Consultar Cuenta Corriente para verificar el saldo actualizado del inquilino.',
+      'Ir a Cobranzas para registrar el pago de las cuotas.',
+      'Consultar Cuenta Corriente para ver el saldo del inquilino.',
     ],
     reporte: 'Reportes → Deudores | Reportes → Detalle de Ingresos',
     pasoAPaso: [
-      'Buscar la tienda haciendo clic en el botón de búsqueda (lupa).',
-      'Seleccionar el rango de meses a generar.',
-      'Verificar las fechas Desde/Hasta (se calculan automáticamente).',
-      'Hacer clic en "Generar" para crear el documento de deuda.',
+      'Buscar el contrato con "Buscar Tienda".',
+      'Revisar las cuotas ya generadas y corregir o eliminar las pendientes que haga falta.',
+      'Para los meses que faltan: ajustar Desde y N° de meses y pulsar "Generar Deuda".',
+      'Revisar las líneas y pulsar "Guardar Deudas".',
     ],
   },
 
@@ -120,6 +123,7 @@ export const AYUDA = {
       'Por Metro Cuadrado: monto × metraje de cada tienda, hacia arriba a soles enteros.',
       'La pestaña "Sin monto" muestra las marcadas que todavía no tienen monto y no se generarían.',
       'Las tiendas libres en el padrón no generan deuda.',
+      'Solo aparecen conceptos de cobro del grupo MANTENIMIENTO; el mantenimiento se genera con E006, como el sistema anterior. Un mes generado antes con VA002 cuenta como generado y no se cobra dos veces.',
       'El selector de concepto muestra el código porque hay conceptos con el mismo nombre, y el control de duplicados va por código.',
     ],
     errores: [
@@ -369,18 +373,28 @@ export const AYUDA = {
     titulo: 'Deudas Varias',
     icono: 'bi-receipt',
     color: 'secondary',
-    resumen: 'Genera cargos especiales no contemplados en los módulos estándar.',
-    finalidad: 'Registrar deudas atípicas o especiales que no corresponden a alquiler, mantenimiento, agua o energía.',
+    resumen: 'Carga un mismo concepto y monto a un rango de tiendas; se cobra con el mantenimiento.',
+    finalidad:
+      'Registrar un cargo que no tiene pantalla propia (seguridad, publicidad, un servicio extra) a todas las tiendas ' +
+      'de un rango con contrato vigente. La deuda entra en Cobranzas junto con el mantenimiento de cada tienda.',
     pasos: [
-      { titulo: 'Seleccionar tienda', desc: 'Busca la tienda a la que aplicarás el cargo especial.', icono: 'bi-search' },
-      { titulo: 'Describir cargo', desc: 'Ingresa el concepto, monto y fecha de vencimiento.', icono: 'bi-pencil' },
-      { titulo: 'Generar', desc: 'Confirma y genera el cargo. Aparecerá en las deudas pendientes de la tienda.', icono: 'bi-file-earmark-plus' },
+      { titulo: 'Elegir el concepto', desc: 'Solo salen los conceptos de cobro del grupo MANTENIMIENTO que no tienen pantalla propia.', icono: 'bi-tag' },
+      { titulo: 'Rango, mes y monto', desc: 'Primera y última tienda del rango, mes y año del cargo, fechas y monto en soles.', icono: 'bi-pencil' },
+      { titulo: 'Ver tiendas', desc: 'Muestra las tiendas que recibirán el cargo y las que ya lo tienen ese mes (se omiten).', icono: 'bi-list-check' },
+      { titulo: 'Generar', desc: 'Confirma y genera: cada tienda recibe su recibo y la deuda queda para cobrar.', icono: 'bi-file-earmark-plus' },
     ],
-    tips: ['Úsalo para multas, daños, servicios extras o cobros puntuales.', 'Documenta bien el concepto para que el inquilino entienda el cargo.'],
-    errores: [],
-    queHacerDespues: ['Ir a Cobranzas para cobrar la deuda generada.'],
-    reporte: 'Reportes → Detalle de Ingresos',
-    pasoAPaso: ['Seleccionar tienda.', 'Ingresar concepto y monto.', 'Generar cargo.'],
+    tips: [
+      'Alquiler, energía, agua, mantenimiento y arbitrios no se generan aquí: tienen su pantalla o, los arbitrios, los paga la administración.',
+      'Para un cargo nuevo, crea el concepto en Egreso de Caja → Conceptos con tipo COBRO y grupo MANTENIMIENTO.',
+      'Las tiendas libres o sin contrato vigente no reciben el cargo.',
+    ],
+    errores: [
+      'Si no hay conceptos disponibles, no hay ningún concepto de cobro sin pantalla propia: créalo primero.',
+      'Si cambias un dato después de "Ver tiendas", vuelve a ver la lista antes de generar.',
+    ],
+    queHacerDespues: ['Ir a Cobranzas para cobrar la deuda con el mantenimiento de cada tienda.'],
+    reporte: 'Reportes → Deudas de Mantenimiento | Cuenta Corriente',
+    pasoAPaso: ['Elegir concepto.', 'Ingresar rango, mes, fechas y monto.', 'Pulsar "Ver tiendas" y revisar la lista.', 'Pulsar "Generar" y confirmar.'],
   },
 
   // ─── MANTENIMIENTO ───────────────────────────────────────────────────────────
@@ -717,18 +731,23 @@ export const AYUDA = {
     titulo: 'Reporte de Deudores',
     icono: 'bi-exclamation-triangle',
     color: 'danger',
-    resumen: 'Lista las tiendas con deudas pendientes y el monto total que adeudan.',
-    finalidad: 'Identificar inquilinos morosos: tiendas con comprobantes generados pero no cobrados.',
+    resumen: 'Tiendas con deuda vencida, en soles y en dólares.',
+    finalidad:
+      'Identificar a los inquilinos morosos. Como el sistema anterior, cuenta solo lo vencido: el alquiler cuando termina ' +
+      'el período de la cuota y el mantenimiento a su vencimiento. Se resta lo que ya se cobró, incluidos los pagos a cuenta.',
     pasos: [
-      { titulo: 'Seleccionar corte', desc: 'Elige la fecha de corte para ver deudores al día de hoy o una fecha anterior.', icono: 'bi-calendar' },
-      { titulo: 'Revisar lista', desc: 'Cada fila muestra la tienda, inquilino, concepto y monto adeudado.', icono: 'bi-list' },
-      { titulo: 'Gestionar', desc: 'Desde aquí puedes ir directamente a Cobranzas para esa tienda.', icono: 'bi-cash-coin' },
+      { titulo: 'Elegir el grupo', desc: 'Alquiler, Mantenimiento o Todos.', icono: 'bi-funnel' },
+      { titulo: 'Deuda por vencer', desc: 'Marca "Incluir lo que aún no vence" para sumar también las cuotas del mes en curso y las siguientes.', icono: 'bi-calendar-plus' },
+      { titulo: 'Revisar lista', desc: 'Cada fila muestra la tienda, el inquilino y lo que debe en cada moneda.', icono: 'bi-list' },
     ],
-    tips: ['Revisa este reporte al inicio de cada semana para gestionar la morosidad.', 'Un monto muy alto puede indicar que no se han generado cobros en varios meses.'],
+    tips: [
+      'Revisa este reporte al inicio de cada semana para gestionar la morosidad.',
+      'Sin la casilla, una tienda al día con su cronograma no aparece aunque tenga cuotas futuras generadas.',
+    ],
     errores: [],
-    queHacerDespues: ['Contactar a los inquilinos de las tiendas con mayor deuda.', 'Ir a Cobranzas para registrar pagos.'],
+    queHacerDespues: ['Contactar a los inquilinos con mayor deuda.', 'Ir a Cobranzas para registrar pagos.'],
     reporte: 'Este módulo ES el reporte de deudores.',
-    pasoAPaso: ['Seleccionar fecha de corte.', 'Revisar lista de deudores.', 'Coordinar cobros.'],
+    pasoAPaso: ['Elegir el grupo.', 'Marcar o no "Incluir lo que aún no vence".', 'Revisar la lista y exportar a Excel si hace falta.'],
   },
 
   'movimiento-caja': {
@@ -828,7 +847,7 @@ export const AYUDA = {
 
   'detalle-gastos': { titulo: 'Detalle de Gastos', icono: 'bi-receipt-cutoff', color: 'warning', resumen: 'Desglose de todos los egresos de caja por concepto y fecha.', finalidad: 'Ver el detalle de cada gasto registrado: concepto, monto, proveedor y fecha.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el mes o rango.', icono: 'bi-calendar-range' }], tips: ['Útil para comparar gastos entre meses y detectar gastos inusuales.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar gastos.', 'Exportar.'] },
 
-  'deudas-mantenimiento': { titulo: 'Deudas de Mantenimiento', icono: 'bi-tools', color: 'warning', resumen: 'Lista las deudas de mantenimiento pendientes de pago por tienda.', finalidad: 'Ver qué tiendas tienen mantenimiento generado pero no cobrado.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el mes del lote de mantenimiento.', icono: 'bi-calendar' }, { titulo: 'Revisar', desc: 'Identifica las tiendas con mantenimiento pendiente.', icono: 'bi-list' }], tips: ['Úsalo después de generar Gastos de Mantenimiento para verificar el lote.'], errores: [], queHacerDespues: ['Ir a Cobranzas para cobrar el mantenimiento pendiente.'], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar deudas.'] },
+  'deudas-mantenimiento': { titulo: 'Deudas de Mantenimiento', icono: 'bi-tools', color: 'warning', resumen: 'Saldo vencido de mantenimiento por tienda.', finalidad: 'Ver qué tiendas deben mantenimiento ya vencido (cuotas y cargos pasados su vencimiento, menos lo cobrado), como el reporte de Deudores.', pasos: [{ titulo: 'Revisar', desc: 'La lista muestra el saldo de cada tienda; "Solo con deuda" oculta las que están al día.', icono: 'bi-list' }, { titulo: 'Deuda por vencer', desc: 'Marca "Incluir lo que aún no vence" para sumar también lo generado que todavía no vence.', icono: 'bi-calendar-plus' }], tips: ['Úsalo después de generar Gastos de Mantenimiento o Energía y pasado el vencimiento, para ver quién no pagó.'], errores: [], queHacerDespues: ['Ir a Cobranzas para cobrar el mantenimiento pendiente.'], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Revisar la lista.', 'Marcar "Incluir lo que aún no vence" si se quiere ver todo lo generado.', 'Exportar a Excel si hace falta.'] },
 
   'por-concepto': { titulo: 'Ingresos por Concepto', icono: 'bi-pie-chart', color: 'primary', resumen: 'Agrupa los ingresos cobrados por tipo de concepto: alquiler, mantenimiento, energía, etc.', finalidad: 'Ver cuánto representa cada concepto en el total de ingresos del período.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el mes o rango.', icono: 'bi-calendar-range' }], tips: ['Muestra qué concepto genera más ingresos para la galería.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Analizar distribución por concepto.'] },
 
@@ -863,7 +882,7 @@ export const AYUDA = {
 
   'recibos-mantenimiento': { titulo: 'Recibos de Mantenimiento', icono: 'bi-file-earmark-check', color: 'secondary', resumen: 'Consulta los recibos de mantenimiento emitidos por período.', finalidad: 'Ver el historial de recibos de mantenimiento generados y su estado de cobro.', pasos: [{ titulo: 'Seleccionar período', desc: 'Filtra por mes y año.', icono: 'bi-calendar' }, { titulo: 'Revisar', desc: 'Verás cada recibo con su estado: pagado, pendiente o anulado.', icono: 'bi-list' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar recibos.'] },
 
-  'deuda-arbitrios': { titulo: 'Cálculo de Arbitrios', icono: 'bi-building-check', color: 'secondary', resumen: 'Calcula lo que la administración paga de arbitrios por cada tienda y lo guarda con su historial.', finalidad: 'El arbitrio es lo que la administración le paga a la municipalidad por cada tienda: no se le cobra al inquilino. Se calcula para todas las tiendas del catálogo, tengan o no contrato, con su metraje por el factor vigente (soles por m²). Cada guardado registra el arbitrio de todas las tiendas del mes, reemplaza al guardado anterior y queda en el historial.', pasos: [{ titulo: 'Definir el factor', desc: 'Pulsa "Cambiar" junto al factor vigente y escribe los soles por m². Si tienes el monto total del recibo municipal, el modal calcula el factor dividiéndolo entre los metros de la galería. Cada cambio queda en el histórico con su fecha y usuario.', icono: 'bi-sliders' }, { titulo: 'Revisar el mes', desc: 'Elige el período. Si todavía no se guardó, todas las tiendas empiezan marcadas con el importe calculado, salvo las registradas como libres; si ya se guardó, aparecen como quedaron. Desmarca las que no correspondan y corrige el importe donde haga falta (Enter pasa a la siguiente).', icono: 'bi-check2-square' }, { titulo: 'Guardar', desc: '"Guardar arbitrios" muestra el resumen y pide escribir el período (por ejemplo SETIEMBRE 2026). Si el mes ya estaba guardado, lo reemplaza; el guardado anterior queda en el historial.', icono: 'bi-shield-lock' }], tips: ['El factor se guarda hasta que alguien lo cambie; no hay que escribirlo cada mes.', '"Redondear" deja todos los importes en soles enteros, como el sistema anterior: se decide al guardar y el historial anota si el guardado fue redondeado.', 'El arbitrio no crea deudas ni aparece en Cobranzas: lo paga la administración.', 'El metraje viene del catálogo de tiendas y solo se cambia en Mantenimiento → Tiendas: pulsa los m² de una tienda para abrirla y después "Actualizar".', 'Marcar o desmarcar en bloque actúa solo sobre las tiendas visibles: filtra primero (por piso, por ejemplo).', '"Con cambios" muestra lo que tocaste y "Deshacer cambios" lo deja como estaba; "Volver al calculado" aplica el factor vigente.', '"Copiar del mes anterior" trae los importes y las tiendas desmarcadas del último guardado del mes anterior.', 'Las tiendas registradas como libres en el catálogo empiezan desmarcadas, como en el sistema anterior.'], errores: ['Sin factor configurado no se puede guardar.', 'Si el texto de confirmación no es el período, no se guarda.', 'Si no cambió nada respecto del último guardado, no se guarda otra vez.', 'Una tienda sin metraje sale con importe cero: corrige su metraje en Tiendas.'], queHacerDespues: ['Revisar "Historial" para ver lo guardado de cada tienda en cada guardado.'], reporte: 'Historial de guardados, dentro de la pantalla', pasoAPaso: ['Definir o revisar el factor por m².', 'Elegir el período.', 'Desmarcar las tiendas que no correspondan y corregir importes si hace falta.', 'Pulsar "Guardar arbitrios" y escribir el período para confirmar.'] },
+  'deuda-arbitrios': { titulo: 'Cálculo de Arbitrios', icono: 'bi-building-check', color: 'secondary', resumen: 'Calcula lo que la administración paga de arbitrios por cada tienda y lo guarda con su historial.', finalidad: 'El arbitrio es lo que la administración le paga a la municipalidad por cada tienda: no se le cobra al inquilino. Se calcula para todas las tiendas del catálogo, tengan o no contrato, con su metraje por el factor vigente (soles por m²). Cada guardado registra el arbitrio de todas las tiendas del mes, reemplaza al guardado anterior y queda en el historial.', pasos: [{ titulo: 'Definir el factor', desc: 'Pulsa "Cambiar" junto al factor vigente y escribe los soles por m². Si tienes el monto total del recibo municipal, el modal calcula el factor dividiéndolo entre los metros de la galería. Cada cambio queda en el histórico con su fecha y usuario.', icono: 'bi-sliders' }, { titulo: 'Revisar el mes', desc: 'Elige el período. Si todavía no se guardó, todas las tiendas empiezan marcadas con el importe calculado, salvo las registradas como libres; si ya se guardó, aparecen como quedaron. Desmarca las que no correspondan y corrige el importe donde haga falta (Enter pasa a la siguiente).', icono: 'bi-check2-square' }, { titulo: 'Guardar', desc: '"Guardar arbitrios" muestra el resumen y pide escribir el período (por ejemplo SETIEMBRE 2026). Si el mes ya estaba guardado, lo reemplaza; el guardado anterior queda en el historial.', icono: 'bi-shield-lock' }], tips: ['El factor se guarda hasta que alguien lo cambie; no hay que escribirlo cada mes.', '"Redondear" sube cada importe al sol entero siguiente (69.30 → 70), como el sistema anterior: se decide al guardar y el historial anota si el guardado fue redondeado.', 'El arbitrio no crea deudas ni aparece en Cobranzas: lo paga la administración.', 'El metraje viene del catálogo de tiendas y solo se cambia en Mantenimiento → Tiendas: pulsa los m² de una tienda para abrirla y después "Actualizar".', 'Marcar o desmarcar en bloque actúa solo sobre las tiendas visibles: filtra primero (por piso, por ejemplo).', '"Con cambios" muestra lo que tocaste y "Deshacer cambios" lo deja como estaba; "Volver al calculado" aplica el factor vigente.', '"Copiar del mes anterior" trae los importes y las tiendas desmarcadas del último guardado del mes anterior.', 'Las tiendas registradas como libres en el catálogo empiezan desmarcadas, como en el sistema anterior.'], errores: ['Sin factor configurado no se puede guardar.', 'Si el texto de confirmación no es el período, no se guarda.', 'Si no cambió nada respecto del último guardado, no se guarda otra vez.', 'Una tienda sin metraje sale con importe cero: corrige su metraje en Tiendas.'], queHacerDespues: ['Revisar "Historial" para ver lo guardado de cada tienda en cada guardado.'], reporte: 'Historial de guardados, dentro de la pantalla', pasoAPaso: ['Definir o revisar el factor por m².', 'Elegir el período.', 'Desmarcar las tiendas que no correspondan y corregir importes si hace falta.', 'Pulsar "Guardar arbitrios" y escribir el período para confirmar.'] },
 
   'cobranza2': { titulo: 'Cobranzas (Padrón)', icono: 'bi-cash-coin', color: 'success', resumen: 'Cobranza directa desde el padrón de tiendas.', finalidad: 'Registrar pagos directamente desde la vista del padrón de tiendas.', pasos: [{ titulo: 'Seleccionar tienda', desc: 'Desde el padrón, clic en el botón de cobranza de la tienda.', icono: 'bi-shop' }, { titulo: 'Registrar pago', desc: 'Sigue el mismo proceso que en Comprobantes → Cobranzas.', icono: 'bi-cash-coin' }], tips: ['Es un acceso rápido desde el padrón — el proceso es igual a Cobranzas.', 'No se puede cobrar más que el saldo pendiente. Si la tienda no debe nada, marca «Aceptar pago sin saldo» para registrar un adelanto.', 'La fecha del recibo es la de hoy; solo un administrador puede registrar un cobro de otro día (nunca uno futuro).'], errores: ['«El monto es mayor que el saldo pendiente»: cobra como máximo el saldo y revisa las cuotas marcadas.'], queHacerDespues: ['Verificar en Cuenta Corriente.'], reporte: 'Reportes → Movimiento de Caja', pasoAPaso: ['Ir al Padrón.', 'Clic en botón Cobranza de la tienda.', 'Registrar pago.'] },
 };

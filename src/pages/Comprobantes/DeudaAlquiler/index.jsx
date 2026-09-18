@@ -1,15 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import deudasService from '../../../api/services/deudasService';
 import ModalBuscarTienda from './components/ModalBuscarTienda';
+import CuotasGeneradas from './components/CuotasGeneradas';
 import QuickReportLink from '../../../components/QuickReportLink';
 import ModalConfirmar from '../../../components/ModalConfirmar';
-import { toLocalISODate } from '../../../utils/formatters';
+import { toLocalISODate, sumarMeses } from '../../../utils/formatters';
 
 const getCurrentMonthStart = () => {
   const d = new Date();
   d.setDate(1);
   return toLocalISODate(d);
 };
+
+const claveMes = (mes, anno) => `${Number(anno)}-${Number(mes)}`;
 
 function DeudaAlquilerView() {
   const [showBuscar, setShowBuscar] = useState(false);
@@ -21,6 +24,38 @@ function DeudaAlquilerView() {
   const [saving, setSaving]               = useState(false);
   const [saveResult, setSaveResult]       = useState(null);
   const [showConfirmGuardar, setShowConfirmGuardar] = useState(false);
+  const [lineaSel, setLineaSel]           = useState(null);
+  const [cuotas, setCuotas]               = useState([]);
+  const [cargandoCuotas, setCargandoCuotas] = useState(false);
+  const [errorCuotas, setErrorCuotas]     = useState('');
+  const [versionCuotas, setVersionCuotas] = useState(0);
+  const [avisoCuotas, setAvisoCuotas]     = useState('');
+
+  // Cuotas ya generadas del contrato: FoxPro las cargaba en la grilla al elegir el contrato; la
+  // web solo avisaba al guardar que se "omitían" los meses repetidos.
+  const cargarCuotas = useCallback(async (p) => {
+    setErrorCuotas('');
+    if (!p?.puesto || !p?.reg) {
+      setCuotas([]);
+      return;
+    }
+    setCargandoCuotas(true);
+    try {
+      const data = await deudasService.cuotasAlquiler(p.puesto, p.reg);
+      setCuotas(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setCuotas([]);
+      setErrorCuotas(err?.response?.data?.message ?? err?.message ?? 'No se pudieron cargar las cuotas del contrato.');
+    } finally {
+      setCargandoCuotas(false);
+      setVersionCuotas((v) => v + 1);
+    }
+  }, []);
+
+  const mesesConCuota = useMemo(
+    () => new Set(cuotas.map((c) => claveMes(c.mes, c.anno))),
+    [cuotas],
+  );
 
   // ── Seleccionar tienda desde modal ───────────────────────────────────────
   // Los valores por defecto salen del contrato de la tienda (fecha de inicio y N° de meses),
@@ -30,22 +65,18 @@ function DeudaAlquilerView() {
     const inicioContrato = item?.fechaInicio ? String(item.fechaInicio).slice(0, 10) : '';
     setPadron(item);
     setLineas([]);
+    setLineaSel(null);
+    setAvisoCuotas('');
     setMeses(mesesContrato > 0 ? String(mesesContrato) : '3');
     setSaveResult(null);
     setDesde(/^\d{4}-\d{2}-\d{2}$/.test(inicioContrato) ? inicioContrato : getCurrentMonthStart());
     setHasta('');
+    cargarCuotas(item);
   };
 
   // ── Controles N° Meses / Desde / Hasta ───────────────────────────────────
-  const handleMesesChange = (e) => {
-    const val = e.target.value;
-    setMeses(val);
-    if (desde && val && !isNaN(val)) {
-      const d = new Date(`${desde}T00:00:00`);
-      d.setMonth(d.getMonth() + parseInt(val, 10));
-      setHasta(d.toISOString().slice(0, 10));
-    }
-  };
+  // «Hasta» sale de Desde + N° de meses (efecto de abajo), sumando meses como el servidor.
+  const handleMesesChange = (e) => setMeses(e.target.value);
 
   const deriveMonthYear = (dateStr) => {
     if (!dateStr) return { mes: '', año: '' };
@@ -57,15 +88,7 @@ function DeudaAlquilerView() {
     };
   };
 
-  const handleDesdeChange = (e) => {
-    const val = e.target.value;
-    setDesde(val);
-    if (val && meses && !isNaN(meses)) {
-      const d = new Date(`${val}T00:00:00`);
-      d.setMonth(d.getMonth() + parseInt(meses, 10));
-      setHasta(d.toISOString().slice(0, 10));
-    }
-  };
+  const handleDesdeChange = (e) => setDesde(e.target.value);
 
   const handleHastaChange = (e) => {
     const val = e.target.value;
@@ -79,11 +102,10 @@ function DeudaAlquilerView() {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!desde || !meses || isNaN(meses)) return;
-    const d = new Date(`${desde}T00:00:00`);
-    d.setMonth(d.getMonth() + parseInt(meses, 10));
-    setHasta(d.toISOString().slice(0, 10));
+    const fin = sumarMeses(desde, parseInt(meses, 10));
+    if (fin) setHasta(fin);
   }, [desde, meses]);
 
   // ── Líneas ───────────────────────────────────────────────────────────────
@@ -96,26 +118,41 @@ function DeudaAlquilerView() {
       setSaveResult({ success: false, message: 'Debe ingresar la fecha DESDE y una cantidad de MESES válida.' });
       return;
     }
+    // Cada cuota se cuenta desde el inicio (inicio + i meses), como el alta y la renovación del
+    // contrato. Con setMonth, un inicio el 29, 30 o 31 saltaba febrero: el 31/01 con 12 meses
+    // armaba 01, 03, 03, 05, 05… y se grababan 7 cuotas de 12.
     const numMeses = parseInt(meses, 10);
     const nuevasLineas = [];
+    const yaGeneradas = [];
     for (let i = 0; i < numMeses; i++) {
-      const dDesde = new Date(`${desde}T00:00:00`);
-      dDesde.setMonth(dDesde.getMonth() + i);
-      const dHasta = new Date(`${desde}T00:00:00`);
-      dHasta.setMonth(dHasta.getMonth() + i + 1);
+      const inicio = sumarMeses(desde, i);
+      const fin = sumarMeses(desde, i + 1);
+      const [anno, mes] = inicio.split('-');
+      if (mesesConCuota.has(claveMes(mes, anno))) {
+        yaGeneradas.push(`${mes}/${anno}`);
+        continue;
+      }
       nuevasLineas.push({
         id: Date.now() + i,
         tienda:           padron?.puesto || '',
-        fechaVencimiento: dDesde.toISOString().slice(0, 10),
-        desde:            dDesde.toISOString().slice(0, 10),
-        hasta:            dHasta.toISOString().slice(0, 10),
+        fechaVencimiento: inicio,
+        desde:            inicio,
+        hasta:            fin,
         importe:          padron?.pagoMensual ?? '0.00',
-        mes:              String(dDesde.getMonth() + 1).padStart(2, '0'),
-        año:              String(dDesde.getFullYear()),
+        mes,
+        año:              anno,
       });
     }
     setLineas(nuevasLineas);
-    setSaveResult(null);
+    setLineaSel(null);
+    setSaveResult(yaGeneradas.length > 0
+      ? {
+          success: nuevasLineas.length > 0,
+          aviso: true,
+          message: `${yaGeneradas.length} mes(es) ya tienen cuota en este contrato y no se agregaron: ${yaGeneradas.slice(0, 6).join(', ')}${yaGeneradas.length > 6 ? '…' : ''}.`
+            + (nuevasLineas.length === 0 ? ' No queda ningún mes por generar.' : ''),
+        }
+      : null);
   };
 
   const agregarLinea = () => {
@@ -132,8 +169,14 @@ function DeudaAlquilerView() {
     }]);
   };
 
+  // Borra la línea elegida (clic en la fila), como FoxPro; antes borraba siempre la última.
   const eliminarLinea = () => {
-    if (lineas.length > 0) setLineas(lineas.slice(0, -1));
+    if (lineaSel == null || !lineas.some((l) => l.id === lineaSel)) {
+      setSaveResult({ success: false, message: 'Elija primero la línea a eliminar: haga clic en la fila.' });
+      return;
+    }
+    setLineas(lineas.filter((l) => l.id !== lineaSel));
+    setLineaSel(null);
   };
 
   const actualizarLinea = (id, campo, valor) => {
@@ -173,7 +216,9 @@ function DeudaAlquilerView() {
       const result = await deudasService.generarAlquiler(payload);
       setSaveResult({ success: true, message: result?.message || `${lineas.length} deuda(s) guardadas correctamente.` });
       setLineas([]);
-      setTimeout(() => setSaveResult(null), 6000);
+      setLineaSel(null);
+      setAvisoCuotas('');
+      cargarCuotas(padron);
     } catch (err) {
       setSaveResult({ success: false, message: err?.response?.data?.message ?? err?.message ?? 'Error al guardar las deudas.' });
     } finally {
@@ -223,6 +268,13 @@ function DeudaAlquilerView() {
         .btn-side-action:disabled {
           opacity: 0.55;
           pointer-events: none;
+        }
+        .deuda-alquiler-page tr.linea-elegida > td {
+          box-shadow: inset 0 2px 0 #0d6efd, inset 0 -2px 0 #0d6efd;
+        }
+        .deuda-alquiler-page tr.linea-elegida .form-control {
+          background-color: #e7f1ff;
+          font-weight: 600;
         }
       `}</style>
 
@@ -275,6 +327,7 @@ function DeudaAlquilerView() {
               </div>
               <div className="mt-1 text-muted" style={{ fontSize: '0.76rem' }}>
                 El importe de cada línea se toma del <strong>Pago Mensual</strong> definido en el contrato. Puedes editarlo antes de guardar.
+                Los meses que ya tienen cuota no se vuelven a generar: se corrigen o se eliminan en <strong>Cuotas ya generadas</strong>.
               </div>
             </div>
             {/* ── Sección 1: DATOS DE LA TIENDA ── */}
@@ -379,9 +432,29 @@ function DeudaAlquilerView() {
               </div>
             </div>
 
+            {/* ── Cuotas ya generadas del contrato ── */}
+            {avisoCuotas && (
+              <div className="alert alert-success py-2 mb-2 d-flex align-items-center gap-2">
+                <i className="bi bi-check-circle-fill" />
+                <span>{avisoCuotas}</span>
+                <button type="button" className="btn-close ms-auto" aria-label="Cerrar" onClick={() => setAvisoCuotas('')} />
+              </div>
+            )}
+            <CuotasGeneradas
+              key={versionCuotas}
+              padron={padron}
+              cuotas={cuotas}
+              cargando={cargandoCuotas}
+              error={errorCuotas}
+              onCambio={(message) => {
+                setAvisoCuotas(message);
+                cargarCuotas(padron);
+              }}
+            />
+
             {/* ── Sección 2: DETALLE DE DEUDA ── */}
             <div className="bg-white p-3 rounded mb-3 shadow-sm border border-light">
-              <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">DETALLE DE DEUDA</h6>
+              <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">DETALLE DE DEUDA <span className="text-secondary fw-normal small">· cuotas nuevas</span></h6>
               <div className="row">
                 <div className="col-md-10">
                   <div className="table-responsive border" style={{ height: '280px', overflowY: 'auto' }}>
@@ -399,7 +472,13 @@ function DeudaAlquilerView() {
                       </thead>
                       <tbody>
                         {lineas.map((linea) => (
-                          <tr key={linea.id}>
+                          <tr
+                            key={linea.id}
+                            onClick={() => setLineaSel(linea.id)}
+                            className={lineaSel === linea.id ? 'linea-elegida' : ''}
+                            style={{ cursor: 'pointer' }}
+                            title="Clic para elegir la línea"
+                          >
                             <td className="p-0">
                               <input type="text" className="form-control form-control-sm border-0 rounded-0" value={linea.tienda} readOnly />
                             </td>
@@ -444,7 +523,8 @@ function DeudaAlquilerView() {
                     <i className="bi bi-file-earmark-plus text-dark" />
                     <span>Agregar Linea</span>
                   </button>
-                  <button className="btn btn-side-action" onClick={eliminarLinea}>
+                  <button className="btn btn-side-action" onClick={eliminarLinea} disabled={lineas.length === 0}
+                    title={lineaSel == null ? 'Haga clic en una fila para elegirla' : 'Eliminar la línea elegida'}>
                     <i className="bi bi-file-earmark-x text-danger" />
                     <span>Eliminar Linea</span>
                   </button>
@@ -462,7 +542,7 @@ function DeudaAlquilerView() {
 
             {/* ── Resultado ── */}
             {saveResult && (
-              <div className={`alert ${saveResult.success ? 'alert-success' : 'alert-danger'} py-2 mb-3`}>
+              <div className={`alert ${saveResult.aviso ? 'alert-warning' : saveResult.success ? 'alert-success' : 'alert-danger'} py-2 mb-3`}>
                 {saveResult.message}
               </div>
             )}

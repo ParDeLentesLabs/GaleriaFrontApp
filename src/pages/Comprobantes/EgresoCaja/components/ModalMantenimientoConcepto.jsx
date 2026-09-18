@@ -3,7 +3,11 @@ import { conceptoEgresoService } from '../../../../api/services';
 import ModalConfirmar from '../../../../components/ModalConfirmar';
 import { ButtonSpinner } from '../../../../components/Spinner';
 
-const EMPTY_FORM = { codigo: '', cuenta: '', descripcion: '', grupo: 'ALQUILER', activo: true };
+// Tipo (tc) como PLAN_5 de FoxPro: S = egreso (sale de caja), E = cobro (cargo a los inquilinos).
+// El formulario no lo mandaba y la API toma S por defecto: editar un concepto de cobro, como
+// E004 ENERGIA, lo convertía en egreso.
+const EMPTY_FORM = { codigo: '', cuenta: '', descripcion: '', grupo: 'ALQUILER', tc: 'S', activo: true };
+const TIPOS = { S: 'Egreso', E: 'Cobro' };
 
 export default function ModalMantenimientoConcepto({ show, onClose, onConceptosChange }) {
   const [conceptos, setConceptos] = useState([]);
@@ -41,7 +45,7 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
 
   const handleEdit = (c) => {
     setEditingId(c.id);
-    setForm({ codigo: c.codigo, cuenta: c.cuenta, descripcion: c.descripcion || '', grupo: c.grupo, activo: c.activo });
+    setForm({ codigo: c.codigo, cuenta: c.cuenta, descripcion: c.descripcion || '', grupo: c.grupo, tc: c.tc === 'E' ? 'E' : 'S', activo: c.activo });
     setShowForm(true);
   };
 
@@ -148,7 +152,19 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
                       <option value="MANTENIMIENTO">MANTENIMIENTO</option>
                     </select>
                   </div>
-                  <div className="col-md-3 d-flex align-items-end">
+                  <div className="col-md-4">
+                    <label className="form-label fw-semibold small" htmlFor="selTipoConcepto">TIPO:</label>
+                    <select
+                      id="selTipoConcepto"
+                      className="form-select form-select-sm"
+                      value={form.tc}
+                      onChange={(e) => setForm((p) => ({ ...p, tc: e.target.value }))}
+                    >
+                      <option value="S">EGRESO (sale de caja)</option>
+                      <option value="E">COBRO (cargo a inquilinos)</option>
+                    </select>
+                  </div>
+                  <div className="col-md-4 d-flex align-items-end">
                     <div className="form-check mb-1">
                       <input
                         className="form-check-input"
@@ -192,13 +208,14 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
                     <th>Cuenta</th>
                     <th>Descripcion</th>
                     <th style={{ width: '110px' }}>Grupo</th>
+                    <th style={{ width: '70px' }} className="text-center">Tipo</th>
                     <th style={{ width: '60px' }} className="text-center">Activo</th>
                     <th style={{ width: '80px' }} className="text-center">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
                   {conceptos.length === 0 && (
-                    <tr><td colSpan={6} className="text-center text-muted py-3">Sin conceptos registrados</td></tr>
+                    <tr><td colSpan={7} className="text-center text-muted py-3">Sin conceptos registrados</td></tr>
                   )}
                   {conceptos.map((c) => (
                     <tr key={c.id} className={!c.activo ? 'text-muted' : ''}>
@@ -206,6 +223,7 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
                       <td>{c.cuenta}</td>
                       <td>{c.descripcion || <span className="text-muted">—</span>}</td>
                       <td><span className={`badge ${c.grupo === 'ALQUILER' ? 'bg-primary' : 'bg-success'}`}>{c.grupo}</span></td>
+                      <td className="text-center small">{TIPOS[c.tc] ?? c.tc}</td>
                       <td className="text-center">
                         {c.activo
                           ? <i className="bi bi-check-circle-fill text-success" />
