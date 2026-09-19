@@ -97,7 +97,13 @@ function SeriesPage() {
     });
   };
 
-  const proximoRecibo = (s) => `${s.prefijo || s.codigo}-${String((s.numeroActual || 0) + 1).padStart(8, '0')}`;
+  // El recibo lo numera la cobranza con el correlativo real de los recibos ya emitidos
+  // (MAX + 1, cinco dígitos); el contador de esta tabla es solo informativo.
+  const proximoRecibo = (s) => `${s.prefijo || s.codigo}-${String(s.proximoNumero || 1).padStart(5, '0')}`;
+
+  // Prefijos que el sistema usa de verdad al grabar: cobranza (CO/CM) y egresos de caja (EC/EC1).
+  const PREFIJOS_EN_USO = ['CO', 'CM', 'EC', 'EC1'];
+  const enUso = (s) => PREFIJOS_EN_USO.includes((s.prefijo || s.codigo || '').toUpperCase());
 
   return (
     <div className="nm-page">
@@ -160,7 +166,7 @@ function SeriesPage() {
                     <th>Código</th>
                     <th>Descripción</th>
                     <th>Prefijo</th>
-                    <th className="text-end">N.° Actual</th>
+                    <th className="text-end" title="Último recibo emitido con este prefijo">Último emitido</th>
                     <th className="text-center">Estado</th>
                     <th>Próximo recibo</th>
                     <th style={{ width: 80 }}></th>
@@ -174,7 +180,7 @@ function SeriesPage() {
                       </td>
                       <td>{s.descripcion}</td>
                       <td><code style={{ color: '#374151' }}>{s.prefijo || s.codigo}</code></td>
-                      <td className="text-end fw-semibold">{(s.numeroActual || 0).toLocaleString()}</td>
+                      <td className="text-end fw-semibold">{Math.max((s.proximoNumero || 1) - 1, 0).toLocaleString()}</td>
                       <td className="text-center">
                         <span className={`nm-badge nm-badge--${s.activa ? 'abierto' : 'inactivo'}`}>
                           {s.activa ? 'Activa' : 'Inactiva'}
@@ -182,6 +188,11 @@ function SeriesPage() {
                       </td>
                       <td>
                         <span className="nm-recibo-preview">{proximoRecibo(s)}</span>
+                        {!enUso(s) && (
+                          <div className="small text-warning-emphasis mt-1" title="El sistema numera los recibos con los prefijos CO, CM y EC">
+                            <i className="bi bi-exclamation-triangle me-1" />prefijo sin uso
+                          </div>
+                        )}
                       </td>
                       <td>
                         <div style={{ display: 'flex', gap: '.25rem' }}>
@@ -216,7 +227,7 @@ function SeriesPage() {
                   </div>
                   <div className="nm-mobile-card__row">
                     <span className="nm-mobile-card__key">N.° Actual</span>
-                    <span className="nm-mobile-card__val fw-semibold">{(s.numeroActual || 0).toLocaleString()}</span>
+                    <span className="nm-mobile-card__val fw-semibold">{Math.max((s.proximoNumero || 1) - 1, 0).toLocaleString()}</span>
                   </div>
                   <div className="nm-mobile-card__row">
                     <span className="nm-mobile-card__key">Próximo</span>

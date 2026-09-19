@@ -7,6 +7,7 @@ import { AuthContext } from '../../../../context/AuthContext';
 import { useToast } from '../../../../context/ToastContext';
 import { logError } from '../../../../utils/errorLog';
 import { toLocalISODate } from '../../../../utils/formatters';
+import { LARGO_DOCUMENTO } from '../../../../utils/validators';
 
 const PAGE_SIZE = 20;
 
@@ -66,7 +67,7 @@ const addMonths = (dateStr, months) => {
 
 const sanitizeField = (name, value) => {
   const raw = String(value ?? '');
-  if (name === 'dni')   return raw.replace(/\D/g, '').slice(0, 8);
+  if (name === 'dni')   return raw.replace(/\D/g, '').slice(0, LARGO_DOCUMENTO);
   if (name === 'ruc')   return raw.replace(/\D/g, '').slice(0, 11);
   if (name === 'telefono' || name === 'celular' || name === 'fax') return raw.replace(/\D/g, '').slice(0, 15);
   if (name === 'numeroMeses') return raw.replace(/\D/g, '').slice(0, 3);
@@ -337,9 +338,7 @@ export function useAsignaciones() {
       && t.tiendaLibre !== 'S';
     setTiendaOcupada(estaOcupada ? { nombre: t.nombre, situacion: t.situacion } : null);
 
-    const inicio    = fmtDate(t.fechaInicio);
-    const fin       = fmtDate(t.fechaFin);
-    const meses     = t.numeroMeses != null ? String(t.numeroMeses) : calcMeses(inicio, fin);
+    // El contrato nuevo empieza hoy: no se copian las fechas ni los meses de la tienda.
     const tiendaLibreVal = t.tiendaLibre || (estaOcupada ? 'N' : 'S');
 
     setForm(p => ({
@@ -518,6 +517,7 @@ export function useAsignaciones() {
     actuales: conteosSituacion['ACTUAL']  ?? 0,
     libres:   conteosSituacion['LIBRE']   ?? 0,
     vencidos: conteosSituacion['VENCIDO'] ?? 0,
+    sinSituacion: conteosSituacion[''] ?? 0,
   };
 
   return {
@@ -542,5 +542,7 @@ export function useAsignaciones() {
     openDel, handleDelConfirm,
     // kpis
     kpi, conteosSituacion,
+    // recarga (tras renovar)
+    cargar,
   };
 }

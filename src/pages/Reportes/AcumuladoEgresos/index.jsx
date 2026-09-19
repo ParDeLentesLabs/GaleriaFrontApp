@@ -13,13 +13,19 @@ export default function AcumuladoEgresosView() {
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
   const [buscado, setBuscado] = useState(false);
+  // Subtotales por concepto: es el contenido del «Acumulado de Egresos» de FoxPro.
+  const [conceptos, setConceptos] = useState([]);
 
   const buscar = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await reportesService.acumuladoEgresos(anio);
+      const [data, porConcepto] = await Promise.all([
+        reportesService.acumuladoEgresos(anio),
+        reportesService.acumuladoEgresosConceptos(anio),
+      ]);
       setItems(Array.isArray(data) ? data : []);
+      setConceptos(Array.isArray(porConcepto) ? porConcepto : []);
       setBuscado(true);
     } catch (e) {
       setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
@@ -72,6 +78,24 @@ export default function AcumuladoEgresosView() {
       { label: 'Total $',   value: r => (r.totalDolares || 0).toFixed(2) },
     ], items, `ACUMULADO_EGRESOS_${anio}.csv`);
   }, [items, anio]);
+
+  const handleExportConceptos = useCallback(() => {
+    if (!conceptos.length) return;
+    exportXlsx([
+      { label: 'Concepto',  value: r => r.concepto },
+      { label: 'Caja',      value: r => r.grupo },
+      { label: 'Salidas',   value: r => r.cantidad },
+      { label: 'Total S/',  value: r => (r.totalSoles || 0).toFixed(2) },
+      { label: 'Total $',   value: r => (r.totalDolares || 0).toFixed(2) },
+    ], conceptos, `ACUMULADO_EGRESOS_CONCEPTOS_${anio}.csv`);
+  }, [conceptos, anio]);
+
+  const totalConceptos = useMemo(() => conceptos.reduce(
+    (acc, r) => ({
+      soles: acc.soles + (r.totalSoles || 0),
+      dolares: acc.dolares + (r.totalDolares || 0),
+      cantidad: acc.cantidad + (r.cantidad || 0),
+    }), { soles: 0, dolares: 0, cantidad: 0 }), [conceptos]);
 
   const anioOpts = Array.from({ length: 10 }, (_, i) => anioActual - i);
 
@@ -179,6 +203,51 @@ export default function AcumuladoEgresosView() {
               </tr>
             </tfoot>
           </table>
+        </div>
+      )}
+
+      {buscado && conceptos.length > 0 && (
+        <div className="mt-4">
+          <div className="d-flex align-items-center justify-content-between mb-2">
+            <h6 className="mb-0 fw-bold text-secondary">
+              <i className="bi bi-tags me-2" />Por concepto de egreso — {anio}
+            </h6>
+            <button className="btn btn-outline-success btn-sm" onClick={handleExportConceptos}>
+              <i className="bi bi-file-earmark-excel me-1" />Excel
+            </button>
+          </div>
+          <div className="table-responsive">
+            <table className="table table-bordered table-sm table-hover mb-0" style={{ fontSize: '0.82rem' }}>
+              <thead className="table-light">
+                <tr>
+                  <th>Concepto</th>
+                  <th>Caja</th>
+                  <th className="text-center">Salidas</th>
+                  <th className="text-end">Total S/</th>
+                  <th className="text-end">Total $</th>
+                </tr>
+              </thead>
+              <tbody>
+                {conceptos.map((r, i) => (
+                  <tr key={`${r.concepto}-${r.grupo}-${i}`}>
+                    <td>{r.concepto}</td>
+                    <td><span className="badge bg-light text-dark border">{r.grupo || '—'}</span></td>
+                    <td className="text-center">{r.cantidad}</td>
+                    <td className="text-end">{r.totalSoles > 0 ? fmt(r.totalSoles) : <span className="text-muted">—</span>}</td>
+                    <td className="text-end">{r.totalDolares > 0 ? fmt(r.totalDolares) : <span className="text-muted">—</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot className="table-dark fw-semibold">
+                <tr>
+                  <td colSpan={2}>TOTAL</td>
+                  <td className="text-center">{totalConceptos.cantidad}</td>
+                  <td className="text-end">{fmt(totalConceptos.soles)}</td>
+                  <td className="text-end">{fmt(totalConceptos.dolares)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
         </div>
       )}
     </>

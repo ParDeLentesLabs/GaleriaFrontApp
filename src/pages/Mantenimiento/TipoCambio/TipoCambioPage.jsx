@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useTipoCambio } from './hooks/useTipoCambio';
 import ModalAyuda from '../../../components/ModalAyuda';
+import ModalConfirmar from '../../../components/ModalConfirmar';
 import { AYUDA } from '../../../data/ayudaContent';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import '../../../styles/pages/TipoCambio.css';
@@ -24,6 +25,7 @@ function formatFecha(isoDate) {
 export default function TipoCambioPage() {
   const h = useTipoCambio();
   const [showAyuda, setShowAyuda] = useState(false);
+  const [porEliminar, setPorEliminar] = useState(null);
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -227,6 +229,45 @@ export default function TipoCambioPage() {
         </div>
       </div>
 
+      {/* ── Escribir o corregir a mano ───────────── */}
+      <div className="card tc-filters-card mb-4">
+        <div className="card-body p-3">
+          <h6 className="mb-2 fw-bold text-secondary">
+            <i className="bi bi-pencil-square me-2"></i>Escribir o corregir el tipo de cambio
+          </h6>
+          <div className="row g-2 align-items-end">
+            <div className="col-auto">
+              <label className="form-label small mb-1" htmlFor="tc-man-fecha">Fecha</label>
+              <input id="tc-man-fecha" type="date" className="form-control form-control-sm"
+                     value={h.manual.fecha} onChange={(e) => h.cambiarManual('fecha', e.target.value)} />
+            </div>
+            <div className="col-auto">
+              <label className="form-label small mb-1" htmlFor="tc-man-compra">Compra</label>
+              <input id="tc-man-compra" type="number" step="0.0001" min="0" className="form-control form-control-sm"
+                     style={{ width: 120 }} value={h.manual.compra}
+                     onChange={(e) => h.cambiarManual('compra', e.target.value)} />
+            </div>
+            <div className="col-auto">
+              <label className="form-label small mb-1" htmlFor="tc-man-venta">Venta</label>
+              <input id="tc-man-venta" type="number" step="0.0001" min="0" className="form-control form-control-sm"
+                     style={{ width: 120 }} value={h.manual.venta}
+                     onChange={(e) => h.cambiarManual('venta', e.target.value)} />
+            </div>
+            <div className="col-auto">
+              <button className="btn btn-success btn-sm" onClick={h.guardarManual} disabled={h.guardandoManual}>
+                {h.guardandoManual
+                  ? <><ButtonSpinner />Guardando…</>
+                  : <><i className="bi bi-save me-1"></i>Guardar</>}
+              </button>
+            </div>
+          </div>
+          <div className="mt-2 small text-muted">
+            Para los días que SUNAT no publica (feriados) o para corregir un valor cargado mal. Si la fecha
+            ya tenía tipo de cambio, se reemplaza y queda marcada como MANUAL.
+          </div>
+        </div>
+      </div>
+
       {/* ── Alertas globales ──────────────────────── */}
       {h.error && (
         <div className="alert alert-danger alert-dismissible fade show mb-3" role="alert">
@@ -334,12 +375,13 @@ export default function TipoCambioPage() {
                   <th>Moneda</th>
                   <th>Fuente</th>
                   <th>Registrado</th>
+                  <th className="text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {h.items.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center text-muted py-5">
+                    <td colSpan={8} className="text-center text-muted py-5">
                       <i className="bi bi-inbox fs-3 d-block mb-2"></i>
                       Sin datos para los filtros seleccionados.
                     </td>
@@ -363,6 +405,16 @@ export default function TipoCambioPage() {
                         {row.fechaRegistro
                           ? new Date(row.fechaRegistro).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })
                           : '-'}
+                      </td>
+                      <td className="text-center text-nowrap">
+                        <button className="btn btn-outline-secondary btn-sm py-0 px-2 me-1" title="Corregir"
+                                onClick={() => h.editarManual(row)}>
+                          <i className="bi bi-pencil" />
+                        </button>
+                        <button className="btn btn-outline-danger btn-sm py-0 px-2" title="Eliminar"
+                                onClick={() => setPorEliminar(row)}>
+                          <i className="bi bi-trash" />
+                        </button>
                       </td>
                     </tr>
                   ))
@@ -408,6 +460,16 @@ export default function TipoCambioPage() {
       )}
 
       <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['tipo-cambio']} />
+
+      <ModalConfirmar
+        show={!!porEliminar}
+        titulo="Eliminar tipo de cambio"
+        mensaje={porEliminar ? `¿Eliminar el tipo de cambio del ${formatFecha(porEliminar.fecha)}?` : ''}
+        confirmLabel="Eliminar"
+        danger
+        onConfirm={async () => { const f = porEliminar.fecha; setPorEliminar(null); await h.eliminarTipoCambio(f); }}
+        onCancel={() => setPorEliminar(null)}
+      />
     </div>
   );
 }

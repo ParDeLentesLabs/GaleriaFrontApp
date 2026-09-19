@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../../../../context/AuthContext';
 import { localesService, pisosEdificioService, inquilinosService } from '../../../../../api/services';
+import { isValidDNI, LARGO_DOCUMENTO } from '../../../../../utils/validators';
 
 function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
   const authContext = useContext(AuthContext);
@@ -76,7 +77,7 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
     const raw = String(value ?? '');
 
     if (name === 'dni') {
-      return raw.replace(/\D/g, '').slice(0, 8);
+      return raw.replace(/\D/g, '').slice(0, LARGO_DOCUMENTO);
     }
 
     if (name === 'ruc') {
@@ -272,8 +273,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
     if (!dni) {
       setFormError('Debe ingresar el DNI.'); return;
     }
-    if (!/^\d{8}$/.test(dni)) {
-      setFormError('El DNI debe tener 8 dígitos numéricos.'); return;
+    if (!isValidDNI(dni)) {
+      setFormError('El documento debe tener entre 6 y 12 dígitos (DNI o carné de extranjería).'); return;
     }
     if (ruc && !/^\d{11}$/.test(ruc)) {
       setFormError('El RUC debe tener 11 dígitos numéricos.'); return;

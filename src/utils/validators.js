@@ -33,14 +33,16 @@ export const isValidRUC = (ruc) => {
 };
 
 /**
- * Validar DNI (Perú: 8 dígitos)
- * @param {string} dni - DNI a validar
+ * Validar el documento de identidad del inquilino: DNI de 8 dígitos, carné de extranjería de
+ * hasta 12 o los documentos más cortos que vienen de FoxPro (hay un centenar de fichas con 6,
+ * 7, 9 o 10 dígitos que hay que poder editar).
+ * @param {string} dni - documento a validar
  * @returns {boolean} True si es válido
  */
-export const isValidDNI = (dni) => {
-  const dniRegex = /^\d{8}$/;
-  return dniRegex.test(dni);
-};
+export const isValidDNI = (dni) => /^\d{6,12}$/.test(String(dni ?? '').trim());
+
+/** Largo máximo del documento de identidad (DNI 8, carné de extranjería hasta 12). */
+export const LARGO_DOCUMENTO = 12;
 
 /**
  * Validar que un campo no esté vacío

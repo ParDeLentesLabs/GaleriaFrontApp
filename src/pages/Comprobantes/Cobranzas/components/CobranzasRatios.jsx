@@ -24,6 +24,9 @@ function CobranzasRatios({
   cargandoConsolidado,
   setDeudasModal,
   setSobreModal,
+  onReimprimir,
+  reimprimiendo,
+  errorReimpresion,
 }) {
   const handleNumericKeyDown = (e) => {
     if (!/^[0-9.]$/.test(e.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter'].includes(e.key)) {
@@ -77,18 +80,26 @@ function CobranzasRatios({
                 <label className="form-label form-label-sm fw-semibold">N° Recibo a reimprimir</label>
                 <input
                   type="text"
-                  inputMode="numeric"
                   className="form-control form-control-sm"
                   value={reimprimir}
                   onChange={e => setReimprimir(e.target.value)}
-                  placeholder="N° de recibo…"
+                  onKeyDown={e => { if (e.key === 'Enter') onReimprimir?.(); }}
+                  placeholder="CO-00014 o solo 14"
                 />
               </div>
               <div className="col-4 col-sm-3">
-                <button className="btn btn-outline-primary btn-sm w-100 fw-semibold">
-                  <i className="bi bi-printer me-1 d-none d-sm-inline"></i>Consultar
+                <button
+                  className="btn btn-outline-primary btn-sm w-100 fw-semibold"
+                  onClick={() => onReimprimir?.()}
+                  disabled={reimprimiendo || !String(reimprimir ?? '').trim()}
+                  title="Vuelve a imprimir el recibo tal como se emitió (marcado como reimpresión)"
+                >
+                  {reimprimiendo
+                    ? <ButtonSpinner />
+                    : <i className="bi bi-printer me-1 d-none d-sm-inline"></i>}Reimprimir
                 </button>
               </div>
+              {errorReimpresion && <div className="col-12 small text-danger">{errorReimpresion}</div>}
             </div>
 
             <div className="border-top pt-3">

@@ -1,7 +1,76 @@
-import { useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../components/Breadcrumb';
 
 const RELEASES = [
+  // ── Set 2026 ───────────────────────────────────────────────────────────────
+  {
+    id: 'impresiones-foxpro-set',
+    fecha: '20 Set 2026',
+    titulo: 'Impresiones calcadas de FoxPro, visor con PDF y repaso para producción',
+    subtitulo: 'Cada reporte sale como el de FoxPro, se ve en pantalla y se descarga en PDF',
+    tags: ['Frontend', 'Backend', 'UX'],
+    color: '#0d6efd',
+    icon: 'bi-printer-fill',
+    items: [
+      { cat: 'Frontend', icon: 'bi-printer', text: 'Impresiones calcadas de los reportes de FoxPro con sus medidas exactas: aviso de mantenimiento (manten.frx), cuadro del mes (manten_1.frx), Situación Actual (situacion.frx), memorándum de alquiler y de mantenimiento (memora.frx / memora_M.frx) y estado de cuenta (ctas.frx)' },
+      { cat: 'Frontend', icon: 'bi-eye', text: 'Visor de impresión: muestra la hoja completa como va a salir, permite recorrer las páginas, imprimir y descargar el PDF; reemplaza la ventana emergente que bloqueaba el navegador' },
+      { cat: 'Frontend', icon: 'bi-file-earmark-pdf', text: 'Las vistas previas de los demás reportes (Plan de Cuentas, Ver Padrón, Cta. Cte., Energía, Agua) también descargan PDF, y la cabecera sale con el usuario de la sesión y la galería, no con «Administrador»' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'Tipo de cambio: se puede escribir, corregir y borrar a mano (los días que SUNAT no publica o cuando el valor cargado está mal); queda marcado como MANUAL con el usuario' },
+      { cat: 'Backend', icon: 'bi-calendar-range', text: 'Fechas de Vencimiento: las dos vistas de FoxPro (contratos y cuotas de alquiler con importes por moneda), horizonte de 7 a 90 días y Nº de registro, fecha de inicio y meses del contrato' },
+      { cat: 'Backend', icon: 'bi-tags', text: 'Acumulado de Egresos: detalle por concepto de egreso con cuántas salidas y su total, además del cuadro mensual' },
+      { cat: 'Backend', icon: 'bi-search', text: 'Anulación y consulta de recibos: se busca por el número corto («68») igual que en la reimpresión' },
+      { cat: 'Backend', icon: 'bi-person-vcard', text: 'El documento del inquilino admite DNI, carné de extranjería (hasta 12 dígitos) y los documentos cortos heredados; CtaCte y Movimiento se ampliaron para que no se trunquen (migración 028, se aplica sola al arrancar)' },
+      { cat: 'UX', icon: 'bi-list-ol', text: 'Series: muestra el último recibo emitido y el número real del próximo, y avisa cuando un prefijo no lo usa el sistema; los pisos se listan en orden físico (sótanos primero) y los contratos sin situación ya no desaparecen del total' },
+    ],
+  },
+  {
+    id: 'fase2-foxpro-set',
+    fecha: '19 Set 2026',
+    titulo: 'Lo que faltaba para dejar FoxPro: situación, memorándums, avisos y renovaciones',
+    subtitulo: 'Situación Actual calculada, memorándum con registro, recibos de mantenimiento y reimpresión',
+    tags: ['Backend', 'Frontend'],
+    color: '#198754',
+    icon: 'bi-clipboard-check',
+    items: [
+      { cat: 'Backend', icon: 'bi-calculator', text: 'Situación Actual se calcula al consultarla desde las cuotas y los pagos (R1, R2, R3, saldos y estado); los contratos antiguos sin cuotas se calculan como FoxPro: meses × pago mensual menos lo cobrado' },
+      { cat: 'Backend', icon: 'bi-envelope-exclamation', text: 'Memorándum de alquiler y de mantenimiento: la vista previa no gasta número, «Emitir» reserva el correlativo del año y guarda las cartas para reimprimirlas igual' },
+      { cat: 'Backend', icon: 'bi-table', text: 'Recibos de Mantenimiento: cuadro del mes con una columna por concepto, saldo anterior, cobrado y por cobrar, con el aviso impreso por tienda' },
+      { cat: 'Backend', icon: 'bi-arrow-repeat', text: 'Renovar contrato: crea el contrato nuevo como ACTUAL, deja el anterior VENCIDO, informa el registro generado y queda en el historial del cliente' },
+      { cat: 'Frontend', icon: 'bi-printer', text: 'Reimprimir recibo desde Cobranzas, Consulta de Cobranzas y Anulación: sale igual que el original, marcado como REIMPRESIÓN o ANULADO, con el usuario y la hora originales' },
+    ],
+  },
+  {
+    id: 'brechas-fase1-set',
+    fecha: '18 Set 2026',
+    titulo: 'Caja y deudas como FoxPro',
+    subtitulo: 'Fechas de Lima, dólares en su columna, candados de numeración y deudas corregibles',
+    tags: ['Backend', 'Frontend'],
+    color: '#6f42c1',
+    icon: 'bi-cash-coin',
+    items: [
+      { cat: 'Backend', icon: 'bi-clock', text: 'Todas las fechas de cobro, anulación y vencimiento se calculan en hora de Lima en el servidor' },
+      { cat: 'Backend', icon: 'bi-currency-dollar', text: 'Egresos y gastos en dólares se guardan en su columna; el Movimiento de Caja muestra entradas, salidas, saldo anterior y saldo corrido por moneda, y los dólares cobrados en soles entran como soles' },
+      { cat: 'Backend', icon: 'bi-lock', text: 'Candados de numeración en Egreso de Caja y Deudas Varias: dos usuarios a la vez ya no pueden repetir el número' },
+      { cat: 'Backend', icon: 'bi-pencil-square', text: 'Deuda de Alquiler: fechas de los días 29 a 31, una generación por contrato, ver y corregir las cuotas pendientes y eliminar la que se generó mal' },
+      { cat: 'Frontend', icon: 'bi-list-check', text: 'Deudores y Deudas de Mantenimiento muestran solo lo vencido, con la opción de incluir lo que aún no vence; Recibos Anulados filtra por la fecha de anulación' },
+    ],
+  },
+  {
+    id: 'qa-cobranza-set',
+    fecha: '16 Set 2026',
+    titulo: 'Pagos parciales, energía, arbitrios e impuestos',
+    subtitulo: 'Ronda de QA de todo el sistema con las correcciones de cobranza',
+    tags: ['Backend', 'Frontend'],
+    color: '#fd7e14',
+    icon: 'bi-clipboard2-check',
+    items: [
+      { cat: 'Backend', icon: 'bi-cash-stack', text: 'Pagos parciales de cuotas: cada cobro queda registrado contra su cuota, el saldo por cuota se ve en Cobranzas y se revierte al anular' },
+      { cat: 'Backend', icon: 'bi-lightning', text: 'Energía eléctrica: cálculo del consumo como el FoxPro de 2018 (lectura manual, factor y redondeo), con resguardos para no borrar lecturas' },
+      { cat: 'Backend', icon: 'bi-building', text: 'Arbitrios: se calculan para todas las tiendas como gasto de la administración, sin cargarlos al inquilino' },
+      { cat: 'Backend', icon: 'bi-percent', text: 'Impuestos de arrendamiento: base del mes con el alquiler devengado, dólares al tipo de cambio SUNAT y el IGV desde Constantes' },
+      { cat: 'Frontend', icon: 'bi-bug', text: 'Correcciones de QA: fechas en hora de Lima, recibos repetidos, Cuenta Corriente por moneda, Control de Cobranza, clave temporal en Accesos y cierre de sesión' },
+    ],
+  },
+
   // ── Ago 2026 ───────────────────────────────────────────────────────────────
   {
     id: 'fix-ver-padron-ago',
@@ -482,8 +551,6 @@ const CAT_COLORS = {
 };
 
 function Changelog() {
-  const navigate = useNavigate();
-
   const breadcrumbItems = [
     { label: 'Inicio', path: '/inicio' },
     { label: 'Historial de cambios', path: '/changelog' },
@@ -504,12 +571,12 @@ function Changelog() {
               Historial de Implementaciones
             </h2>
             <p className="mb-0 opacity-75" style={{ fontSize: '0.88rem' }}>
-              Galería API — Registro de cambios Mar 2026–Ago 2026 · {totalCambios} cambios en {RELEASES.length} releases
+              Galería API — Registro de cambios {RELEASES[RELEASES.length - 1].fecha}–{RELEASES[0].fecha} · {totalCambios} cambios en {RELEASES.length} releases
             </p>
           </div>
           <div className="ms-auto text-end d-none d-md-block">
             <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>Última actualización</div>
-            <div className="fw-bold" style={{ fontSize: '0.95rem' }}>2 Ago 2026</div>
+            <div className="fw-bold" style={{ fontSize: '0.95rem' }}>{RELEASES[0].fecha}</div>
           </div>
         </div>
       </div>
