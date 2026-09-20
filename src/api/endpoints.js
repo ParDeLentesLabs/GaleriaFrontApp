@@ -57,8 +57,15 @@ export const MANTENIMIENTO_ENDPOINTS = {
   GET_SITUACION_ACTUAL_BY_TIENDA: (tienda) => `/api/situacion-actual/tienda/${tienda}`,
   GET_SITUACION_ACTUAL_BY_REG: (reg) => `/api/situacion-actual/reg/${reg}`,
   GET_SITUACION_ACTUAL_PADRON: '/api/situacion-actual/padron',
+  // Contratos del cliente y de su tienda, con renovaciones y memorándums recibidos
+  GET_HISTORIAL_CONTRATOS: (padronId) => `/api/situacion-actual/historial/${padronId}`,
   GET_MEMORANDUM_NEXT_NUMBER: '/api/memorandum/next-number',
   POST_MEMORANDUM_PREVIEW: '/api/memorandum/preview',
+  POST_MEMORANDUM_EMITIR: '/api/memorandum/emitir',
+  GET_MEMORANDUM_EMITIDOS: '/api/memorandum/emitidos',
+  GET_MEMORANDUM_EMITIDO: (id) => `/api/memorandum/emitidos/${id}`,
+  // Cuadro de Recibos de Mantenimiento del mes (FoxPro cuadro_x)
+  GET_RECIBOS_MANTENIMIENTO: (mes, anno) => `/api/recibos-mantenimiento?mes=${mes}&anno=${anno}`,
   
   // Trabajos de mantenimiento
   GET_TRABAJOS: '/api/trabajos',
@@ -141,6 +148,8 @@ export const COBRANZAS_ENDPOINTS = {
   GET_MOVIMIENTOS: (tienda, grupo) =>
     `/api/cobranzas/movimientos?tienda=${encodeURIComponent(tienda)}${grupo ? `&grupo=${encodeURIComponent(grupo)}` : ''}`,
   GET_MOVIMIENTO_BY_RECIBO: (recibo) => `/api/cobranzas/movimientos/recibo/${encodeURIComponent(recibo)}`,
+  // Recibo completo para reimprimirlo (número con serie o solo el número)
+  GET_RECIBO_IMPRESION: (numero) => `/api/cobranzas/recibos/impresion?numero=${encodeURIComponent(numero)}`,
   GET_ESTADO_CUENTA: (tienda, reg, grupo) =>
     `/api/cobranzas/estado-cuenta?tienda=${encodeURIComponent(tienda)}&reg=${reg}&grupo=${encodeURIComponent(grupo)}`,
   GET_ESTADO_CUENTA_DNI: (dni, tienda, grupo = 'ALQUILER', soloTienda = true, incluirAnulados = false) =>
@@ -246,6 +255,8 @@ export const SERIES_ENDPOINTS = {
 export const REPORTES_ENDPOINTS = {
   ACUMULADO_INGRESOS: (anio) => `/api/reportes/acumulado-ingresos?anio=${anio}`,
   ACUMULADO_EGRESOS:  (anio) => `/api/reportes/acumulado-egresos?anio=${anio}`,
+  ACUMULADO_EGRESOS_CONCEPTOS: (anio, grupo) =>
+    `/api/reportes/acumulado-egresos/conceptos?anio=${anio}${grupo ? `&grupo=${encodeURIComponent(grupo)}` : ''}`,
   EGRESO_CAJA_REPORTE: (params = {}) => {
     const q = new URLSearchParams();
     if (params.fechaDesde) q.set('fechaDesde', params.fechaDesde);
@@ -282,6 +293,12 @@ export const REPORTES_ENDPOINTS = {
     if (params.diasAnticipacion) q.set('diasAnticipacion', params.diasAnticipacion);
     if (params.soloProximos !== undefined) q.set('soloProximos', params.soloProximos);
     return `/api/reportes/fechas-vencimiento?${q.toString()}`;
+  },
+  VENCIMIENTOS_ALQUILER: (params = {}) => {
+    const q = new URLSearchParams();
+    if (params.dias) q.set('dias', params.dias);
+    if (params.incluirPagados !== undefined) q.set('incluirPagados', params.incluirPagados);
+    return `/api/reportes/vencimientos-alquiler?${q.toString()}`;
   },
   DETALLE_GASTOS: (params = {}) => {
     const q = new URLSearchParams();
@@ -348,6 +365,8 @@ export const TIPO_CAMBIO_ENDPOINTS = {
   GET_HOY:        '/api/tipo-cambio/hoy',
   SINCRONIZAR:    '/api/tipo-cambio/sincronizar',
   GET_PAGED:      '/api/tipo-cambio',
+  GUARDAR:        '/api/tipo-cambio',
+  ELIMINAR:       (fecha) => `/api/tipo-cambio/${fecha}`,
 };
 
 // Endpoints de la API de Accesos (RBAC)

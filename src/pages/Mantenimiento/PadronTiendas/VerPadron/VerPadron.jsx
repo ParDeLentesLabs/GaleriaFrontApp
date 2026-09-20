@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Breadcrumb from '../../../../components/Breadcrumb';
 import ModalAyuda from '../../../../components/ModalAyuda';
 import { AYUDA } from '../../../../data/ayudaContent';
 import ModalAgregarTienda from './components/ModalAgregarTienda';
 import ModalModificarTienda from './components/ModalModificarTienda';
-import GeneracionDeudasModal from './components/GeneracionDeudasModal';
-import ConfirmRenovationModal from './components/ConfirmRenovationModal';
+import ModalRenovarContrato from '../../../../components/contratos/ModalRenovarContrato';
+import ModalHistorialCliente from '../../../../components/contratos/ModalHistorialCliente';
 import ModalImpresionGenerico from '../../../../components/shared/ModalImpresionGenerico';
 import ModalCtaCte from './components/ModalCtaCte';
 import ModalGestionarSituacion from './components/ModalGestionarSituacion';
@@ -14,6 +14,7 @@ import ModalAlerta from '../../../../components/ModalAlerta';
 import ModalConfirmar from '../../../../components/ModalConfirmar';
 import { mantenimientoService } from '../../../../api/services';
 import Spinner from '../../../../components/Spinner';
+import { AuthContext } from '../../../../context/AuthContext';
 
 import { usePadron } from './hooks/usePadron';
 import VerPadronActions from './components/VerPadronActions';
@@ -22,41 +23,6 @@ import VerPadronTable from './components/VerPadronTable';
 import VerPadronPaginacion from './components/VerPadronPaginacion';
 
 import '../../../../styles/pages/VerPadron.css';
-
-const mapPadronItem = (item) => ({
-  id: item.id,
-  reg: item.reg,
-  tienda: item.puesto,
-  pisoId: item.pisoId ?? item.piso_id ?? null,
-  piso: item.piso || '',
-  pisoTexto: item.pisoTexto || item.piso || '',
-  inquilino: item.nombre,
-  situacion: item.situacion || '',
-  ruc: item.ruc || '',
-  dni: item.dni || '',
-  representante: item.representanteLegal || '',
-  telefono: item.telefono || '',
-  celular: item.celular || '',
-  fax: item.fax || '',
-  direccion: item.direccion || '',
-  partidaElectronica: item.numeroPartida || '',
-  carnetExtra: item.numeroCarnet || '',
-  referencia: item.observaciones || '',
-  nOrden: item.orden ?? '',
-  fechaInicio: item.fechaInicio || '',
-  fechaFinal: item.fechaFin || '',
-  meses: item.numeroMeses ?? '',
-  metraje: item.metraje ?? '',
-  pagoMensual: item.pagoMensual ?? 0,
-  moneda: item.moneda || '',
-  tiendaLibre: item.libre || '',
-  alquileres: item.cancelaAlquiler || '',
-  mantenimiento: item.cancelaMantenimiento || '',
-  upe: item.upe || '',
-  activo: item.activo,
-  tiendaId: item.tiendaId ?? null,
-  inquilinoId: item.inquilinoId ?? null,
-});
 
 function VerPadron() {
   const {
@@ -77,8 +43,8 @@ function VerPadron() {
   const [selectedRow, setSelectedRow] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [showModificarModal, setShowModificarModal] = useState(false);
-  const [showGeneracionDeudas, setShowGeneracionDeudas] = useState(false);
-  const [showConfirmRenovation, setShowConfirmRenovation] = useState(false);
+  const [renovando, setRenovando] = useState(null);
+  const [historialPadronId, setHistorialPadronId] = useState(null);
   const [showImprimirModal, setShowImprimirModal] = useState(false);
   const [showCtaCteModal, setShowCtaCteModal] = useState(false);
   const [alertaConfig, setAlertaConfig] = useState({ show: false, mensaje: '' });
@@ -90,38 +56,16 @@ function VerPadron() {
     }
   }, []);
   const [confirmarEliminar, setConfirmarEliminar] = useState({ show: false, item: null });
-  const [printRows, setPrintRows] = useState([]);
+
   const [showGestionarModal, setShowGestionarModal] = useState(false);
   const [showAyuda, setShowAyuda] = useState(false);
 
+  const authCtx = useContext(AuthContext);
+  const usuario = authCtx?.user?.nombre || authCtx?.user?.username || '';
+  const galeria = authCtx?.selectedGaleria?.nombreComercial
+    || authCtx?.selectedGaleria?.razonSocial || 'Galeria Exportadores';
+
   const currentPage = page;
-
-  useEffect(() => {
-    if (!showImprimirModal) {
-      return;
-    }
-
-    let cancelled = false;
-
-    const loadPrintRows = async () => {
-      try {
-        const data = await mantenimientoService.getPadron();
-        if (!cancelled) {
-          setPrintRows((data || []).map(mapPadronItem));
-        }
-      } catch {
-        if (!cancelled) {
-          setPrintRows(filteredRows);
-        }
-      }
-    };
-
-    loadPrintRows();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [showImprimirModal, filteredRows]);
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -171,24 +115,32 @@ function VerPadron() {
     };
   };
 
+  // Renovar (FoxPro RENOVAR): contrato nuevo con su Reg y sus cuotas; el anterior queda VENCIDO.
+  // Antes se abría la generación de deuda sobre la fila seleccionada, que es el contrato anterior.
   const handleRenovar = () => {
-    setShowConfirmRenovation(true);
-  };
-
-  const handleConfirmRenovation = async () => {
     if (!selectedRow?.id) {
       setAlertaConfig({ show: true, mensaje: 'Seleccione una tienda antes de renovar.' });
       return;
     }
+    setRenovando({
+      id: selectedRow.id,
+      tienda: selectedRow.tienda,
+      reg: selectedRow.reg,
+      nombre: selectedRow.inquilino,
+      fechaInicio: selectedRow.fechaInicio,
+      fechaFin: selectedRow.fechaFinal,
+      meses: selectedRow.meses,
+      pagoMensual: selectedRow.pagoMensual,
+      moneda: selectedRow.moneda,
+    });
+  };
 
-    setShowConfirmRenovation(false);
-    try {
-      await mantenimientoService.renovarPadron(selectedRow.id);
-      await reload();
-      setShowGeneracionDeudas(true);
-    } catch {
-      setAlertaConfig({ show: true, mensaje: 'No se pudo renovar el contrato.' });
+  const handleHistorial = () => {
+    if (!selectedRow?.id) {
+      setAlertaConfig({ show: true, mensaje: 'Seleccione una tienda para ver el historial del cliente.' });
+      return;
     }
+    setHistorialPadronId(selectedRow.id);
   };
 
   const handleModificarFila = (item) => {
@@ -264,14 +216,15 @@ function VerPadron() {
 
   const printHeaderLines = useMemo(() => {
     const lines = [];
-    lines.push(`Registros impresos: ${totalCount}`);
+    lines.push(`Registros impresos: ${filteredRows.length} de ${totalCount}`);
     lines.push(`Busqueda: ${filtros.busqueda?.trim() ? filtros.busqueda : 'TODOS'}`);
     lines.push(`Piso: ${filtros.selectedPiso?.trim() ? filtros.selectedPiso : 'TODOS'}`);
     lines.push(`Orden: ${filtros.orderMode || 'TIENDA'}`);
     lines.push(`Solo actuales: ${filtros.soloMostrarActuales ? 'SI' : 'NO'}`);
     lines.push(`Incluir inactivas: ${filtros.tiendasInactivas ? 'SI' : 'NO'}`);
     return lines;
-  }, [totalCount, filtros.busqueda, filtros.selectedPiso, filtros.orderMode, filtros.soloMostrarActuales, filtros.tiendasInactivas]);
+  }, [totalCount, filteredRows.length, filtros.busqueda, filtros.selectedPiso, filtros.orderMode,
+    filtros.soloMostrarActuales, filtros.tiendasInactivas]);
 
   return (
     <div className="container-fluid ver-padron-page">
@@ -282,6 +235,7 @@ function VerPadron() {
           <VerPadronActions
             setShowModal={setShowModal}
             handleRenovar={handleRenovar}
+            handleHistorial={handleHistorial}
             setShowImprimirModal={setShowImprimirModal}
             handleCtaCteClick={handleCtaCteClick}
             handleCobranza2Click={() => {
@@ -330,10 +284,20 @@ function VerPadron() {
         {isLoading && <Spinner local={true} />}
       </div>
 
-      <ConfirmRenovationModal
-        show={showConfirmRenovation}
-        onConfirm={handleConfirmRenovation}
-        onCancel={() => setShowConfirmRenovation(false)}
+      <ModalRenovarContrato
+        show={renovando != null}
+        contrato={renovando}
+        onClose={() => setRenovando(null)}
+        onRenovado={() => {
+          setSelectedRow(null);
+          reload();
+        }}
+      />
+
+      <ModalHistorialCliente
+        show={historialPadronId != null}
+        padronId={historialPadronId}
+        onClose={() => setHistorialPadronId(null)}
       />
 
       <ModalAgregarTienda show={showModal} onClose={() => setShowModal(false)} onSave={handleAgregarTienda} />
@@ -348,18 +312,13 @@ function VerPadron() {
         onSave={handleGuardarModificacion}
       />
 
-      <GeneracionDeudasModal
-        show={showGeneracionDeudas}
-        onClose={() => setShowGeneracionDeudas(false)}
-        onSaved={reload}
-        tiendaData={selectedRow}
-      />
-
       <ModalImpresionGenerico
         show={showImprimirModal}
         onClose={() => setShowImprimirModal(false)}
         modalTitle="Vista Previa - Ver Padrón"
         docTitle="PADRON DE TIENDAS"
+        userName={usuario}
+        galeriaName={galeria}
         extraHeaderLines={printHeaderLines}
       >
         <thead className="bg-light text-center align-middle" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
@@ -379,12 +338,12 @@ function VerPadron() {
           </tr>
         </thead>
         <tbody>
-          {(printRows.length === 0 ? filteredRows : printRows).length === 0 ? (
+          {filteredRows.length === 0 ? (
             <tr>
               <td colSpan="12" className="text-center text-secondary py-3">No hay registros disponibles.</td>
             </tr>
           ) : (
-            (printRows.length > 0 ? printRows : filteredRows).map((row, index) => (
+            filteredRows.map((row, index) => (
               <tr key={row.id ?? `${row.reg ?? 'reg'}-${row.tienda ?? 'tienda'}-${index}`}>
                 <td className="text-center">{row.reg}</td>
                 <td className="text-center">{row.tienda}</td>

@@ -34,6 +34,14 @@ const reportesService = {
     } catch (e) { throw new Error(parseError(e)); }
   },
 
+  /** Vencimientos mensuales de alquiler («ALQUILERES» de FoxPro). */
+  vencimientosAlquiler: async (params = {}) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.VENCIMIENTOS_ALQUILER(params));
+      return res.data?.data ?? res.data ?? [];
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
   detalleGastos: async (params = {}) => {
     try {
       const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.DETALLE_GASTOS(params));
@@ -65,6 +73,14 @@ const reportesService = {
   acumuladoEgresos: async (anio) => {
     try {
       const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.ACUMULADO_EGRESOS(anio));
+      return res.data?.data ?? res.data ?? [];
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  /** Egresos del año agrupados por concepto (el subtotal por CONCEPTO de FoxPro). */
+  acumuladoEgresosConceptos: async (anio, grupo) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.ACUMULADO_EGRESOS_CONCEPTOS(anio, grupo));
       return res.data?.data ?? res.data ?? [];
     } catch (e) { throw new Error(parseError(e)); }
   },

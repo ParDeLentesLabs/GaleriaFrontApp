@@ -1,0 +1,53 @@
+/* Visor de reportes: la hoja se ve sobre un fondo gris, como la vista previa de FoxPro. */
+.visor-impresion .modal-dialog {
+  max-width: min(1400px, 97vw);
+  height: calc(100vh - 32px);
+  margin: 16px auto;
+}
+
+.visor-impresion .modal-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.visor-impresion .visor-cuerpo {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #55595c;
+  padding: 12px;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.visor-impresion .visor-marco {
+  position: relative;
+  flex: none;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  background: #fff;
+}
+
+.visor-impresion .visor-hoja {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.visor-impresion .visor-cargando {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.visor-impresion .btn-group .btn.disabled {
+  opacity: 1;
+  background: #fff;
+}

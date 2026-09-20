@@ -40,6 +40,10 @@ export function useTipoCambio() {
   const [progresoRango, setProgresoRango] = useState(null);
   const [errorRango, setErrorRango] = useState('');
 
+  // Alta o corrección a mano (SUNAT no publica feriados y a veces hay que arreglar un valor)
+  const [manual, setManual] = useState({ fecha: '', compra: '', venta: '' });
+  const [guardandoManual, setGuardandoManual] = useState(false);
+
   // Estado global de error
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -149,6 +153,46 @@ export function useTipoCambio() {
     setPagina(1);
   };
 
+  const cambiarManual = (campo, valor) => setManual((prev) => ({ ...prev, [campo]: valor }));
+
+  /** Carga una fila de la tabla en el formulario para corregirla. */
+  const editarManual = (row) => {
+    setManual({ fecha: row.fecha, compra: String(row.compra ?? ''), venta: String(row.venta ?? '') });
+    clearAlerts();
+  };
+
+  const guardarManual = async () => {
+    const { fecha, compra, venta } = manual;
+    clearAlerts();
+    if (!fecha) { setError('Elija la fecha del tipo de cambio.'); return; }
+    if (!(Number(compra) > 0) || !(Number(venta) > 0)) { setError('Escriba la compra y la venta.'); return; }
+    if (Number(venta) < Number(compra)) { setError('La venta no puede ser menor que la compra.'); return; }
+    setGuardandoManual(true);
+    try {
+      await tipoCambioService.guardarManual({ fecha, compra, venta });
+      setSuccess(`Tipo de cambio del ${fecha} guardado.`);
+      setManual({ fecha: '', compra: '', venta: '' });
+      await cargarLista(pagina, filters);
+      if (fecha === toLocalISODate()) await cargarHoy();
+    } catch (e) {
+      setError(e?.message ?? 'No se pudo guardar el tipo de cambio.');
+    } finally {
+      setGuardandoManual(false);
+    }
+  };
+
+  const eliminarTipoCambio = async (fecha) => {
+    clearAlerts();
+    try {
+      await tipoCambioService.eliminar(fecha);
+      setSuccess(`Tipo de cambio del ${fecha} eliminado.`);
+      await cargarLista(pagina, filters);
+      if (fecha === toLocalISODate()) await cargarHoy();
+    } catch (e) {
+      setError(e?.message ?? 'No se pudo eliminar el tipo de cambio.');
+    }
+  };
+
   return {
     // HOY
     tcHoy, loadingHoy, errorHoy, cargarHoy,
@@ -161,6 +205,8 @@ export function useTipoCambio() {
     // SINCRONIZACIÓN RANGO
     rangoDesde, setRangoDesde, rangoHasta, setRangoHasta,
     loadingRango, progresoRango, errorRango, handleSincronizarRango,
+    // ALTA O CORRECCIÓN A MANO
+    manual, cambiarManual, editarManual, guardarManual, guardandoManual, eliminarTipoCambio,
     // UTILS
     error, success, clearAlerts, ANIOS,
   };

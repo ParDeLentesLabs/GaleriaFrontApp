@@ -3,10 +3,17 @@ import { useToast } from '../../../context/ToastContext';
 import { useControlCobranza } from './hooks/useControlCobranza';
 import ControlCobranzaForm from './components/ControlCobranzaForm';
 import ControlCobranzaTable from './components/ControlCobranzaTable';
+import { useReimpresionRecibo } from '../../../components/recibos/useReimpresionRecibo';
 
 function ControlCobranzaUsuariosView({ onBack }) {
   const hooks = useControlCobranza();
   const { notify } = useToast();
+  const reimpresion = useReimpresionRecibo();
+
+  const reimprimir = async (recibo) => {
+    const ok = await reimpresion.reimprimir(recibo);
+    if (!ok) notify(`No se pudo abrir el recibo ${recibo}.`, 'danger');
+  };
 
   const marcar = async (valor) => {
     try {
@@ -54,7 +61,9 @@ function ControlCobranzaUsuariosView({ onBack }) {
         marcando={hooks.marcando || hooks.cargando}
         onMarcar={() => marcar(true)}
         onDesmarcar={() => marcar(false)}
+        onReimprimir={reimprimir}
       />
+      {reimpresion.modales}
 
       <div className="card-footer bg-transparent d-flex justify-content-end py-3 border-0 mt-2 px-0">
         <button

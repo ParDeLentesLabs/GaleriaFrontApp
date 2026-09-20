@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../../../../../context/AuthContext';
 import { inquilinosService, localesService, mantenimientoService, pisosEdificioService } from '../../../../../api/services';
 import { toLocalISODate } from '../../../../../utils/formatters';
+import { isValidDNI, LARGO_DOCUMENTO } from '../../../../../utils/validators';
 
 const todayStr = () => toLocalISODate();
 
@@ -31,7 +32,7 @@ const addMonths = (dateStr, months) => {
 
 const sanitize = (name, value) => {
   const raw = String(value ?? '');
-  if (name === 'dni')    return raw.replace(/\D/g, '').slice(0, 8);
+  if (name === 'dni')    return raw.replace(/\D/g, '').slice(0, LARGO_DOCUMENTO);
   if (name === 'ruc')    return raw.replace(/\D/g, '').slice(0, 11);
   if (name === 'telefono' || name === 'celular' || name === 'fax') return raw.replace(/\D/g, '').slice(0, 15);
   if (name === 'nOrden') return raw.replace(/\D/g, '').slice(0, 4);
@@ -118,7 +119,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     if (!String(form.tienda || '').trim()) { setFormError('Debe ingresar la tienda.'); return; }
     if (!String(form.inquilino || '').trim()) { setFormError('Debe ingresar el inquilino.'); return; }
     if (!form.dni.trim()) { setFormError('Debe ingresar el DNI.'); return; }
-    if (form.dni && !/^\d{8}$/.test(form.dni.trim())) { setFormError('El DNI debe tener 8 dígitos.'); return; }
+    if (form.dni && !isValidDNI(form.dni)) { setFormError('El documento debe tener entre 6 y 12 dígitos (DNI o carné de extranjería).'); return; }
     if (form.ruc && !/^\d{11}$/.test(form.ruc.trim())) { setFormError('El RUC debe tener 11 dígitos.'); return; }
     if (form.fechaInicio && form.fechaFinal && new Date(form.fechaInicio) > new Date(form.fechaFinal)) {
       setFormError('La fecha inicio no puede ser mayor que la fecha final.'); return;

@@ -26,6 +26,9 @@ export const AYUDA = {
       'El metraje, piso y partida electrónica se cargan solos al seleccionar la tienda del catálogo.',
       'El carnet extra y datos de contacto se cargan al seleccionar el inquilino.',
       'Puedes buscar inquilinos por RUC o DNI usando el botón de búsqueda en el padrón.',
+      'Renovar (botón verde con flechas): crea el contrato nuevo con su propio Reg, que empieza cuando termina el actual, con el mismo plazo y pago (se pueden cambiar). Genera sus cuotas, deja el contrato nuevo ACTUAL y el anterior VENCIDO; lo que deba el anterior se le sigue cobrando.',
+      'Solo se renueva el último contrato de la tienda, y una sola vez: si ya se renovó, el sistema dice cuál es el contrato nuevo.',
+      'Historial (botón con reloj): todos los contratos del cliente (por DNI, RUC o ficha) y los de su tienda, con su saldo, de qué contrato viene cada renovación y los memorándums que se le enviaron.',
     ],
     errores: [
       'No dejes la situación en VENCIDO si el contrato sigue vigente — actualiza la fecha fin.',
@@ -297,13 +300,14 @@ export const AYUDA = {
       'Anular comprobantes de cobro emitidos incorrectamente. ' +
       'La anulación revierte el pago y deja la deuda pendiente nuevamente.',
     pasos: [
-      { titulo: 'Buscar recibo', desc: 'Ingresa el número de recibo o busca por tienda/fecha.', icono: 'bi-search' },
+      { titulo: 'Buscar recibo', desc: 'Escribe el número completo (CO-00068) o solo el número (68), o busca por tienda, piso o cliente.', icono: 'bi-search' },
       { titulo: 'Verificar datos', desc: 'Confirma que es el recibo correcto antes de anular.', icono: 'bi-eye' },
       { titulo: 'Anular', desc: 'Clic en "Anular". El sistema pedirá confirmación. La deuda vuelve a estado pendiente.', icono: 'bi-x-circle' },
     ],
     tips: [
-      'Solo se pueden anular recibos del período actual — los de meses anteriores requieren permiso especial.',
-      'Después de anular, puedes generar un nuevo recibo con los datos correctos.',
+      'Antes de anular puedes reimprimir el recibo para adjuntarlo al sustento: sale marcado como REIMPRESIÓN.',
+      'Al anular, la cuota vuelve a quedar pendiente y el recibo queda marcado como ANULADO con su fecha.',
+      'Después de anular, puedes emitir el recibo correcto desde Cobranzas.',
     ],
     errores: ['No anules recibos que ya fueron conciliados con el banco — consulta al administrador.'],
     queHacerDespues: ['Emitir el nuevo recibo correcto desde Cobranzas.'],
@@ -411,12 +415,16 @@ export const AYUDA = {
       { titulo: 'Consultar padrón', desc: 'La tabla muestra todas las tiendas con su estado actual. Filtra por piso o situación.', icono: 'bi-table' },
       { titulo: 'Buscar tienda', desc: 'Usa la barra de búsqueda para encontrar por código, nombre, DNI o RUC.', icono: 'bi-search' },
       { titulo: 'Agregar al padrón', desc: 'Clic en "Agregar" para registrar una nueva asignación de tienda.', icono: 'bi-plus-circle' },
-      { titulo: 'Ver historial', desc: 'Cada tienda tiene un botón de historial para ver los contratos anteriores.', icono: 'bi-clock-history' },
+      { titulo: 'Renovar', desc: 'Selecciona el contrato y pulsa "Renovar": revisa el inicio, el plazo y el pago del contrato nuevo y confirma. Se informa el registro generado y las cuotas creadas; el contrato anterior queda VENCIDO.', icono: 'bi-arrow-repeat' },
+      { titulo: 'Historial del cliente', desc: 'Selecciona un contrato y pulsa "Historial": sus contratos, renovaciones, saldos y memorándums recibidos.', icono: 'bi-clock-history' },
+      { titulo: 'Imprimir', desc: 'Imprime exactamente lo que estás viendo (búsqueda, piso, orden y filtros), con tu usuario y la galería en la cabecera. Desde la vista previa también se descarga el PDF.', icono: 'bi-printer' },
     ],
     tips: [
       'El badge verde ACTUAL = contrato vigente. Amarillo VENCIDO = contrato expirado. Gris LIBRE = sin inquilino.',
       'Desde aquí puedes ir directo a la cobranza de una tienda con un solo clic.',
       'El padrón es la fuente de verdad — si algo no cuadra, empieza verificando aquí.',
+      'El documento del inquilino admite DNI (8 dígitos) y carné de extranjería (hasta 12), y también los documentos más cortos que vienen del sistema anterior.',
+      'La columna «Memo» de Situación Actual muestra el último memorándum que recibió el contrato: si dice «sin cambios», lo vencido sigue siendo el mismo que se le reclamó y lo que corresponde es reimprimir esa carta, no emitir otra.',
     ],
     errores: [
       'Una tienda VENCIDA no es lo mismo que LIBRE — actualiza el estado cuando el inquilino desocupe.',
@@ -477,20 +485,22 @@ export const AYUDA = {
     titulo: 'Tipo de Cambio',
     icono: 'bi-currency-exchange',
     color: 'success',
-    resumen: 'Registra el tipo de cambio USD/PEN del día para los cobros en dólares.',
-    finalidad: 'Mantener actualizado el tipo de cambio dólar/sol para calcular correctamente los cobros de tiendas que pagan en dólares.',
+    resumen: 'Tipo de cambio USD/PEN de cada día: se trae solo de SUNAT y se puede escribir o corregir a mano.',
+    finalidad: 'Tener el tipo de cambio del día para los cobros en dólares, y poder escribirlo a mano los días que SUNAT no publica (feriados) o cuando hay que corregir un valor cargado mal.',
     pasos: [
-      { titulo: 'Verificar TC actual', desc: 'El widget en la barra superior muestra el TC del día (fuente: ECB). Clic para actualizar.', icono: 'bi-currency-exchange' },
-      { titulo: 'Registrar TC manual', desc: 'Si necesitas un TC específico (SBS), ingrésalo manualmente en este módulo.', icono: 'bi-pencil' },
+      { titulo: 'Ver el de hoy', desc: 'La tarjeta de arriba muestra la compra y la venta de hoy; «Refrescar» vuelve a consultar SUNAT.', icono: 'bi-currency-exchange' },
+      { titulo: 'Sincronizar una fecha o un rango', desc: 'Trae de SUNAT el tipo de cambio de un día o de todo un mes.', icono: 'bi-cloud-arrow-down' },
+      { titulo: 'Escribir o corregir a mano', desc: 'Fecha, compra y venta, y «Guardar». Si la fecha ya tenía tipo de cambio, se reemplaza y queda marcado como MANUAL con el nombre de quien lo escribió.', icono: 'bi-pencil-square' },
+      { titulo: 'Corregir o borrar una fila', desc: 'En la tabla, el lápiz carga la fila en el formulario y el tacho la elimina.', icono: 'bi-table' },
     ],
     tips: [
-      'El TC del widget es referencial (ECB). Para contabilidad formal, usa el TC SBS del día.',
-      'Actualiza el TC antes de generar deudas en dólares para que el equivalente en soles sea correcto.',
+      'SUNAT no publica sábados, domingos ni feriados: en esos días rige el último publicado, y si hace falta uno propio se escribe a mano.',
+      'Actualiza el tipo de cambio antes de cobrar o generar deudas en dólares para que el equivalente en soles salga bien.',
     ],
-    errores: ['Un TC desactualizado genera montos incorrectos en los recibos de tiendas en dólares.'],
-    queHacerDespues: ['Con el TC actualizado, generar deudas en Deuda de Alquiler.'],
-    reporte: 'No tiene reporte directo.',
-    pasoAPaso: ['Verificar el TC en el widget de la barra.', 'Si es necesario, registrar TC manual.', 'Guardar.'],
+    errores: ['Un tipo de cambio desactualizado genera montos incorrectos en los recibos de tiendas en dólares.', 'La venta no puede ser menor que la compra.'],
+    queHacerDespues: ['Con el tipo de cambio al día, cobrar o generar deudas en dólares.'],
+    reporte: 'La tabla se exporta a Excel con los filtros aplicados.',
+    pasoAPaso: ['Ver el tipo de cambio de hoy.', 'Sincronizar la fecha que falte.', 'Si SUNAT no lo publicó, escribirlo a mano.', 'Guardar.'],
   },
 
   'lectura-luz': {
@@ -598,16 +608,20 @@ export const AYUDA = {
     titulo: 'Series de Comprobantes',
     icono: 'bi-sort-numeric-up',
     color: 'secondary',
-    resumen: 'Configura las series de numeración para los comprobantes del sistema.',
-    finalidad: 'Definir las series y el correlativo inicial para los diferentes tipos de comprobantes.',
+    resumen: 'Las series de los comprobantes y el número que le toca al próximo recibo de cada una.',
+    finalidad: 'Consultar con qué número va a salir el próximo recibo de cada serie. El número lo lleva el propio sistema: al cobrar toma el último recibo emitido con ese prefijo y le suma uno.',
     pasos: [
-      { titulo: 'Configurar serie', desc: 'Ingresa la serie (ej: T001) y el número inicial para cada tipo de comprobante.', icono: 'bi-input-cursor-text' },
+      { titulo: 'Revisar las series', desc: 'Cada fila muestra el prefijo, el último recibo emitido con él y cómo saldrá el siguiente.', icono: 'bi-list-ol' },
+      { titulo: 'Crear o editar', desc: 'Sirve para describir una serie nueva; el correlativo no se escribe a mano.', icono: 'bi-input-cursor-text' },
     ],
-    tips: ['Configura una sola vez al inicio del año.', 'Cambiar la serie en medio del año puede crear problemas de correlatividad.'],
-    errores: [],
-    queHacerDespues: ['Con las series configuradas, el sistema numerará automáticamente los comprobantes.'],
+    tips: [
+      'Los prefijos que el sistema usa al grabar son CO (cobros de alquiler), CM (cobros de mantenimiento) y EC / EC1 (egresos de caja). Una serie con otro prefijo aparece marcada como «prefijo sin uso».',
+      'El correlativo no se puede reiniciar desde aquí: sale de los recibos ya emitidos, así no se repiten números.',
+    ],
+    errores: ['Si un recibo sale con un número que no esperabas, revisa en Anulación de Recibos si el anterior quedó anulado.'],
+    queHacerDespues: ['Cobrar desde Cobranzas: el recibo toma el número que se muestra aquí.'],
     reporte: 'Ninguno.',
-    pasoAPaso: ['Ingresar serie y número inicial.', 'Guardar.'],
+    pasoAPaso: ['Abrir Series.', 'Revisar el próximo recibo de cada prefijo.'],
   },
 
   // ─── CLIENTES ────────────────────────────────────────────────────────────────
@@ -794,17 +808,21 @@ export const AYUDA = {
     titulo: 'Fechas de Vencimiento',
     icono: 'bi-calendar-x',
     color: 'warning',
-    resumen: 'Lista los contratos próximos a vencer en los siguientes meses.',
-    finalidad: 'Identificar contratos que vencen próximamente para gestionar renovaciones a tiempo.',
+    resumen: 'Lo que vence en los próximos días: los contratos y las cuotas de alquiler, como las dos opciones de FoxPro.',
+    finalidad: 'Anticipar las renovaciones de contrato y saber cuánto alquiler vence en los próximos días, con su importe por moneda.',
     pasos: [
-      { titulo: 'Seleccionar rango', desc: 'Define cuántos meses hacia adelante quieres ver.', icono: 'bi-calendar-range' },
-      { titulo: 'Revisar lista', desc: 'Cada fila muestra la tienda, inquilino y fecha exacta de vencimiento.', icono: 'bi-list' },
+      { titulo: 'Elegir la vista', desc: '«Contratos» son los contratos que terminan; «Alquileres», las cuotas mensuales que vencen.', icono: 'bi-toggles' },
+      { titulo: 'Elegir el horizonte', desc: 'Próximos 7, 14, 21, 28, 35, 42, 49, 60 o 90 días, como el combo de FoxPro.', icono: 'bi-calendar-range' },
+      { titulo: 'Revisar la lista', desc: 'Contratos: tienda, Reg, piso, inquilino, inicio, vencimiento y meses. Alquileres: tienda, período, inquilino, vencimiento, soles, dólares y Reg, con el total al pie.', icono: 'bi-list' },
     ],
-    tips: ['Revísalo mensualmente para anticipar renovaciones o altas de nuevos inquilinos.'],
+    tips: [
+      'En «Alquileres», «Incluir pagadas» agrega las cuotas del período que ya se cobraron.',
+      'Revísalo cada semana: los contratos que vencen se renuevan desde Ver Padrón o Contratos.',
+    ],
     errores: [],
-    queHacerDespues: ['Contactar inquilinos con vencimiento próximo para coordinar renovación.'],
-    reporte: 'Este módulo ES el reporte de vencimientos.',
-    pasoAPaso: ['Seleccionar rango de meses.', 'Revisar contratos próximos a vencer.', 'Coordinar renovaciones.'],
+    queHacerDespues: ['Contactar a los inquilinos con contrato por vencer para coordinar la renovación.', 'Cobrar las cuotas que vencen.'],
+    reporte: 'Este módulo ES el reporte; el botón Excel baja lo que se está viendo.',
+    pasoAPaso: ['Elegir Contratos o Alquileres.', 'Elegir los días.', 'Revisar y exportar a Excel.'],
   },
 
   // ─── IMPUESTOS ───────────────────────────────────────────────────────────────
@@ -843,7 +861,7 @@ export const AYUDA = {
 
   'acumulado-ingresos': { titulo: 'Acumulado de Ingresos', icono: 'bi-graph-up', color: 'success', resumen: 'Vista acumulada de ingresos por mes para comparar tendencias anuales.', finalidad: 'Comparar ingresos mes a mes y año a año para analizar tendencias.', pasos: [{ titulo: 'Seleccionar año', desc: 'Elige el año a analizar.', icono: 'bi-calendar' }], tips: ['Útil para presentaciones a directivos o propietarios.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar año.', 'Analizar tendencias mensuales.'] },
 
-  'acumulado-egresos': { titulo: 'Acumulado de Egresos', icono: 'bi-graph-down', color: 'danger', resumen: 'Vista acumulada de egresos por mes para control de gastos anuales.', finalidad: 'Comparar egresos mes a mes para controlar el gasto operativo.', pasos: [{ titulo: 'Seleccionar año', desc: 'Elige el año a analizar.', icono: 'bi-calendar' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar año.', 'Analizar egresos.'] },
+  'acumulado-egresos': { titulo: 'Acumulado de Egresos', icono: 'bi-graph-down', color: 'danger', resumen: 'Egresos del año por mes y caja, y el detalle por concepto de egreso.', finalidad: 'Comparar el gasto mes a mes y saber cuánto salió por cada concepto (retiros, seguridad, mantenimiento, bancos…), como el acumulado de FoxPro.', pasos: [{ titulo: 'Seleccionar año', desc: 'Elige el año y presiona Consultar.', icono: 'bi-calendar' }, { titulo: 'Mes a mes', desc: 'Cuadro por mes y caja (alquiler / mantenimiento), en soles y en dólares.', icono: 'bi-table' }, { titulo: 'Por concepto', desc: 'Debajo, cada concepto de egreso con cuántas salidas tuvo y su total; se exporta a Excel aparte.', icono: 'bi-tags' }], tips: ['El detalle por concepto es el que sirve para rendir cuentas de los retiros de los propietarios.'], errores: [], queHacerDespues: ['Comparar con el Movimiento de Caja del mismo período.'], reporte: 'Este módulo ES el reporte; hay un Excel para el cuadro mensual y otro para el detalle por concepto.', pasoAPaso: ['Seleccionar año.', 'Consultar.', 'Revisar el mes a mes y el detalle por concepto.'] },
 
   'detalle-gastos': { titulo: 'Detalle de Gastos', icono: 'bi-receipt-cutoff', color: 'warning', resumen: 'Desglose de todos los egresos de caja por concepto y fecha.', finalidad: 'Ver el detalle de cada gasto registrado: concepto, monto, proveedor y fecha.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el mes o rango.', icono: 'bi-calendar-range' }], tips: ['Útil para comparar gastos entre meses y detectar gastos inusuales.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar gastos.', 'Exportar.'] },
 
@@ -880,11 +898,11 @@ export const AYUDA = {
 
   'gastos': { titulo: 'Registro de Gastos', icono: 'bi-receipt', color: 'warning', resumen: 'Registra gastos operativos de la galería.', finalidad: 'Ingresar gastos operativos asociados al funcionamiento de la galería.', pasos: [{ titulo: 'Nuevo gasto', desc: 'Ingresa concepto, monto y fecha.', icono: 'bi-plus' }], tips: [], errores: [], queHacerDespues: ['Ver en Reportes → Detalle de Gastos.'], reporte: 'Reportes → Detalle de Gastos', pasoAPaso: ['Nuevo gasto.', 'Ingresar datos.', 'Guardar.'] },
 
-  'recibos-mantenimiento': { titulo: 'Recibos de Mantenimiento', icono: 'bi-file-earmark-check', color: 'secondary', resumen: 'Consulta los recibos de mantenimiento emitidos por período.', finalidad: 'Ver el historial de recibos de mantenimiento generados y su estado de cobro.', pasos: [{ titulo: 'Seleccionar período', desc: 'Filtra por mes y año.', icono: 'bi-calendar' }, { titulo: 'Revisar', desc: 'Verás cada recibo con su estado: pagado, pendiente o anulado.', icono: 'bi-list' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar recibos.'] },
+  'recibos-mantenimiento': { titulo: 'Recibos de Mantenimiento', icono: 'bi-file-earmark-check', color: 'secondary', resumen: 'Cuadro del mes por tienda, aviso de pago impreso y memorándum de deuda de mantenimiento.', finalidad: 'Ver, para un mes, lo que se le cargó a cada tienda por concepto (mantenimiento, energía, agua…), lo que quedó sin pagar de los meses anteriores y lo cobrado; imprimir el aviso que se reparte a cada tienda y el memorándum para los que deben. Es el cuadro de FoxPro.', pasos: [{ titulo: 'Elegir el mes', desc: 'Mes y año, y "Mostrar". Arriba se ven la lectura del medidor, el último día de pago y el corte de luz (el día siguiente).', icono: 'bi-calendar' }, { titulo: 'Revisar el cuadro', desc: 'Una columna por concepto del mes, total del mes, saldo anterior (cargos de meses anteriores), total, cobrado (con descuentos), S.A. real (lo que quedó sin pagar antes) y por cobrar.', icono: 'bi-table' }, { titulo: 'Imprimir avisos', desc: 'Un aviso por tienda (o solo la tienda indicada) con sus conceptos, total del mes, saldo anterior, importe total a pagar, la nota, el último día de pago y el corte de luz.', icono: 'bi-receipt' }, { titulo: 'MEMO', desc: 'Memorándum "DEUDA DE MANTENIMIENTO – PENDIENTE DE PAGO" para las tiendas que deben, con estado de cuenta opcional.', icono: 'bi-envelope-exclamation' }], tips: ['"Solo con cargo en el mes" deja lo que mostraba FoxPro; desmárcalo para ver también a quien debe meses anteriores sin cargo este mes.', 'Si el inquilino pagó o tuvo descuento en parte del mes, el aviso lo resta en "Menos: pagado y descontado del mes".', 'Las lecturas del aviso son las del padrón en este momento.'], errores: ['Si no aparece un concepto, todavía no se generó para ese mes (Gastos de Mantenimiento o Energía).'], queHacerDespues: ['Repartir los avisos.', 'Pasado el último día de pago, emitir el memorándum a los que deben.'], reporte: 'Este módulo ES el reporte: «Imprimir cuadro» abre el visor con la hoja tal como sale impresa, y desde ahí se imprime o se descarga el PDF.', pasoAPaso: ['Elegir mes y año.', 'Mostrar.', 'Imprimir avisos (todas o una tienda).', 'MEMO para los que deben.'] },
 
   'deuda-arbitrios': { titulo: 'Cálculo de Arbitrios', icono: 'bi-building-check', color: 'secondary', resumen: 'Calcula lo que la administración paga de arbitrios por cada tienda y lo guarda con su historial.', finalidad: 'El arbitrio es lo que la administración le paga a la municipalidad por cada tienda: no se le cobra al inquilino. Se calcula para todas las tiendas del catálogo, tengan o no contrato, con su metraje por el factor vigente (soles por m²). Cada guardado registra el arbitrio de todas las tiendas del mes, reemplaza al guardado anterior y queda en el historial.', pasos: [{ titulo: 'Definir el factor', desc: 'Pulsa "Cambiar" junto al factor vigente y escribe los soles por m². Si tienes el monto total del recibo municipal, el modal calcula el factor dividiéndolo entre los metros de la galería. Cada cambio queda en el histórico con su fecha y usuario.', icono: 'bi-sliders' }, { titulo: 'Revisar el mes', desc: 'Elige el período. Si todavía no se guardó, todas las tiendas empiezan marcadas con el importe calculado, salvo las registradas como libres; si ya se guardó, aparecen como quedaron. Desmarca las que no correspondan y corrige el importe donde haga falta (Enter pasa a la siguiente).', icono: 'bi-check2-square' }, { titulo: 'Guardar', desc: '"Guardar arbitrios" muestra el resumen y pide escribir el período (por ejemplo SETIEMBRE 2026). Si el mes ya estaba guardado, lo reemplaza; el guardado anterior queda en el historial.', icono: 'bi-shield-lock' }], tips: ['El factor se guarda hasta que alguien lo cambie; no hay que escribirlo cada mes.', '"Redondear" sube cada importe al sol entero siguiente (69.30 → 70), como el sistema anterior: se decide al guardar y el historial anota si el guardado fue redondeado.', 'El arbitrio no crea deudas ni aparece en Cobranzas: lo paga la administración.', 'El metraje viene del catálogo de tiendas y solo se cambia en Mantenimiento → Tiendas: pulsa los m² de una tienda para abrirla y después "Actualizar".', 'Marcar o desmarcar en bloque actúa solo sobre las tiendas visibles: filtra primero (por piso, por ejemplo).', '"Con cambios" muestra lo que tocaste y "Deshacer cambios" lo deja como estaba; "Volver al calculado" aplica el factor vigente.', '"Copiar del mes anterior" trae los importes y las tiendas desmarcadas del último guardado del mes anterior.', 'Las tiendas registradas como libres en el catálogo empiezan desmarcadas, como en el sistema anterior.'], errores: ['Sin factor configurado no se puede guardar.', 'Si el texto de confirmación no es el período, no se guarda.', 'Si no cambió nada respecto del último guardado, no se guarda otra vez.', 'Una tienda sin metraje sale con importe cero: corrige su metraje en Tiendas.'], queHacerDespues: ['Revisar "Historial" para ver lo guardado de cada tienda en cada guardado.'], reporte: 'Historial de guardados, dentro de la pantalla', pasoAPaso: ['Definir o revisar el factor por m².', 'Elegir el período.', 'Desmarcar las tiendas que no correspondan y corregir importes si hace falta.', 'Pulsar "Guardar arbitrios" y escribir el período para confirmar.'] },
 
-  'cobranza2': { titulo: 'Cobranzas (Padrón)', icono: 'bi-cash-coin', color: 'success', resumen: 'Cobranza directa desde el padrón de tiendas.', finalidad: 'Registrar pagos directamente desde la vista del padrón de tiendas.', pasos: [{ titulo: 'Seleccionar tienda', desc: 'Desde el padrón, clic en el botón de cobranza de la tienda.', icono: 'bi-shop' }, { titulo: 'Registrar pago', desc: 'Sigue el mismo proceso que en Comprobantes → Cobranzas.', icono: 'bi-cash-coin' }], tips: ['Es un acceso rápido desde el padrón — el proceso es igual a Cobranzas.', 'No se puede cobrar más que el saldo pendiente. Si la tienda no debe nada, marca «Aceptar pago sin saldo» para registrar un adelanto.', 'La fecha del recibo es la de hoy; solo un administrador puede registrar un cobro de otro día (nunca uno futuro).'], errores: ['«El monto es mayor que el saldo pendiente»: cobra como máximo el saldo y revisa las cuotas marcadas.'], queHacerDespues: ['Verificar en Cuenta Corriente.'], reporte: 'Reportes → Movimiento de Caja', pasoAPaso: ['Ir al Padrón.', 'Clic en botón Cobranza de la tienda.', 'Registrar pago.'] },
+  'cobranza2': { titulo: 'Cobranzas (Padrón)', icono: 'bi-cash-coin', color: 'success', resumen: 'Cobranza directa desde el padrón de tiendas.', finalidad: 'Registrar pagos directamente desde la vista del padrón de tiendas.', pasos: [{ titulo: 'Seleccionar tienda', desc: 'Desde el padrón, clic en el botón de cobranza de la tienda.', icono: 'bi-shop' }, { titulo: 'Registrar pago', desc: 'Sigue el mismo proceso que en Comprobantes → Cobranzas.', icono: 'bi-cash-coin' }], tips: ['Es un acceso rápido desde el padrón — el proceso es igual a Cobranzas.', 'No se puede cobrar más que el saldo pendiente. Si la tienda no debe nada, marca «Aceptar pago sin saldo» para registrar un adelanto.', 'La fecha del recibo es la de hoy; solo un administrador puede registrar un cobro de otro día (nunca uno futuro).', 'Reimprimir: escribe el número del recibo arriba (CO-00014 o solo 14) y pulsa "Reimprimir". Sale igual que el original, marcado como reimpresión (y como anulado si lo está), con el usuario y la hora en que se cobró.', 'Un contrato antiguo sin cuotas se cobra por su saldo: meses × pago mensual menos lo pagado, como FoxPro.', 'Tras renovar, la lista muestra una fila por contrato: el vigente y el anterior, que puede seguir debiendo.'], errores: ['«El monto es mayor que el saldo pendiente»: cobra como máximo el saldo y revisa las cuotas marcadas.'], queHacerDespues: ['Verificar en Cuenta Corriente.'], reporte: 'Reportes → Movimiento de Caja', pasoAPaso: ['Ir al Padrón.', 'Clic en botón Cobranza de la tienda.', 'Registrar pago.'] },
 };
 
 // ─── FLUJOS DE TRABAJO ───────────────────────────────────────────────────────
@@ -917,6 +935,7 @@ export const FLUJOS = [
       { modulo: 'Deuda de Alquiler', accion: 'Generar recibos de alquiler por tienda', icono: 'bi-house-door', ruta: null },
       { modulo: 'Deuda Energía', accion: 'Generar cargos de energía eléctrica', icono: 'bi-lightning-charge', ruta: null },
       { modulo: 'Deuda Agua', accion: 'Generar cargos de agua', icono: 'bi-droplet', ruta: null },
+      { modulo: 'Recibos de Mantenimiento', accion: 'Revisar el cuadro del mes e imprimir el aviso de cada tienda', icono: 'bi-file-earmark-check', ruta: '/comprobantes/recibos-mantenimiento' },
       { modulo: 'Cobranzas', accion: 'Cobrar a cada inquilino y emitir recibos', icono: 'bi-cash-coin', ruta: null },
       { modulo: 'Movimiento de Caja', accion: 'Cuadrar la caja al cierre del día', icono: 'bi-cash-stack', ruta: null },
     ],
@@ -933,6 +952,20 @@ export const FLUJOS = [
       { modulo: 'Ventas', accion: 'Verificar el total de ventas del mes', icono: 'bi-graph-up-arrow', ruta: null },
       { modulo: 'Ganancias', accion: 'Calcular ganancia neta (ingresos − egresos)', icono: 'bi-currency-dollar', ruta: null },
       { modulo: 'Generar Impuestos', accion: 'Calcular y generar impuestos del período', icono: 'bi-file-earmark-ruled', ruta: null },
+    ],
+  },
+  {
+    id: 'reclamo-deuda',
+    titulo: 'Reclamo de Deuda (Memorándum)',
+    descripcion: 'Cómo reclamar lo vencido: revisar quién debe, emitir el memorándum y hacer seguimiento.',
+    color: 'danger',
+    icono: 'bi-envelope-exclamation',
+    pasos: [
+      { modulo: 'Situación Actual', accion: 'Ver los contratos con deuda vencida (R3) y sus saldos', icono: 'bi-graph-up', ruta: '/mantenimiento/padron-tiendas' },
+      { modulo: 'Memorándum de alquiler', accion: 'Vista previa por rango de R3, elegir las cartas y «Emitir e imprimir»', icono: 'bi-envelope-exclamation', ruta: '/mantenimiento/padron-tiendas' },
+      { modulo: 'Recibos de Mantenimiento', accion: 'Para la deuda de mantenimiento, emitir su memorándum desde el botón MEMO', icono: 'bi-file-earmark-check', ruta: '/comprobantes/recibos-mantenimiento' },
+      { modulo: 'Cta. Cte.', accion: 'Adjuntar el estado de cuenta del contrato si el inquilino lo pide', icono: 'bi-journal-text', ruta: '/comprobantes/cta-cte' },
+      { modulo: 'Cobranzas', accion: 'Cobrar lo reclamado y reimprimir el recibo si hace falta', icono: 'bi-cash-coin', ruta: null },
     ],
   },
   {

@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { AuthContext } from '../../context/AuthContext';
+import { descargarPdfNodo } from '../impresion/salida';
 
 function ModalImpresionGenerico({
   show,
@@ -6,8 +8,8 @@ function ModalImpresionGenerico({
   modalTitle = 'Vista Previa de Impresión',
   docTitle = 'REPORTE',
   docSubtitle = '',
-  userName = 'Administrador',
-  galeriaName = 'Galeria Exportadores',
+  userName,
+  galeriaName,
   extraHeaderLines = [],
   footerLeftContent = null,
   printChildren,
@@ -16,6 +18,15 @@ function ModalImpresionGenerico({
 }) {
   const [currentDate, setCurrentDate] = useState('');
   const [currentTime, setCurrentTime] = useState('');
+  const [generando, setGenerando] = useState(false);
+  const cuerpoRef = useRef(null);
+
+  // Quien imprime y en qué galería, como en las impresiones de FoxPro; cada pantalla puede
+  // pasarlos, pero si no lo hace salen los de la sesión (antes decía siempre «Administrador»).
+  const authCtx = useContext(AuthContext);
+  const usuario = userName || authCtx?.user?.nombre || authCtx?.user?.username || '';
+  const galeria = galeriaName || authCtx?.selectedGaleria?.nombreComercial
+    || authCtx?.selectedGaleria?.razonSocial || 'Galeria Exportadores';
 
   useEffect(() => {
     if (!show) return;
@@ -36,6 +47,17 @@ function ModalImpresionGenerico({
 
   const handlePrint = () => {
     window.print();
+  };
+
+  /** El mismo reporte que se ve en pantalla, en un PDF descargable. */
+  const handlePdf = async () => {
+    if (!cuerpoRef.current || generando) return;
+    setGenerando(true);
+    try {
+      await descargarPdfNodo(cuerpoRef.current, docTitle, landscape);
+    } finally {
+      setGenerando(false);
+    }
   };
 
   return (
@@ -113,11 +135,11 @@ function ModalImpresionGenerico({
             <h5 className="modal-title fs-5 mb-0">{modalTitle}</h5>
             <button type="button" className="btn-close print-hide" onClick={onClose} aria-label="Close" />
           </div>
-          <div className="modal-body p-4 bg-white">
+          <div className="modal-body p-4 bg-white" ref={cuerpoRef}>
             <div className="row mb-3" style={{ fontSize: '0.75rem', fontFamily: 'monospace' }}>
               <div className="col-4">
-                <div>{galeriaName}</div>
-                <div className="mt-2">Usuario : {userName}</div>
+                <div>{galeria}</div>
+                <div className="mt-2">Usuario : {usuario}</div>
               </div>
               <div className="col-4 text-center d-flex align-items-center justify-content-center">
                 <div className="text-center lh-1">
@@ -158,6 +180,9 @@ function ModalImpresionGenerico({
               <div className="d-flex gap-2 ms-auto">
                 <button type="button" className="btn btn-secondary d-flex align-items-center justify-content-center fw-medium px-4" style={{ height: '40px' }} onClick={onClose}>
                   <i className="bi bi-x-circle me-2 fs-6"></i>Cerrar
+                </button>
+                <button type="button" className="btn btn-outline-primary d-flex align-items-center justify-content-center fw-medium px-4" style={{ height: '40px' }} onClick={handlePdf} disabled={generando}>
+                  <i className="bi bi-file-earmark-pdf me-2 fs-6"></i>{generando ? 'Generando…' : 'Descargar PDF'}
                 </button>
                 <button type="button" className="btn btn-primary d-flex align-items-center justify-content-center fw-medium px-4" style={{ height: '40px' }} onClick={handlePrint}>
                   <i className="bi bi-printer-fill me-2 fs-6"></i>Imprimir Documento

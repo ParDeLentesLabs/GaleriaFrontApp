@@ -7,7 +7,7 @@ import ModalConfirmar from '../../../components/ModalConfirmar';
 import { ButtonSpinner } from '../../../components/Spinner';
 import QuickReportLink from '../../../components/QuickReportLink';
 
-const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
 
 const fmt2 = (n) => formatNumber(n, 2);
 

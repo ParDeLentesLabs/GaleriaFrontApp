@@ -60,6 +60,7 @@ function Paginacion({ pagina, totalPaginas, totalRows, pageSize, setPagina }) {
 export default function ControlCobranzaTable({
   rows, rowsPagina, totalRows, buscado, error, pagina, setPagina, totalPaginas, pageSize,
   resumen, seleccion, toggleFila, togglePagina, porMarcar, porDesmarcar, marcando, onMarcar, onDesmarcar,
+  onReimprimir,
 }) {
   if (!buscado) {
     return (
@@ -161,12 +162,13 @@ export default function ControlCobranzaTable({
               <th className="text-center">Estado</th>
               <th>Usuario</th>
               <th>Control</th>
+              <th className="text-center" title="Reimprimir el recibo">Recibo</th>
             </tr>
           </thead>
           <tbody>
             {totalRows === 0 ? (
               <tr>
-                <td colSpan="15" className="text-center py-4 text-muted">
+                <td colSpan="16" className="text-center py-4 text-muted">
                   No se encontraron cobranzas para los filtros seleccionados.
                 </td>
               </tr>
@@ -224,6 +226,14 @@ export default function ControlCobranzaTable({
                   {estaRevisado(r)
                     ? <span className="text-success"><i className="bi bi-check2-circle me-1" />{textoControl(r)}</span>
                     : <span className="badge text-bg-light border">Sin revisar</span>}
+                </td>
+                <td className="text-center" onClick={(e) => e.stopPropagation()}>
+                  {r.recibo && (
+                    <button type="button" className="btn btn-sm btn-outline-secondary py-0 px-1"
+                            title={`Reimprimir el recibo ${r.recibo}`} onClick={() => onReimprimir?.(r.recibo)}>
+                      <i className="bi bi-printer" />
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
