@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 const VerPadronActions = ({
   setShowModal,
   handleRenovar,
+  handleHistorial,
   setShowImprimirModal,
   handleCtaCteClick,
   handleCobranza2Click,
@@ -27,9 +28,18 @@ const VerPadronActions = ({
         <button
           className="btn btn-outline-dark btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
           onClick={handleRenovar}
-          title="Renovar el contrato de la tienda seleccionada. Crea un nuevo registro y permite generar deudas para el nuevo periodo."
+          title="Renovar el contrato seleccionado: crea el contrato nuevo (con su Reg y sus cuotas) y deja el anterior VENCIDO."
         >
           <i className="bi bi-arrow-repeat me-2"></i>Renovar
+        </button>
+      </div>
+      <div className="col-6 col-md-2">
+        <button
+          className="btn btn-outline-dark btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
+          onClick={handleHistorial}
+          title="Historial del cliente: todos sus contratos, renovaciones, saldos y memorándums"
+        >
+          <i className="bi bi-clock-history me-2"></i>Historial
         </button>
       </div>
       <div className="col-6 col-md-2">

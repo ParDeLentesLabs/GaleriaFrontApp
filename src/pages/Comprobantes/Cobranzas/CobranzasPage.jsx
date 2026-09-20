@@ -14,11 +14,13 @@ import ModalCobranzasConsolidado from './components/Modals/ModalCobranzasConsoli
 import ModalSeleccionTienda from './components/Modals/ModalSeleccionTienda';
 import ModalSeleccionDNI from './components/Modals/ModalSeleccionDNI';
 import ModalReciboCobranza from './components/Modals/ModalReciboCobranza';
+import { useReimpresionRecibo } from '../../../components/recibos/useReimpresionRecibo';
 import './Cobranzas.css';
 import { ButtonSpinner } from '../../../components/Spinner';
 
 function CobranzasPage({ onBack, tiendaData }) {
   const hooks = useCobranzas(tiendaData);
+  const reimpresion = useReimpresionRecibo();
 
   return (
     <div className="cobranzas-module position-relative">
@@ -27,7 +29,12 @@ function CobranzasPage({ onBack, tiendaData }) {
         <div className="col-12">
           <CobranzasSearch {...hooks} onVerDetalle={() => hooks.setDetalleModal('alquileres')} />
           <CobranzasPagos {...hooks} />
-          <CobranzasRatios {...hooks} />
+          <CobranzasRatios
+            {...hooks}
+            onReimprimir={() => reimpresion.reimprimir(hooks.reimprimir)}
+            reimprimiendo={reimpresion.buscando}
+            errorReimpresion={reimpresion.error}
+          />
         </div>
       </div>
 
@@ -238,6 +245,7 @@ function CobranzasPage({ onBack, tiendaData }) {
         recibo={hooks.reciboModal?.data}
         onClose={() => hooks.setReciboModal({ show: false, data: null })}
       />
+      {reimpresion.modales}
     </div>
   );
 }

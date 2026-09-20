@@ -70,6 +70,23 @@ const tituloDocumento = (grupo) =>
 
 const esMantenimiento = (grupo) => String(grupo || '').toUpperCase().startsWith('MANT');
 
+/** Reimpresión y anulado se ven en los dos recuadros: una copia no puede pasar por el original. */
+function Marcas({ recibo }) {
+  if (!recibo.reimpresion && !recibo.anulado) return null;
+  return (
+    <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginBottom: 4 }}>
+      {recibo.anulado && (
+        <span style={{ border: '2px solid #b00', color: '#b00', fontWeight: 'bold', padding: '1px 8px', letterSpacing: 1 }}>
+          ANULADO{recibo.fechaAnulacion ? ` EL ${fmtFecha(recibo.fechaAnulacion)}` : ''}
+        </span>
+      )}
+      {recibo.reimpresion && (
+        <span style={{ border: '1px solid #000', fontWeight: 'bold', padding: '1px 8px', fontSize: '8.5pt' }}>REIMPRESIÓN</span>
+      )}
+    </div>
+  );
+}
+
 /** Identificación del inquilino: RUC si lo tiene, si no el DNI (igual que el talonario). */
 const identificacion = (recibo) =>
   recibo.ruc ? { etiqueta: 'RUC', valor: recibo.ruc } : { etiqueta: 'DNI', valor: recibo.dni || '' };
@@ -109,6 +126,7 @@ function ReciboInterno({ recibo, galeria, usuario, letras }) {
 
   return (
     <div style={S.wrap}>
+      <Marcas recibo={recibo} />
       <table style={S.headerTable}>
         <tbody>
           <tr>
@@ -225,6 +243,7 @@ function ReciboCliente({ recibo, galeria, usuario, letras, historial, cuotas = [
 
   return (
     <div style={S.wrap}>
+      <Marcas recibo={recibo} />
       {/* Cabecera compacta 2 columnas */}
       <table style={{ ...S.headerTable, marginBottom: 6 }}>
         <tbody>
@@ -417,6 +436,22 @@ function ReciboCliente({ recibo, galeria, usuario, letras, historial, cuotas = [
   );
 }
 
+/**
+ * Las cuotas como estaban cuando se emitió el recibo: solo cuentan los pagos aplicados hasta ese
+ * momento. Sin la fecha del pago (recibos antiguos) se muestran como están hoy.
+ */
+function cuotasHasta(cuotas, fechaPago) {
+  if (!fechaPago) return cuotas;
+  const limite = new Date(fechaPago).getTime();
+  if (Number.isNaN(limite)) return cuotas;
+  return cuotas.map((c) => {
+    const pagos = (Array.isArray(c.pagos) ? c.pagos : []).filter((pg) => new Date(pg.fecha).getTime() <= limite);
+    const pagado = pagos.reduce((s, pg) => s + num(pg.monto), 0);
+    const saldo = Math.max(0, num(c.monto) - pagado);
+    return { ...c, pagos, pagado, saldo, cancelada: saldo <= 0.005, esParcial: pagado > 0.005 && saldo > 0.005 };
+  });
+}
+
 // ── Modal principal ────────────────────────────────────────────────────────
 export default function ModalReciboCobranza({ show, onClose, recibo }) {
   const authCtx = useContext(AuthContext);
@@ -435,12 +470,26 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
   const [letras, setLetras] = useState('');
   const [historial, setHistorial] = useState([]);
   const [cuotas, setCuotas] = useState([]);
+  // Período y lectura del recibo de mantenimiento recién cobrado: salen de las cuotas que pagó.
+  const [complemento, setComplemento] = useState(null);
   const [loadingHist, setLoadingHist] = useState(false);
   const [loadingImg, setLoadingImg] = useState({ completo: false, cliente: false });
   const [printError, setPrintError] = useState('');
 
   const refInterno = useRef(null);
   const refCliente = useRef(null);
+
+  useEffect(() => {
+    if (!show || !recibo?.numero || recibo.reimpresion || recibo.periodo || !esMantenimiento(recibo.grupo)) return;
+    let activo = true;
+    cobranzasService.getReciboImpresion(recibo.numero)
+      .then((lista) => {
+        const r = (Array.isArray(lista) ? lista : []).find((x) => x.numero === recibo.numero);
+        if (activo && r) setComplemento({ numero: recibo.numero, periodo: r.periodo, lecturaHasta: r.lecturaHasta });
+      })
+      .catch(() => {});
+    return () => { activo = false; };
+  }, [show, recibo]);
 
   // Monto en letras
   useEffect(() => {
@@ -463,7 +512,9 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
         setHistorial(lista.filter(h =>
           h.estado !== false &&
           h.recibo &&
-          (regNum == null || h.reg == null || Number(h.reg) === regNum)
+          (regNum == null || h.reg == null || Number(h.reg) === regNum) &&
+          // Reimpresión: los recibos posteriores no estaban cuando se emitió.
+          (!recibo.reimpresion || !recibo.movimientoId || !h.movimientoId || h.movimientoId <= recibo.movimientoId)
         ));
       })
       .catch(() => setHistorial([]))
@@ -558,7 +609,12 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
 
   if (!show || !recibo) return null;
 
-  const props = { recibo, galeria, usuario, letras };
+  const reciboVisto = complemento?.numero === recibo.numero
+    ? { ...recibo, periodo: recibo.periodo || complemento.periodo, lecturaHasta: recibo.lecturaHasta || complemento.lecturaHasta }
+    : recibo;
+  // La reimpresión lleva el usuario que cobró, no el que reimprime.
+  const props = { recibo: reciboVisto, galeria, usuario: recibo.usuarioEmisor || usuario, letras };
+  const cuotasVistas = recibo.reimpresion ? cuotasHasta(cuotas, recibo.fechaPago) : cuotas;
 
   return (
     <>
@@ -570,7 +626,7 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
       </div>
       <div style={{ position: 'fixed', left: -9999, top: 0, zIndex: -1 }}>
         <div ref={refCliente}>
-          <ReciboCliente {...props} historial={historial} cuotas={cuotas} />
+          <ReciboCliente {...props} historial={historial} cuotas={cuotasVistas} />
         </div>
       </div>
 
@@ -587,6 +643,8 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
               <h6 className="modal-title">
                 <i className="bi bi-receipt me-2" />
                 Recibo {recibo.numero}
+                {recibo.reimpresion && <span className="badge bg-secondary ms-2">Reimpresión</span>}
+                {recibo.anulado && <span className="badge bg-danger ms-2">Anulado</span>}
               </h6>
               <div className="d-flex gap-2 align-items-center flex-wrap">
                 <button
@@ -645,7 +703,7 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
                   {loadingHist && <span className="spinner-border spinner-border-sm ms-2" />}
                 </div>
                 <div style={{ transform: 'scale(0.98)', transformOrigin: 'top center' }}>
-                  <ReciboCliente {...props} historial={historial} cuotas={cuotas} />
+                  <ReciboCliente {...props} historial={historial} cuotas={cuotasVistas} />
                 </div>
               </div>
             </div>

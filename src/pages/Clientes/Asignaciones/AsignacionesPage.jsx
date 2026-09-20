@@ -4,6 +4,8 @@ import Breadcrumb from '../../../components/Breadcrumb';
 import ModalAsignacion from './components/ModalAsignacion';
 import ModalDescargaContrato from './components/ModalDescargaContrato';
 import ModalGenerarDeudaContrato from './components/ModalGenerarDeudaContrato';
+import ModalRenovarContrato from '../../../components/contratos/ModalRenovarContrato';
+import ModalHistorialCliente from '../../../components/contratos/ModalHistorialCliente';
 import { useAsignaciones } from './hooks/useAsignaciones';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
@@ -14,6 +16,8 @@ const SIT_OPTS = [
   { value: 'ACTUAL',  label: 'Actuales' },
   { value: 'VENCIDO', label: 'Vencidas' },
   { value: 'LIBRE',   label: 'Libres' },
+  // Fichas heredadas de FoxPro que no tienen situación: si no se listan, desaparecen del total.
+  { value: 'SIN',     label: 'Sin situación' },
 ];
 
 function sitBadge(sit) {
@@ -38,6 +42,8 @@ export default function AsignacionesPage() {
   const h = useAsignaciones();
   const [showAyuda, setShowAyuda] = useState(false);
   const [descargaTitulo, setDescargaTitulo] = useState(undefined);
+  const [renovando, setRenovando] = useState(null);
+  const [historialPadronId, setHistorialPadronId] = useState(null);
   const location = useLocation();
 
   const isTopLevel = location.pathname === '/contratos';
@@ -72,6 +78,9 @@ export default function AsignacionesPage() {
           { label: 'Actuales',  val: h.kpi.actuales, sub: 'contratos vigentes',  icon: 'bi-check-circle', color: 'success' },
           { label: 'Vencidas',  val: h.kpi.vencidos, sub: 'contratos vencidos',  icon: 'bi-exclamation-circle', color: 'danger' },
           { label: 'Libres',    val: h.kpi.libres,   sub: 'tiendas sin contrato',icon: 'bi-door-open', color: 'info' },
+          ...(h.kpi.sinSituacion > 0
+            ? [{ label: 'Sin situación', val: h.kpi.sinSituacion, sub: 'fichas sin ACTUAL/VENCIDO', icon: 'bi-question-circle', color: 'secondary' }]
+            : []),
         ].map(k => (
           <div className="col-6 col-md-3" key={k.label}>
             <div className={`card border-${k.color} shadow-sm h-100`}>
@@ -149,7 +158,7 @@ export default function AsignacionesPage() {
                   <th style={{ width: 100 }}>F. Inicio</th>
                   <th style={{ width: 100 }}>F. Fin</th>
                   <th style={{ width: 90 }} className="text-center">Situación</th>
-                  <th style={{ width: 80 }} className="text-center">Acciones</th>
+                  <th style={{ width: 150 }} className="text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -208,6 +217,34 @@ export default function AsignacionesPage() {
                         >
                           <i className="bi bi-pencil" />
                         </button>
+                        {(row.situacion ?? '').toUpperCase() !== 'LIBRE' && (
+                          <>
+                            <button
+                              className="btn btn-sm btn-outline-success py-0 px-1 me-1"
+                              title="Renovar contrato: crea el contrato nuevo con sus cuotas y deja este VENCIDO"
+                              onClick={() => setRenovando({
+                                id: row.id,
+                                tienda: row.puesto,
+                                reg: row.reg,
+                                nombre: row.nombre,
+                                fechaInicio: row.fechaInicio,
+                                fechaFin: row.fechaFin,
+                                meses: row.numeroMeses,
+                                pagoMensual: row.pagoMensual,
+                                moneda: row.moneda,
+                              })}
+                            >
+                              <i className="bi bi-arrow-repeat" />
+                            </button>
+                            <button
+                              className="btn btn-sm btn-outline-secondary py-0 px-1 me-1"
+                              title="Historial del cliente: contratos, renovaciones, saldos y memorándums"
+                              onClick={() => setHistorialPadronId(row.id)}
+                            >
+                              <i className="bi bi-clock-history" />
+                            </button>
+                          </>
+                        )}
                         <button
                           className="btn btn-sm btn-outline-danger py-0 px-1"
                           title="Eliminar"
@@ -301,6 +338,19 @@ export default function AsignacionesPage() {
       )}
 
       <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['contratos'] ?? AYUDA['asignaciones']} />
+
+      <ModalRenovarContrato
+        show={renovando != null}
+        contrato={renovando}
+        onClose={() => setRenovando(null)}
+        onRenovado={() => h.cargar()}
+      />
+
+      <ModalHistorialCliente
+        show={historialPadronId != null}
+        padronId={historialPadronId}
+        onClose={() => setHistorialPadronId(null)}
+      />
 
       {/* ── Deuda de alquiler del contrato recién creado ── */}
       {h.contratoNuevo && (

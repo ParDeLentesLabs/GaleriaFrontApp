@@ -29,6 +29,16 @@ const cobranzasService = {
     const response = await mantenimientoApi.get(COBRANZAS_ENDPOINTS.GET_MOVIMIENTO_BY_RECIBO(recibo));
     return response.data;
   },
+
+  /**
+   * Recibos para reimprimir, con todo lo que imprime el recibo original. Acepta «CO-00014» o
+   * solo «14» (entonces puede devolver uno por serie).
+   * @returns {Promise<Array>} datos listos para ModalReciboCobranza
+   */
+  getReciboImpresion: async (numero) => {
+    const response = await mantenimientoApi.get(COBRANZAS_ENDPOINTS.GET_RECIBO_IMPRESION(numero));
+    return response.data;
+  },
   /**
    * Estado de cuenta combinado: cargos (CtaCte) + cobros (Movimiento).
    * @param {string} tienda

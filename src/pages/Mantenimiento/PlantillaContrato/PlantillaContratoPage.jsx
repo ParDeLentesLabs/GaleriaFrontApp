@@ -50,7 +50,7 @@ const MARCADORES = [
   ]},
   { grupo: 'Fecha en que se genera el documento', items: [
     ['{{FECHA_ACTUAL_DIA}}', '04'],
-    ['{{FECHA_ACTUAL_MES}}', 'Septiembre'],
+    ['{{FECHA_ACTUAL_MES}}', 'Setiembre'],
     ['{{FECHA_ACTUAL_ANNO}}', '2026'],
     ['{{FECHA_ACTUAL_ANNO_TEXTO}}', 'Dos Mil Veintiséis'],
   ]},

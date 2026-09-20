@@ -244,23 +244,36 @@ export const useCobranzas = (tiendaData) => {
     const aCta = parseFloat(found.aCuenta) || 0;
     const aCtaAlq = aCta > 0 ? String(aCta) : '';
 
-    // Alquiler saldo: TotalSoles-ACuenta (Soles) o SaldoDolares (Dolares).
-    // SaldoSoles en DB combina alquiler+mantenimiento, por eso usamos TotalSoles-ACuenta.
-    const alqRestante = esSoles ? Math.max(0, totalSol - aCta) : 0;
-    const saldoAlq = esSoles
-      ? (alqRestante > 0 ? String(alqRestante) : saldoDol > 0 ? String(saldoDol) : '')
-      : (saldoDol > 0 ? String(saldoDol) : saldoSol > 0 ? String(saldoSol) : '');
-
-    // Mantenimiento saldo: SaldoSoles - alqRestante (lo que queda tras descontar alquiler pendiente).
-    const saldoMant = esSoles ? Math.max(0, saldoSol - alqRestante) : Math.max(0, saldoSol);
-    const totalMant = parseFloat(found.totalSoles) || 0;
+    // La Situación Actual llega calculada por contrato: el saldo de alquiler solo es de alquiler
+    // (cuotas o, en contratos antiguos sin cuotas, meses × mensual − pagos) y el mantenimiento
+    // viene aparte. Antes SaldoSoles mezclaba los dos y había que restarlos a ojo.
+    const calculada = found.origen != null;
+    let saldoAlq;
+    let totalMant;
+    let aCtaMant;
+    let saldoMant;
+    if (calculada) {
+      const saldoContrato = esSoles ? saldoSol : saldoDol;
+      saldoAlq = saldoContrato > 0 ? String(saldoContrato) : '';
+      totalMant = parseFloat(found.totalMantenimiento) || 0;
+      aCtaMant = parseFloat(found.aCuentaMantenimiento) || 0;
+      saldoMant = parseFloat(found.saldoMantenimiento) || 0;
+    } else {
+      const alqRestante = esSoles ? Math.max(0, totalSol - aCta) : 0;
+      saldoAlq = esSoles
+        ? (alqRestante > 0 ? String(alqRestante) : saldoDol > 0 ? String(saldoDol) : '')
+        : (saldoDol > 0 ? String(saldoDol) : saldoSol > 0 ? String(saldoSol) : '');
+      totalMant = parseFloat(found.totalSoles) || 0;
+      aCtaMant = 0;
+      saldoMant = esSoles ? Math.max(0, saldoSol - alqRestante) : Math.max(0, saldoSol);
+    }
 
     setRows([
       { grupo: 'Alquileres', total: totalAlq, aCta: aCtaAlq, saldo: saldoAlq, pagos: '0.00', moneda, tipoCambio: '0.00', soles: '0.00' },
       {
         grupo: 'Mantenimiento',
         total: totalMant > 0 ? String(totalMant) : '',
-        aCta: '',
+        aCta: aCtaMant > 0 ? String(aCtaMant) : '',
         saldo: saldoMant > 0 ? String(saldoMant) : '',
         pagos: '0.00', moneda: '', tipoCambio: '', soles: '',
       },
@@ -1063,21 +1076,21 @@ export const useCobranzas = (tiendaData) => {
         },
       });
 
-      // Recargar SituacionActual para reflejar el nuevo saldo
+      // Recalcular la Situación Actual del contrato cobrado (por su Reg: tras una renovación la
+      // tienda tiene varios contratos y el primero de la lista puede ser otro).
       const updData = await mantenimientoService.getSituacionActualByTienda(tienda.trim());
       const lista = Array.isArray(updData) ? updData : (updData?.data ?? []);
+      const regCobrado = Number(reg) || 0;
+      const sa = lista.find(x => regCobrado && Number(x.reg) === regCobrado) ?? lista[0];
       let debtCleared = false;
-      if (lista.length) {
-        const sa = lista[0];
-        const saldoActual = moneda === 'SOLES'
-          ? String(sa.saldoSoles ?? sa.saldoDolares ?? '')
-          : String(sa.saldoDolares ?? '');
+      if (sa) {
+        const saldoContrato = moneda === 'SOLES' ? Number(sa.saldoSoles) || 0 : Number(sa.saldoDolares) || 0;
         setRows(prev => prev.map((r, i) => i === 0
-          ? { ...r, aCta: String(sa.aCuenta ?? ''), saldo: saldoActual, pagos: '0.00', tipoCambio: '0.00', soles: '0.00' }
+          ? { ...r, aCta: String(sa.aCuenta ?? ''), saldo: saldoContrato > 0 ? String(saldoContrato) : '', pagos: '0.00', tipoCambio: '0.00', soles: '0.00' }
           : r
         ));
         setR1(String(sa.r1 ?? '')); setR2(String(sa.r2 ?? '')); setR3(String(sa.r3 ?? ''));
-        debtCleared = parseFloat(sa.saldoDolares ?? 0) <= 0;
+        debtCleared = saldoContrato <= 0;
       } else {
         debtCleared = true;
       }
@@ -1181,17 +1194,20 @@ export const useCobranzas = (tiendaData) => {
         },
       });
 
-      // Recargar para reflejar el nuevo saldo de soles
+      // Recalcular el mantenimiento del contrato cobrado (va aparte del alquiler).
       const updData = await mantenimientoService.getSituacionActualByTienda(tienda.trim());
       const lista = Array.isArray(updData) ? updData : (updData?.data ?? []);
+      const regCobrado = Number(reg) || 0;
+      const sa = lista.find(x => regCobrado && Number(x.reg) === regCobrado) ?? lista[0];
       let debtCleared = false;
-      if (lista.length) {
-        const sa = lista[0];
+      if (sa) {
+        const saldoMant = Number(sa.saldoMantenimiento) || 0;
+        const aCtaMant = Number(sa.aCuentaMantenimiento) || 0;
         setRows(prev => prev.map((r, i) => i === 1
-          ? { ...r, saldo: String(sa.saldoSoles ?? ''), pagos: '0.00' }
+          ? { ...r, aCta: aCtaMant > 0 ? String(aCtaMant) : '', saldo: saldoMant > 0 ? String(saldoMant) : '', pagos: '0.00' }
           : r
         ));
-        debtCleared = parseFloat(sa.saldoSoles ?? 0) <= 0;
+        debtCleared = saldoMant <= 0;
       } else {
         debtCleared = true;
       }

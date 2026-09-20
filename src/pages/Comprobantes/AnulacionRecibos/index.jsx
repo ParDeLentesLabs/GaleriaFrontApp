@@ -5,6 +5,7 @@ import ModalSeleccionTienda from './ModalSeleccionTienda';
 import ModalSeleccionPiso from './ModalSeleccionPiso';
 import { formatNumber, esDolares } from '../../../utils/formatters';
 import { ButtonSpinner } from '../../../components/Spinner';
+import { useReimpresionRecibo } from '../../../components/recibos/useReimpresionRecibo';
 
 const fmt = (v) => formatNumber(v, 2);
 // La API manda la fecha sin hora: new Date('AAAA-MM-DD') es medianoche UTC y en Lima
@@ -15,6 +16,7 @@ const fmtFecha = (f) => {
 };
 
 function AnulacionRecibosView({ onBack }) {
+  const reimpresion = useReimpresionRecibo();
   // ── Filtros ────────────────────────────────────────────────────────────────
   const [filtros, setFiltros] = useState({ recibo: '', tienda: '', piso: '', cliente: '', grupo: '' });
   const setF = (k) => (e) => setFiltros((prev) => ({ ...prev, [k]: e.target.value }));
@@ -266,7 +268,15 @@ function AnulacionRecibosView({ onBack }) {
                             ? <span className="badge bg-secondary">ANULADO</span>
                             : <span className="badge bg-success">ACTIVO</span>}
                         </td>
-                        <td className="text-center">
+                        <td className="text-center text-nowrap">
+                          <button
+                            className="btn btn-sm btn-outline-secondary me-1"
+                            onClick={() => reimpresion.reimprimir(row.recibo)}
+                            disabled={!row.recibo || reimpresion.buscando}
+                            title="Reimprimir el recibo"
+                          >
+                            <i className="bi bi-printer" />
+                          </button>
                           <button
                             className="btn btn-sm btn-outline-danger"
                             onClick={() => handleSeleccionar(row)}
@@ -364,7 +374,7 @@ function AnulacionRecibosView({ onBack }) {
                 )}
                 <div className="alert alert-warning mt-3 py-2 mb-0">
                   <i className="bi bi-info-circle me-1" />
-                  Esta acción revertirá el saldo en SituacionActual y <strong>no se puede deshacer</strong>.
+                  Esta acción devuelve la deuda que el recibo pagó y <strong>no se puede deshacer</strong>.
                 </div>
               </div>
               <div className="modal-footer">
@@ -381,6 +391,10 @@ function AnulacionRecibosView({ onBack }) {
           </div>
         </div>
       )}
+      {reimpresion.error && (
+        <div className="alert alert-danger py-2 small mt-2 mb-0">{reimpresion.error}</div>
+      )}
+      {reimpresion.modales}
     </div>
   );
 }

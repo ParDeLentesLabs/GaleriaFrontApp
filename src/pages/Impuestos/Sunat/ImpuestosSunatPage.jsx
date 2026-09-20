@@ -5,7 +5,7 @@ import { formatNumber } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
 import { ButtonSpinner } from '../../../components/Spinner';
 
-const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
 
 const fmt2 = (n) => formatNumber(n, 2);
 

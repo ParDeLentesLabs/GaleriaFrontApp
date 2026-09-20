@@ -14,6 +14,7 @@ import { saldoCuota } from '../../../../Comprobantes/Cobranzas/utils/cuotas';
 import './Cobranza2.css';
 import { ButtonSpinner } from '../../../../../components/Spinner';
 import { dolaresASoles, solesADolares } from '../../../../../utils/tipoCambio';
+import { useReimpresionRecibo } from '../../../../../components/recibos/useReimpresionRecibo';
 
 const parseNumber = (value) => {
   const raw = value === null || value === undefined ? '' : String(value).trim().replace(',', '.');
@@ -37,6 +38,9 @@ function Cobranza2Page() {
   const navigate = useNavigate();
   const [showAyuda, setShowAyuda] = useState(false);
   const [clearedOnPay, setClearedOnPay] = useState(null);
+  // Reimprimir (FoxPro: «Reimprimir» en Cobranzas): cualquier recibo por su número.
+  const reimpresion = useReimpresionRecibo();
+  const [numeroReimprimir, setNumeroReimprimir] = useState('');
   const tiendaData = location.state?.tiendaData;
   const hooks = useCobranzas(tiendaData);
   const authContext = useContext(AuthContext);
@@ -151,10 +155,15 @@ function Cobranza2Page() {
         }
       }
       const seen = new Set();
+      const contratosVistos = new Set();
       const merged = [];
       for (const item of sArr) {
         const k = String(item?.tienda ?? item?.puesto ?? '').trim().toLowerCase();
-        if (!k || seen.has(k)) continue;
+        // Una fila por contrato (tienda + Reg): tras una renovación la tienda tiene el contrato
+        // vigente y el anterior, que puede seguir debiendo.
+        const kc = `${k}|${item?.reg ?? ''}`;
+        if (!k || contratosVistos.has(kc)) continue;
+        contratosVistos.add(kc);
         seen.add(k);
         const pf = (item?.reg != null && padronByReg.get(String(item.reg))) || padronByPuesto.get(k);
         merged.push(pf ? {
@@ -262,7 +271,27 @@ function Cobranza2Page() {
             </div>
           )}
         </div>
-        <div className="d-flex gap-2 flex-wrap">
+        <div className="d-flex gap-2 flex-wrap align-items-center">
+          <div className="input-group input-group-sm" style={{ width: 250 }}>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Recibo (CO-00014 o 14)"
+              aria-label="Número de recibo a reimprimir"
+              value={numeroReimprimir}
+              onChange={(e) => setNumeroReimprimir(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') reimpresion.reimprimir(numeroReimprimir); }}
+            />
+            <button
+              className="btn btn-light fw-medium"
+              type="button"
+              disabled={reimpresion.buscando || !numeroReimprimir.trim()}
+              onClick={() => reimpresion.reimprimir(numeroReimprimir)}
+              title="Vuelve a imprimir el recibo tal como se emitió"
+            >
+              {reimpresion.buscando ? <ButtonSpinner /> : <i className="bi bi-printer me-1" />}Reimprimir
+            </button>
+          </div>
           <button className="btn btn-sm btn-outline-light fw-medium" onClick={() => navigate('/mantenimiento/padron-tiendas/ver-padron')}>
             <i className="bi bi-arrow-left-circle me-1" />Cambiar tienda
           </button>
@@ -273,6 +302,7 @@ function Cobranza2Page() {
             <i className="bi bi-arrow-counterclockwise me-1" /><span className="d-none d-sm-inline">Reiniciar</span>
           </button>
         </div>
+        {reimpresion.error && <div className="small mt-2 fw-semibold"><i className="bi bi-exclamation-triangle me-1" />{reimpresion.error}</div>}
       </div>
 
       {/* ── Guía de pasos ───────────────────────────────────────────────────── */}
@@ -414,10 +444,12 @@ function Cobranza2Page() {
                   <thead className="table-secondary sticky-top">
                     <tr>
                       <th style={{ width: '80px' }}>Tienda</th>
+                      <th className="d-none d-sm-table-cell" style={{ width: '70px' }}>Reg</th>
                       <th>Nombre / Inquilino</th>
                       <th className="d-none d-sm-table-cell" style={{ width: '80px' }}>Nivel</th>
-                      <th className="d-none d-md-table-cell text-end" style={{ width: '90px' }}>Total $</th>
-                      <th className="d-none d-md-table-cell text-end" style={{ width: '90px' }}>Saldo $</th>
+                      <th className="d-none d-md-table-cell text-center" style={{ width: '90px' }}>Situación</th>
+                      <th className="d-none d-md-table-cell text-end" style={{ width: '120px' }} title="Saldo del alquiler en la moneda del contrato">Alquiler</th>
+                      <th className="d-none d-md-table-cell text-end" style={{ width: '100px' }} title="Saldo de mantenimiento (soles)">Mant. S/</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -430,16 +462,26 @@ function Cobranza2Page() {
                         title="Clic para seleccionar esta tienda"
                       >
                         <td className="fw-bold text-primary">{item.tienda}</td>
+                        <td className="d-none d-sm-table-cell">{item.reg || '—'}</td>
                         <td>{item.nombre || '—'}</td>
                         <td className="d-none d-sm-table-cell text-center">{item.piso ?? '—'}</td>
-                        <td className="d-none d-md-table-cell text-end">
-                          {item.totalDolares != null ? Number(item.totalDolares).toFixed(2) : '—'}
+                        <td className="d-none d-md-table-cell text-center">
+                          {item.situacion
+                            ? <span className={`badge ${String(item.situacion).toUpperCase() === 'VENCIDO' ? 'bg-danger' : 'bg-success'}`}>{item.situacion}</span>
+                            : '—'}
                         </td>
                         <td className="d-none d-md-table-cell text-end">
-                          {item.saldoDolares != null
-                            ? <span className={Number(item.saldoDolares) > 0 ? 'text-danger fw-semibold' : 'text-success'}>
-                                {Number(item.saldoDolares).toFixed(2)}
-                              </span>
+                          {item.origen != null
+                            ? (() => {
+                                const saldo = Number(item.saldoSoles || 0) + Number(item.saldoDolares || 0);
+                                const sim = String(item.moneda ?? '').toUpperCase().startsWith('D') ? '$' : 'S/';
+                                return <span className={saldo > 0.005 ? 'text-danger fw-semibold' : 'text-success'}>{sim} {fmt(saldo)}</span>;
+                              })()
+                            : '—'}
+                        </td>
+                        <td className="d-none d-md-table-cell text-end">
+                          {item.saldoMantenimiento != null
+                            ? <span className={Number(item.saldoMantenimiento) > 0.005 ? 'text-danger fw-semibold' : 'text-success'}>{fmt(item.saldoMantenimiento)}</span>
                             : '—'}
                         </td>
                       </tr>
@@ -530,7 +572,7 @@ function Cobranza2Page() {
                       ? (deudasPendientes.length > 0
                           ? `Suma de ${deudasPendientes.length} cuota(s) pendiente(s).`
                           : 'Todas las cuotas de este contrato están pagadas.')
-                      : 'Contrato sin cuotas generadas: calculado desde cuenta corriente.'}
+                      : 'Contrato sin cuotas: meses × pago mensual menos lo pagado, como FoxPro.'}
                   />
 
                   {alqSinDeuda && (
@@ -779,6 +821,8 @@ function Cobranza2Page() {
       </div>}
 
       <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['cobranza2']} />
+
+      {reimpresion.modales}
 
       <ModalReciboCobranza
         show={reciboModal?.show}

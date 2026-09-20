@@ -30,6 +30,28 @@ const tipoCambioService = {
     }
   },
 
+  /** Graba o corrige a mano el tipo de cambio de una fecha. */
+  guardarManual: async ({ fecha, compra, venta }) => {
+    try {
+      const res = await mantenimientoApi.post(TIPO_CAMBIO_ENDPOINTS.GUARDAR, {
+        fecha, compra: Number(compra), venta: Number(venta),
+      });
+      return res.data?.data ?? null;
+    } catch (e) {
+      throw new Error(parseError(e));
+    }
+  },
+
+  /** Borra el tipo de cambio de una fecha. */
+  eliminar: async (fecha) => {
+    try {
+      await mantenimientoApi.delete(TIPO_CAMBIO_ENDPOINTS.ELIMINAR(fecha));
+      return true;
+    } catch (e) {
+      throw new Error(parseError(e));
+    }
+  },
+
   /**
    * Lista paginada con filtros.
    * @param {{ pagina, porPagina, anio, mes, fechaDesde, fechaHasta }} params

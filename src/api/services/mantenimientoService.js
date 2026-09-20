@@ -104,13 +104,20 @@ const mantenimientoService = {
    * @param {number} id - ID del registro
    * @returns {Promise} Resultado de la renovación
    */
-  renovarPadron: async (id) => {
-    try {
-      const response = await mantenimientoApi.post(MANTENIMIENTO_ENDPOINTS.RENOVAR_PADRON(id));
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+  /**
+   * Renueva un contrato. `datos` es opcional: { numeroMeses, pagoMensual, moneda, fechaInicio };
+   * lo que no se envíe se toma del contrato anterior.
+   * @returns {Promise} { id, renovacion: { padronId, reg, padronAnteriorId, regAnterior, ... }, message }
+   */
+  renovarPadron: async (id, datos = {}) => {
+    const response = await mantenimientoApi.post(MANTENIMIENTO_ENDPOINTS.RENOVAR_PADRON(id), datos);
+    return response.data;
+  },
+
+  /** Contratos del cliente y de su tienda, con sus saldos, renovaciones y memorándums. */
+  getHistorialContratos: async (padronId) => {
+    const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_HISTORIAL_CONTRATOS(padronId));
+    return response.data;
   },
 
   getPadronParaGestionar: async () => {
@@ -229,6 +236,30 @@ const mantenimientoService = {
     } catch (error) {
       throw error;
     }
+  },
+
+  /** Emite el memorándum: reserva el número y guarda lo impreso. Mismos filtros que la vista previa. */
+  emitirMemorandum: async (data) => {
+    const response = await mantenimientoApi.post(MANTENIMIENTO_ENDPOINTS.POST_MEMORANDUM_EMITIR, data);
+    return response.data;
+  },
+
+  /** Memorándums emitidos ({ anio, tipo } opcionales). */
+  getMemorandumsEmitidos: async (params = {}) => {
+    const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_MEMORANDUM_EMITIDOS, { params });
+    return response.data;
+  },
+
+  /** Un memorándum emitido tal como se imprimió. */
+  getMemorandumEmitido: async (id) => {
+    const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_MEMORANDUM_EMITIDO(id));
+    return response.data;
+  },
+
+  /** Cuadro de Recibos de Mantenimiento del mes. */
+  getRecibosMantenimiento: async (mes, anno) => {
+    const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_RECIBOS_MANTENIMIENTO(mes, anno));
+    return response.data;
   },
 
   // ==================== TRABAJOS DE MANTENIMIENTO ====================
