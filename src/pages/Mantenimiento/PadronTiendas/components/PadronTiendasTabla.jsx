@@ -4,6 +4,28 @@ import { formatNumber } from '../../../../utils/formatters';
 const fmt = (value) => formatNumber(value, 2);
 const cero = (value) => (Math.abs(Number(value) || 0) < 0.005 ? '' : fmt(value));
 
+/**
+ * Último memorándum que recibió el contrato. Si lo vencido sigue siendo el mismo importe que se
+ * le reclamó, se marca «sin cambios»: eso significa reimprimir esa carta y no emitir otra.
+ */
+function MemoBadge({ item }) {
+  if (!item.memoNumero) return <span className="text-muted">—</span>;
+  const reclamado = (item.memoSoles || 0) + (item.memoDolares || 0);
+  const vencido = (item.saldosR3Soles || 0) + (item.saldosR3Dolares || 0);
+  const sinCambios = Math.abs(reclamado - vencido) < 0.005;
+  return (
+    <span
+      className={`badge ${sinCambios ? 'bg-secondary-subtle text-secondary-emphasis' : 'bg-info-subtle text-info-emphasis'}`}
+      title={sinCambios
+        ? `Ya se le envió el memorándum ${item.memoNumero} el ${item.memoFecha} por el mismo importe: reimprímelo desde MEMO → Emitidos`
+        : `Último memorándum ${item.memoNumero} del ${item.memoFecha}; lo vencido cambió desde entonces`}
+    >
+      {item.memoNumero}
+      <span className="d-block fw-normal" style={{ fontSize: '0.62rem' }}>{item.memoFecha}</span>
+    </span>
+  );
+}
+
 function EstadoBadge({ item }) {
   if (item.estado === 'CANCELADO') return <span className="badge bg-success-subtle text-success-emphasis">CANCELADO</span>;
   if (item.r3 > 0) return <span className="badge bg-danger">VENCIDO</span>;
@@ -34,6 +56,7 @@ function PadronTiendasTabla({ isLoading, loadError, paginatedRows, totals, onVer
             <th colSpan="2" className="text-center">SALDOS</th>
             <th colSpan="3" className="text-center" title="R1 meses pagados · R2 meses que faltan · R3 meses vencidos sin pagar">RATIOS</th>
             <th colSpan="2" className="text-center" title="Lo vencido sin pagar">SALDOS R3</th>
+            <th rowSpan="2" className="align-middle text-center" title="Último memorándum de alquiler que recibió el contrato">Memo</th>
             <th rowSpan="2" className="align-middle text-center">Estado</th>
           </tr>
           <tr>
@@ -50,11 +73,11 @@ function PadronTiendasTabla({ isLoading, loadError, paginatedRows, totals, onVer
         </thead>
         <tbody>
           {isLoading && paginatedRows.length === 0 ? (
-            <tr><td colSpan="20" className="text-center py-3">Calculando la situación de cada contrato…</td></tr>
+            <tr><td colSpan="21" className="text-center py-3">Calculando la situación de cada contrato…</td></tr>
           ) : loadError ? (
-            <tr><td colSpan="20" className="text-center py-3 text-danger">{loadError}</td></tr>
+            <tr><td colSpan="21" className="text-center py-3 text-danger">{loadError}</td></tr>
           ) : paginatedRows.length === 0 ? (
-            <tr><td colSpan="20" className="text-center py-3">No hay contratos con los filtros seleccionados.</td></tr>
+            <tr><td colSpan="21" className="text-center py-3">No hay contratos con los filtros seleccionados.</td></tr>
           ) : (
             paginatedRows.map((item) => (
               <tr
@@ -88,6 +111,7 @@ function PadronTiendasTabla({ isLoading, loadError, paginatedRows, totals, onVer
                 <td className={`text-end ${item.r3 > 0 ? 'fw-bold text-danger' : ''}`}>{fmt(item.r3)}</td>
                 <td className={`text-end ${item.saldosR3Soles > 0 ? 'fw-semibold text-danger' : ''}`}>{cero(item.saldosR3Soles)}</td>
                 <td className={`text-end ${item.saldosR3Dolares > 0 ? 'fw-semibold text-danger' : ''}`}>{cero(item.saldosR3Dolares)}</td>
+                <td className="text-center text-nowrap"><MemoBadge item={item} /></td>
                 <td className="text-center"><EstadoBadge item={item} /></td>
               </tr>
             ))
@@ -104,6 +128,7 @@ function PadronTiendasTabla({ isLoading, loadError, paginatedRows, totals, onVer
             <td colSpan="3"></td>
             <td className="text-end text-danger">{fmt(totals.saldosR3Soles)}</td>
             <td className="text-end text-danger">{fmt(totals.saldosR3Dolares)}</td>
+            <td></td>
             <td></td>
           </tr>
         </tfoot>

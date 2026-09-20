@@ -3,6 +3,21 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Set 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'memo-registro-set',
+    fecha: '20 Set 2026',
+    titulo: 'Memorándum: queda registrado a quién se le envió y cuándo reimprimir',
+    subtitulo: 'La Situación Actual muestra el último memorándum de cada contrato y avisa antes de repetirlo',
+    tags: ['Backend', 'Frontend', 'UX'],
+    color: '#6f42c1',
+    icon: 'bi-envelope-check',
+    items: [
+      { cat: 'Frontend', icon: 'bi-table', text: 'Situación Actual: nueva columna «Memo» con el número y la fecha del último memorándum de alquiler que recibió el contrato; si lo vencido sigue siendo el mismo importe, se marca «sin cambios»' },
+      { cat: 'Frontend', icon: 'bi-envelope-exclamation', text: 'En el memorándum, cada carta muestra el último que recibió ese inquilino y un botón para reimprimirlo; las que no cambiaron desde entonces entran desmarcadas y, si se emiten igual, el sistema pide confirmación' },
+      { cat: 'Frontend', icon: 'bi-printer', text: 'La reimpresión desde «Emitidos» sale con el mismo número y contenido, marcada «REIMPRESIÓN» con la fecha y la hora, para no confundirla con el papel que se entregó' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'La Situación Actual devuelve el último memorándum por contrato (por Reg) y la vista previa, el último por inquilino, con lo que se le reclamó entonces' },
+    ],
+  },
+  {
     id: 'impresiones-foxpro-set',
     fecha: '20 Set 2026',
     titulo: 'Impresiones calcadas de FoxPro, visor con PDF y repaso para producción',

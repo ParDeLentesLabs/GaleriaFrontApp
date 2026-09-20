@@ -52,6 +52,8 @@ export default function ModalMemorandum({ show, onClose, tipo = 'ALQUILER', peri
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
   const [visor, setVisor] = useState(null);
+  // Cartas que se quieren emitir de nuevo aunque no haya cambiado nada desde su último memorándum.
+  const [confirmarRepetidas, setConfirmarRepetidas] = useState(null);
 
   const [emitidos, setEmitidos] = useState([]);
   const [cargandoEmitidos, setCargandoEmitidos] = useState(false);
@@ -117,8 +119,16 @@ export default function ModalMemorandum({ show, onClose, tipo = 'ALQUILER', peri
     try {
       const doc = await mantenimientoService.getMemorandumPreview(solicitud());
       setPreview(doc);
-      setElegidas(new Set((doc?.cartas ?? []).map((c) => c.cartaId)));
-      if (!doc?.cartas?.length) setAviso('Ningún inquilino cumple esos criterios: no hay cartas que emitir.');
+      // Las que ya recibieron un memorándum por el mismo importe entran desmarcadas: para esas
+      // lo que corresponde es reimprimir la carta anterior, no gastar un número nuevo.
+      const cartas = doc?.cartas ?? [];
+      setElegidas(new Set(cartas.filter((c) => !c.sinCambios).map((c) => c.cartaId)));
+      const repetidas = cartas.filter((c) => c.sinCambios).length;
+      if (!cartas.length) setAviso('Ningún inquilino cumple esos criterios: no hay cartas que emitir.');
+      else if (repetidas > 0) {
+        setAviso(`${repetidas} inquilino(s) ya recibieron un memorándum por el mismo importe: van desmarcados. `
+          + 'Si solo necesitas el papel, reimprímelo desde «Emitidos».');
+      }
     } catch (e) {
       setPreview(null);
       setError(mensajeError(e, 'No se pudo armar la vista previa.'));
@@ -153,6 +163,12 @@ export default function ModalMemorandum({ show, onClose, tipo = 'ALQUILER', peri
 
   const handleEmitir = async () => {
     if (cartasElegidas.length === 0 || emitiendo) return;
+    const repetidas = cartasElegidas.filter((c) => c.sinCambios);
+    if (repetidas.length > 0 && !confirmarRepetidas) {
+      setConfirmarRepetidas(repetidas);
+      return;
+    }
+    setConfirmarRepetidas(null);
     setEmitiendo(true);
     setError('');
     setAviso('');
@@ -177,7 +193,7 @@ export default function ModalMemorandum({ show, onClose, tipo = 'ALQUILER', peri
     setError('');
     try {
       const doc = await mantenimientoService.getMemorandumEmitido(id);
-      setVisor(memorandum(doc, { galeria, usuario }));
+      setVisor(memorandum(doc, { galeria, usuario, reimpresion: true }));
     } catch (e) {
       setError(mensajeError(e, 'No se pudo abrir el memorándum.'));
     }
@@ -319,6 +335,7 @@ export default function ModalMemorandum({ show, onClose, tipo = 'ALQUILER', peri
                               : <th className="text-end" title="R3 del contrato más atrasado">R3 máx.</th>}
                             <th className="text-end">Reclama S/</th>
                             {!esMant && <th className="text-end">Reclama US$</th>}
+                            <th className="text-center" title="Último memorándum que recibió este inquilino">Último memo</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -342,6 +359,21 @@ export default function ModalMemorandum({ show, onClose, tipo = 'ALQUILER', peri
                               )}
                               <td className="text-end fw-semibold">{c.totalSoles > 0 ? fmt(c.totalSoles) : '—'}</td>
                               {!esMant && <td className="text-end fw-semibold">{c.totalDolares > 0 ? fmt(c.totalDolares) : '—'}</td>}
+                              <td className="text-center text-nowrap" onClick={(e) => e.stopPropagation()}>
+                                {c.ultimoMemoNumero ? (
+                                  <button type="button"
+                                          className={`btn btn-sm py-0 px-2 ${c.sinCambios ? 'btn-outline-secondary' : 'btn-outline-info'}`}
+                                          title={c.sinCambios
+                                            ? `Mismo importe que el memorándum ${c.ultimoMemoNumero}: reimprímelo desde Emitidos`
+                                            : `Recibió el memorándum ${c.ultimoMemoNumero}; el importe cambió desde entonces`}
+                                          onClick={() => handleReimprimir(c.ultimoMemoId)}>
+                                    <i className="bi bi-printer me-1" />{c.ultimoMemoNumero}
+                                    <span className="d-block fw-normal" style={{ fontSize: '0.68rem' }}>
+                                      {fechaCorta(c.ultimoMemoFecha)}{c.sinCambios ? ' · sin cambios' : ''}
+                                    </span>
+                                  </button>
+                                ) : <span className="text-muted">—</span>}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
@@ -402,6 +434,24 @@ export default function ModalMemorandum({ show, onClose, tipo = 'ALQUILER', peri
               </>
             )}
           </div>
+
+          {confirmarRepetidas && (
+            <div className="alert alert-warning border-0 rounded-0 mb-0 py-2 px-3 small">
+              <i className="bi bi-exclamation-triangle me-1" />
+              <strong>{confirmarRepetidas.length} carta(s) repiten un memorándum ya enviado</strong> por el mismo
+              importe ({confirmarRepetidas.map((c) => `${c.nombre} · ${c.ultimoMemoNumero}`).join(' — ')}).
+              Si el inquilino solo perdió el papel, reimprime el anterior desde «Emitidos»; si de verdad quieres
+              reclamarle otra vez, emite uno nuevo.
+              <div className="mt-2 d-flex gap-2">
+                <button type="button" className="btn btn-sm btn-warning" onClick={handleEmitir}>
+                  Emitir uno nuevo igual
+                </button>
+                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setConfirmarRepetidas(null)}>
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="modal-footer py-2">
             {pestana === 'nuevo' && (
