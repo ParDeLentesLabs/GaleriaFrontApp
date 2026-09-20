@@ -51,6 +51,11 @@ const mapear = (item) => ({
   pisoOrden: item.pisoOrden ?? null,
   dni: item.dni || '',
   ruc: item.ruc || '',
+  // Último memorándum de alquiler que recibió el contrato y lo que se le reclamó entonces.
+  memoNumero: item.memoNumero || '',
+  memoFecha: fechaCorta(item.memoFecha),
+  memoSoles: num(item.memoSoles),
+  memoDolares: num(item.memoDolares),
 });
 
 const conSaldo = (r) => r.estado === 'SALDO';
@@ -237,6 +242,7 @@ export const usePadronTiendas = () => {
       R1: item.r1,
       R2: item.r2,
       R3: item.r3,
+      'Ultimo memo': item.memoNumero ? `${item.memoNumero} (${item.memoFecha})` : '',
       'Saldos R3 Soles': item.saldosR3Soles,
       'Saldos R3 Dolares': item.saldosR3Dolares,
       'Proximo vencimiento': item.proximoVencimiento,

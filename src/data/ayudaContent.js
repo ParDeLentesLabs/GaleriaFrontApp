@@ -424,6 +424,7 @@ export const AYUDA = {
       'Desde aquí puedes ir directo a la cobranza de una tienda con un solo clic.',
       'El padrón es la fuente de verdad — si algo no cuadra, empieza verificando aquí.',
       'El documento del inquilino admite DNI (8 dígitos) y carné de extranjería (hasta 12), y también los documentos más cortos que vienen del sistema anterior.',
+      'La columna «Memo» de Situación Actual muestra el último memorándum que recibió el contrato: si dice «sin cambios», lo vencido sigue siendo el mismo que se le reclamó y lo que corresponde es reimprimir esa carta, no emitir otra.',
     ],
     errores: [
       'Una tienda VENCIDA no es lo mismo que LIBRE — actualiza el estado cuando el inquilino desocupe.',

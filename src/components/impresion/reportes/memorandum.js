@@ -31,6 +31,12 @@ function cabecera(doc, carta, ctx, esMant) {
   const p = [];
   p.push(campo(esc(primera), { v: 0.104, h: 0.521, an: 1.2, al: 0.198, t: 12, n: 1, c: 1 }));
   p.push(campo(esc(resto), { v: 0.208, h: 0.510, an: 3.2, al: 0.323, t: 20, n: 1, c: 1 }));
+  // Una copia posterior se distingue del papel que se entregó: el número y el contenido son
+  // los mismos, pero queda dicho que es una reimpresión y de qué día.
+  if (ctx.reimpresion) {
+    p.push(campo(`REIMPRESIÓN ${ctx.hoy} ${ctx.hora}`,
+      { v: 0.104, h: 4.900, an: 2.700, al: 0.170, f: 'arial', t: 8, x: 'd', extra: 'color:#7a7a7a' }));
+  }
   p.push(campo('MEMORANDUM Nº', { v: 0.781, h: 2.354, an: 2.042, al: 0.260, f: 'tahoma', t: 16, n: 1 }));
   p.push(campo(esc(doc.numero), { v: 0.771, h: 4.490, an: 1.635, al: 0.281, f: 'tahoma', t: 16, n: 1 }));
   p.push(campo('La Victoria, ', { v: 1.406, h: esMant ? 4.708 : 4.781, an: 0.938, al: 0.188, f: 'tahoma', t: 11, n: 1 }));
@@ -196,6 +202,7 @@ export function memorandum(doc, opciones = {}) {
   const ctx = {
     galeria: opciones.galeria || 'GALERIA EXPORTADORES',
     usuario: opciones.usuario || '',
+    reimpresion: !!opciones.reimpresion,
     hoy: ahora.toLocaleDateString('es-PE'),
     hora: ahora.toLocaleTimeString('es-PE', { hour12: false }),
   };
@@ -219,7 +226,7 @@ export function memorandum(doc, opciones = {}) {
   });
 
   return documento({
-    titulo: `Memorándum ${doc.numero}${esMant ? ' — mantenimiento' : ' — alquiler'}`,
+    titulo: `Memorándum ${doc.numero}${esMant ? ' — mantenimiento' : ' — alquiler'}${opciones.reimpresion ? ' (reimpresión)' : ''}`,
     archivo: `memorandum_${String(doc.numero || '').replace(/\W+/g, '_')}`,
     orientacion: 'vertical',
     hojas,
