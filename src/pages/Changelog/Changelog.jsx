@@ -3,6 +3,24 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Set 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'tablero-inicio-set',
+    fecha: '21 Set 2026',
+    titulo: 'Tablero de inicio: lo del día, lo que se debe y lo que falta hacer',
+    subtitulo: 'Cada rol ve solo lo que puede atender, con las mismas cifras de los reportes',
+    tags: ['Frontend', 'Backend', 'UX'],
+    color: '#0f766e',
+    icon: 'bi-speedometer2',
+    items: [
+      { cat: 'Frontend', icon: 'bi-cash-stack', text: 'Indicadores de inicio: cobrado hoy (con cuántos recibos), cobrado en el mes, deuda vencida y contratos por vencer en 30 días; los dólares van aparte de los soles' },
+      { cat: 'Frontend', icon: 'bi-list-check', text: 'Pendientes del mes con enlace a la pantalla que los resuelve: cuotas de alquiler, energía y mantenimiento generados, tipo de cambio del día e impuesto del mes anterior (pagado, pendiente o vencido); sin contratos, como el primer día, la tarea es registrarlos' },
+      { cat: 'Frontend', icon: 'bi-safe', text: 'Caja del mes con ingresos, salidas y saldo por moneda y los últimos movimientos, los mayores deudores y los próximos vencimientos' },
+      { cat: 'Frontend', icon: 'bi-pie-chart', text: 'La ocupación se calcula sobre las tiendas de la galería, no sobre los contratos' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'GET api/inicio/resumen: una sola consulta con las cuentas de Movimiento de Caja, Lista de Deudores y Fechas de Vencimiento; cada sección sale solo si el rol tiene el módulo' },
+      { cat: 'UX', icon: 'bi-grid-3x3-gap', text: 'Los accesos directos y los botones de la cabecera solo muestran lo que el rol puede abrir; antes un cajero veía Accesos, Impuestos o Constantes' },
+      { cat: 'Frontend', icon: 'bi-people', text: 'Accesos muestra y deja configurar los roles con que opera la galería (Cobranzas y Contabilidad incluidos) y ya no los archivados; un usuario de Cobranzas ya no aparece sin rol' },
+    ],
+  },
+  {
     id: 'impuestos-foxpro-set',
     fecha: '21 Set 2026',
     titulo: 'Impuestos como FoxPro, al céntimo, y el registro de pagos a SUNAT',
