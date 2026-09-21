@@ -220,6 +220,12 @@
 
 .nm-mobile-list { padding: .5rem; }
 
+/* Grillas de trabajo (Impuestos: generar, datos de SUNAT, reportes): en el teléfono se ven
+   como tabla con desplazamiento horizontal, porque se leen y se editan por columnas. */
+@media (max-width: 575.98px) {
+  .nm-table-scroll.nm-table-scroll--movil { display: block; }
+}
+
 .nm-mobile-card {
   background: var(--nm-surface);
   border: 1px solid var(--nm-border);

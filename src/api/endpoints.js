@@ -320,11 +320,16 @@ export const IMPUESTOS_ENDPOINTS = {
   PUT_CONSTANTES:      '/api/impuestos/constantes',
   GET_PERIODOS:        '/api/impuestos/periodos',
   POST_PERIODO:        '/api/impuestos/periodos',
+  ACTUALIZAR_PERIODO:  (id) => `/api/impuestos/periodos/${id}`,
+  ELIMINAR_PERIODO:    (id) => `/api/impuestos/periodos/${id}`,
   CERRAR_PERIODO:      (id) => `/api/impuestos/periodos/${id}/cerrar`,
   REABRIR_PERIODO:     (id) => `/api/impuestos/periodos/${id}/reabrir`,
-  GENERAR:             (id) => `/api/impuestos/periodos/${id}/generar`,
+  PROPUESTA:           (id) => `/api/impuestos/periodos/${id}/propuesta`,
+  GRABAR:              (id) => `/api/impuestos/periodos/${id}/grabar`,
   GET_RESUMEN:         (id) => `/api/impuestos/periodos/${id}/resumen`,
-  CARGAR_HISTORICOS:   '/api/impuestos/periodos/cargar-historicos',
+  GUARDAR_SUNAT:       (id) => `/api/impuestos/periodos/${id}/sunat`,
+  ELIMINAR_FILA:       (id, filaId) => `/api/impuestos/periodos/${id}/filas/${filaId}`,
+  REPORTE_ANUAL:       '/api/impuestos/reporte-anual',
 };
 
 // Configuración de Galería/Empresa

@@ -1,27 +1,30 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import impuestosService from '../../../api/services/impuestosService';
+import { formatNumber } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { ButtonSpinner } from '../../../components/Spinner';
 
-const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const MESES_FULL = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
 
-const fmtF = (d) => d ? new Date(d).toLocaleDateString('es-PE') : '—';
+const fmtF = (d) => (d ? new Date(String(d).slice(0, 10) + 'T00:00:00').toLocaleDateString('es-PE') : '—');
+const aInput = (d) => (d ? String(d).slice(0, 10) : '');
+const nombreDe = (p) => p.descripcion || `${MESES_FULL[p.mes - 1]} ${p.anio}`;
 
 export default function ImpuestosPeriodosPage() {
   const anioActual = new Date().getFullYear();
-  const [periodos, setPeriodos]       = useState([]);
-  const [loading, setLoading]         = useState(true);
-  const [error, setError]             = useState(null);
-  const [success, setSuccess]         = useState('');
-  const [showForm, setShowForm]       = useState(false);
-  const [form, setForm]               = useState({ anio: anioActual, mes: new Date().getMonth() + 1 });
-  const [creando, setCreando]         = useState(false);
-  const [cerrandoId, setCerrandoId]   = useState(null);
-  const [cargandoHist, setCargandoHist] = useState(false);
-  const [resultadoHist, setResultadoHist] = useState(null);
-  const [confirmDlg, setConfirmDlg]   = useState({ show: false, titulo: '', mensaje: '', onConfirm: null, danger: false });
+  const [periodos, setPeriodos]     = useState([]);
+  const [loading, setLoading]       = useState(true);
+  const [error, setError]           = useState(null);
+  const [success, setSuccess]       = useState('');
+  const [showForm, setShowForm]     = useState(false);
+  const [form, setForm]             = useState({ anio: anioActual, mes: new Date().getMonth() + 1, fechaVencimiento: '', tipoCambio: '' });
+  const [creando, setCreando]       = useState(false);
+  const [ocupadoId, setOcupadoId]   = useState(null);
+  const [edicion, setEdicion]       = useState(null); // { periodoId, fechaVencimiento, tipoCambio }
+  const [confirmDlg, setConfirmDlg] = useState({ show: false, titulo: '', mensaje: '', onConfirm: null, danger: false });
+
+  const avisar = (texto) => { setSuccess(texto); setTimeout(() => setSuccess(''), 3500); };
 
   const cargar = useCallback(async () => {
     setLoading(true);
@@ -29,7 +32,7 @@ export default function ImpuestosPeriodosPage() {
       const data = await impuestosService.listarPeriodos();
       setPeriodos(Array.isArray(data) ? data : []);
     } catch (e) {
-      setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
+      setError(e?.message ?? 'Error inesperado.');
     } finally {
       setLoading(false);
     }
@@ -42,110 +45,99 @@ export default function ImpuestosPeriodosPage() {
     setCreando(true);
     setError(null);
     try {
-      await impuestosService.crearPeriodo({ anio: Number(form.anio), mes: Number(form.mes) });
+      await impuestosService.crearPeriodo({
+        anio: Number(form.anio),
+        mes: Number(form.mes),
+        fechaVencimiento: form.fechaVencimiento || null,
+        tipoCambio: form.tipoCambio === '' ? null : Number(form.tipoCambio),
+      });
       await cargar();
       setShowForm(false);
-      setSuccess('Período creado correctamente.');
-      setTimeout(() => setSuccess(''), 3000);
+      setForm(f => ({ ...f, fechaVencimiento: '', tipoCambio: '' }));
+      avisar('Período creado.');
     } catch (e) {
-      setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
+      setError(e?.message ?? 'Error inesperado.');
     } finally {
       setCreando(false);
     }
   };
 
-  const cargarHistoricos = () => {
+  const guardarEdicion = async () => {
+    if (!edicion) return;
+    setOcupadoId(edicion.periodoId);
+    setError(null);
+    try {
+      await impuestosService.actualizarPeriodo(edicion.periodoId, {
+        fechaVencimiento: edicion.fechaVencimiento || null,
+        tipoCambio: edicion.tipoCambio === '' ? null : Number(edicion.tipoCambio),
+      });
+      setEdicion(null);
+      await cargar();
+      avisar('Período actualizado.');
+    } catch (e) {
+      setError(e?.message ?? 'Error inesperado.');
+    } finally {
+      setOcupadoId(null);
+    }
+  };
+
+  const accion = (p, { titulo, mensaje, danger, ejecutar, hecho }) => {
     setConfirmDlg({
-      show: true,
-      titulo: 'Cargar períodos históricos',
-      mensaje: 'Se detectarán los meses con alquiler devengado y se crearán los períodos faltantes, calculando el impuesto de cada uno. Quedarán abiertos para que puedas revisarlos. ¿Continuar?',
-      danger: false,
+      show: true, titulo, mensaje, danger,
       onConfirm: async () => {
         setConfirmDlg(d => ({ ...d, show: false }));
-        setCargandoHist(true);
+        setOcupadoId(p.periodoId);
         setError(null);
-        setResultadoHist(null);
         try {
-          const res = await impuestosService.cargarHistoricos();
-          setResultadoHist(res);
+          await ejecutar();
           await cargar();
+          avisar(hecho);
         } catch (e) {
           setError(e?.message ?? 'Error inesperado.');
         } finally {
-          setCargandoHist(false);
+          setOcupadoId(null);
         }
       },
     });
   };
 
-  const cerrar = (id, desc) => {
-    setConfirmDlg({
-      show: true,
-      titulo: 'Cerrar período',
-      mensaje: `¿Cerrar el período "${desc}"? Podrás reabrirlo si necesitas recalcularlo.`,
-      danger: true,
-      onConfirm: async () => {
-        setConfirmDlg(d => ({ ...d, show: false }));
-        setCerrandoId(id);
-        try {
-          await impuestosService.cerrarPeriodo(id);
-          await cargar();
-          setSuccess(`Período "${desc}" cerrado.`);
-          setTimeout(() => setSuccess(''), 3000);
-        } catch (e) {
-          setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
-        } finally {
-          setCerrandoId(null);
-        }
-      },
-    });
-  };
+  const cerrar = (p) => accion(p, {
+    titulo: 'Cerrar período',
+    mensaje: `¿Cerrar "${nombreDe(p)}"? Cerrado ya no se puede volver a grabar ni corregir en Datos de SUNAT; podrás reabrirlo.`,
+    danger: true,
+    ejecutar: () => impuestosService.cerrarPeriodo(p.periodoId),
+    hecho: `Período "${nombreDe(p)}" cerrado.`,
+  });
 
-  const reabrir = (id, desc) => {
-    setConfirmDlg({
-      show: true,
-      titulo: 'Reabrir período',
-      mensaje: `¿Reabrir el período "${desc}"? Volverá a estar disponible para recalcular el arrendamiento.`,
-      danger: false,
-      onConfirm: async () => {
-        setConfirmDlg(d => ({ ...d, show: false }));
-        setCerrandoId(id);
-        try {
-          await impuestosService.reabrirPeriodo(id);
-          await cargar();
-          setSuccess(`Período "${desc}" reabierto.`);
-          setTimeout(() => setSuccess(''), 3000);
-        } catch (e) {
-          setError(e?.response?.data?.message ?? e?.message ?? 'Error inesperado.');
-        } finally {
-          setCerrandoId(null);
-        }
-      },
-    });
-  };
+  const reabrir = (p) => accion(p, {
+    titulo: 'Reabrir período',
+    mensaje: `¿Reabrir "${nombreDe(p)}"? Volverá a poder grabarse y corregirse.`,
+    danger: false,
+    ejecutar: () => impuestosService.reabrirPeriodo(p.periodoId),
+    hecho: `Período "${nombreDe(p)}" reabierto.`,
+  });
+
+  const borrar = (p) => accion(p, {
+    titulo: 'Borrar período',
+    mensaje: `¿Borrar "${nombreDe(p)}"? Solo se borra un período sin filas grabadas.`,
+    danger: true,
+    ejecutar: () => impuestosService.eliminarPeriodo(p.periodoId),
+    hecho: `Período "${nombreDe(p)}" borrado.`,
+  });
 
   const periodosOrdenados = [...periodos].sort((a, b) => b.anio - a.anio || b.mes - a.mes);
 
   return (
     <div className="nm-page">
-      {/* Header */}
       <div className="nm-header d-flex align-items-center justify-content-between mb-3" style={{ flexWrap: 'wrap', gap: '.75rem' }}>
         <div>
           <h5 className="nm-header-title"><i className="bi bi-calendar3 me-2 text-primary" />Períodos de Impuestos</h5>
-          <p className="nm-header-subtitle">Gestión de períodos mensuales para el PDT de arrendamiento.</p>
+          <p className="nm-header-subtitle">
+            Un período por mes, con su fecha de vencimiento del pago a SUNAT y el tipo de cambio con que se declara
+            (si lo dejas vacío se usa la compra SUNAT del último día del mes).
+          </p>
         </div>
         <div className="nm-header-actions d-flex gap-2 flex-wrap">
-          <button
-            className="btn btn-outline-secondary btn-sm"
-            onClick={cargarHistoricos}
-            disabled={cargandoHist || loading}
-            title="Detecta todos los meses con cobros y crea los períodos faltantes"
-          >
-            {cargandoHist
-              ? <><ButtonSpinner />Cargando...</>
-              : <><i className="bi bi-clock-history me-1" />Cargar históricos</>
-            }
-          </button>
           <button className="btn btn-primary btn-sm" onClick={() => setShowForm(v => !v)}>
             <i className={`bi bi-${showForm ? 'x' : 'plus-circle'} me-1`} />
             {showForm ? 'Cancelar' : 'Nuevo período'}
@@ -167,46 +159,6 @@ export default function ImpuestosPeriodosPage() {
         </div>
       )}
 
-      {/* Resultado cargar históricos */}
-      {resultadoHist && (
-        <div className="nm-form-section mb-3" style={{ borderColor: resultadoHist.periodosCreados > 0 ? '#059669' : '#6b7280' }}>
-          <div className="nm-form-section__header" style={{ background: resultadoHist.periodosCreados > 0 ? '#f0fdf4' : '#f9fafb', color: resultadoHist.periodosCreados > 0 ? '#065f46' : '#374151' }}>
-            <i className={`bi bi-${resultadoHist.periodosCreados > 0 ? 'check-circle-fill' : 'info-circle'} me-1`} />
-            Resultado — {resultadoHist.periodosCreados} período(s) creado(s)
-          </div>
-          <div className="nm-form-section__body">
-            <div className="d-flex gap-3 mb-3 flex-wrap">
-              <div className="text-center">
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#059669' }}>{resultadoHist.periodosCreados}</div>
-                <small className="text-muted">Creados</small>
-              </div>
-              <div className="text-center">
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0d6efd' }}>{resultadoHist.periodosCalculados}</div>
-                <small className="text-muted">Calculados</small>
-              </div>
-              <div className="text-center">
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#6b7280' }}>{resultadoHist.periodosOmitidos}</div>
-                <small className="text-muted">Omitidos (ya existían)</small>
-              </div>
-            </div>
-            {resultadoHist.detalle?.length > 0 && (
-              <ul className="mb-0" style={{ fontSize: '.83rem', color: '#374151', paddingLeft: '1.2rem' }}>
-                {resultadoHist.detalle.map((d, i) => <li key={i}>{d}</li>)}
-              </ul>
-            )}
-            {resultadoHist.periodosCreados === 0 && resultadoHist.periodosOmitidos === 0 && (
-              <p className="mb-0 text-muted fst-italic" style={{ fontSize: '.85rem' }}>
-                No se encontraron cobros de alquiler en la base de datos.
-              </p>
-            )}
-            <button className="btn btn-sm btn-outline-secondary mt-2" onClick={() => setResultadoHist(null)}>
-              <i className="bi bi-x me-1" />Cerrar
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Formulario crear período */}
       {showForm && (
         <div className="nm-form-section mb-3" style={{ borderColor: '#0d6efd' }}>
           <div className="nm-form-section__header" style={{ background: '#eff6ff', color: '#1d4ed8' }}>
@@ -215,29 +167,31 @@ export default function ImpuestosPeriodosPage() {
           <div className="nm-form-section__body">
             <form onSubmit={crear}>
               <div className="row g-3 align-items-end">
-                <div className="col-6 col-sm-3">
+                <div className="col-6 col-md-2">
                   <label className="form-label form-label-sm fw-semibold">Año</label>
-                  <input type="number" className="form-control form-control-sm"
-                    min={2000} max={2099}
-                    value={form.anio}
-                    onChange={e => setForm(f => ({ ...f, anio: e.target.value }))} />
+                  <input type="number" className="form-control form-control-sm" min={2000} max={2099}
+                    value={form.anio} onChange={e => setForm(f => ({ ...f, anio: e.target.value }))} />
                 </div>
-                <div className="col-6 col-sm-4">
+                <div className="col-6 col-md-3">
                   <label className="form-label form-label-sm fw-semibold">Mes</label>
                   <select className="form-select form-select-sm" value={form.mes}
                     onChange={e => setForm(f => ({ ...f, mes: e.target.value }))}>
                     {MESES_FULL.map((m, i) => <option key={i + 1} value={i + 1}>{m}</option>)}
                   </select>
                 </div>
-                <div className="col-12 col-sm-5 d-flex gap-2">
+                <div className="col-6 col-md-3">
+                  <label className="form-label form-label-sm fw-semibold">Vencimiento</label>
+                  <input type="date" className="form-control form-control-sm"
+                    value={form.fechaVencimiento} onChange={e => setForm(f => ({ ...f, fechaVencimiento: e.target.value }))} />
+                </div>
+                <div className="col-6 col-md-2">
+                  <label className="form-label form-label-sm fw-semibold">T. cambio</label>
+                  <input type="number" className="form-control form-control-sm" step="0.001" min="0" placeholder="SUNAT"
+                    value={form.tipoCambio} onChange={e => setForm(f => ({ ...f, tipoCambio: e.target.value }))} />
+                </div>
+                <div className="col-12 col-md-2 d-flex gap-2">
                   <button type="submit" className="btn btn-success btn-sm flex-grow-1" disabled={creando}>
-                    {creando
-                      ? <><ButtonSpinner />Creando...</>
-                      : <><i className="bi bi-check-lg me-1" />Crear período</>
-                    }
-                  </button>
-                  <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setShowForm(false)}>
-                    <i className="bi bi-x" />
+                    {creando ? <><ButtonSpinner />Creando...</> : <><i className="bi bi-check-lg me-1" />Crear</>}
                   </button>
                 </div>
               </div>
@@ -246,7 +200,6 @@ export default function ImpuestosPeriodosPage() {
         </div>
       )}
 
-      {/* Tabla */}
       <div className="nm-table-card">
         <div className="nm-table-header">
           <h6 className="nm-table-title">Períodos registrados</h6>
@@ -264,126 +217,99 @@ export default function ImpuestosPeriodosPage() {
             <p className="nm-empty__sub">Crea el primer período con el botón "Nuevo período".</p>
           </div>
         ) : (
-          <>
-            {/* Tabla ≥576px */}
-            <div className="nm-table-scroll">
-              <table className="nm-table">
-                <thead>
-                  <tr>
-                    <th>Período</th>
-                    <th className="text-center">Año</th>
-                    <th className="text-center">Mes</th>
-                    <th className="text-center">Estado</th>
-                    <th>Creación</th>
-                    <th>Cierre</th>
-                    <th style={{ width: 110 }}></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {periodosOrdenados.map(p => (
+          <div className="nm-table-scroll nm-table-scroll--movil">
+            <table className="nm-table">
+              <thead>
+                <tr>
+                  <th>Período</th>
+                  <th className="text-center">Vencimiento</th>
+                  <th className="text-end">T. cambio</th>
+                  <th className="text-center" title="Tiendas declaradas / con el pago a SUNAT registrado">Declaradas</th>
+                  <th className="text-end">Tributo</th>
+                  <th className="text-center">Estado</th>
+                  <th style={{ width: 210 }}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {periodosOrdenados.map(p => {
+                  const editando = edicion?.periodoId === p.periodoId;
+                  const ocupado = ocupadoId === p.periodoId;
+                  return (
                     <tr key={p.periodoId}>
-                      <td><strong style={{ fontSize: '.88rem' }}>{p.descripcion || `${MESES_FULL[p.mes-1]} ${p.anio}`}</strong></td>
-                      <td className="text-center">{p.anio}</td>
-                      <td className="text-center"><small>{MESES_FULL[p.mes - 1]}</small></td>
-                      <td className="text-center">
-                        <span className={`nm-badge nm-badge--${p.estado === 'ABIERTO' ? 'abierto' : 'cerrado'}`}>
-                          {p.estado}
-                        </span>
-                      </td>
-                      <td><small style={{ color: '#6b7280' }}>{fmtF(p.fechaCreacion)}</small></td>
-                      <td><small style={{ color: '#9ca3af' }}>{fmtF(p.fechaCierre)}</small></td>
                       <td>
-                        {p.estado === 'ABIERTO' && (
-                          <button
-                            className="btn btn-outline-danger btn-sm py-0 px-2"
-                            style={{ fontSize: '.78rem' }}
-                            onClick={() => cerrar(p.periodoId, p.descripcion || `${MESES_FULL[p.mes-1]} ${p.anio}`)}
-                            disabled={cerrandoId === p.periodoId}
-                            title="Cerrar período"
-                          >
-                            {cerrandoId === p.periodoId
-                              ? <ButtonSpinner />
-                              : <><i className="bi bi-lock me-1" />Cerrar</>
-                            }
-                          </button>
-                        )}
-                        {p.estado === 'CERRADO' && (
-                          <button
-                            className="btn btn-outline-secondary btn-sm py-0 px-2"
-                            style={{ fontSize: '.78rem' }}
-                            onClick={() => reabrir(p.periodoId, p.descripcion || `${MESES_FULL[p.mes-1]} ${p.anio}`)}
-                            disabled={cerrandoId === p.periodoId}
-                            title="Reabrir período para recalcularlo"
-                          >
-                            {cerrandoId === p.periodoId
-                              ? <ButtonSpinner />
-                              : <><i className="bi bi-unlock me-1" />Reabrir</>
-                            }
-                          </button>
+                        <strong style={{ fontSize: '.88rem' }}>{p.periodo || `${String(p.mes).padStart(2, '0')}/${p.anio}`}</strong>
+                        <small className="d-block text-muted">{nombreDe(p)}</small>
+                      </td>
+                      <td className="text-center">
+                        {editando ? (
+                          <input type="date" className="form-control form-control-sm" style={{ width: 150, margin: '0 auto' }}
+                            value={edicion.fechaVencimiento}
+                            onChange={e => setEdicion(x => ({ ...x, fechaVencimiento: e.target.value }))} />
+                        ) : <small>{fmtF(p.fechaVencimiento)}</small>}
+                      </td>
+                      <td className="text-end">
+                        {editando ? (
+                          <input type="number" step="0.001" min="0" className="form-control form-control-sm text-end"
+                            style={{ width: 100, marginLeft: 'auto' }} placeholder="SUNAT"
+                            value={edicion.tipoCambio}
+                            onChange={e => setEdicion(x => ({ ...x, tipoCambio: e.target.value }))} />
+                        ) : p.tipoCambio ? formatNumber(p.tipoCambio, 3) : <small className="text-muted">SUNAT</small>}
+                      </td>
+                      <td className="text-center">
+                        {p.filas > 0 ? (
+                          <span title={`${p.pagadas} con el pago registrado`}>
+                            {p.filas}
+                            <small className={p.pagadas === p.filas ? 'text-success' : 'text-muted'}> · {p.pagadas} pagada(s)</small>
+                          </span>
+                        ) : <small className="text-muted">sin grabar</small>}
+                      </td>
+                      <td className="text-end">{p.filas > 0 ? `S/ ${formatNumber(p.totalTributo, 2)}` : '—'}</td>
+                      <td className="text-center">
+                        <span className={`nm-badge nm-badge--${p.estado === 'ABIERTO' ? 'abierto' : 'cerrado'}`}>{p.estado}</span>
+                      </td>
+                      <td className="text-end text-nowrap">
+                        {editando ? (
+                          <>
+                            <button className="btn btn-success btn-sm py-0 px-2 me-1" onClick={guardarEdicion} disabled={ocupado}>
+                              {ocupado ? <ButtonSpinner /> : <><i className="bi bi-check-lg me-1" />Guardar</>}
+                            </button>
+                            <button className="btn btn-outline-secondary btn-sm py-0 px-2" onClick={() => setEdicion(null)}>
+                              <i className="bi bi-x" />
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button className="btn btn-outline-primary btn-sm py-0 px-2 me-1" style={{ fontSize: '.78rem' }}
+                              title="Vencimiento y tipo de cambio"
+                              onClick={() => setEdicion({ periodoId: p.periodoId, fechaVencimiento: aInput(p.fechaVencimiento), tipoCambio: p.tipoCambio ?? '' })}>
+                              <i className="bi bi-pencil" />
+                            </button>
+                            {p.estado === 'ABIERTO' ? (
+                              <button className="btn btn-outline-danger btn-sm py-0 px-2 me-1" style={{ fontSize: '.78rem' }}
+                                onClick={() => cerrar(p)} disabled={ocupado} title="Cerrar período">
+                                {ocupado ? <ButtonSpinner /> : <><i className="bi bi-lock me-1" />Cerrar</>}
+                              </button>
+                            ) : (
+                              <button className="btn btn-outline-secondary btn-sm py-0 px-2 me-1" style={{ fontSize: '.78rem' }}
+                                onClick={() => reabrir(p)} disabled={ocupado} title="Reabrir período">
+                                {ocupado ? <ButtonSpinner /> : <><i className="bi bi-unlock me-1" />Reabrir</>}
+                              </button>
+                            )}
+                            {p.filas === 0 && (
+                              <button className="btn btn-outline-danger btn-sm py-0 px-2" style={{ fontSize: '.78rem' }}
+                                onClick={() => borrar(p)} disabled={ocupado} title="Borrar período vacío">
+                                <i className="bi bi-trash" />
+                              </button>
+                            )}
+                          </>
                         )}
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Cards móvil <576px */}
-            <div className="nm-mobile-list">
-              {periodosOrdenados.map(p => (
-                <div key={p.periodoId} className="nm-mobile-card"
-                  style={{ borderLeft: `3px solid ${p.estado === 'ABIERTO' ? '#059669' : '#6366f1'}` }}>
-                  <div className="nm-mobile-card__header">
-                    <span className="nm-mobile-card__title">
-                      {p.descripcion || `${MESES_FULL[p.mes-1]} ${p.anio}`}
-                    </span>
-                    <span className={`nm-badge nm-badge--${p.estado === 'ABIERTO' ? 'abierto' : 'cerrado'}`}>
-                      {p.estado}
-                    </span>
-                  </div>
-                  <div className="nm-mobile-card__row">
-                    <span className="nm-mobile-card__key">Año</span>
-                    <span className="nm-mobile-card__val">{p.anio}</span>
-                  </div>
-                  <div className="nm-mobile-card__row">
-                    <span className="nm-mobile-card__key">Creación</span>
-                    <span className="nm-mobile-card__val">{fmtF(p.fechaCreacion)}</span>
-                  </div>
-                  {p.fechaCierre && (
-                    <div className="nm-mobile-card__row">
-                      <span className="nm-mobile-card__key">Cierre</span>
-                      <span className="nm-mobile-card__val">{fmtF(p.fechaCierre)}</span>
-                    </div>
-                  )}
-                  <div className="nm-mobile-card__actions">
-                    {p.estado === 'ABIERTO' ? (
-                      <button
-                        className="btn btn-outline-danger btn-sm"
-                        onClick={() => cerrar(p.periodoId, p.descripcion || `${MESES_FULL[p.mes-1]} ${p.anio}`)}
-                        disabled={cerrandoId === p.periodoId}
-                      >
-                        {cerrandoId === p.periodoId
-                          ? <ButtonSpinner />
-                          : <><i className="bi bi-lock me-1" />Cerrar período</>
-                        }
-                      </button>
-                    ) : (
-                      <button
-                        className="btn btn-outline-secondary btn-sm"
-                        onClick={() => reabrir(p.periodoId, p.descripcion || `${MESES_FULL[p.mes-1]} ${p.anio}`)}
-                        disabled={cerrandoId === p.periodoId}
-                      >
-                        {cerrandoId === p.periodoId
-                          ? <ButtonSpinner />
-                          : <><i className="bi bi-unlock me-1" />Reabrir período</>
-                        }
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
       <ModalConfirmar

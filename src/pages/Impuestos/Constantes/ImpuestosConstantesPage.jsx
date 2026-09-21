@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import impuestosService from '../../../api/services/impuestosService';
 import '../../../styles/pages/NuevosModulos.css';
 import { ButtonSpinner } from '../../../components/Spinner';
+import { baseSoles, netoDe, tributoDe } from '../calculoFoxpro';
 
 export default function ImpuestosConstantesPage() {
   const [form, setForm]       = useState({});
@@ -123,22 +124,22 @@ export default function ImpuestosConstantesPage() {
             </div>
           </div>
 
-          {/* Vista previa de cálculo (misma fórmula que el backend: IGV incluido en el alquiler) */}
+          {/* Vista previa con las reglas de FoxPro (las mismas del servidor): todo sube al sol entero */}
           {form.porcentajeRenta !== '' && form.porcentajeIGV !== '' && (
             <div className="nm-form-section mb-3">
               <div className="nm-form-section__header">
-                <i className="bi bi-calculator" />Vista previa (ejemplo: alquiler devengado de S/ 1,000)
+                <i className="bi bi-calculator" />Vista previa (ejemplo: contrato de US$ 170 con TC 3.370)
               </div>
               <div className="nm-form-section__body">
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
                   {(() => {
-                    const igv   = Number(form.porcentajeIGV) || 0;
-                    const renta = Number(form.porcentajeRenta) || 0;
-                    const neto  = 1000 / (1 + igv / 100);
+                    const base  = baseSoles('DOLARES', 170, 3.37);
+                    const neto  = netoDe(base, form.porcentajeIGV);
                     return [
-                      { label: 'IGV', value: `S/ ${(1000 - neto).toFixed(2)}` },
+                      { label: 'Soles', value: `S/ ${base.toFixed(2)}` },
+                      { label: 'IGV', value: `S/ ${(base - neto).toFixed(2)}` },
                       { label: 'Neto', value: `S/ ${neto.toFixed(2)}` },
-                      { label: 'Imp. Renta', value: `S/ ${(neto * renta / 100).toFixed(2)}` },
+                      { label: 'Impuesto', value: `S/ ${tributoDe(neto, form.porcentajeRenta).toFixed(2)}` },
                     ];
                   })().map(({ label, value }) => (
                     <div key={label} style={{ textAlign: 'center', minWidth: 100 }}>

@@ -3,6 +3,26 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Set 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'impuestos-foxpro-set',
+    fecha: '21 Set 2026',
+    titulo: 'Impuestos como FoxPro, al céntimo, y el registro de pagos a SUNAT',
+    subtitulo: 'Deudas Varias ofrece Seguridad, roles con los niveles de FoxPro y paquetes sin vulnerabilidades',
+    tags: ['Backend', 'Frontend', 'Seguridad'],
+    color: '#dc3545',
+    icon: 'bi-bank2',
+    items: [
+      { cat: 'Backend', icon: 'bi-calculator', text: 'Generar Impuesto parte de los contratos vigentes con su pago mensual, como FoxPro: soles = monto × tipo de cambio (o el monto en soles) e impuesto = soles × % de renta, los dos subidos al sol entero. Verificado contra las 945 filas de arren.DBF: la base cuadra en 804 de 806 (las 2 restantes son del período 12/2018, dañado en FoxPro), el tributo en 935 de 935 y el importe pagado en 53 de 53' },
+      { cat: 'Frontend', icon: 'bi-check2-square', text: 'Generar Impuesto: todos los contratos salen marcados, se desmarca lo que no se declara, el tipo de cambio del período se puede cambiar y «Grabar» guarda solo los marcados con el RUC o DNI de cada inquilino' },
+      { cat: 'Frontend', icon: 'bi-bank', text: 'Datos de SUNAT: se registra el Nº de orden, la fecha de pago, el interés moratorio y el importe pagado de cada tienda; al cambiar el monto o el tipo de cambio se recalcula con las reglas de FoxPro, y se pueden agregar o quitar líneas' },
+      { cat: 'Frontend', icon: 'bi-calendar2-check', text: 'Periodos: fecha de vencimiento del pago y tipo de cambio por período, cuántas tiendas se declararon y cuántas ya se pagaron, y se puede borrar un período vacío creado por error' },
+      { cat: 'Frontend', icon: 'bi-bar-chart-line', text: 'Reporte de Impuestos por tienda, como el de FoxPro (período, fecha de pago, Nº de orden, monto, tributo, interés y total con subtotales), y resumen mes a mes con las tiendas sin pago' },
+      { cat: 'Backend', icon: 'bi-shield-lock', text: 'Un período con pagos registrados ya no se vuelve a grabar entero (FoxPro lo borraba): lo pagado se corrige fila por fila' },
+      { cat: 'Backend', icon: 'bi-receipt', text: 'Deudas Varias ofrece E005 SEGURIDAD, el único cargo de cobro de FoxPro sin pantalla propia: estaba migrado como egreso del grupo alquiler (migración 029)' },
+      { cat: 'Backend', icon: 'bi-people', text: 'Roles con los niveles de FoxPro: Cobranzas es el operador (nivel 2) y ya no anula recibos; el administrador de galería puede eliminar recibos generados por error, y Contabilidad vuelve a ver Tipo de Cambio (migración 030)' },
+      { cat: 'Seguridad', icon: 'bi-shield-check', text: 'Microsoft.OpenApi actualizado a 2.12 (cierra una vulnerabilidad de gravedad alta de la 2.0)' },
+    ],
+  },
+  {
     id: 'memo-registro-set',
     fecha: '20 Set 2026',
     titulo: 'Memorándum: queda registrado a quién se le envió y cuándo reimprimir',
@@ -554,6 +574,7 @@ const TAG_COLORS = {
   'UX':           { bg: '#f8d7da', color: '#842029' },
   'Tests':        { bg: '#f3e8ff', color: '#6f42c1' },
   'Infra':        { bg: '#e2e3e5', color: '#495057' },
+  'Seguridad':    { bg: '#fdecef', color: '#b02a37' },
 };
 
 const CAT_COLORS = {
@@ -563,6 +584,7 @@ const CAT_COLORS = {
   'UX':           '#dc3545',
   'Tests':        '#6f42c1',
   'Infra':        '#6c757d',
+  'Seguridad':    '#b02a37',
 };
 
 function Changelog() {
