@@ -1,8 +1,10 @@
+// Los cinco roles con que opera la galería (RolesSeeder del backend). Moderador y Analista, del
+// diseño inicial, quedaron archivados el 06/09/2026: ya no se asignan ni se configuran.
 export const CANONICAL_ROLES = [
   'SuperAdmin',
   'AdminGaleria',
-  'Moderador',
-  'Analista',
+  'Cobranzas',
+  'Contabilidad',
   'Lector',
 ];
 
@@ -12,18 +14,14 @@ const ROLE_ALIAS = {
   Admin: 'AdminGaleria',
   AdministradorGaleria: 'AdminGaleria',
   AdministradorTiendas: 'AdminGaleria',
-  Manager: 'Moderador',
-  EncargadoAlquiler: 'Moderador',
-  Support: 'Analista',
-  Owner: 'Analista',
   Tenant: 'Lector',
 };
 
 const ROLE_COMPATIBILITY = {
-  SuperAdmin: ['AdminGaleria', 'Moderador', 'Analista', 'Lector'],
-  AdminGaleria: ['Moderador', 'Analista', 'Lector'],
-  Moderador: ['Analista', 'Lector'],
-  Analista: ['Lector'],
+  SuperAdmin: ['AdminGaleria', 'Cobranzas', 'Contabilidad', 'Lector'],
+  AdminGaleria: ['Cobranzas', 'Contabilidad', 'Lector'],
+  Cobranzas: ['Lector'],
+  Contabilidad: ['Lector'],
   Lector: [],
 };
 

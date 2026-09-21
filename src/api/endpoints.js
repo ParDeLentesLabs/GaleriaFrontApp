@@ -332,6 +332,11 @@ export const IMPUESTOS_ENDPOINTS = {
   REPORTE_ANUAL:       '/api/impuestos/reporte-anual',
 };
 
+// Tablero de inicio (secciones según el rol)
+export const INICIO_ENDPOINTS = {
+  RESUMEN: '/api/inicio/resumen',
+};
+
 // Configuración de Galería/Empresa
 export const CONFIGURACION_GALERIA_ENDPOINTS = {
   GET:    '/api/configuracion-galeria',
