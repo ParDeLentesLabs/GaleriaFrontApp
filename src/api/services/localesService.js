@@ -32,6 +32,11 @@ const localesService = {
     return response.data;
   },
 
+  verificarCodigo: async (codigo, excluirId) => {
+    const response = await pisosApi.get(LOCALES_COMERCIALES_ENDPOINTS.VERIFICAR_CODIGO(codigo, excluirId));
+    return response.data;
+  },
+
   // Propietarios
   getPropietarios: async (tiendaId) => {
     const response = await pisosApi.get(LOCALES_COMERCIALES_ENDPOINTS.GET_PROPIETARIOS(tiendaId));
