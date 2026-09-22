@@ -156,6 +156,8 @@ function Tiendas() {
         saving={hooks.saving}
         pisos={hooks.pisos}
         upeConflict={hooks.upeConflict}
+        codigoConflict={hooks.codigoConflict}
+        codigoChecking={hooks.codigoChecking}
         propietarios={hooks.propietarios}
         pendingPropietarios={hooks.pendingPropietarios}
         loadingProps={hooks.loadingProps}

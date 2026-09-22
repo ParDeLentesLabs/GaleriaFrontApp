@@ -92,6 +92,8 @@ export const LOCALES_COMERCIALES_ENDPOINTS = {
   CREATE_LOCAL: '/api/locales-comerciales',
   UPDATE_LOCAL: (id) => `/api/locales-comerciales/${id}`,
   DELETE_LOCAL: (id) => `/api/locales-comerciales/${id}`,
+  VERIFICAR_CODIGO: (codigo, excluirId) =>
+    `/api/locales-comerciales/verificar-codigo?codigo=${encodeURIComponent(codigo)}${excluirId ? `&excluirId=${excluirId}` : ''}`,
   // Propietarios
   GET_PROPIETARIOS: (id) => `/api/locales-comerciales/${id}/propietarios`,
   ADD_PROPIETARIO: (id) => `/api/locales-comerciales/${id}/propietarios`,

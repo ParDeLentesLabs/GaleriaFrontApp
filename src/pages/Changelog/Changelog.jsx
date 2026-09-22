@@ -3,6 +3,21 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Set 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'tiendas-codigo-duplicado-set',
+    fecha: '21 Set 2026',
+    titulo: 'Código de tienda repetido: aviso mientras se escribe',
+    subtitulo: 'Y dos arreglos de cobranza que habían quedado sin publicar',
+    tags: ['Frontend', 'Backend'],
+    color: '#b45309',
+    icon: 'bi-upc-scan',
+    items: [
+      { cat: 'Frontend', icon: 'bi-exclamation-triangle', text: 'Al escribir el código en el formulario de tienda aparece «Código ya en uso» con el nombre y el piso de la tienda que lo tiene; al editar no cuenta la propia tienda' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'GET api/locales-comerciales/verificar-codigo, con la misma regla que se aplica al grabar' },
+      { cat: 'Backend', icon: 'bi-cash-coin', text: 'El importe de Generar Deudas y el monto de Deudas Varias se validan en decimal: cero o negativo se rechaza con su mensaje' },
+      { cat: 'Backend', icon: 'bi-shield-check', text: 'Cobrar el alquiler de una tienda sin fila en Situación Actual ya no falla si su contrato no tiene Reg' },
+    ],
+  },
+  {
     id: 'tablero-inicio-set',
     fecha: '21 Set 2026',
     titulo: 'Tablero de inicio: lo del día, lo que se debe y lo que falta hacer',

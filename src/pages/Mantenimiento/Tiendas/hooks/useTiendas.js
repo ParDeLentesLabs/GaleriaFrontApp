@@ -76,6 +76,12 @@ export const useTiendas = () => {
   // Propietarios pendientes (tienda nueva — en cola hasta que se grabe)
   const [pendingPropietarios, setPendingPropietarios] = useState([]);
 
+  // Validación de código duplicado
+  const [codigoConflict, setCodigoConflict] = useState(null);
+  const [codigoChecking, setCodigoChecking] = useState(false);
+  const codigoDebounceRef = useRef(null);
+  const codigoPeticionRef = useRef(0);
+
   useEffect(() => {
     if (selectedGaleria?.id) {
       cargarPisos();
@@ -155,8 +161,16 @@ export const useTiendas = () => {
     return `${prefix}${nextNum}`;
   };
 
+  const resetCodigoConflict = () => {
+    if (codigoDebounceRef.current) clearTimeout(codigoDebounceRef.current);
+    codigoPeticionRef.current += 1;
+    setCodigoConflict(null);
+    setCodigoChecking(false);
+  };
+
   const handleOpenCreate = () => {
     setEditingId(null);
+    resetCodigoConflict();
     const pisoId = selectedPisoId || '';
     setForm({ ...EMPTY_FORM, pisoId, codigo: pisoId ? sugerirCodigo(pisoId) : '' });
     setPropietarios([]);
@@ -170,6 +184,7 @@ export const useTiendas = () => {
   };
 
   const handleOpenEdit = (local) => {
+    resetCodigoConflict();
     setEditingId(local.tiendaId);
     setForm({
       codigo: local.codigo || '',
@@ -216,6 +231,29 @@ export const useTiendas = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locales, loading]);
 
+  const dispararVerificacionCodigo = (codigo, currentEditingId) => {
+    if (codigoDebounceRef.current) clearTimeout(codigoDebounceRef.current);
+    // Cada cambio invalida la respuesta pendiente de un código anterior.
+    const peticion = ++codigoPeticionRef.current;
+    const trimmed = codigo.trim();
+    if (!trimmed) {
+      setCodigoConflict(null);
+      setCodigoChecking(false);
+      return;
+    }
+    setCodigoChecking(true);
+    codigoDebounceRef.current = setTimeout(async () => {
+      try {
+        const conflict = await localesService.verificarCodigo(trimmed, currentEditingId || undefined);
+        if (peticion === codigoPeticionRef.current) setCodigoConflict(conflict ?? null);
+      } catch {
+        if (peticion === codigoPeticionRef.current) setCodigoConflict(null);
+      } finally {
+        if (peticion === codigoPeticionRef.current) setCodigoChecking(false);
+      }
+    }, 500);
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => {
@@ -225,6 +263,9 @@ export const useTiendas = () => {
       }
       return next;
     });
+    if (name === 'codigo') {
+      dispararVerificacionCodigo(value, editingId);
+    }
   };
 
   const buildPayload = () => ({
@@ -456,6 +497,7 @@ export const useTiendas = () => {
     handleOpenCreate, handleOpenEdit, handleChange, handleSave,
     handleDeleteClick, handleDeleteConfirm, pisoNombre,
     upeConflict,
+    codigoConflict, codigoChecking,
     filtroSituacion, setFiltroSituacion,
     filtroActivo, setFiltroActivo,
     // Propietarios reales

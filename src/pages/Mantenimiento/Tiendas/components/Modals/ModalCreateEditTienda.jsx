@@ -7,6 +7,8 @@ export default function ModalCreateEditTienda({
   showModal, setShowModal, editingId, form, formError,
   handleChange, handleSave, saving, pisos,
   upeConflict,
+  codigoConflict,
+  codigoChecking,
   viewOnly,
   // Propietarios reales (tienda existente)
   propietarios, loadingProps,
@@ -85,7 +87,31 @@ export default function ModalCreateEditTienda({
               <div className="row g-2 mb-3">
                 <div className="col-md-4">
                   <label className="form-label form-label-sm">Código <span className="text-danger">*</span></label>
-                  <input className="form-control form-control-sm" name="codigo" value={form.codigo} onChange={handleChange} maxLength={20} />
+                  <input
+                    className={`form-control form-control-sm ${codigoConflict ? 'border-danger' : ''}`}
+                    name="codigo"
+                    value={form.codigo}
+                    onChange={handleChange}
+                    maxLength={20}
+                  />
+                  {codigoChecking && (
+                    <div className="mt-1" style={{ fontSize: '0.75rem', color: '#6c757d' }}>
+                      <span className="spinner-border spinner-border-sm me-1" style={{ width: '0.65rem', height: '0.65rem' }} />
+                      Verificando...
+                    </div>
+                  )}
+                  {!codigoChecking && codigoConflict && (
+                    <div className="mt-1">
+                      <span className="badge bg-danger me-1" style={{ fontSize: '0.72rem' }}>
+                        <i className="bi bi-exclamation-triangle-fill me-1" />
+                        Código ya en uso
+                      </span>
+                      <span className="text-muted" style={{ fontSize: '0.72rem' }}>
+                        → {codigoConflict.nombre || codigoConflict.codigo}
+                        {codigoConflict.pisoTexto ? ` · ${codigoConflict.pisoTexto}` : ''}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <div className="col-md-4">
                   <label className="form-label form-label-sm">Piso</label>
