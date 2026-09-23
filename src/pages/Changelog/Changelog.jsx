@@ -3,6 +3,25 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Set 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'tipo-cambio-dia-set',
+    fecha: '22 Set 2026',
+    titulo: 'El tipo de cambio del día lo pone la oficina',
+    subtitulo: 'Y cada recibo en dólares guarda con qué valor se convirtió',
+    tags: ['Frontend', 'Backend', 'UX'],
+    color: '#0d6efd',
+    icon: 'bi-cash-coin',
+    items: [
+      { cat: 'Frontend', icon: 'bi-pencil-square', text: 'Mantenimiento → Tipo de Cambio: se escribe una vez al día el valor en soles por dólar y vale todo el día. Si hay que corregirlo se vuelve a guardar; el valor anterior no se pierde, queda como «corregido» en el histórico con su número, usuario, hora y observación' },
+      { cat: 'Frontend', icon: 'bi-receipt', text: 'Cobranza ya no pide escribir el tipo de cambio: muestra el del día y con ese convierte. Si ese día todavía no se cargó, avisa dónde hacerlo y no deja grabar el cobro en dólares' },
+      { cat: 'Backend', icon: 'bi-link-45deg', text: 'Cada recibo en dólares guarda el número del tipo de cambio que usó, así que su conversión no cambia aunque después se corrija el valor del día' },
+      { cat: 'Backend', icon: 'bi-shield-check', text: 'El valor se guarda con cuatro decimales y se rechaza fuera de 0.5 a 20 (ataja el 3.9 tecleado como 39) o con fecha futura' },
+      { cat: 'UX', icon: 'bi-info-circle', text: 'El tipo de cambio automático de la cabecera sigue siendo referencial y el de SUNAT sigue siendo para impuestos: el de los cobros es este' },
+      { cat: 'Frontend', icon: 'bi-123', text: 'Egreso de Caja: el monto en letras salía corrido en las decenas («Ciento Cuarenta y Cincuenta» por 150)' },
+      { cat: 'Backend', icon: 'bi-speedometer', text: 'Renovar contrato conserva las lecturas de luz y agua del medidor; al reiniciarlas en cero, el mes siguiente se cobraba todo el consumo acumulado desde que se instaló' },
+      { cat: 'Backend', icon: 'bi-bank2', text: 'Impuestos declara con el contrato que estuvo vigente en el mes declarado; antes usaba siempre el contrato actual, así que tras una renovación los meses anteriores salían con el alquiler nuevo' },
+    ],
+  },
+  {
     id: 'tiendas-codigo-duplicado-set',
     fecha: '21 Set 2026',
     titulo: 'Código de tienda repetido: aviso mientras se escribe',
