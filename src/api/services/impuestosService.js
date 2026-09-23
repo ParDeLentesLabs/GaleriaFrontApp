@@ -14,71 +14,104 @@ const normalizarResumen = (r) => {
     totalIGV:      r.totalIGV      ?? 0,
     totalNeto:     r.totalNeto     ?? r.totalMontoNeto     ?? 0,
     totalImpuesto: r.totalImpuesto ?? r.totalImpuestoRenta ?? 0,
+    totalInteres:  r.totalInteres  ?? 0,
+    totalPagado:   r.totalPagado   ?? r.totalImportePagado ?? 0,
     totalTiendas:  r.totalTiendas  ?? r.cantidadTiendas    ?? (Array.isArray(r.detalle) ? r.detalle.length : 0),
+    totalPagadas:  r.totalPagadas  ?? r.cantidadPagadas    ?? 0,
   };
 };
+
+const datos = (res) => res.data?.data ?? res.data;
 
 const impuestosService = {
   obtenerConstantes: async () => {
     try {
-      const res = await mantenimientoApi.get(IMPUESTOS_ENDPOINTS.GET_CONSTANTES);
-      return res.data?.data ?? res.data;
+      return datos(await mantenimientoApi.get(IMPUESTOS_ENDPOINTS.GET_CONSTANTES));
     } catch (e) { throw new Error(parseError(e)); }
   },
 
   guardarConstantes: async (dto) => {
     try {
-      const res = await mantenimientoApi.put(IMPUESTOS_ENDPOINTS.PUT_CONSTANTES, dto);
-      return res.data?.data ?? res.data;
+      return datos(await mantenimientoApi.put(IMPUESTOS_ENDPOINTS.PUT_CONSTANTES, dto));
     } catch (e) { throw new Error(parseError(e)); }
   },
 
   listarPeriodos: async () => {
     try {
-      const res = await mantenimientoApi.get(IMPUESTOS_ENDPOINTS.GET_PERIODOS);
-      return res.data?.data ?? res.data ?? [];
+      return datos(await mantenimientoApi.get(IMPUESTOS_ENDPOINTS.GET_PERIODOS)) ?? [];
     } catch (e) { throw new Error(parseError(e)); }
   },
 
+  /** { anio, mes, fechaVencimiento?, tipoCambio? } */
   crearPeriodo: async (dto) => {
     try {
-      const res = await mantenimientoApi.post(IMPUESTOS_ENDPOINTS.POST_PERIODO, dto);
-      return res.data?.data ?? res.data;
+      return datos(await mantenimientoApi.post(IMPUESTOS_ENDPOINTS.POST_PERIODO, dto));
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  /** Vencimiento y tipo de cambio del período: { fechaVencimiento, tipoCambio }. */
+  actualizarPeriodo: async (id, dto) => {
+    try {
+      return datos(await mantenimientoApi.put(IMPUESTOS_ENDPOINTS.ACTUALIZAR_PERIODO(id), dto));
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  eliminarPeriodo: async (id) => {
+    try {
+      await mantenimientoApi.delete(IMPUESTOS_ENDPOINTS.ELIMINAR_PERIODO(id));
     } catch (e) { throw new Error(parseError(e)); }
   },
 
   reabrirPeriodo: async (id) => {
     try {
-      const res = await mantenimientoApi.post(IMPUESTOS_ENDPOINTS.REABRIR_PERIODO(id));
-      return res.data?.data ?? res.data;
+      return datos(await mantenimientoApi.post(IMPUESTOS_ENDPOINTS.REABRIR_PERIODO(id)));
     } catch (e) { throw new Error(parseError(e)); }
   },
 
   cerrarPeriodo: async (id) => {
     try {
-      const res = await mantenimientoApi.post(IMPUESTOS_ENDPOINTS.CERRAR_PERIODO(id));
-      return res.data?.data ?? res.data;
+      return datos(await mantenimientoApi.post(IMPUESTOS_ENDPOINTS.CERRAR_PERIODO(id)));
     } catch (e) { throw new Error(parseError(e)); }
   },
 
-  generarArrendamiento: async (periodoId) => {
+  /** Contratos vigentes con el impuesto calculado (sin grabar). tipoCambio opcional. */
+  obtenerPropuesta: async (periodoId, tipoCambio) => {
     try {
-      const res = await mantenimientoApi.post(IMPUESTOS_ENDPOINTS.GENERAR(periodoId));
-      return normalizarResumen(res.data?.data ?? res.data);
+      const params = tipoCambio !== undefined && tipoCambio !== null && tipoCambio !== ''
+        ? { tipoCambio } : undefined;
+      return datos(await mantenimientoApi.get(IMPUESTOS_ENDPOINTS.PROPUESTA(periodoId), { params }));
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  /** Graba los contratos marcados: { tipoCambio, fechaEmision, regs }. */
+  grabar: async (periodoId, dto) => {
+    try {
+      return normalizarResumen(datos(await mantenimientoApi.post(IMPUESTOS_ENDPOINTS.GRABAR(periodoId), dto)));
     } catch (e) { throw new Error(parseError(e)); }
   },
 
   obtenerResumen: async (periodoId) => {
     try {
-      const res = await mantenimientoApi.get(IMPUESTOS_ENDPOINTS.GET_RESUMEN(periodoId));
-      return normalizarResumen(res.data?.data ?? res.data);
+      return normalizarResumen(datos(await mantenimientoApi.get(IMPUESTOS_ENDPOINTS.GET_RESUMEN(periodoId))));
     } catch (e) { throw new Error(parseError(e)); }
   },
 
-  cargarHistoricos: async () => {
+  /** Datos de SUNAT: filas corregidas o nuevas (arrendamientoId 0). */
+  guardarSunat: async (periodoId, filas) => {
     try {
-      const res = await mantenimientoApi.post(IMPUESTOS_ENDPOINTS.CARGAR_HISTORICOS);
-      return res.data?.data ?? res.data;
+      return normalizarResumen(datos(await mantenimientoApi.put(IMPUESTOS_ENDPOINTS.GUARDAR_SUNAT(periodoId), { filas })));
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  eliminarFila: async (periodoId, arrendamientoId) => {
+    try {
+      return normalizarResumen(datos(await mantenimientoApi.delete(IMPUESTOS_ENDPOINTS.ELIMINAR_FILA(periodoId, arrendamientoId))));
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
+  reporteAnual: async (anio) => {
+    try {
+      return datos(await mantenimientoApi.get(IMPUESTOS_ENDPOINTS.REPORTE_ANUAL, { params: { anio } }));
     } catch (e) { throw new Error(parseError(e)); }
   },
 };

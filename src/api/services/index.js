@@ -9,6 +9,7 @@ export { default as coreService } from './coreService';
 export { default as inquilinosService } from './inquilinosService';
 export { default as cobranzasService } from './cobranzasService';
 export { default as tipoCambioService } from './tipoCambioService';
+export { default as tipoCambioDiaService } from './tipoCambioDiaService';
 export { default as conceptoEgresoService } from './conceptoEgresoService';
 export { default as configuracionGaleriaService } from './configuracionGaleriaService';
 export { default as saludSistemaService } from './saludSistemaService';

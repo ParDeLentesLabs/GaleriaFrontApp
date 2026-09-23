@@ -389,6 +389,7 @@ export const AYUDA = {
     ],
     tips: [
       'Alquiler, energía, agua, mantenimiento y arbitrios no se generan aquí: tienen su pantalla o, los arbitrios, los paga la administración.',
+      'El concepto que trae el catálogo de FoxPro para esto es E005 SEGURIDAD; también sale en Gastos de Mantenimiento.',
       'Para un cargo nuevo, crea el concepto en Egreso de Caja → Conceptos con tipo COBRO y grupo MANTENIMIENTO.',
       'Las tiendas libres o sin contrato vigente no reciben el cargo.',
     ],
@@ -828,30 +829,40 @@ export const AYUDA = {
   // ─── IMPUESTOS ───────────────────────────────────────────────────────────────
 
   'generar': {
-    titulo: 'Generar Impuestos',
+    titulo: 'Generar Impuesto',
     icono: 'bi-file-earmark-ruled',
     color: 'warning',
-    resumen: 'Genera los documentos de impuestos del período actual para declaración.',
-    finalidad: 'Calcular y generar los impuestos correspondientes al período de cobranza para su declaración.',
+    resumen: 'Calcula el impuesto de arrendamiento del mes desde los contratos vigentes, como FoxPro.',
+    finalidad:
+      'Declarar la renta de primera categoría del mes: salen todos los contratos en situación ACTUAL con su pago ' +
+      'mensual, se pasan a soles con el tipo de cambio del período y se graba lo marcado.',
     pasos: [
-      { titulo: 'Seleccionar período', desc: 'Elige el mes a declarar.', icono: 'bi-calendar-month' },
-      { titulo: 'Revisar base imponible', desc: 'El sistema calcula la base sobre los ingresos cobrados del período.', icono: 'bi-calculator' },
-      { titulo: 'Generar', desc: 'Confirma y genera el documento de impuestos.', icono: 'bi-file-earmark-plus' },
+      { titulo: 'Elegir el período', desc: 'Salen los contratos vigentes, todos marcados, con el tipo de cambio del período (o la compra SUNAT del último día del mes).', icono: 'bi-calendar-month' },
+      { titulo: 'Tipo de cambio', desc: 'Si hace falta, cámbialo y pulsa «Generar» para recalcular.', icono: 'bi-currency-exchange' },
+      { titulo: 'Marcar', desc: 'Desmarca lo que no se declara este mes.', icono: 'bi-check2-square' },
+      { titulo: 'Grabar', desc: 'Guarda los marcados como la declaración del período (reemplaza lo grabado antes).', icono: 'bi-save' },
     ],
-    tips: ['Genera los impuestos después de cerrar la cobranza del mes.', 'Verifica que todos los pagos del mes estén registrados antes de generar.'],
-    errores: ['No generes impuestos si quedan cobranzas pendientes de registrar en el período.'],
-    queHacerDespues: ['Presentar la declaración en SUNAT con los datos generados.'],
-    reporte: 'Impuestos → Reporte de Impuestos',
-    pasoAPaso: ['Cerrar cobranzas del mes.', 'Seleccionar período.', 'Revisar base imponible.', 'Generar documento.'],
+    tips: [
+      'Soles = monto × tipo de cambio (o el monto si está en soles) e impuesto = soles × % de renta, los dos subidos al sol entero, como FoxPro.',
+      'Persona natural (renta de primera categoría): IGV 0 % en Constantes.',
+      '«Ver grabado» muestra lo que quedó guardado y si ya se pagó.',
+    ],
+    errores: [
+      'Si ya se registró algún pago a SUNAT, el período no se vuelve a grabar entero: corrige las filas en Datos de SUNAT.',
+      'Con contratos en dólares hace falta el tipo de cambio.',
+    ],
+    queHacerDespues: ['Pagar en SUNAT y registrar el Nº de orden y la fecha en Datos de SUNAT.'],
+    reporte: 'Impuestos → Consulta por Período | Reporte de Impuestos',
+    pasoAPaso: ['Elegir el período.', 'Revisar el tipo de cambio y pulsar «Generar».', 'Desmarcar lo que no va.', 'Grabar.'],
   },
 
-  'periodos': { titulo: 'Períodos de Impuestos', icono: 'bi-calendar2-check', color: 'warning', resumen: 'Administra los períodos de declaración de impuestos.', finalidad: 'Gestionar los períodos fiscales para la declaración de impuestos.', pasos: [{ titulo: 'Configurar período', desc: 'Define las fechas de inicio y fin del período fiscal.', icono: 'bi-calendar-range' }], tips: ['Los períodos deben coincidir con los meses de cobranza.'], errores: [], queHacerDespues: ['Generar los impuestos del período configurado.'], reporte: 'Impuestos → Reporte', pasoAPaso: ['Configurar fechas del período.', 'Guardar.'] },
+  'periodos': { titulo: 'Períodos de Impuestos', icono: 'bi-calendar2-check', color: 'warning', resumen: 'Un período por mes con su vencimiento y su tipo de cambio.', finalidad: 'Crear el mes a declarar, anotar la fecha límite de pago a SUNAT y el tipo de cambio con que se declara (vacío = compra SUNAT del último día del mes).', pasos: [{ titulo: 'Nuevo período', desc: 'Año, mes, vencimiento y, si quieres, el tipo de cambio.', icono: 'bi-plus-circle' }, { titulo: 'Editar', desc: 'El lápiz cambia el vencimiento o el tipo de cambio.', icono: 'bi-pencil' }, { titulo: 'Cerrar', desc: 'Cerrado ya no se graba ni se corrige; se puede reabrir.', icono: 'bi-lock' }], tips: ['La columna Declaradas dice cuántas tiendas se grabaron y cuántas ya tienen el pago registrado.', 'Un período creado por error se borra mientras no tenga filas.'], errores: [], queHacerDespues: ['Generar el impuesto del período.'], reporte: 'Impuestos → Reporte de Impuestos', pasoAPaso: ['Crear el período con su vencimiento.', 'Generar y grabar.', 'Registrar los pagos.', 'Cerrar.'] },
 
-  'sunat': { titulo: 'Declaración SUNAT', icono: 'bi-bank', color: 'danger', resumen: 'Exporta los datos en el formato requerido por SUNAT para la declaración.', finalidad: 'Preparar la información para la declaración tributaria ante SUNAT.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el período a declarar.', icono: 'bi-calendar' }, { titulo: 'Exportar', desc: 'Descarga el archivo en el formato SUNAT para subirlo al portal.', icono: 'bi-download' }], tips: ['Verifica que los datos exportados coincidan con los de la plataforma SUNAT.'], errores: [], queHacerDespues: ['Subir el archivo al portal de SUNAT.'], reporte: 'El archivo exportado es el reporte.', pasoAPaso: ['Seleccionar período.', 'Exportar archivo.', 'Subir a SUNAT.'] },
+  'sunat': { titulo: 'Datos de SUNAT', icono: 'bi-bank', color: 'danger', resumen: 'Registra el pago del impuesto de cada tienda y corrige la declaración, como FoxPro.', finalidad: 'Anotar, tienda por tienda, el Nº de orden, la fecha de pago, el interés moratorio y el importe pagado; corregir filas o agregar líneas.', pasos: [{ titulo: 'Elegir el período', desc: 'Sale lo grabado en Generar Impuesto.', icono: 'bi-calendar' }, { titulo: 'Escribir', desc: 'Al cambiar el monto o el tipo de cambio se recalculan soles, tributo e importe (al sol entero); al corregir el tributo o el interés, el importe es la suma.', icono: 'bi-pencil-square' }, { titulo: 'Grabar', desc: 'Guarda las filas cambiadas (en amarillo).', icono: 'bi-save' }], tips: ['«Agregar línea» sirve para una tienda que no salió en Generar.', 'Una tienda cuenta como pagada cuando tiene fecha de pago o Nº de orden.'], errores: ['Un período cerrado no se corrige: reábrelo en Periodos.'], queHacerDespues: ['Revisar el Reporte de Impuestos del año.'], reporte: 'Impuestos → Reporte de Impuestos (por tienda, con los pagos).', pasoAPaso: ['Elegir el período.', 'Escribir Nº de orden, fecha e interés.', 'Grabar.'] },
 
-  'por-periodo': { titulo: 'Impuestos por Período', icono: 'bi-calendar3', color: 'warning', resumen: 'Consulta el historial de impuestos generados por período.', finalidad: 'Ver el detalle de impuestos generados y su estado de declaración por cada período.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el mes/año a consultar.', icono: 'bi-calendar' }, { titulo: 'Revisar', desc: 'Verás el monto de impuesto, base imponible y estado.', icono: 'bi-eye' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES la consulta de impuestos por período.', pasoAPaso: ['Seleccionar período.', 'Revisar impuestos.'] },
+  'por-periodo': { titulo: 'Consulta por Período', icono: 'bi-calendar3', color: 'warning', resumen: 'Lo declarado en un período, tienda por tienda, con su pago a SUNAT.', finalidad: 'Ver moneda, monto, tipo de cambio, alquiler en soles, tributo, interés, importe, fecha de pago y Nº de orden de cada tienda.', pasos: [{ titulo: 'Elegir el período', desc: 'Y pulsar «Ver».', icono: 'bi-calendar' }, { titulo: 'Buscar', desc: 'Filtra por tienda, nombre o RUC.', icono: 'bi-search' }], tips: ['El Excel baja lo que se está viendo.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES la consulta de impuestos por período.', pasoAPaso: ['Elegir el período.', 'Ver.', 'Exportar.'] },
 
-  'reporte': { titulo: 'Reporte de Impuestos', icono: 'bi-file-earmark-bar-graph', color: 'warning', resumen: 'Reporte detallado de impuestos para el período seleccionado.', finalidad: 'Ver el informe completo de impuestos: base imponible, tasas aplicadas y totales.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el rango a reportar.', icono: 'bi-calendar-range' }, { titulo: 'Exportar', desc: 'Descarga en Excel o PDF.', icono: 'bi-download' }], tips: [], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Revisar.', 'Exportar.'] },
+  'reporte': { titulo: 'Reporte de Impuestos', icono: 'bi-file-earmark-bar-graph', color: 'warning', resumen: 'Pago de impuestos de arrendamiento del año, por tienda y por mes.', finalidad: 'Como el reporte de FoxPro: por tienda, cada período con fecha de pago, Nº de orden, monto, tributo, interés y total, con subtotales y total general; y el resumen mes a mes.', pasos: [{ titulo: 'Elegir el año', desc: 'Y pulsar «Ver».', icono: 'bi-calendar' }, { titulo: 'Por tienda / Por mes', desc: 'Cambia la vista.', icono: 'bi-layout-split' }, { titulo: 'Excel', desc: 'Baja la vista actual.', icono: 'bi-download' }], tips: ['«Sin pago» cuenta las tiendas sin fecha de pago ni Nº de orden.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Elegir el año.', 'Ver.', 'Exportar.'] },
 
   // ─── OTROS REPORTES ──────────────────────────────────────────────────────────
 

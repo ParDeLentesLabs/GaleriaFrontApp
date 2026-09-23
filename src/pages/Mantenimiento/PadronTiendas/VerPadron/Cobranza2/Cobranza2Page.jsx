@@ -9,7 +9,7 @@ import ModalAyuda from '../../../../../components/ModalAyuda';
 import { AYUDA } from '../../../../../data/ayudaContent';
 import ModalReciboCobranza from '../../../../Comprobantes/Cobranzas/components/Modals/ModalReciboCobranza';
 import CobranzasDeudasList from '../../../../Comprobantes/Cobranzas/components/CobranzasDeudasList';
-import { mantenimientoService } from '../../../../../api/services';
+import { mantenimientoService, tipoCambioDiaService } from '../../../../../api/services';
 import { saldoCuota } from '../../../../Comprobantes/Cobranzas/utils/cuotas';
 import './Cobranza2.css';
 import { ButtonSpinner } from '../../../../../components/Spinner';
@@ -38,6 +38,10 @@ function Cobranza2Page() {
   const navigate = useNavigate();
   const [showAyuda, setShowAyuda] = useState(false);
   const [clearedOnPay, setClearedOnPay] = useState(null);
+  // El tipo de cambio del día lo escribe la oficina en Mantenimiento → Tipo de Cambio: es el
+  // único que se usa para cobrar en dólares, y el recibo guarda con cuál se convirtió.
+  const [tcDia, setTcDia] = useState(null);
+  const [tcDiaCargando, setTcDiaCargando] = useState(true);
   // Reimprimir (FoxPro: «Reimprimir» en Cobranzas): cualquier recibo por su número.
   const reimpresion = useReimpresionRecibo();
   const [numeroReimprimir, setNumeroReimprimir] = useState('');
@@ -201,6 +205,23 @@ function Cobranza2Page() {
       setPadronLista(merged);
     }).finally(() => setPadronCargando(false));
   }, [hasSelection]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    let vivo = true;
+    tipoCambioDiaService.obtenerVigente()
+      .then((d) => { if (vivo) setTcDia(d); })
+      .catch(() => { if (vivo) setTcDia(null); })
+      .finally(() => { if (vivo) setTcDiaCargando(false); });
+    return () => { vivo = false; };
+  }, []);
+
+  // El cobro viaja con el valor del día; el servidor vuelve a comprobarlo antes de grabar.
+  useEffect(() => {
+    if (!tcDia || !esDolares) return;
+    const actual = parseNumber(alquilerRow.tipoCambio);
+    if (Math.abs(actual - Number(tcDia.valor)) > 0.00005) updateRow(0, 'tipoCambio', String(tcDia.valor));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tcDia, esDolares, alquilerRow.tipoCambio]);
 
   // Enfocar buscador al aparecer el panel
   useEffect(() => {
@@ -631,27 +652,39 @@ function Cobranza2Page() {
                   {esDolares && (
                     <div className="c2-tc-section p-3 rounded-3 mb-3">
                       <div className="small fw-semibold text-secondary mb-2">
-                        <i className="bi bi-arrow-left-right me-1" />Conversión a Soles
-                        <span className="badge bg-secondary fw-normal ms-2" style={{ fontSize: '0.68rem' }}>Opcional</span>
+                        <i className="bi bi-arrow-left-right me-1" />Tipo de cambio del día
                       </div>
-                      <div className="alert alert-light border py-2 px-2 mb-2" style={{ fontSize: '0.77rem' }}>
-                        <i className="bi bi-info-circle text-primary me-1" />
-                        Completa esto <strong>solo si el inquilino paga en soles</strong> un equivalente en dólares.
-                      </div>
+                      {tcDiaCargando ? (
+                        <div className="alert alert-light border py-2 px-2 mb-2" style={{ fontSize: '0.77rem' }}>
+                          <ButtonSpinner />Consultando el tipo de cambio del día…
+                        </div>
+                      ) : tcDia ? (
+                        <div className="alert alert-success py-2 px-2 mb-2" style={{ fontSize: '0.79rem' }}>
+                          <div className="d-flex justify-content-between align-items-center gap-2">
+                            <span>
+                              <i className="bi bi-check-circle me-1" />
+                              <strong>S/ {Number(tcDia.valor).toFixed(4)}</strong> por dólar
+                            </span>
+                            <span className="text-muted" style={{ fontSize: '0.72rem' }}>
+                              N° {tcDia.tipoCambioDiaId} · {fechaCorta(tcDia.fecha)}
+                            </span>
+                          </div>
+                          <div className="text-muted mt-1" style={{ fontSize: '0.72rem' }}>
+                            El recibo guarda este número. Para cambiarlo: Mantenimiento → Tipo de Cambio.
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="alert alert-warning py-2 px-2 mb-2" style={{ fontSize: '0.79rem' }}>
+                          <i className="bi bi-exclamation-triangle me-1" />
+                          Hoy no se cargó el tipo de cambio: no se puede cobrar en dólares.
+                          Cárgalo en <strong>Mantenimiento → Tipo de Cambio</strong> y vuelve a entrar.
+                        </div>
+                      )}
                       <div className="row g-2">
                         <div className="col-12">
-                          <label className="form-label small text-secondary mb-1">Tipo de cambio (S/ por $)</label>
-                          <input
-                            type="number" min="0" step="0.001"
-                            className="form-control form-control-sm text-end"
-                            value={alquilerRow.tipoCambio || ''}
-                            onChange={(e) => updateRow(0, 'tipoCambio', e.target.value)}
-                            placeholder="ej: 3.75"
-                          />
-                          <div className="form-text">Ver en Mantenimiento → Tipo de Cambio</div>
-                        </div>
-                        <div className="col-12">
-                          <label className="form-label small text-secondary mb-1">Equivalente en S/</label>
+                          <label className="form-label small text-secondary mb-1">
+                            Equivalente en S/ <span className="text-muted fw-normal">— solo si paga en soles</span>
+                          </label>
                           <div className="input-group input-group-sm">
                             <input
                               type="number" className="form-control text-end"
@@ -682,8 +715,10 @@ function Cobranza2Page() {
                       if (result?.cleared)
                         setClearedOnPay(`Pago de alquiler registrado. Tienda ${tienda}${reg ? ` — Reg. ${reg}` : ''} marcada como CANCELADA.`);
                     }}
-                    disabled={grabando || !hasSelection || (alqSinDeuda && !chkAceptar)}
-                    title={alqSinDeuda && !chkAceptar ? 'La tienda no tiene deuda de alquiler pendiente' : undefined}
+                    disabled={grabando || !hasSelection || (alqSinDeuda && !chkAceptar) || (esDolares && !tcDia)}
+                    title={esDolares && !tcDia
+                      ? 'Carga el tipo de cambio del día en Mantenimiento → Tipo de Cambio'
+                      : (alqSinDeuda && !chkAceptar ? 'La tienda no tiene deuda de alquiler pendiente' : undefined)}
                   >
                     {grabando
                       ? <><ButtonSpinner />Guardando...</>

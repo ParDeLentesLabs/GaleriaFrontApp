@@ -92,6 +92,8 @@ export const LOCALES_COMERCIALES_ENDPOINTS = {
   CREATE_LOCAL: '/api/locales-comerciales',
   UPDATE_LOCAL: (id) => `/api/locales-comerciales/${id}`,
   DELETE_LOCAL: (id) => `/api/locales-comerciales/${id}`,
+  VERIFICAR_CODIGO: (codigo, excluirId) =>
+    `/api/locales-comerciales/verificar-codigo?codigo=${encodeURIComponent(codigo)}${excluirId ? `&excluirId=${excluirId}` : ''}`,
   // Propietarios
   GET_PROPIETARIOS: (id) => `/api/locales-comerciales/${id}/propietarios`,
   ADD_PROPIETARIO: (id) => `/api/locales-comerciales/${id}/propietarios`,
@@ -320,11 +322,21 @@ export const IMPUESTOS_ENDPOINTS = {
   PUT_CONSTANTES:      '/api/impuestos/constantes',
   GET_PERIODOS:        '/api/impuestos/periodos',
   POST_PERIODO:        '/api/impuestos/periodos',
+  ACTUALIZAR_PERIODO:  (id) => `/api/impuestos/periodos/${id}`,
+  ELIMINAR_PERIODO:    (id) => `/api/impuestos/periodos/${id}`,
   CERRAR_PERIODO:      (id) => `/api/impuestos/periodos/${id}/cerrar`,
   REABRIR_PERIODO:     (id) => `/api/impuestos/periodos/${id}/reabrir`,
-  GENERAR:             (id) => `/api/impuestos/periodos/${id}/generar`,
+  PROPUESTA:           (id) => `/api/impuestos/periodos/${id}/propuesta`,
+  GRABAR:              (id) => `/api/impuestos/periodos/${id}/grabar`,
   GET_RESUMEN:         (id) => `/api/impuestos/periodos/${id}/resumen`,
-  CARGAR_HISTORICOS:   '/api/impuestos/periodos/cargar-historicos',
+  GUARDAR_SUNAT:       (id) => `/api/impuestos/periodos/${id}/sunat`,
+  ELIMINAR_FILA:       (id, filaId) => `/api/impuestos/periodos/${id}/filas/${filaId}`,
+  REPORTE_ANUAL:       '/api/impuestos/reporte-anual',
+};
+
+// Tablero de inicio (secciones según el rol)
+export const INICIO_ENDPOINTS = {
+  RESUMEN: '/api/inicio/resumen',
 };
 
 // Configuración de Galería/Empresa
@@ -367,6 +379,13 @@ export const TIPO_CAMBIO_ENDPOINTS = {
   GET_PAGED:      '/api/tipo-cambio',
   GUARDAR:        '/api/tipo-cambio',
   ELIMINAR:       (fecha) => `/api/tipo-cambio/${fecha}`,
+};
+
+// Tipo de cambio del día: el que escribe la oficina y con el que se cobran los dólares
+export const TIPO_CAMBIO_DIA_ENDPOINTS = {
+  VIGENTE: '/api/tipo-cambio-dia/vigente',
+  LISTAR:  '/api/tipo-cambio-dia',
+  GUARDAR: '/api/tipo-cambio-dia',
 };
 
 // Endpoints de la API de Accesos (RBAC)

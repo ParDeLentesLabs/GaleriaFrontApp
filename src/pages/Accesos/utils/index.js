@@ -59,10 +59,12 @@ export const normalizeGaleriaId = (galeria) => {
 // ── Presentación de roles (chips de color, iconos y etiquetas) ───────────────
 export const ROLE_STYLE = {
   SuperAdmin:   { bg: '#fee2e2', color: '#991b1b', icon: 'bi-shield-fill-check', label: 'Super Administrador',       desc: 'Control total del sistema: roles, usuarios y galerías.' },
-  AdminGaleria: { bg: '#dbeafe', color: '#1e40af', icon: 'bi-shield-fill',       label: 'Administrador de Galería', desc: 'Crea usuarios, asigna roles y configura módulos por rol.' },
+  AdminGaleria: { bg: '#dbeafe', color: '#1e40af', icon: 'bi-shield-fill',       label: 'Administrador de Galería', desc: 'Toda la operación de sus galerías, sin la configuración del sistema. Como el nivel 1 de FoxPro.' },
+  Cobranzas:    { bg: '#dcfce7', color: '#166534', icon: 'bi-cash-coin',         label: 'Cobranzas (operador)',     desc: 'Como el nivel 2 de FoxPro: cobros, egresos y gastos de caja, padrón, cta. cte. y lecturas de luz. No anula recibos.' },
+  Contabilidad: { bg: '#fef9c3', color: '#854d0e', icon: 'bi-calculator',        label: 'Contabilidad',             desc: 'Impuestos, gastos, egreso de caja, tipo de cambio y reportes.' },
   Moderador:    { bg: '#ffedd5', color: '#9a3412', icon: 'bi-shield-half',       label: 'Moderador',                desc: 'Asigna roles de Moderador, Analista y Lector. No gestiona galerías.' },
   Analista:     { bg: '#e2e8f0', color: '#334155', icon: 'bi-shield',            label: 'Analista',                 desc: 'Solo lectura.' },
-  Lector:       { bg: '#f1f5f9', color: '#475569', icon: 'bi-eye',               label: 'Lector',                   desc: 'Solo lectura.' },
+  Lector:       { bg: '#f1f5f9', color: '#475569', icon: 'bi-eye',               label: 'Lector',                   desc: 'Consulta y exporta; no cambia nada.' },
 };
 
 export const roleStyle = (name) =>

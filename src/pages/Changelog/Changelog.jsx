@@ -3,6 +3,78 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Set 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'tipo-cambio-dia-set',
+    fecha: '22 Set 2026',
+    titulo: 'El tipo de cambio del día lo pone la oficina',
+    subtitulo: 'Y cada recibo en dólares guarda con qué valor se convirtió',
+    tags: ['Frontend', 'Backend', 'UX'],
+    color: '#0d6efd',
+    icon: 'bi-cash-coin',
+    items: [
+      { cat: 'Frontend', icon: 'bi-pencil-square', text: 'Mantenimiento → Tipo de Cambio: se escribe una vez al día el valor en soles por dólar y vale todo el día. Si hay que corregirlo se vuelve a guardar; el valor anterior no se pierde, queda como «corregido» en el histórico con su número, usuario, hora y observación' },
+      { cat: 'Frontend', icon: 'bi-receipt', text: 'Cobranza ya no pide escribir el tipo de cambio: muestra el del día y con ese convierte. Si ese día todavía no se cargó, avisa dónde hacerlo y no deja grabar el cobro en dólares' },
+      { cat: 'Backend', icon: 'bi-link-45deg', text: 'Cada recibo en dólares guarda el número del tipo de cambio que usó, así que su conversión no cambia aunque después se corrija el valor del día' },
+      { cat: 'Backend', icon: 'bi-shield-check', text: 'El valor se guarda con cuatro decimales y se rechaza fuera de 0.5 a 20 (ataja el 3.9 tecleado como 39) o con fecha futura' },
+      { cat: 'UX', icon: 'bi-info-circle', text: 'El tipo de cambio automático de la cabecera sigue siendo referencial y el de SUNAT sigue siendo para impuestos: el de los cobros es este' },
+      { cat: 'Frontend', icon: 'bi-123', text: 'Egreso de Caja: el monto en letras salía corrido en las decenas («Ciento Cuarenta y Cincuenta» por 150)' },
+      { cat: 'Backend', icon: 'bi-speedometer', text: 'Renovar contrato conserva las lecturas de luz y agua del medidor; al reiniciarlas en cero, el mes siguiente se cobraba todo el consumo acumulado desde que se instaló' },
+      { cat: 'Backend', icon: 'bi-bank2', text: 'Impuestos declara con el contrato que estuvo vigente en el mes declarado; antes usaba siempre el contrato actual, así que tras una renovación los meses anteriores salían con el alquiler nuevo' },
+    ],
+  },
+  {
+    id: 'tiendas-codigo-duplicado-set',
+    fecha: '21 Set 2026',
+    titulo: 'Código de tienda repetido: aviso mientras se escribe',
+    subtitulo: 'Y dos arreglos de cobranza que habían quedado sin publicar',
+    tags: ['Frontend', 'Backend'],
+    color: '#b45309',
+    icon: 'bi-upc-scan',
+    items: [
+      { cat: 'Frontend', icon: 'bi-exclamation-triangle', text: 'Al escribir el código en el formulario de tienda aparece «Código ya en uso» con el nombre y el piso de la tienda que lo tiene; al editar no cuenta la propia tienda' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'GET api/locales-comerciales/verificar-codigo, con la misma regla que se aplica al grabar' },
+      { cat: 'Backend', icon: 'bi-cash-coin', text: 'El importe de Generar Deudas y el monto de Deudas Varias se validan en decimal: cero o negativo se rechaza con su mensaje' },
+      { cat: 'Backend', icon: 'bi-shield-check', text: 'Cobrar el alquiler de una tienda sin fila en Situación Actual ya no falla si su contrato no tiene Reg' },
+    ],
+  },
+  {
+    id: 'tablero-inicio-set',
+    fecha: '21 Set 2026',
+    titulo: 'Tablero de inicio: lo del día, lo que se debe y lo que falta hacer',
+    subtitulo: 'Cada rol ve solo lo que puede atender, con las mismas cifras de los reportes',
+    tags: ['Frontend', 'Backend', 'UX'],
+    color: '#0f766e',
+    icon: 'bi-speedometer2',
+    items: [
+      { cat: 'Frontend', icon: 'bi-cash-stack', text: 'Indicadores de inicio: cobrado hoy (con cuántos recibos), cobrado en el mes, deuda vencida y contratos por vencer en 30 días; los dólares van aparte de los soles' },
+      { cat: 'Frontend', icon: 'bi-list-check', text: 'Pendientes del mes con enlace a la pantalla que los resuelve: cuotas de alquiler, energía y mantenimiento generados, tipo de cambio del día e impuesto del mes anterior (pagado, pendiente o vencido); sin contratos, como el primer día, la tarea es registrarlos' },
+      { cat: 'Frontend', icon: 'bi-safe', text: 'Caja del mes con ingresos, salidas y saldo por moneda y los últimos movimientos, los mayores deudores y los próximos vencimientos' },
+      { cat: 'Frontend', icon: 'bi-pie-chart', text: 'La ocupación se calcula sobre las tiendas de la galería, no sobre los contratos' },
+      { cat: 'Backend', icon: 'bi-braces', text: 'GET api/inicio/resumen: una sola consulta con las cuentas de Movimiento de Caja, Lista de Deudores y Fechas de Vencimiento; cada sección sale solo si el rol tiene el módulo' },
+      { cat: 'UX', icon: 'bi-grid-3x3-gap', text: 'Los accesos directos y los botones de la cabecera solo muestran lo que el rol puede abrir; antes un cajero veía Accesos, Impuestos o Constantes' },
+      { cat: 'Frontend', icon: 'bi-people', text: 'Accesos muestra y deja configurar los roles con que opera la galería (Cobranzas y Contabilidad incluidos) y ya no los archivados; un usuario de Cobranzas ya no aparece sin rol' },
+    ],
+  },
+  {
+    id: 'impuestos-foxpro-set',
+    fecha: '21 Set 2026',
+    titulo: 'Impuestos como FoxPro, al céntimo, y el registro de pagos a SUNAT',
+    subtitulo: 'Deudas Varias ofrece Seguridad, roles con los niveles de FoxPro y paquetes sin vulnerabilidades',
+    tags: ['Backend', 'Frontend', 'Seguridad'],
+    color: '#dc3545',
+    icon: 'bi-bank2',
+    items: [
+      { cat: 'Backend', icon: 'bi-calculator', text: 'Generar Impuesto parte de los contratos vigentes con su pago mensual, como FoxPro: soles = monto × tipo de cambio (o el monto en soles) e impuesto = soles × % de renta, los dos subidos al sol entero. Verificado contra las 945 filas de arren.DBF: la base cuadra en 804 de 806 (las 2 restantes son del período 12/2018, dañado en FoxPro), el tributo en 935 de 935 y el importe pagado en 53 de 53' },
+      { cat: 'Frontend', icon: 'bi-check2-square', text: 'Generar Impuesto: todos los contratos salen marcados, se desmarca lo que no se declara, el tipo de cambio del período se puede cambiar y «Grabar» guarda solo los marcados con el RUC o DNI de cada inquilino' },
+      { cat: 'Frontend', icon: 'bi-bank', text: 'Datos de SUNAT: se registra el Nº de orden, la fecha de pago, el interés moratorio y el importe pagado de cada tienda; al cambiar el monto o el tipo de cambio se recalcula con las reglas de FoxPro, y se pueden agregar o quitar líneas' },
+      { cat: 'Frontend', icon: 'bi-calendar2-check', text: 'Periodos: fecha de vencimiento del pago y tipo de cambio por período, cuántas tiendas se declararon y cuántas ya se pagaron, y se puede borrar un período vacío creado por error' },
+      { cat: 'Frontend', icon: 'bi-bar-chart-line', text: 'Reporte de Impuestos por tienda, como el de FoxPro (período, fecha de pago, Nº de orden, monto, tributo, interés y total con subtotales), y resumen mes a mes con las tiendas sin pago' },
+      { cat: 'Backend', icon: 'bi-shield-lock', text: 'Un período con pagos registrados ya no se vuelve a grabar entero (FoxPro lo borraba): lo pagado se corrige fila por fila' },
+      { cat: 'Backend', icon: 'bi-receipt', text: 'Deudas Varias ofrece E005 SEGURIDAD, el único cargo de cobro de FoxPro sin pantalla propia: estaba migrado como egreso del grupo alquiler (migración 029)' },
+      { cat: 'Backend', icon: 'bi-people', text: 'Roles con los niveles de FoxPro: Cobranzas es el operador (nivel 2) y ya no anula recibos; el administrador de galería puede eliminar recibos generados por error, y Contabilidad vuelve a ver Tipo de Cambio (migración 030)' },
+      { cat: 'Seguridad', icon: 'bi-shield-check', text: 'Microsoft.OpenApi actualizado a 2.12 (cierra una vulnerabilidad de gravedad alta de la 2.0)' },
+    ],
+  },
+  {
     id: 'memo-registro-set',
     fecha: '20 Set 2026',
     titulo: 'Memorándum: queda registrado a quién se le envió y cuándo reimprimir',
@@ -554,6 +626,7 @@ const TAG_COLORS = {
   'UX':           { bg: '#f8d7da', color: '#842029' },
   'Tests':        { bg: '#f3e8ff', color: '#6f42c1' },
   'Infra':        { bg: '#e2e3e5', color: '#495057' },
+  'Seguridad':    { bg: '#fdecef', color: '#b02a37' },
 };
 
 const CAT_COLORS = {
@@ -563,6 +636,7 @@ const CAT_COLORS = {
   'UX':           '#dc3545',
   'Tests':        '#6f42c1',
   'Infra':        '#6c757d',
+  'Seguridad':    '#b02a37',
 };
 
 function Changelog() {

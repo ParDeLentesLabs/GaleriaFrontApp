@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { accesosService } from '../../../api/services';
 import { AuthContext } from '../../../context/AuthContext';
-import { resolveEffectiveRole } from '../../../utils/roleUtils';
+import { CANONICAL_ROLES, resolveEffectiveRole } from '../../../utils/roleUtils';
 import { useToast } from '../../../context/ToastContext';
 import { logError } from '../../../utils/errorLog';
 import {
@@ -196,7 +196,8 @@ export const useAccesos = () => {
         showError(failures[0].reason?.message ?? 'Algunos datos no pudieron cargarse');
       }
 
-      const rolesCanonicos = rolesData.filter((role) => CANONICAL_ROLE_SET.has(role.name));
+      const rolesCanonicos = rolesData.filter((role) => CANONICAL_ROLE_SET.has(role.name))
+        .sort((a, b) => CANONICAL_ROLES.indexOf(a.name) - CANONICAL_ROLES.indexOf(b.name));
       const usuariosNormalizados = usuariosData.map((usuario) => ({
         ...usuario,
         roles: normalizeUsuarioRoles(usuario.roles),
@@ -239,7 +240,8 @@ export const useAccesos = () => {
         const empresasData = empresasResult.status === 'fulfilled' ? empresasResult.value : [];
         const failures = [rolesResult, usuariosResult, auditoriaResult, empresasResult].filter((r) => r.status === 'rejected');
         if (failures.length > 0) showError(failures[0].reason?.message ?? 'Algunos datos no pudieron cargarse');
-        const rolesCanonicos = rolesData.filter((role) => CANONICAL_ROLE_SET.has(role.name));
+        const rolesCanonicos = rolesData.filter((role) => CANONICAL_ROLE_SET.has(role.name))
+        .sort((a, b) => CANONICAL_ROLES.indexOf(a.name) - CANONICAL_ROLES.indexOf(b.name));
         const usuariosNormalizados = usuariosData.map((usuario) => ({ ...usuario, roles: normalizeUsuarioRoles(usuario.roles) }));
         setRoles(rolesCanonicos);
         setUsuarios(usuariosNormalizados);
