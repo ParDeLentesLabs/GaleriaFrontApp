@@ -381,6 +381,13 @@ export const TIPO_CAMBIO_ENDPOINTS = {
   ELIMINAR:       (fecha) => `/api/tipo-cambio/${fecha}`,
 };
 
+// Tipo de cambio del día: el que escribe la oficina y con el que se cobran los dólares
+export const TIPO_CAMBIO_DIA_ENDPOINTS = {
+  VIGENTE: '/api/tipo-cambio-dia/vigente',
+  LISTAR:  '/api/tipo-cambio-dia',
+  GUARDAR: '/api/tipo-cambio-dia',
+};
+
 // Endpoints de la API de Accesos (RBAC)
 export const ACCESOS_ENDPOINTS = {
   // Roles

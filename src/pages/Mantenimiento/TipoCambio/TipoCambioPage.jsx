@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useTipoCambio } from './hooks/useTipoCambio';
+import TipoCambioDiaCard from './components/TipoCambioDiaCard';
 import ModalAyuda from '../../../components/ModalAyuda';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { AYUDA } from '../../../data/ayudaContent';
@@ -100,6 +101,9 @@ export default function TipoCambioPage() {
           </div>
         </div>
       </div>
+
+      {/* ── El que escribe la oficina y usan los cobros en dólares ── */}
+      <TipoCambioDiaCard />
 
       {/* ── Sincronización ───────────────────────── */}
       <div className="card tc-filters-card mb-4">
