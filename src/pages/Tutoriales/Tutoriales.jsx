@@ -43,11 +43,41 @@ const MODULOS = [
   // Impuestos
   { key: 'generar',            label: 'Generar Impuestos',      grupo: 'Impuestos',      icono: 'bi-file-earmark-ruled',    color: 'warning' },
   { key: 'sunat',              label: 'Declaración SUNAT',      grupo: 'Impuestos',      icono: 'bi-bank',                  color: 'danger'  },
+  { key: 'constantes',         label: 'Constantes de Impuestos',grupo: 'Impuestos',      icono: 'bi-sliders',               color: 'secondary'},
+  { key: 'periodos',           label: 'Períodos de Impuestos',  grupo: 'Impuestos',      icono: 'bi-calendar2-check',       color: 'primary' },
+  { key: 'por-periodo',        label: 'Consulta por Período',   grupo: 'Impuestos',      icono: 'bi-search',                color: 'info'    },
+  { key: 'reporte',            label: 'Reporte de Impuestos',   grupo: 'Impuestos',      icono: 'bi-file-earmark-bar-graph',color: 'warning' },
   // Admin
   { key: 'accesos',            label: 'Accesos y Usuarios',     grupo: 'Administración', icono: 'bi-shield-lock',           color: 'danger'  },
+  // Las que faltaban: existian en la ayuda pero no tenian tarjeta, asi que solo se alcanzaban
+  // desde el boton «Ayuda» de su propia pantalla.
+  { key: 'cobranza2',          label: 'Cobranza (paso a paso)', grupo: 'Comprobantes',   icono: 'bi-cash-coin',             color: 'success' },
+  { key: 'consulta-cobranzas', label: 'Consulta de Cobranzas',  grupo: 'Comprobantes',   icono: 'bi-search',                color: 'info'    },
+  { key: 'gastos',             label: 'Gastos',                 grupo: 'Comprobantes',   icono: 'bi-receipt-cutoff',        color: 'warning' },
+  { key: 'recibos-mantenimiento', label: 'Recibos de Mantenimiento', grupo: 'Comprobantes', icono: 'bi-file-text',        color: 'secondary'},
+  { key: 'reporte-egreso-caja',label: 'Reporte de Egreso de Caja', grupo: 'Comprobantes', icono: 'bi-cash-stack',          color: 'danger'  },
+  { key: 'asignaciones',       label: 'Asignaciones de Tienda', grupo: 'Clientes',       icono: 'bi-diagram-2',             color: 'primary' },
+  { key: 'clientes-mantenimiento', label: 'Clientes',           grupo: 'Mantenimiento',  icono: 'bi-people-fill',           color: 'info'    },
+  { key: 'constantes-sistema', label: 'Constantes del Sistema', grupo: 'Mantenimiento',  icono: 'bi-sliders2',              color: 'secondary'},
+  { key: 'acumulado-ingresos', label: 'Acumulado de Ingresos',  grupo: 'Reportes',       icono: 'bi-bar-chart-line',        color: 'success' },
+  { key: 'acumulado-egresos',  label: 'Acumulado de Egresos',   grupo: 'Reportes',       icono: 'bi-bar-chart',             color: 'danger'  },
+  { key: 'deudas-mantenimiento', label: 'Deudas de Mantenimiento', grupo: 'Reportes',    icono: 'bi-exclamation-circle',    color: 'warning' },
+  { key: 'por-concepto',       label: 'Ingresos por Concepto',  grupo: 'Reportes',       icono: 'bi-tags',                  color: 'info'    },
+  // Pantallas que no tenian ninguna ayuda escrita hasta ahora.
+  { key: 'inicio',             label: 'Inicio (tablero)',       grupo: 'Clientes',       icono: 'bi-speedometer2',          color: 'primary' },
+  { key: 'padron-tiendas',     label: 'Padrón de Tiendas',      grupo: 'Mantenimiento',  icono: 'bi-building-fill',         color: 'primary' },
+  { key: 'plantilla-contrato', label: 'Plantilla de Contrato',  grupo: 'Mantenimiento',  icono: 'bi-file-earmark-text',     color: 'secondary'},
+  { key: 'configuracion-galeria', label: 'Configuración de Galería', grupo: 'Mantenimiento', icono: 'bi-gear-wide-connected', color: 'secondary'},
+  { key: 'salud-sistema',      label: 'Estado del Sistema',     grupo: 'Administración', icono: 'bi-activity',              color: 'info'    },
 ];
 
 const GRUPOS = ['Todos', ...Array.from(new Set(MODULOS.map(m => m.grupo)))];
+
+// Cuántas guías traen captura de pantalla: se cuenta, no se escribe a mano.
+const CON_CAPTURA = Object.values(AYUDA)
+  .filter(a => (a.pasos || []).some(p => p.imagen)).length;
+const TOTAL_PASOS = Object.values(AYUDA)
+  .reduce((n, a) => n + (a.pasos || []).filter(p => p.imagen).length, 0);
 
 const COLOR_BG = {
   primary: '#eff6ff', success: '#f0fdf4', warning: '#fffbeb',
@@ -191,7 +221,8 @@ export default function Tutoriales() {
             {[
               { n: MODULOS.length, label: 'Módulos documentados', icon: 'bi-book' },
               { n: FLUJOS.length,  label: 'Flujos de trabajo',    icon: 'bi-diagram-3' },
-              { n: '35+',          label: 'Tips y consejos',       icon: 'bi-lightbulb' },
+              { n: TOTAL_PASOS,    label: 'Pasos con captura',     icon: 'bi-image' },
+              { n: CON_CAPTURA,    label: 'Guías ilustradas',      icon: 'bi-lightbulb' },
             ].map((s, i) => (
               <div key={i} className="d-flex align-items-center gap-1 px-2 py-1 rounded"
                 style={{ background: 'rgba(255,255,255,0.15)', fontSize: '0.8rem' }}>

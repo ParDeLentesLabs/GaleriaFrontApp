@@ -53,9 +53,52 @@ function StepCard({ step, index, active, onClick }) {
   );
 }
 
+/**
+ * La captura del paso, con las señales numeradas debajo. La imagen trae dibujados los recuadros
+ * y los números; el texto de cada número va aquí fuera, para poder leerlo, buscarlo y corregirlo
+ * sin volver a capturar la pantalla.
+ *
+ * Solo se descarga la del paso que se está viendo: el modal monta un paso a la vez, así que
+ * abrir una ayuda de ocho pasos no baja ocho capturas, sino la que el lector mira. El hueco se
+ * reserva con la proporción de la imagen para que no dé un salto al cargarla.
+ */
+function CapturaPaso({ paso, onAmpliar }) {
+  if (!paso?.imagen) return null;
+  const senales = paso.senales || [];
+  return (
+    <figure className="mt-3 mb-0">
+      <img
+        src={paso.imagen}
+        alt={paso.titulo}
+        decoding="async"
+        onClick={() => onAmpliar(paso)}
+        style={{
+          width: '100%',
+          aspectRatio: paso.ratio ? String(paso.ratio) : undefined,
+          objectFit: 'contain',
+          background: '#f8f9fa',
+          border: '1px solid #dee2e6',
+          borderRadius: '10px',
+          cursor: 'zoom-in',
+          display: 'block',
+        }}
+      />
+      <figcaption className="text-muted mt-1" style={{ fontSize: '0.72rem' }}>
+        <i className="bi bi-zoom-in me-1" />Clic en la imagen para verla más grande
+      </figcaption>
+      {senales.length > 0 && (
+        <ol className="ayuda-senales mt-2 mb-0">
+          {senales.map((s, i) => <li key={i}>{s}</li>)}
+        </ol>
+      )}
+    </figure>
+  );
+}
+
 function ModalAyuda({ show, onClose, content }) {
   const [tab, setTab]       = useState(0);
   const [stepIdx, setStepIdx] = useState(0);
+  const [ampliada, setAmpliada] = useState(null);
 
   if (!show || !content) return null;
 
@@ -88,9 +131,18 @@ function ModalAyuda({ show, onClose, content }) {
         .ayuda-step-nav { background:none; border:none; padding:0; color:#6c757d; font-size:1.1rem; }
         .ayuda-step-nav:hover { color:#0d6efd; }
         .ayuda-step-nav:disabled { opacity:.3; }
+        .ayuda-senales { counter-reset:senal; list-style:none; padding-left:0; margin:0; }
+        .ayuda-senales li { counter-increment:senal; position:relative; padding:5px 0 5px 34px; font-size:0.83rem; color:#374151; }
+        .ayuda-senales li::before {
+          content:counter(senal); position:absolute; left:0; top:4px;
+          width:22px; height:22px; border-radius:50%; background:#e11d48; color:#fff;
+          font:700 12px/22px Arial,sans-serif; text-align:center;
+        }
+        .ayuda-senales li + li { border-top:1px solid #f1f3f5; }
       `}</style>
 
-      <div className="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+      {/* Ancho: las capturas de pantalla necesitan sitio para leerse sin ampliar */}
+      <div className="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
         <div className="modal-content shadow-lg" style={{ borderRadius: '14px', overflow: 'hidden', border: 'none' }}>
 
           {/* Header */}
@@ -221,16 +273,19 @@ function ModalAyuda({ show, onClose, content }) {
 
                     {/* Active step detail card (for object steps) */}
                     {typeof pasos[stepIdx] === 'object' && (
-                      <div
-                        className="mt-3 p-3 rounded"
-                        style={{ background: '#eff6ff', border: '1px solid #bfdbfe' }}
-                      >
-                        <div className="d-flex align-items-center gap-2 mb-1">
-                          <i className={`bi ${pasos[stepIdx].icono} text-primary`} />
-                          <span className="fw-semibold text-primary" style={{ fontSize: '0.85rem' }}>{pasos[stepIdx].titulo}</span>
+                      <>
+                        <div
+                          className="mt-3 p-3 rounded"
+                          style={{ background: '#eff6ff', border: '1px solid #bfdbfe' }}
+                        >
+                          <div className="d-flex align-items-center gap-2 mb-1">
+                            <i className={`bi ${pasos[stepIdx].icono} text-primary`} />
+                            <span className="fw-semibold text-primary" style={{ fontSize: '0.85rem' }}>{pasos[stepIdx].titulo}</span>
+                          </div>
+                          <p className="mb-0 text-secondary" style={{ fontSize: '0.83rem' }}>{pasos[stepIdx].desc}</p>
                         </div>
-                        <p className="mb-0 text-secondary" style={{ fontSize: '0.83rem' }}>{pasos[stepIdx].desc}</p>
-                      </div>
+                        <CapturaPaso paso={pasos[stepIdx]} onAmpliar={setAmpliada} />
+                      </>
                     )}
                   </>
                 )}
@@ -281,6 +336,31 @@ function ModalAyuda({ show, onClose, content }) {
           </div>
         </div>
       </div>
+
+      {/* La captura a pantalla completa, para leer los campos chicos */}
+      {ampliada && (
+        <div
+          onClick={() => setAmpliada(null)}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 1080, background: 'rgba(0,0,0,.85)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', cursor: 'zoom-out',
+          }}
+        >
+          <img
+            src={ampliada.imagen}
+            alt={ampliada.titulo}
+            style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: '8px', background: '#fff' }}
+          />
+          <button
+            type="button"
+            className="btn btn-light btn-sm"
+            onClick={() => setAmpliada(null)}
+            style={{ position: 'absolute', top: '16px', right: '20px' }}
+          >
+            <i className="bi bi-x-lg me-1" />Cerrar
+          </button>
+        </div>
+      )}
     </div>
   );
 }
