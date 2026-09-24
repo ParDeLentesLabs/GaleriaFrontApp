@@ -236,9 +236,14 @@ export default function TipoCambioPage() {
       {/* ── Escribir o corregir a mano ───────────── */}
       <div className="card tc-filters-card mb-4">
         <div className="card-body p-3">
+          {/* El nombre dice SUNAT a propósito: quien se equivoca cargando el valor del día busca
+              dónde «corregir» y termina aquí, que es el de los impuestos y no el de los cobros. */}
           <h6 className="mb-2 fw-bold text-secondary">
-            <i className="bi bi-pencil-square me-2"></i>Escribir o corregir el tipo de cambio
+            <i className="bi bi-pencil-square me-2"></i>Escribir o corregir el tipo de cambio de SUNAT
           </h6>
+          <div className="small text-muted mb-2">
+            Este no es el que usan los cobros en dólares. Ese se carga arriba, en «Tipo de cambio del día».
+          </div>
           <div className="row g-2 align-items-end">
             <div className="col-auto">
               <label className="form-label small mb-1" htmlFor="tc-man-fecha">Fecha</label>
