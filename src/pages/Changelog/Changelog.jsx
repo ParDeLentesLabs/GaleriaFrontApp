@@ -3,6 +3,23 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Set 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'egreso-dolares-tipo-cambio-set',
+    fecha: '25 Set 2026',
+    titulo: 'Los egresos en dólares guardan su tipo de cambio',
+    subtitulo: 'Y Cobranzas puede cargar el valor del día',
+    tags: ['Frontend', 'Backend', 'UX'],
+    color: '#0f766e',
+    icon: 'bi-box-arrow-up-right',
+    items: [
+      { cat: 'Backend', icon: 'bi-link-45deg', text: 'Egreso de Caja en dólares: se registra con el tipo de cambio del día de su fecha y guarda su número, igual que un recibo de cobranza. Así su equivalente en soles no cambia aunque después se corrija el valor del día' },
+      { cat: 'Frontend', icon: 'bi-cash-coin', text: 'La pantalla muestra con qué tipo de cambio queda el egreso y cuánto equivale en soles; si falta el de esa fecha, lo dice junto a Grabar y no deja grabar (el servidor también lo rechaza)' },
+      { cat: 'Backend', icon: 'bi-pencil', text: 'Si solo se corrige otro dato del egreso, conserva el tipo de cambio con el que se registró; si cambia de día toma el de la nueva fecha, y en soles no lleva' },
+      { cat: 'UX', icon: 'bi-person-check', text: 'Cobranzas puede cargar el tipo de cambio de hoy desde la cabecera, una vez. Corregirlo, o cargar el de otro día, sigue siendo de quien tiene Tipo de Cambio, que también maneja el de SUNAT de los impuestos' },
+      { cat: 'Backend', icon: 'bi-lock', text: 'Si dos cajeros lo cargan a la vez, el segundo no pisa al primero: ve el que quedó' },
+      { cat: 'Backend', icon: 'bi-cloud-download', text: 'El tipo de cambio de SUNAT se podrá sincronizar en los servidores: el despliegue pasa la clave de peruapi.com desde GitHub, y el registro dice por qué peruapi.com la rechaza (clave ausente o IP no autorizada)' },
+    ],
+  },
+  {
     id: 'tipo-cambio-cabecera-set',
     fecha: '25 Set 2026',
     titulo: 'El tipo de cambio del día se carga desde la cabecera',
