@@ -7,6 +7,7 @@ import '../styles/components/DashboardLayout.css';
 import useExchangeRate from '../hooks/useExchangeRate';
 import ToastContainer from '../components/ToastContainer';
 import ErrorLogModal from '../components/ErrorLogModal';
+import TipoCambioDiaBarra from '../components/TipoCambioDiaBarra';
 import { getErrorLog } from '../utils/errorLog';
 
 function DashboardLayout() {
@@ -97,6 +98,10 @@ function DashboardLayout() {
 
             <div className="ms-auto d-flex align-items-center gap-2" ref={dropdownRef} style={{ position: 'relative' }}>
               {/* Widget tipo de cambio USD/PEN */}
+              {/* El de los cobros: lo escribe la oficina. Va antes del referencial a propósito,
+                  porque es el que manda y el que hay que mirar primero. */}
+              <TipoCambioDiaBarra referencial={tc.rate} />
+
               <div
                 className="d-flex align-items-center gap-1 px-2 rounded"
                 style={{

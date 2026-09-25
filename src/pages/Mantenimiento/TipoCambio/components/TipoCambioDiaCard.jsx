@@ -40,7 +40,7 @@ export default function TipoCambioDiaCard() {
       setVigente(delDia);
       setHistorial(lista);
     } catch (e) {
-      setAviso({ tipo: 'danger', texto: e?.message || 'No se pudo leer el tipo de cambio del día.' });
+      setAviso({ tipo: 'danger', texto: e?.response?.data?.message || 'No se pudo leer el tipo de cambio del día.' });
     } finally {
       setCargando(false);
     }
@@ -64,9 +64,12 @@ export default function TipoCambioDiaCard() {
         tipo: 'success',
         texto: `Tipo de cambio del ${fechaCorta(guardado.fecha)} guardado: S/ ${Number(guardado.valor).toFixed(4)} (N° ${guardado.tipoCambioDiaId}).`,
       });
+      // La cabecera muestra el mismo valor: que se entere sin recargar la página.
+      window.dispatchEvent(new CustomEvent('galeia:tipo-cambio-dia'));
       await cargar();
     } catch (e) {
-      setAviso({ tipo: 'danger', texto: e?.message || 'No se pudo guardar el tipo de cambio del día.' });
+      // El motivo lo pone el servidor; e.message es el genérico de la conexión y no dice nada.
+      setAviso({ tipo: 'danger', texto: e?.response?.data?.message || 'No se pudo guardar el tipo de cambio del día.' });
     } finally {
       setGuardando(false);
     }

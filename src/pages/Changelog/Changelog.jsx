@@ -3,6 +3,24 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Set 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'tipo-cambio-cabecera-set',
+    fecha: '25 Set 2026',
+    titulo: 'El tipo de cambio del día se carga desde la cabecera',
+    subtitulo: 'Y Cobranza dice por qué no deja grabar',
+    tags: ['Frontend', 'UX'],
+    color: '#1d4ed8',
+    icon: 'bi-cash-coin',
+    items: [
+      { cat: 'Frontend', icon: 'bi-input-cursor-text', text: 'Recuadro nuevo en la cabecera, a la izquierda del referencial: si hoy no se cargó sale en rojo «Sin cargar» y con un clic se escribe el valor ahí mismo, sin dejar la pantalla en la que se está' },
+      { cat: 'UX', icon: 'bi-arrow-left-short', text: 'Un enlace copia el referencial de al lado, con los mismos cuatro decimales que muestra. Nunca se aplica solo: hay que pulsar Guardar' },
+      { cat: 'Frontend', icon: 'bi-lock', text: 'Desde la cabecera se carga una sola vez al día. Ya cargado solo se muestra (valor, número y usuario) y «Ir a corregirlo» lleva a Mantenimiento → Tipo de Cambio, donde queda el histórico' },
+      { cat: 'Frontend', icon: 'bi-info-circle', text: 'Cobranza explica encima del botón por qué no deja grabar: falta el tipo de cambio del día para cobrar en dólares, o la tienda no debe alquiler y falta marcar «Aceptar pago sin saldo»' },
+      { cat: 'Frontend', icon: 'bi-arrow-repeat', text: 'Cargarlo desde la cabecera desbloquea al momento el cobro que estaba abierto, sin recargar la página, y la cabecera se entera cuando se corrige en Mantenimiento' },
+      { cat: 'Frontend', icon: 'bi-clock', text: 'El día lo pone el servidor, en hora de Lima: la cabecera y el cobro buscan siempre el mismo día aunque la PC tenga mal la zona horaria' },
+      { cat: 'UX', icon: 'bi-exclamation-octagon', text: 'Un valor rechazado (fuera de 0.5 a 20, fecha futura) muestra el motivo; antes salía «Request failed with status code 400»' },
+    ],
+  },
+  {
     id: 'tipo-cambio-dia-set',
     fecha: '22 Set 2026',
     titulo: 'El tipo de cambio del día lo pone la oficina',

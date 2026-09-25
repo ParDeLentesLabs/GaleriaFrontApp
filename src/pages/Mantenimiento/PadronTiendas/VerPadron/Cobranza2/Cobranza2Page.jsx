@@ -208,11 +208,15 @@ function Cobranza2Page() {
 
   useEffect(() => {
     let vivo = true;
-    tipoCambioDiaService.obtenerVigente()
+    const leer = () => tipoCambioDiaService.obtenerVigente()
       .then((d) => { if (vivo) setTcDia(d); })
       .catch(() => { if (vivo) setTcDia(null); })
       .finally(() => { if (vivo) setTcDiaCargando(false); });
-    return () => { vivo = false; };
+    leer();
+    // Si se carga desde la cabecera sin salir de aquí, el cobro tiene que enterarse: el aviso
+    // manda justo a hacer eso, y sin este oyente la pantalla seguía diciendo «no está cargado».
+    window.addEventListener('galeia:tipo-cambio-dia', leer);
+    return () => { vivo = false; window.removeEventListener('galeia:tipo-cambio-dia', leer); };
   }, []);
 
   // El cobro viaja con el valor del día; el servidor vuelve a comprobarlo antes de grabar.
@@ -243,6 +247,17 @@ function Cobranza2Page() {
 
   const calcSoles   = () => { const p = parseNumber(alquilerRow.pagos), tc = parseNumber(alquilerRow.tipoCambio); if (tc > 0) updateRow(0, 'soles', String(dolaresASoles(p, tc))); };
   const calcDolares = () => { const s = parseNumber(alquilerRow.soles), tc = parseNumber(alquilerRow.tipoCambio); if (tc > 0) updateRow(0, 'pagos', String(solesADolares(s, tc))); };
+
+  // Por qué está apagado el botón de grabar el alquiler, en palabras de mostrador.
+  // El tipo de cambio va primero porque es el único que no se arregla en esta pantalla.
+  // Sin tienda elegida no hace falta motivo: el formulario entero ni se muestra.
+  const motivoSinGrabar = useMemo(() => {
+    if (esDolares && !tcDiaCargando && !tcDia)
+      return 'hoy no está cargado el tipo de cambio del día, y sin él no se puede convertir un cobro en dólares. Cárgalo arriba, en el recuadro rojo «Sin cargar», o en Mantenimiento → Tipo de Cambio.';
+    if (alqSinDeuda && !chkAceptar)
+      return 'la tienda no debe alquiler. Si vas a cobrar un adelanto, marca «Aceptar pago sin saldo», arriba junto a la fecha del recibo.';
+    return null;
+  }, [esDolares, tcDia, tcDiaCargando, alqSinDeuda, chkAceptar]);
 
   const StepBadge = ({ n, color = 'primary' }) => (
     <span className={`badge bg-${color} rounded-pill me-2`} style={{ fontSize: '0.78rem', padding: '0.35em 0.7em' }}>
@@ -674,10 +689,11 @@ function Cobranza2Page() {
                           </div>
                         </div>
                       ) : (
+                        // Aquí solo el estado: dónde cargarlo lo dice el aviso pegado al botón de
+                        // grabar, que es donde se mira cuando no deja. Repetido aquí se leía dos veces.
                         <div className="alert alert-warning py-2 px-2 mb-2" style={{ fontSize: '0.79rem' }}>
                           <i className="bi bi-exclamation-triangle me-1" />
-                          Hoy no se cargó el tipo de cambio: no se puede cobrar en dólares.
-                          Cárgalo en <strong>Mantenimiento → Tipo de Cambio</strong> y vuelve a entrar.
+                          <strong>Sin cargar hoy:</strong> no hay con qué convertir el cobro en dólares.
                         </div>
                       )}
                       <div className="row g-2">
@@ -709,6 +725,15 @@ function Cobranza2Page() {
                     </div>
                   )}
 
+                  {/* Por qué no se puede grabar. Un botón apagado sin explicación deja al usuario
+                      pulsando y sin saber qué le falta; el motivo va pegado al botón, no arriba. */}
+                  {motivoSinGrabar && (
+                    <div className="alert alert-warning py-2 px-3 mb-2" style={{ fontSize: '0.82rem' }}>
+                      <i className="bi bi-info-circle-fill me-1" />
+                      <strong>No se puede grabar todavía:</strong> {motivoSinGrabar}
+                    </div>
+                  )}
+
                   <button className="btn btn-primary btn-lg w-100" type="button"
                     onClick={async () => {
                       const result = await handleGrabarAlquileres();
@@ -716,9 +741,7 @@ function Cobranza2Page() {
                         setClearedOnPay(`Pago de alquiler registrado. Tienda ${tienda}${reg ? ` — Reg. ${reg}` : ''} marcada como CANCELADA.`);
                     }}
                     disabled={grabando || !hasSelection || (alqSinDeuda && !chkAceptar) || (esDolares && !tcDia)}
-                    title={esDolares && !tcDia
-                      ? 'Carga el tipo de cambio del día en Mantenimiento → Tipo de Cambio'
-                      : (alqSinDeuda && !chkAceptar ? 'La tienda no tiene deuda de alquiler pendiente' : undefined)}
+                    title={motivoSinGrabar ? `No se puede grabar todavía: ${motivoSinGrabar}` : undefined}
                   >
                     {grabando
                       ? <><ButtonSpinner />Guardando...</>
