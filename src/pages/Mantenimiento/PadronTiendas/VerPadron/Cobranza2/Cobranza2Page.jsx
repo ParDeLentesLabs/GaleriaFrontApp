@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../../../../components/Breadcrumb';
 import { AuthContext } from '../../../../../context/AuthContext';
-import { esAdministrador } from '../../../../../utils/roleUtils';
+import { esAdministrador, puedeCargarTipoCambioDia } from '../../../../../utils/roleUtils';
 import { toLocalISODate } from '../../../../../utils/formatters';
 import { useCobranzas } from '../../../../Comprobantes/Cobranzas/hooks/useCobranzas';
 import ModalAyuda from '../../../../../components/ModalAyuda';
@@ -50,6 +50,9 @@ function Cobranza2Page() {
   const authContext = useContext(AuthContext);
   // Como el nivel 1 de FoxPro: solo el administrador registra un cobro de otro día.
   const puedeElegirFecha = esAdministrador(authContext?.user);
+  // Cobranzas no tiene el módulo Tipo de Cambio: si falta el valor del día, a ese usuario no se le
+  // manda a cargarlo (el servidor se lo negaría) sino a pedirlo.
+  const puedeCargarTc = puedeCargarTipoCambioDia(authContext?.user);
   // Item seleccionado (ver-padron o búsqueda inline): trae flags CANCELADO/PENDIENTE del padrón
   const [tiendaSel, setTiendaSel] = useState(tiendaData ?? null);
 
@@ -253,11 +256,14 @@ function Cobranza2Page() {
   // Sin tienda elegida no hace falta motivo: el formulario entero ni se muestra.
   const motivoSinGrabar = useMemo(() => {
     if (esDolares && !tcDiaCargando && !tcDia)
-      return 'hoy no está cargado el tipo de cambio del día, y sin él no se puede convertir un cobro en dólares. Cárgalo arriba, en el recuadro rojo «Sin cargar», o en Mantenimiento → Tipo de Cambio.';
+      return 'hoy no está cargado el tipo de cambio del día, y sin él no se puede convertir un cobro en dólares. '
+        + (puedeCargarTc
+          ? 'Cárgalo arriba, en el recuadro rojo «Sin cargar», o en Mantenimiento → Tipo de Cambio.'
+          : 'Lo carga la administración: pídeselo y, cuando lo haya cargado, vuelve a abrir esta pantalla.');
     if (alqSinDeuda && !chkAceptar)
       return 'la tienda no debe alquiler. Si vas a cobrar un adelanto, marca «Aceptar pago sin saldo», arriba junto a la fecha del recibo.';
     return null;
-  }, [esDolares, tcDia, tcDiaCargando, alqSinDeuda, chkAceptar]);
+  }, [esDolares, tcDia, tcDiaCargando, puedeCargarTc, alqSinDeuda, chkAceptar]);
 
   const StepBadge = ({ n, color = 'primary' }) => (
     <span className={`badge bg-${color} rounded-pill me-2`} style={{ fontSize: '0.78rem', padding: '0.35em 0.7em' }}>
@@ -685,7 +691,10 @@ function Cobranza2Page() {
                             </span>
                           </div>
                           <div className="text-muted mt-1" style={{ fontSize: '0.72rem' }}>
-                            El recibo guarda este número. Para cambiarlo: Mantenimiento → Tipo de Cambio.
+                            El recibo guarda este número.{' '}
+                            {puedeCargarTc
+                              ? 'Para cambiarlo: Mantenimiento → Tipo de Cambio.'
+                              : 'Si no es el correcto, avisa a la administración.'}
                           </div>
                         </div>
                       ) : (
