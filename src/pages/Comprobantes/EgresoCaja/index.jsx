@@ -42,6 +42,8 @@ function EgresoCajaView({ onBack }) {
         reciboRef={hooks.reciboRef}
         handleEfectivoChange={hooks.handleEfectivoChange}
         onOpenMantenimientoConcepto={() => setShowConceptoModal(true)}
+        tipoCambioEgreso={hooks.tipoCambioEgreso}
+        motivoSinGrabar={hooks.motivoSinGrabar}
       />
 
 

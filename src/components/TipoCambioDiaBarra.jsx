@@ -2,7 +2,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { tipoCambioDiaService } from '../api/services';
 import { AuthContext } from '../context/AuthContext';
-import { puedeCargarTipoCambioDia } from '../utils/roleUtils';
+import { puedeCargarTipoCambioDia, puedeCorregirTipoCambioDia } from '../utils/roleUtils';
 
 /**
  * El tipo de cambio del día, a mano en la cabecera.
@@ -16,13 +16,16 @@ import { puedeCargarTipoCambioDia } from '../utils/roleUtils';
  *
  * El de al lado es referencial: se puede copiar con un clic, pero nunca se aplica solo.
  *
- * Verlo lo ve cualquiera. Cargarlo o corregirlo, solo quien tiene el módulo Tipo de Cambio: a los
- * demás (Cobranzas, por ejemplo) se les dice que lo pidan a la administración.
+ * Verlo lo ve cualquiera. Cargar el de hoy puede también quien cobra o registra egresos; corregirlo
+ * solo quien tiene el módulo Tipo de Cambio (a los demás se les dice que lo pidan a la
+ * administración). El servidor aplica la misma regla.
  */
 function TipoCambioDiaBarra({ referencial }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const puedeCargar = puedeCargarTipoCambioDia(useContext(AuthContext)?.user);
+  const user = useContext(AuthContext)?.user;
+  const puedeCargar = puedeCargarTipoCambioDia(user);
+  const puedeCorregir = puedeCorregirTipoCambioDia(user);
   const [vigente, setVigente] = useState(null);
   const [valor, setValor] = useState('');
   const [cargando, setCargando] = useState(true);
@@ -97,6 +100,11 @@ function TipoCambioDiaBarra({ referencial }) {
       // El motivo lo pone el servidor (fuera de rango, fecha futura…); e.message es el genérico
       // de la conexión («Request failed with status code 400») y no le dice nada al usuario.
       setAviso({ tipo: 'danger', texto: e?.response?.data?.message || 'No se pudo guardar.' });
+      // 409: otro lo cargó mientras tanto. Se muestra el que quedó, sin esperar a cambiar de pantalla.
+      if (e?.response?.status === 409) {
+        cargar();
+        window.dispatchEvent(new CustomEvent('galeia:tipo-cambio-dia'));
+      }
     } finally {
       setGuardando(false);
     }
@@ -119,7 +127,7 @@ function TipoCambioDiaBarra({ referencial }) {
         }}
         onClick={alternar}
         title={vigente
-          ? `Tipo de cambio de hoy: S/ ${Number(vigente.valor).toFixed(4)} · el que usan los cobros en dólares.${puedeCargar ? ' Para corregirlo, Mantenimiento → Tipo de Cambio.' : ''}`
+          ? `Tipo de cambio de hoy: S/ ${Number(vigente.valor).toFixed(4)} · el que usan los cobros en dólares.${puedeCorregir ? ' Para corregirlo, Mantenimiento → Tipo de Cambio.' : ''}`
           : `Hoy no está cargado el tipo de cambio: no se puede cobrar en dólares. ${puedeCargar ? 'Clic para cargarlo.' : 'Lo carga la administración.'}`}
       >
         {cargando ? (
@@ -167,7 +175,7 @@ function TipoCambioDiaBarra({ referencial }) {
                   N° {vigente.tipoCambioDiaId} · {vigente.usuario || 'sin usuario'}
                 </div>
               </div>
-              {puedeCargar ? (
+              {puedeCorregir ? (
                 <>
                   <div className="text-muted" style={{ fontSize: '0.72rem' }}>
                     Ya está cargado para hoy. Desde aquí no se cambia: si hay que corregirlo, se hace en
@@ -200,8 +208,11 @@ function TipoCambioDiaBarra({ referencial }) {
           ) : (
             <>
               <div className="text-muted mb-2" style={{ fontSize: '0.72rem' }}>
-                Es el que usan los cobros en dólares. Lo indica la administración. Se carga una vez
-                al día: para cambiarlo después hay que ir a su mantenimiento.
+                Es el que usan los cobros y egresos en dólares. Lo indica la administración. Se carga
+                una vez al día:{' '}
+                {puedeCorregir
+                  ? 'para cambiarlo después hay que ir a su mantenimiento.'
+                  : 'revísalo antes de guardar, porque si queda mal lo corrige la administración.'}
               </div>
 
               <div className="input-group input-group-sm">

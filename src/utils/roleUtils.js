@@ -59,24 +59,42 @@ export const esAdministrador = (user) => {
   return rol === 'SuperAdmin' || rol === 'AdminGaleria';
 };
 
-/** Módulo «Tipo de Cambio» (dbo.Modulos 19). */
+/** Módulo «Tipo de Cambio» (dbo.Modulos 19): también maneja el de SUNAT de los impuestos. */
 const MODULO_TIPO_CAMBIO = 19;
+/** Cobranzas (30) y Egreso de Caja (31): quien trabaja en dólares ahí necesita el valor del día. */
+const MODULOS_QUE_CARGAN = [MODULO_TIPO_CAMBIO, 30, 31];
+
+const tieneAlgunModulo = (user, ids) => {
+  const buscar = (nodos) => (nodos || []).some(
+    (n) => ids.includes(n?.moduloId) || buscar(n?.subModulos || n?.submenus),
+  );
+  return buscar(user?.menu);
+};
 
 /**
- * Si puede cargar o corregir el tipo de cambio del día. Leerlo puede cualquiera; guardarlo, lo
- * mismo que exige la API: el módulo Tipo de Cambio en su rol y un rol que no sea de consulta. El
- * SuperAdmin pasa siempre, como en el servidor. Cobranzas, por ejemplo, no lo tiene: a ese usuario
- * no se le ofrece una casilla que le iba a responder «Su rol no tiene acceso a este módulo».
+ * Si puede cargar el tipo de cambio de hoy: lo mismo que exige la API. Quien cobra o registra
+ * egresos lo puede cargar una vez (sin él no puede trabajar en dólares); el rol de consulta no
+ * escribe; el SuperAdmin pasa siempre, como en el servidor.
  */
 export const puedeCargarTipoCambioDia = (user) => {
   if (!user) return false;
   const rol = resolveEffectiveRole(user);
   if (user.isSuperAdmin || rol === 'SuperAdmin') return true;
   if (rol === 'Lector') return false;
-  const tiene = (nodos) => (nodos || []).some(
-    (n) => n?.moduloId === MODULO_TIPO_CAMBIO || tiene(n?.subModulos || n?.submenus),
-  );
-  return tiene(user.menu);
+  return tieneAlgunModulo(user, MODULOS_QUE_CARGAN);
+};
+
+/**
+ * Si puede corregirlo (o cargar el de otro día): solo con el módulo Tipo de Cambio. A Cobranzas no
+ * se le da ese módulo porque le dejaría tocar el de SUNAT; si carga mal el del día, lo corrige la
+ * administración.
+ */
+export const puedeCorregirTipoCambioDia = (user) => {
+  if (!user) return false;
+  const rol = resolveEffectiveRole(user);
+  if (user.isSuperAdmin || rol === 'SuperAdmin') return true;
+  if (rol === 'Lector') return false;
+  return tieneAlgunModulo(user, [MODULO_TIPO_CAMBIO]);
 };
 
 export const hasRoleAccess = (allowedRoles, role) => {
