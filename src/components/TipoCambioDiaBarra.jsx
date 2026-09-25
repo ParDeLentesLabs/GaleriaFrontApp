@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { tipoCambioDiaService } from '../api/services';
+import { AuthContext } from '../context/AuthContext';
+import { puedeCargarTipoCambioDia } from '../utils/roleUtils';
 
 /**
  * El tipo de cambio del día, a mano en la cabecera.
@@ -13,9 +15,14 @@ import { tipoCambioDiaService } from '../api/services';
  * quedó cada recibo. Cambiar el valor del día no es un gesto de paso.
  *
  * El de al lado es referencial: se puede copiar con un clic, pero nunca se aplica solo.
+ *
+ * Verlo lo ve cualquiera. Cargarlo o corregirlo, solo quien tiene el módulo Tipo de Cambio: a los
+ * demás (Cobranzas, por ejemplo) se les dice que lo pidan a la administración.
  */
 function TipoCambioDiaBarra({ referencial }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const puedeCargar = puedeCargarTipoCambioDia(useContext(AuthContext)?.user);
   const [vigente, setVigente] = useState(null);
   const [valor, setValor] = useState('');
   const [cargando, setCargando] = useState(true);
@@ -28,18 +35,22 @@ function TipoCambioDiaBarra({ referencial }) {
   // Sin fecha: el servidor usa la suya, en hora de Lima. Es la misma con la que el cobro busca el
   // valor del día, así que la cabecera y la caja nunca pueden discrepar por la zona horaria de la
   // computadora (una PC mal configurada decía «cargado» y el cobro no lo encontraba).
+  // El reloj solo sale la primera vez: al volver a consultar no parpadea. Si una consulta falla se
+  // queda con lo último que supo, en vez de pasar a «Sin cargar» por un corte de red.
   const cargar = useCallback(async () => {
-    setCargando(true);
     try {
       setVigente(await tipoCambioDiaService.obtenerVigente());
     } catch {
-      setVigente(null);
+      // Se queda con el valor anterior.
     } finally {
       setCargando(false);
     }
   }, []);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  // La cabecera no se vuelve a montar al cambiar de pantalla y la sesión dura todo el día: si el
+  // valor se cargaba en otra PC, esta seguía diciendo «Sin cargar» mientras el cobro ya funcionaba.
+  // Consultar en cada cambio de pantalla lo mantiene al día sin recargar.
+  useEffect(() => { cargar(); }, [cargar, pathname]);
 
   // Si otra pantalla lo carga o lo corrige, esta barra se entera sin recargar la página.
   useEffect(() => {
@@ -108,8 +119,8 @@ function TipoCambioDiaBarra({ referencial }) {
         }}
         onClick={alternar}
         title={vigente
-          ? `Tipo de cambio de hoy: S/ ${Number(vigente.valor).toFixed(4)} · el que usan los cobros en dólares. Para corregirlo, Mantenimiento → Tipo de Cambio.`
-          : 'Hoy no está cargado el tipo de cambio: no se puede cobrar en dólares. Clic para cargarlo.'}
+          ? `Tipo de cambio de hoy: S/ ${Number(vigente.valor).toFixed(4)} · el que usan los cobros en dólares.${puedeCargar ? ' Para corregirlo, Mantenimiento → Tipo de Cambio.' : ''}`
+          : `Hoy no está cargado el tipo de cambio: no se puede cobrar en dólares. ${puedeCargar ? 'Clic para cargarlo.' : 'Lo carga la administración.'}`}
       >
         {cargando ? (
           <span className="spinner-border spinner-border-sm text-primary" style={{ width: '10px', height: '10px', borderWidth: '1.5px' }} />
@@ -156,19 +167,36 @@ function TipoCambioDiaBarra({ referencial }) {
                   N° {vigente.tipoCambioDiaId} · {vigente.usuario || 'sin usuario'}
                 </div>
               </div>
-              <div className="text-muted" style={{ fontSize: '0.72rem' }}>
-                Ya está cargado para hoy. Desde aquí no se cambia: si hay que corregirlo, se hace en
-                Mantenimiento → Tipo de Cambio, donde queda el histórico.
-              </div>
-              <button
-                type="button"
-                className="btn btn-outline-primary btn-sm w-100 mt-2"
-                style={{ fontSize: '0.75rem' }}
-                onClick={() => { setAbierto(false); navigate('/mantenimiento/tipo-cambio'); }}
-              >
-                <i className="bi bi-pencil-square me-1" />Ir a corregirlo
-              </button>
+              {puedeCargar ? (
+                <>
+                  <div className="text-muted" style={{ fontSize: '0.72rem' }}>
+                    Ya está cargado para hoy. Desde aquí no se cambia: si hay que corregirlo, se hace en
+                    Mantenimiento → Tipo de Cambio, donde queda el histórico.
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary btn-sm w-100 mt-2"
+                    style={{ fontSize: '0.75rem' }}
+                    onClick={() => { setAbierto(false); navigate('/mantenimiento/tipo-cambio'); }}
+                  >
+                    <i className="bi bi-pencil-square me-1" />Ir a corregirlo
+                  </button>
+                </>
+              ) : (
+                <div className="text-muted" style={{ fontSize: '0.72rem' }}>
+                  Ya está cargado para hoy. Si el valor no es el correcto, avisa a la administración:
+                  es quien lo corrige.
+                </div>
+              )}
             </>
+          ) : !puedeCargar ? (
+            /* Sin el módulo Tipo de Cambio el servidor no le deja guardarlo: ofrecerle la casilla
+               era dejarle escribir el valor para después responderle que no tiene acceso. */
+            <div className="text-muted" style={{ fontSize: '0.72rem' }}>
+              Todavía no se cargó el de hoy, y sin él no se pueden cobrar pagos en dólares. Lo carga
+              la administración: avísale. Cuando lo cargue, este recuadro se pone azul al cambiar de
+              pantalla.
+            </div>
           ) : (
             <>
               <div className="text-muted mb-2" style={{ fontSize: '0.72rem' }}>

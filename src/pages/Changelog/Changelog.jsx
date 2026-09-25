@@ -18,6 +18,8 @@ const RELEASES = [
       { cat: 'Frontend', icon: 'bi-arrow-repeat', text: 'Cargarlo desde la cabecera desbloquea al momento el cobro que estaba abierto, sin recargar la página, y la cabecera se entera cuando se corrige en Mantenimiento' },
       { cat: 'Frontend', icon: 'bi-clock', text: 'El día lo pone el servidor, en hora de Lima: la cabecera y el cobro buscan siempre el mismo día aunque la PC tenga mal la zona horaria' },
       { cat: 'UX', icon: 'bi-exclamation-octagon', text: 'Un valor rechazado (fuera de 0.5 a 20, fecha futura) muestra el motivo; antes salía «Request failed with status code 400»' },
+      { cat: 'UX', icon: 'bi-person-lock', text: 'Quien no tiene el módulo Tipo de Cambio (Cobranzas, por ejemplo) lo ve pero no se le ofrece cargarlo: la cabecera y Cobranza le dicen que lo pida a la administración, en vez de dejarle escribir el valor y responderle «Su rol no tiene acceso a este módulo»' },
+      { cat: 'Frontend', icon: 'bi-pc-display', text: 'La cabecera vuelve a consultarlo al cambiar de pantalla: si se carga en otra PC, las demás dejan de decir «Sin cargar» sin tener que recargar la página' },
     ],
   },
   {

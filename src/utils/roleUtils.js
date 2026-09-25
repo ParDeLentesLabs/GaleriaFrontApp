@@ -59,6 +59,26 @@ export const esAdministrador = (user) => {
   return rol === 'SuperAdmin' || rol === 'AdminGaleria';
 };
 
+/** Módulo «Tipo de Cambio» (dbo.Modulos 19). */
+const MODULO_TIPO_CAMBIO = 19;
+
+/**
+ * Si puede cargar o corregir el tipo de cambio del día. Leerlo puede cualquiera; guardarlo, lo
+ * mismo que exige la API: el módulo Tipo de Cambio en su rol y un rol que no sea de consulta. El
+ * SuperAdmin pasa siempre, como en el servidor. Cobranzas, por ejemplo, no lo tiene: a ese usuario
+ * no se le ofrece una casilla que le iba a responder «Su rol no tiene acceso a este módulo».
+ */
+export const puedeCargarTipoCambioDia = (user) => {
+  if (!user) return false;
+  const rol = resolveEffectiveRole(user);
+  if (user.isSuperAdmin || rol === 'SuperAdmin') return true;
+  if (rol === 'Lector') return false;
+  const tiene = (nodos) => (nodos || []).some(
+    (n) => n?.moduloId === MODULO_TIPO_CAMBIO || tiene(n?.subModulos || n?.submenus),
+  );
+  return tiene(user.menu);
+};
+
 export const hasRoleAccess = (allowedRoles, role) => {
   if (!Array.isArray(allowedRoles) || !role) {
     return false;
