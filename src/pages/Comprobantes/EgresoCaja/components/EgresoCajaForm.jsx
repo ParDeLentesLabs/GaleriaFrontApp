@@ -25,9 +25,17 @@ export default function EgresoCajaForm({
   reciboRef,
   handleEfectivoChange,
   onOpenMantenimientoConcepto,
+  tipoCambioEgreso,
+  motivoSinGrabar,
 }) {
   const navigate = useNavigate();
   const currencySymbol = String(form.moneda || '').trim().toUpperCase() === 'SOLES' ? 'S/.' : 'US$';
+  const tc = tipoCambioEgreso;
+  const valorTc = Number(tc?.valor);
+  const montoNum = Number(form.monto) || 0;
+  const equivalente = Number.isFinite(valorTc) && valorTc > 0 && montoNum > 0
+    ? (Math.round(montoNum * valorTc * 100) / 100).toFixed(2)
+    : null;
 
   return (
     <div className="position-relative">
@@ -174,6 +182,39 @@ export default function EgresoCajaForm({
             </select>
           </div>
 
+          {/* En dólares: con qué tipo de cambio queda registrado. Lo pone la oficina (el del día de
+              la fecha del egreso) y el egreso guarda su número, como un recibo de cobranza. */}
+          {tc && (
+            <div className="col-md-12">
+              <div
+                className={`small px-3 py-2 rounded-3 border ${tc.estado === 'falta' ? 'border-warning-subtle bg-warning-subtle' : 'bg-light'}`}
+                data-testid="egreso-tipo-cambio"
+              >
+                <i className="bi bi-cash-coin me-1" />
+                {tc.estado === 'cargando' && 'Consultando el tipo de cambio del día…'}
+                {tc.estado === 'falta' && <><strong>Sin tipo de cambio:</strong> no hay con qué convertir el egreso en dólares.</>}
+                {tc.estado === 'vigente' && (
+                  <>
+                    Tipo de cambio del {String(tc.fecha).split('-').reverse().join('/')}:{' '}
+                    <strong>S/ {valorTc.toFixed(4)}</strong> (N° {tc.numero})
+                    {equivalente && <> · equivale a <strong>S/ {equivalente}</strong></>}.{' '}
+                    <span className="text-muted">El egreso guarda este número: su equivalente no cambia aunque después se corrija el del día.</span>
+                  </>
+                )}
+                {tc.estado === 'registrado' && (Number.isFinite(valorTc) && valorTc > 0
+                  ? (
+                    <>
+                      Registrado con <strong>S/ {valorTc.toFixed(4)}</strong>
+                      {tc.numero ? ` (N° ${tc.numero})` : ''}
+                      {equivalente && <> · equivale a <strong>S/ {equivalente}</strong></>}.{' '}
+                      <span className="text-muted">Si no cambias la fecha ni la moneda, lo conserva.</span>
+                    </>
+                  )
+                  : 'Egreso registrado antes de este control: no guardó tipo de cambio.')}
+              </div>
+            </div>
+          )}
+
           <div className="col-md-12">
             <label className="form-label fw-semibold small">Descripcion:</label>
             <input className="form-control" style={{ height: '40px' }} name="obs" value={form.obs} onChange={handleInputChange} placeholder="Descripción del egreso" disabled={isLocked} />
@@ -181,6 +222,14 @@ export default function EgresoCajaForm({
         </div>
 
       </div>
+
+      {/* Por qué no deja grabar: pegado a los botones, que es donde se mira cuando no responden. */}
+      {motivoSinGrabar && !isLocked && (
+        <div className="alert alert-warning py-2 px-3 mb-0 mt-2" style={{ fontSize: '0.85rem' }}>
+          <i className="bi bi-info-circle-fill me-1" />
+          <strong>No se puede grabar todavía:</strong> {motivoSinGrabar}
+        </div>
+      )}
 
       <div className="card-footer bg-transparent d-flex justify-content-between flex-wrap gap-2 py-3 border-0 mt-2 px-0">
         <div className="d-flex gap-2">
@@ -190,7 +239,12 @@ export default function EgresoCajaForm({
           <button type="button" className="btn btn-outline-secondary px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={handleModificar} disabled={loading || !isLocked || form.anulado}>
             <i className="bi bi-pencil me-2"></i>Modificar
           </button>
-          <button type="button" className="btn btn-primary px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={handleGrabar} disabled={loading || isLocked && !reciboEditable}>
+          <button
+            type="button" className="btn btn-primary px-4 fw-semibold border-2" style={{ height: '40px' }}
+            onClick={handleGrabar}
+            disabled={loading || (isLocked && !reciboEditable) || Boolean(motivoSinGrabar)}
+            title={motivoSinGrabar ? `No se puede grabar todavía: ${motivoSinGrabar}` : undefined}
+          >
             <i className="bi bi-save me-2"></i>Grabar
           </button>
           <button type="button" className="btn btn-outline-secondary px-4 fw-semibold border-2" style={{ height: '40px' }} onClick={handleImprimir} disabled={loading || !isLocked}>

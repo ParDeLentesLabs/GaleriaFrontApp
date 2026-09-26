@@ -40,7 +40,7 @@ export default function TipoCambioDiaCard() {
       setVigente(delDia);
       setHistorial(lista);
     } catch (e) {
-      setAviso({ tipo: 'danger', texto: e?.message || 'No se pudo leer el tipo de cambio del día.' });
+      setAviso({ tipo: 'danger', texto: e?.response?.data?.message || 'No se pudo leer el tipo de cambio del día.' });
     } finally {
       setCargando(false);
     }
@@ -64,9 +64,12 @@ export default function TipoCambioDiaCard() {
         tipo: 'success',
         texto: `Tipo de cambio del ${fechaCorta(guardado.fecha)} guardado: S/ ${Number(guardado.valor).toFixed(4)} (N° ${guardado.tipoCambioDiaId}).`,
       });
+      // La cabecera muestra el mismo valor: que se entere sin recargar la página.
+      window.dispatchEvent(new CustomEvent('galeia:tipo-cambio-dia'));
       await cargar();
     } catch (e) {
-      setAviso({ tipo: 'danger', texto: e?.message || 'No se pudo guardar el tipo de cambio del día.' });
+      // El motivo lo pone el servidor; e.message es el genérico de la conexión y no dice nada.
+      setAviso({ tipo: 'danger', texto: e?.response?.data?.message || 'No se pudo guardar el tipo de cambio del día.' });
     } finally {
       setGuardando(false);
     }
@@ -115,9 +118,11 @@ export default function TipoCambioDiaCard() {
 
           <div className="col-6 col-md-2">
             <label className="form-label form-label-sm" htmlFor="tcd-valor">Soles por dólar</label>
+            {/* El ejemplo va con «Ej.»: un número suelto en una casilla numérica alineada a la
+                derecha se lee como un valor ya escrito, y hace dudar de lo que se acaba de guardar. */}
             <input id="tcd-valor" type="number" step="0.0001" min="0" inputMode="decimal"
                    className="form-control form-control-sm text-end"
-                   placeholder="3.7850" value={valor}
+                   placeholder="Ej. 3.7420" value={valor}
                    onChange={(e) => setValor(e.target.value)}
                    onKeyDown={(e) => { if (e.key === 'Enter') guardar(); }} />
           </div>
@@ -163,9 +168,13 @@ export default function TipoCambioDiaCard() {
                     <td>{fechaCorta(t.fecha)}</td>
                     <td className="text-end fw-semibold">S/ {Number(t.valor).toFixed(4)}</td>
                     <td>
-                      {t.vigente
-                        ? <span className="badge bg-success-subtle text-success border border-success-subtle">vigente</span>
-                        : <span className="badge bg-secondary-subtle text-secondary border border-secondary-subtle">corregido</span>}
+                      {/* «Vigente» es por día, así que el valor de un día pasado también lo está y
+                          verlo marcado igual que el de hoy hace creer que hay dos rigiendo a la vez. */}
+                      {!t.vigente
+                        ? <span className="badge bg-secondary-subtle text-secondary border border-secondary-subtle">corregido</span>
+                        : String(t.fecha || '').slice(0, 10) === hoy
+                          ? <span className="badge bg-success-subtle text-success border border-success-subtle">vigente hoy</span>
+                          : <span className="badge bg-light text-secondary border">el de ese día</span>}
                     </td>
                     <td>{t.usuario || '—'}</td>
                     <td>{fechaHora(t.fechaRegistro)}</td>

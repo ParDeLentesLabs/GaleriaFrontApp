@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import egresoCajaService from '../../../../api/services/egresoCajaService';
 import mantenimientoService from '../../../../api/services/mantenimientoService';
 import conceptoEgresoService from '../../../../api/services/conceptoEgresoService';
+import tipoCambioDiaService from '../../../../api/services/tipoCambioDiaService';
+import { AuthContext } from '../../../../context/AuthContext';
 import { useToast } from '../../../../context/ToastContext';
 import { logError } from '../../../../utils/errorLog';
 import { toLocalISODate } from '../../../../utils/formatters';
+import { puedeCargarTipoCambioDia, puedeCorregirTipoCambioDia } from '../../../../utils/roleUtils';
 
 const todayIso = () => toLocalISODate();
 
@@ -125,6 +128,61 @@ export const useEgresoCaja = () => {
   const [conceptosEgreso, setConceptosEgreso] = useState([]);
   const [confirmDlg, setConfirmDlg] = useState({ show: false, titulo: '', mensaje: '', onConfirm: null, danger: false });
 
+  // ── Tipo de cambio de un egreso en dólares ────────────────────────────────────────────────
+  // Como el cobro: se registra con el que la oficina cargó para la fecha del egreso y guarda su
+  // número. El servidor aplica la misma regla; aquí es para avisar antes de pulsar Grabar.
+  const user = useContext(AuthContext)?.user;
+  const puedeCargarTc = puedeCargarTipoCambioDia(user);
+  const puedeCorregirTc = puedeCorregirTipoCambioDia(user);
+  // El egreso tal como quedó grabado: si solo se corrige otro dato, conserva su tipo de cambio.
+  const [original, setOriginal] = useState(null);
+  // Lo consultado se guarda con su fecha: así «consultando» y «sin cargar» salen de comparar,
+  // sin poner estado dentro del efecto.
+  const [tcConsultado, setTcConsultado] = useState({ fecha: null, dato: null });
+  const enDolares = form.moneda === 'DOLARES';
+
+  useEffect(() => {
+    if (!enDolares || !form.fecha) return undefined;
+    let vivo = true;
+    const fecha = form.fecha;
+    const leer = () => tipoCambioDiaService.obtenerVigente(fecha)
+      .then((dato) => { if (vivo) setTcConsultado({ fecha, dato }); })
+      .catch(() => { if (vivo) setTcConsultado({ fecha, dato: null }); });
+    leer();
+    // Si lo cargan desde la cabecera con el egreso a medio llenar, se desbloquea sin recargar.
+    window.addEventListener('galeia:tipo-cambio-dia', leer);
+    return () => { vivo = false; window.removeEventListener('galeia:tipo-cambio-dia', leer); };
+  }, [enDolares, form.fecha]);
+
+  const tcCargando = enDolares && tcConsultado.fecha !== form.fecha;
+  const tcDelDia = enDolares && tcConsultado.fecha === form.fecha ? tcConsultado.dato : null;
+  const conservaTc = Boolean(original) && original.moneda === 'DOLARES' && enDolares
+    && original.fecha === form.fecha;
+  const requiereTc = enDolares && !conservaTc && !form.anulado;
+
+  const tipoCambioEgreso = useMemo(() => {
+    if (!enDolares) return null;
+    if (conservaTc) return { estado: 'registrado', valor: original.tipoCambio, numero: original.tipoCambioDiaId };
+    if (tcCargando) return { estado: 'cargando' };
+    if (tcDelDia) return { estado: 'vigente', valor: tcDelDia.valor, numero: tcDelDia.tipoCambioDiaId, fecha: form.fecha };
+    return { estado: 'falta' };
+  }, [enDolares, conservaTc, original, tcCargando, tcDelDia, form.fecha]);
+
+  // Por qué no deja grabar, pegado al botón y con el camino que le sirve a quien lo lee.
+  const motivoSinGrabar = useMemo(() => {
+    if (!requiereTc || tcCargando || tcDelDia) return null;
+    const base = `no está cargado el tipo de cambio del ${formatDateForReceipt(form.fecha)}, y sin él no se puede registrar un egreso en dólares. `;
+    if (form.fecha !== todayIso())
+      return base + (puedeCorregirTc
+        ? 'Cárgalo en Mantenimiento → Tipo de Cambio con la fecha del egreso.'
+        : 'El de otro día lo carga la administración, en Mantenimiento → Tipo de Cambio.');
+    if (!puedeCargarTc)
+      return base + 'Lo carga la administración: pídeselo y, cuando lo haya cargado, vuelve a abrir esta pantalla.';
+    return base + (puedeCorregirTc
+      ? 'Cárgalo arriba, en el recuadro rojo «Sin cargar», o en Mantenimiento → Tipo de Cambio.'
+      : 'Cárgalo arriba, en el recuadro rojo «Sin cargar».');
+  }, [requiereTc, tcCargando, tcDelDia, form.fecha, puedeCargarTc, puedeCorregirTc]);
+
   useEffect(() => {
     conceptoEgresoService.getAll()
       .then((data) => setConceptosEgreso(
@@ -220,6 +278,12 @@ export const useEgresoCaja = () => {
         anulado: egreso?.estado === false,
         fechaAnu: egreso?.fechaAnu ? normalizeDate(egreso.fechaAnu) : '',
       }));
+      setOriginal({
+        fecha: normalizeDate(egreso?.fecha),
+        moneda: normalizeMoneda(egreso?.moneda),
+        tipoCambio: egreso?.tipoCambio ?? null,
+        tipoCambioDiaId: egreso?.tipoCambioDiaId ?? null,
+      });
       setIsLocked(true);
       setReciboEditable(false);
       showToast(egreso?.estado === false ? 'warning' : 'success',
@@ -230,6 +294,7 @@ export const useEgresoCaja = () => {
           ...emptyForm(),
           recibo: current.recibo,
         }));
+        setOriginal(null);
         setIsLocked(false);
         setReciboEditable(true);
         showToast('warning', 'No se encontró el recibo.');
@@ -280,6 +345,7 @@ export const useEgresoCaja = () => {
 
   const handleNuevo = useCallback(() => {
     setForm(emptyForm());
+    setOriginal(null);
     setReciboEditable(false);
     setIsLocked(false);
     requestAnimationFrame(() => reciboRef.current?.focus());
@@ -298,6 +364,10 @@ export const useEgresoCaja = () => {
     }
     if (!form.concepto) {
       showToast('danger', 'Seleccione un concepto.');
+      return;
+    }
+    if (motivoSinGrabar) {
+      showToast('warning', `No se puede grabar todavía: ${motivoSinGrabar}`);
       return;
     }
 
@@ -323,6 +393,12 @@ export const useEgresoCaja = () => {
         ctacte: form.ctacte || null,
       });
       setForm((current) => ({ ...current, recibo: saved.recibo }));
+      setOriginal({
+        fecha: form.fecha,
+        moneda: form.moneda,
+        tipoCambio: saved?.tipoCambio ?? null,
+        tipoCambioDiaId: saved?.tipoCambioDiaId ?? null,
+      });
       setIsLocked(true);
       setReciboEditable(false);
       showToast('success', 'Registro grabado correctamente.');
@@ -333,7 +409,7 @@ export const useEgresoCaja = () => {
     } finally {
       setLoading(false);
     }
-  }, [form, showToast]);
+  }, [form, showToast, motivoSinGrabar]);
 
   const handleEliminar = useCallback(() => {
     const recibo = form.recibo.trim();
@@ -489,5 +565,7 @@ export const useEgresoCaja = () => {
     handleEfectivoChange,
     confirmDlg,
     setConfirmDlg,
+    tipoCambioEgreso,
+    motivoSinGrabar,
   };
 };

@@ -3,6 +3,43 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Set 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'egreso-dolares-tipo-cambio-set',
+    fecha: '25 Set 2026',
+    titulo: 'Los egresos en dólares guardan su tipo de cambio',
+    subtitulo: 'Y Cobranzas puede cargar el valor del día',
+    tags: ['Frontend', 'Backend', 'UX'],
+    color: '#0f766e',
+    icon: 'bi-box-arrow-up-right',
+    items: [
+      { cat: 'Backend', icon: 'bi-link-45deg', text: 'Egreso de Caja en dólares: se registra con el tipo de cambio del día de su fecha y guarda su número, igual que un recibo de cobranza. Así su equivalente en soles no cambia aunque después se corrija el valor del día' },
+      { cat: 'Frontend', icon: 'bi-cash-coin', text: 'La pantalla muestra con qué tipo de cambio queda el egreso y cuánto equivale en soles; si falta el de esa fecha, lo dice junto a Grabar y no deja grabar (el servidor también lo rechaza)' },
+      { cat: 'Backend', icon: 'bi-pencil', text: 'Si solo se corrige otro dato del egreso, conserva el tipo de cambio con el que se registró; si cambia de día toma el de la nueva fecha, y en soles no lleva' },
+      { cat: 'UX', icon: 'bi-person-check', text: 'Cobranzas puede cargar el tipo de cambio de hoy desde la cabecera, una vez. Corregirlo, o cargar el de otro día, sigue siendo de quien tiene Tipo de Cambio, que también maneja el de SUNAT de los impuestos' },
+      { cat: 'Backend', icon: 'bi-lock', text: 'Si dos cajeros lo cargan a la vez, el segundo no pisa al primero: ve el que quedó' },
+      { cat: 'Backend', icon: 'bi-cloud-download', text: 'El tipo de cambio de SUNAT se podrá sincronizar en los servidores: el despliegue pasa la clave de peruapi.com desde GitHub, y el registro dice por qué peruapi.com la rechaza (clave ausente o IP no autorizada)' },
+    ],
+  },
+  {
+    id: 'tipo-cambio-cabecera-set',
+    fecha: '25 Set 2026',
+    titulo: 'El tipo de cambio del día se carga desde la cabecera',
+    subtitulo: 'Y Cobranza dice por qué no deja grabar',
+    tags: ['Frontend', 'UX'],
+    color: '#1d4ed8',
+    icon: 'bi-cash-coin',
+    items: [
+      { cat: 'Frontend', icon: 'bi-input-cursor-text', text: 'Recuadro nuevo en la cabecera, a la izquierda del referencial: si hoy no se cargó sale en rojo «Sin cargar» y con un clic se escribe el valor ahí mismo, sin dejar la pantalla en la que se está' },
+      { cat: 'UX', icon: 'bi-arrow-left-short', text: 'Un enlace copia el referencial de al lado, con los mismos cuatro decimales que muestra. Nunca se aplica solo: hay que pulsar Guardar' },
+      { cat: 'Frontend', icon: 'bi-lock', text: 'Desde la cabecera se carga una sola vez al día. Ya cargado solo se muestra (valor, número y usuario) y «Ir a corregirlo» lleva a Mantenimiento → Tipo de Cambio, donde queda el histórico' },
+      { cat: 'Frontend', icon: 'bi-info-circle', text: 'Cobranza explica encima del botón por qué no deja grabar: falta el tipo de cambio del día para cobrar en dólares, o la tienda no debe alquiler y falta marcar «Aceptar pago sin saldo»' },
+      { cat: 'Frontend', icon: 'bi-arrow-repeat', text: 'Cargarlo desde la cabecera desbloquea al momento el cobro que estaba abierto, sin recargar la página, y la cabecera se entera cuando se corrige en Mantenimiento' },
+      { cat: 'Frontend', icon: 'bi-clock', text: 'El día lo pone el servidor, en hora de Lima: la cabecera y el cobro buscan siempre el mismo día aunque la PC tenga mal la zona horaria' },
+      { cat: 'UX', icon: 'bi-exclamation-octagon', text: 'Un valor rechazado (fuera de 0.5 a 20, fecha futura) muestra el motivo; antes salía «Request failed with status code 400»' },
+      { cat: 'UX', icon: 'bi-person-lock', text: 'Quien no tiene el módulo Tipo de Cambio (Cobranzas, por ejemplo) lo ve pero no se le ofrece cargarlo: la cabecera y Cobranza le dicen que lo pida a la administración, en vez de dejarle escribir el valor y responderle «Su rol no tiene acceso a este módulo»' },
+      { cat: 'Frontend', icon: 'bi-pc-display', text: 'La cabecera vuelve a consultarlo al cambiar de pantalla: si se carga en otra PC, las demás dejan de decir «Sin cargar» sin tener que recargar la página' },
+    ],
+  },
+  {
     id: 'tipo-cambio-dia-set',
     fecha: '22 Set 2026',
     titulo: 'El tipo de cambio del día lo pone la oficina',
