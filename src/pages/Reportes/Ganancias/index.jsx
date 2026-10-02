@@ -108,8 +108,8 @@ export default function ReporteGananciasView() {
         <div className="card-body py-2">
           <div className="d-flex flex-wrap align-items-end gap-3">
             <div>
-              <label className="form-label small mb-1 fw-semibold">Año</label>
-              <select className="form-select form-select-sm" style={{ width: 100 }}
+              <label htmlFor="ganancias-ano" className="form-label small mb-1 fw-semibold">Año</label>
+              <select id="ganancias-ano" className="form-select form-select-sm" style={{ width: 100 }}
                 value={anio} onChange={e => setAnio(Number(e.target.value))}>
                 {anioOpts.map(a => <option key={a} value={a}>{a}</option>)}
               </select>
@@ -130,18 +130,18 @@ export default function ReporteGananciasView() {
                 <div className="text-center px-2">
                   <div className="small text-muted">Ingresos S/</div>
                   <div className="fw-bold text-success">{fmt(totales.ing)}</div>
-                  {hayDolares && <div className="small text-success">$ {fmt(totales.ingD)}</div>}
+                  {hayDolares && <div className="small text-success">US$ {fmt(totales.ingD)}</div>}
                 </div>
                 <div className="text-center px-2">
                   <div className="small text-muted">Egresos S/</div>
                   <div className="fw-bold text-danger">{fmt(totales.egr)}</div>
-                  {hayDolares && <div className="small text-danger">$ {fmt(totales.egrD)}</div>}
+                  {hayDolares && <div className="small text-danger">US$ {fmt(totales.egrD)}</div>}
                 </div>
                 <div className="text-center px-3 rounded" style={{ background: totales.gan >= 0 ? '#d1e7dd' : '#f8d7da' }}>
                   <div className="small text-muted">Ganancia Neta</div>
                   <div className={`fw-bold fs-5 ${gananciaColor}`}>S/ {fmt(totales.gan)}</div>
                   {hayDolares && totales.ganD !== 0 && (
-                    <div className={`small ${totales.ganD >= 0 ? 'text-success' : 'text-danger'}`}>$ {fmt(totales.ganD)}</div>
+                    <div className={`small ${totales.ganD >= 0 ? 'text-success' : 'text-danger'}`}>US$ {fmt(totales.ganD)}</div>
                   )}
                 </div>
               </div>

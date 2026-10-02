@@ -157,27 +157,27 @@ function ConstantesPage() {
           <div className="nm-form-section__body">
             <div className="row g-2 align-items-end">
               <div className="col-12 col-sm-6 col-lg-2">
-                <label className="form-label form-label-sm fw-semibold">Clave *</label>
-                <input className="form-control form-control-sm text-uppercase"
+                <label htmlFor="constantes-clave" className="form-label form-label-sm fw-semibold">Clave *</label>
+                <input id="constantes-clave" className="form-control form-control-sm text-uppercase"
                   placeholder="MI_CLAVE"
                   value={formCrear.clave}
                   onChange={e => setFormCrear(f => ({ ...f, clave: e.target.value.toUpperCase() }))} />
               </div>
               <div className="col-12 col-sm-6 col-lg-2">
-                <label className="form-label form-label-sm fw-semibold">Valor</label>
-                <input className="form-control form-control-sm"
+                <label htmlFor="constantes-valor" className="form-label form-label-sm fw-semibold">Valor</label>
+                <input id="constantes-valor" className="form-control form-control-sm"
                   value={formCrear.valor}
                   onChange={e => setFormCrear(f => ({ ...f, valor: e.target.value }))} />
               </div>
               <div className="col-12 col-sm-6 col-lg-3">
-                <label className="form-label form-label-sm fw-semibold">Descripción</label>
-                <input className="form-control form-control-sm"
+                <label htmlFor="constantes-descripcion" className="form-label form-label-sm fw-semibold">Descripción</label>
+                <input id="constantes-descripcion" className="form-control form-control-sm"
                   value={formCrear.descripcion}
                   onChange={e => setFormCrear(f => ({ ...f, descripcion: e.target.value }))} />
               </div>
               <div className="col-12 col-sm-4 col-lg-2">
-                <label className="form-label form-label-sm fw-semibold">Grupo</label>
-                <select className="form-select form-select-sm" value={formCrear.grupo}
+                <label htmlFor="constantes-grupo" className="form-label form-label-sm fw-semibold">Grupo</label>
+                <select id="constantes-grupo" className="form-select form-select-sm" value={formCrear.grupo}
                   onChange={e => setFormCrear(f => ({ ...f, grupo: e.target.value }))}>
                   <option value="GENERAL">General</option>
                   <option value="EMPRESA">Empresa</option>

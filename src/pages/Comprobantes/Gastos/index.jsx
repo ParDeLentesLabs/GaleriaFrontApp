@@ -6,13 +6,21 @@ import './Gastos.css';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { ButtonSpinner } from '../../../components/Spinner';
 import { toLocalISODate } from '../../../utils/formatters';
+import useAuth from '../../../hooks/useAuth';
+import {
+  esAdministrador, esSoloConsulta, MOTIVO_SOLO_CONSULTA,
+} from '../../../utils/roleUtils';
 
 const MESES = [
   'ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
-  'JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE',
+  'JULIO','AGOSTO','SETIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE',
 ];
 const MESES_CODIGO = MESES.map((_, index) => String(index + 1).padStart(2, '0'));
-const MES_POR_NOMBRE = Object.fromEntries(MESES.map((nombre, index) => [nombre, String(index + 1).padStart(2, '0')]));
+// «Septiembre» también vale: así se escribía antes en los gastos grabados.
+const MES_POR_NOMBRE = {
+  ...Object.fromEntries(MESES.map((nombre, index) => [nombre, String(index + 1).padStart(2, '0')])),
+  SEPTIEMBRE: '09',
+};
 
 const today = () => toLocalISODate();
 const currentMes = () => String(new Date().getMonth() + 1).padStart(2, '0');
@@ -43,6 +51,13 @@ const emptyForm = () => ({
 
 export default function GastosView({ onBack }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  // Consulta (Lector): ve, no graba. Eliminar un gasto: solo la administración (la API lo exige igual).
+  const soloConsulta = esSoloConsulta(user);
+  const puedeEliminar = esAdministrador(user) && !soloConsulta;
+  const motivoSinEliminar = soloConsulta
+    ? MOTIVO_SOLO_CONSULTA
+    : 'Eliminar un gasto lo hace la administración: el administrador de la galería o el SuperAdmin.';
   const [form, setForm] = useState(emptyForm());
   const [tiposDocumento, setTiposDocumento] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -227,7 +242,7 @@ export default function GastosView({ onBack }) {
       {/* Encabezado */}
       <div className="gastos-header d-flex align-items-center mb-3 gap-2">
         {onBack && (
-          <button className="btn btn-sm btn-outline-secondary" onClick={onBack}>
+          <button className="btn btn-sm btn-outline-secondary" onClick={onBack} aria-label="Volver" title="Volver">
             <i className="bi bi-arrow-left" />
           </button>
         )}
@@ -262,10 +277,10 @@ export default function GastosView({ onBack }) {
 
             {/* Tipo documento + Nº Recibo */}
             <div className="col-md-4">
-              <label className="form-label small mb-1">Tipo Documento</label>
+              <label htmlFor="gastos-tipo-documento" className="form-label small mb-1">Tipo Documento</label>
               {/* Campo abierto con sugerencias: el catálogo de tipos de documento puede estar
                   vacío y antes el selector se quedaba en "Cargando..." sin permitir registrar. */}
-              <input
+              <input id="gastos-tipo-documento"
                 type="text"
                 list="gastos-tipos-documento"
                 className="form-control form-control-sm text-uppercase"
@@ -282,8 +297,8 @@ export default function GastosView({ onBack }) {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label small mb-1">Nº Recibo</label>
-              <input
+              <label htmlFor="gastos-no-recibo" className="form-label small mb-1">Nº Recibo</label>
+              <input id="gastos-no-recibo"
                 ref={reciboRef}
                 type="text"
                 className="form-control form-control-sm text-uppercase"
@@ -297,8 +312,8 @@ export default function GastosView({ onBack }) {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label small mb-1">Fecha</label>
-              <input
+              <label htmlFor="gastos-fecha" className="form-label small mb-1">Fecha</label>
+              <input id="gastos-fecha"
                 type="date"
                 className="form-control form-control-sm"
                 name="fecha"
@@ -309,8 +324,8 @@ export default function GastosView({ onBack }) {
 
             {/* DNI + Proveedor/Afiliado */}
             <div className="col-md-2">
-              <label className="form-label small mb-1">DNI</label>
-              <input
+              <label htmlFor="gastos-dni" className="form-label small mb-1">DNI</label>
+              <input id="gastos-dni"
                 ref={dniRef}
                 type="text"
                 className="form-control form-control-sm"
@@ -324,8 +339,8 @@ export default function GastosView({ onBack }) {
             </div>
 
             <div className="col-md-10">
-              <label className="form-label small mb-1">Proveedor / Afiliado</label>
-              <input
+              <label htmlFor="gastos-proveedor-afiliado" className="form-label small mb-1">Proveedor / Afiliado</label>
+              <input id="gastos-proveedor-afiliado"
                 type="text"
                 className="form-control form-control-sm text-uppercase"
                 name="afiliado"
@@ -336,8 +351,8 @@ export default function GastosView({ onBack }) {
 
             {/* Concepto */}
             <div className="col-md-6">
-              <label className="form-label small mb-1">Concepto</label>
-              <select
+              <label htmlFor="gastos-concepto" className="form-label small mb-1">Concepto</label>
+              <select id="gastos-concepto"
                 className="form-select form-select-sm"
                 name="concepto"
                 value={form.concepto}
@@ -351,8 +366,8 @@ export default function GastosView({ onBack }) {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label small mb-1">Código Concepto</label>
-              <input
+              <label htmlFor="gastos-codigo-concepto" className="form-label small mb-1">Código Concepto</label>
+              <input id="gastos-codigo-concepto"
                 type="text"
                 className="form-control form-control-sm"
                 name="ccodigo"
@@ -363,8 +378,8 @@ export default function GastosView({ onBack }) {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label small mb-1">Grupo</label>
-              <input
+              <label htmlFor="gastos-grupo" className="form-label small mb-1">Grupo</label>
+              <input id="gastos-grupo"
                 type="text"
                 className="form-control form-control-sm"
                 name="grupo"
@@ -376,8 +391,8 @@ export default function GastosView({ onBack }) {
 
             {/* Monto + Moneda */}
             <div className="col-md-3">
-              <label className="form-label small mb-1">Monto</label>
-              <input
+              <label htmlFor="gastos-monto" className="form-label small mb-1">Monto</label>
+              <input id="gastos-monto"
                 type="number"
                 className="form-control form-control-sm text-end"
                 name="monto"
@@ -390,8 +405,8 @@ export default function GastosView({ onBack }) {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label small mb-1">Moneda</label>
-              <select
+              <label htmlFor="gastos-moneda" className="form-label small mb-1">Moneda</label>
+              <select id="gastos-moneda"
                 className="form-select form-select-sm"
                 name="moneda"
                 value={form.moneda}
@@ -403,8 +418,8 @@ export default function GastosView({ onBack }) {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label small mb-1">Mes</label>
-              <select
+              <label htmlFor="gastos-mes" className="form-label small mb-1">Mes</label>
+              <select id="gastos-mes"
                 className="form-select form-select-sm"
                 name="mes"
                 value={form.mes}
@@ -417,8 +432,8 @@ export default function GastosView({ onBack }) {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label small mb-1">Año</label>
-              <input
+              <label htmlFor="gastos-ano" className="form-label small mb-1">Año</label>
+              <input id="gastos-ano"
                 type="number"
                 className="form-control form-control-sm"
                 name="anno"
@@ -431,8 +446,8 @@ export default function GastosView({ onBack }) {
 
             {/* Observación */}
             <div className="col-12">
-              <label className="form-label small mb-1">Observación</label>
-              <input
+              <label htmlFor="gastos-observacion" className="form-label small mb-1">Observación</label>
+              <input id="gastos-observacion"
                 type="text"
                 className="form-control form-control-sm text-uppercase"
                 name="obs"
@@ -451,7 +466,8 @@ export default function GastosView({ onBack }) {
                 className="btn btn-primary px-4 fw-semibold border-2"
                 style={{ height: '40px' }}
                 onClick={handleGrabar}
-                disabled={loading}
+                disabled={loading || soloConsulta}
+                title={soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined}
               >
                 {loading ? (
                   <><ButtonSpinner />Grabando...</>
@@ -464,7 +480,8 @@ export default function GastosView({ onBack }) {
                 className="btn btn-outline-secondary px-4 fw-semibold border-2"
                 style={{ height: '40px' }}
                 onClick={handleNuevo}
-                disabled={loading}
+                disabled={loading || soloConsulta}
+                title={soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined}
               >
                 <i className="bi bi-file-earmark me-1" />Nuevo
               </button>
@@ -473,7 +490,8 @@ export default function GastosView({ onBack }) {
                 className="btn btn-outline-danger px-4 fw-semibold border-2"
                 style={{ height: '40px' }}
                 onClick={handleEliminar}
-                disabled={loading}
+                disabled={loading || !puedeEliminar}
+                title={!puedeEliminar ? motivoSinEliminar : undefined}
               >
                 <i className="bi bi-trash me-1" />Eliminar
               </button>
@@ -487,6 +505,11 @@ export default function GastosView({ onBack }) {
               <i className="bi bi-bar-chart-line me-2" />Ver Reporte
             </button>
           </div>
+          {!puedeEliminar && (
+            <p className="small text-muted mt-2 mb-0">
+              <i className="bi bi-lock me-1" />{motivoSinEliminar}
+            </p>
+          )}
         </div>
       </div>
       <ModalConfirmar

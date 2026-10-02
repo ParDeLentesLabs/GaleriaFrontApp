@@ -596,7 +596,7 @@ export const AYUDA = {
           'Los tres puntos abren el mantenimiento de conceptos, por si hay que dar de alta uno nuevo.',
         ],
       },
-      { titulo: 'Ingresar monto', desc: 'Escribe el monto en soles. Agrega observaciones si es necesario.', icono: 'bi-cash',
+      { titulo: 'Ingresar monto', desc: 'Escribe el monto y elige la moneda. Agrega una descripción si hace falta.', icono: 'bi-cash',
         imagen: '/tutoriales/comprobantes/egreso-caja-02.webp',
         ratio: 2.08,
         senales: [
@@ -610,8 +610,11 @@ export const AYUDA = {
           'Grabar emite el egreso con su numero. A partir de ahi resta en el Movimiento de Caja.',
         ],
       },
+      { titulo: 'Si es en dólares', desc: 'Debajo de Moneda aparece con qué tipo de cambio queda (el del día de la fecha del egreso) y cuánto equivale en soles. El egreso guarda ese número: aunque después se corrija el del día, su equivalente no cambia. Si esa fecha no tiene tipo de cambio cargado, no deja grabar y dice dónde cargarlo.', icono: 'bi-currency-exchange' },
+      { titulo: 'Anular', desc: 'Anular deja el egreso sin efecto en la caja; queda en el registro, marcado como anulado. Solo lo pueden hacer el administrador de la galería y el SuperAdmin: para los demás el botón aparece apagado, con el motivo debajo.', icono: 'bi-slash-circle' },
     ],
     tips: [
+      'El tipo de cambio de hoy se carga en el recuadro de la cabecera («Sin cargar» en rojo) o en Mantenimiento → Tipo de Cambio.',
       'Los conceptos de egreso se configuran en Mantenimiento → Plan de Cuentas.',
       'Guarda el comprobante físico del gasto para respaldo.',
     ],
@@ -621,7 +624,7 @@ export const AYUDA = {
       'Verificar Reportes → Movimiento de Caja para el balance diario.',
     ],
     reporte: 'Reportes → Egreso de Caja | Reportes → Movimiento de Caja',
-    pasoAPaso: ['Seleccionar concepto de egreso.', 'Ingresar monto.', 'Agregar observaciones.', 'Guardar.'],
+    pasoAPaso: ['Seleccionar concepto de egreso.', 'Ingresar monto y moneda.', 'Si es en dólares, revisar el tipo de cambio con el que queda.', 'Agregar la descripción.', 'Grabar.'],
   },
 
   'descuentos': {
@@ -1004,7 +1007,9 @@ export const AYUDA = {
       'Puede pasar que un día no llegue el valor y quede sin cargar. Ese día no se puede cobrar en dólares hasta que alguien lo cargue; se puede cargar más tarde, o al día siguiente, eligiendo la fecha que quedó pendiente.',
       'Si el dólar se mueve durante el día, se vuelve a guardar igual. El sistema marca lo anterior como «corregido» aunque no haya sido un error: es su manera de decir «este ya no es el que rige».',
       'El «N°» de cada fila es el número que el sistema le pone a cada valor guardado. No hay que apuntarlo: sirve para que cada recibo sepa con cuál se convirtió.',
-      'Lo puede cargar quien tenga esta pantalla en su menú. Si a ti no te aparece, no es un error: pídelo a quien administra los accesos.',
+      'También se carga sin salir de la pantalla en la que estás: arriba, en la cabecera, el recuadro dice «Sin cargar» en rojo mientras falta el de hoy. Un clic, se escribe el valor y Guardar. Desde ahí se carga una sola vez al día.',
+      'Quién puede: el de hoy lo cargan la administración y quien cobra o registra egresos (Cobranzas), una vez. Corregirlo, o cargar el de otro día, solo quien tiene esta pantalla en su menú. El rol de consulta lo ve pero no lo carga.',
+      'Si a ti no te ofrece cargarlo, no es un error: avísale a la administración. Cuando lo cargue, el recuadro de la cabecera se pone azul al cambiar de pantalla.',
     ],
     errores: [
       'Cargar el valor de SUNAT por costumbre. Ese es para los impuestos; el de los cobros lo indica la administración.',
@@ -2035,7 +2040,7 @@ export const AYUDA = {
           'La fecha del comprobante.',
           'Grabar registra el gasto. A partir de ahi aparece en la caja y en el reporte de gastos.',
         ],
-      }], tips: [], errores: [], queHacerDespues: ['Ver en Reportes → Detalle de Gastos.'], reporte: 'Reportes → Detalle de Gastos', pasoAPaso: ['Nuevo gasto.', 'Ingresar datos.', 'Guardar.'] },
+      }], tips: ['Eliminar un gasto lo hacen solo el administrador de la galería y el SuperAdmin: para los demás el botón aparece apagado, con el motivo debajo.'], errores: [], queHacerDespues: ['Ver en Reportes → Detalle de Gastos.'], reporte: 'Reportes → Detalle de Gastos', pasoAPaso: ['Nuevo gasto.', 'Ingresar datos.', 'Guardar.'] },
 
   'recibos-mantenimiento': { titulo: 'Recibos de Mantenimiento', icono: 'bi-file-earmark-check', color: 'secondary', resumen: 'Cuadro del mes por tienda, aviso de pago impreso y memorándum de deuda de mantenimiento.', finalidad: 'Ver, para un mes, lo que se le cargó a cada tienda por concepto (mantenimiento, energía, agua…), lo que quedó sin pagar de los meses anteriores y lo cobrado; imprimir el aviso que se reparte a cada tienda y el memorándum para los que deben. Es el cuadro de FoxPro.', pasos: [{ titulo: 'Elegir el mes', desc: 'Mes y año, y "Mostrar". Arriba se ven la lectura del medidor, el último día de pago y el corte de luz (el día siguiente).', icono: 'bi-calendar',
         imagen: '/tutoriales/comprobantes/recibos-mantenimiento-01.webp',

@@ -49,22 +49,22 @@ function ModalInquilinoForm({
             </h6>
             <div className="row g-2 mb-3">
               <div className="col-md-8">
-                <label className="form-label form-label-sm">Nombre / Razón Social <span className="text-danger">*</span></label>
-                <input className="form-control form-control-sm" name="nombre" value={form.nombre} onChange={onChange} maxLength={200} />
+                <label htmlFor="modal-inquilino-nombre-razon-social" className="form-label form-label-sm">Nombre / Razón Social <span className="text-danger">*</span></label>
+                <input id="modal-inquilino-nombre-razon-social" className="form-control form-control-sm" name="nombre" value={form.nombre} onChange={onChange} maxLength={200} />
               </div>
               <div className="col-md-4">
-                <label className="form-label form-label-sm">Situación</label>
-                <select className="form-select form-select-sm" name="situacion" value={form.situacion} onChange={onChange}>
+                <label htmlFor="modal-inquilino-situacion" className="form-label form-label-sm">Situación</label>
+                <select id="modal-inquilino-situacion" className="form-select form-select-sm" name="situacion" value={form.situacion} onChange={onChange}>
                   {SITUACIONES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
               <div className="col-md-4">
-                <label className="form-label form-label-sm">RUC</label>
-                <input className="form-control form-control-sm" name="ruc" value={form.ruc} onChange={onChange} maxLength={20} />
+                <label htmlFor="modal-inquilino-ruc" className="form-label form-label-sm">RUC</label>
+                <input id="modal-inquilino-ruc" className="form-control form-control-sm" name="ruc" value={form.ruc} onChange={onChange} maxLength={20} />
               </div>
               <div className="col-md-4">
-                <label className="form-label form-label-sm">DNI</label>
-                <input className="form-control form-control-sm" name="dni" value={form.dni} onChange={onChange} maxLength={20} />
+                <label htmlFor="modal-inquilino-dni" className="form-label form-label-sm">DNI</label>
+                <input id="modal-inquilino-dni" className="form-control form-control-sm" name="dni" value={form.dni} onChange={onChange} maxLength={20} />
               </div>
               <div className="col-md-4 d-flex flex-column justify-content-end">
                 <div className="form-check mb-1">
@@ -92,8 +92,8 @@ function ModalInquilinoForm({
                 )}
               </div>
               <div className="col-md-4">
-                <label className="form-label form-label-sm">Representante Legal</label>
-                <input className="form-control form-control-sm" name="representanteLegal" value={form.representanteLegal} onChange={onChange} maxLength={200} />
+                <label htmlFor="modal-inquilino-representante-legal" className="form-label form-label-sm">Representante Legal</label>
+                <input id="modal-inquilino-representante-legal" className="form-control form-control-sm" name="representanteLegal" value={form.representanteLegal} onChange={onChange} maxLength={200} />
               </div>
             </div>
 
@@ -103,28 +103,28 @@ function ModalInquilinoForm({
             </h6>
             <div className="row g-2 mb-3">
               <div className="col-md-4">
-                <label className="form-label form-label-sm">Teléfono</label>
-                <input className="form-control form-control-sm" name="telefono" value={form.telefono} onChange={onChange} maxLength={50} />
+                <label htmlFor="modal-inquilino-telefono" className="form-label form-label-sm">Teléfono</label>
+                <input id="modal-inquilino-telefono" className="form-control form-control-sm" name="telefono" value={form.telefono} onChange={onChange} maxLength={50} />
               </div>
               <div className="col-md-4">
-                <label className="form-label form-label-sm">Celular</label>
-                <input className="form-control form-control-sm" name="celular" value={form.celular} onChange={onChange} maxLength={50} />
+                <label htmlFor="modal-inquilino-celular" className="form-label form-label-sm">Celular</label>
+                <input id="modal-inquilino-celular" className="form-control form-control-sm" name="celular" value={form.celular} onChange={onChange} maxLength={50} />
               </div>
               <div className="col-md-4">
-                <label className="form-label form-label-sm">Fax</label>
-                <input className="form-control form-control-sm" name="fax" value={form.fax} onChange={onChange} maxLength={50} />
+                <label htmlFor="modal-inquilino-fax" className="form-label form-label-sm">Fax</label>
+                <input id="modal-inquilino-fax" className="form-control form-control-sm" name="fax" value={form.fax} onChange={onChange} maxLength={50} />
               </div>
               <div className="col-md-12">
-                <label className="form-label form-label-sm">Dirección</label>
-                <input className="form-control form-control-sm" name="direccion" value={form.direccion} onChange={onChange} maxLength={500} />
+                <label htmlFor="modal-inquilino-direccion" className="form-label form-label-sm">Dirección</label>
+                <input id="modal-inquilino-direccion" className="form-control form-control-sm" name="direccion" value={form.direccion} onChange={onChange} maxLength={500} />
               </div>
             </div>
 
             {/* ── Observaciones ── */}
             <div className="row g-2">
               <div className="col-12">
-                <label className="form-label form-label-sm">Observaciones</label>
-                <textarea className="form-control form-control-sm" name="observaciones" value={form.observaciones} onChange={onChange} rows={3} maxLength={1000} />
+                <label htmlFor="modal-inquilino-observaciones" className="form-label form-label-sm">Observaciones</label>
+                <textarea id="modal-inquilino-observaciones" className="form-control form-control-sm" name="observaciones" value={form.observaciones} onChange={onChange} rows={3} maxLength={1000} />
               </div>
             </div>
           </div>

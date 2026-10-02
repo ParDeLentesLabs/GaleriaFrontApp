@@ -89,20 +89,20 @@ export default function ReporteEgresoCajaView() {
       <div className="nm-filters mb-3">
         <div className="row g-2 align-items-end">
           <div className="col-6 col-sm-4 col-lg-3">
-            <label className="form-label form-label-sm fw-semibold mb-1">Desde</label>
-            <input type="date" className="form-control form-control-sm"
+            <label htmlFor="egreso-caja-desde" className="form-label form-label-sm fw-semibold mb-1">Desde</label>
+            <input id="egreso-caja-desde" type="date" className="form-control form-control-sm"
               value={filters.fechaDesde}
               onChange={e => setFilters(f => ({ ...f, fechaDesde: e.target.value }))} />
           </div>
           <div className="col-6 col-sm-4 col-lg-3">
-            <label className="form-label form-label-sm fw-semibold mb-1">Hasta</label>
-            <input type="date" className="form-control form-control-sm"
+            <label htmlFor="egreso-caja-hasta" className="form-label form-label-sm fw-semibold mb-1">Hasta</label>
+            <input id="egreso-caja-hasta" type="date" className="form-control form-control-sm"
               value={filters.fechaHasta}
               onChange={e => setFilters(f => ({ ...f, fechaHasta: e.target.value }))} />
           </div>
           <div className="col-12 col-sm-4 col-lg-3">
-            <label className="form-label form-label-sm fw-semibold mb-1">Concepto</label>
-            <input type="text" className="form-control form-control-sm"
+            <label htmlFor="egreso-caja-concepto" className="form-label form-label-sm fw-semibold mb-1">Concepto</label>
+            <input id="egreso-caja-concepto" type="text" className="form-control form-control-sm"
               placeholder="Filtrar por concepto..."
               value={filters.concepto}
               onChange={e => setFilters(f => ({ ...f, concepto: e.target.value }))} />
@@ -136,7 +136,7 @@ export default function ReporteEgresoCajaView() {
           </div>
           {totalDolares > 0 && (
             <div className="nm-stat nm-stat--warning">
-              <div className="nm-stat-value" style={{ fontSize: '1.05rem' }}>$ {fmt(totalDolares)}</div>
+              <div className="nm-stat-value" style={{ fontSize: '1.05rem' }}>US$ {fmt(totalDolares)}</div>
               <div className="nm-stat-label">Total Dólares</div>
             </div>
           )}

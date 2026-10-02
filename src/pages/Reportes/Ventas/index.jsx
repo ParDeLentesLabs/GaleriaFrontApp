@@ -83,8 +83,8 @@ export default function ReporteVentasView() {
         <div className="card-body py-2">
           <div className="d-flex flex-wrap align-items-end gap-3">
             <div>
-              <label className="form-label small mb-1 fw-semibold">Año</label>
-              <select className="form-select form-select-sm" style={{ width: 100 }}
+              <label htmlFor="ventas-ano" className="form-label small mb-1 fw-semibold">Año</label>
+              <select id="ventas-ano" className="form-select form-select-sm" style={{ width: 100 }}
                 value={anio} onChange={e => setAnio(Number(e.target.value))}>
                 {anioOpts.map(a => <option key={a} value={a}>{a}</option>)}
               </select>

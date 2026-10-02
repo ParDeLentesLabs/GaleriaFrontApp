@@ -237,7 +237,7 @@ export default function DetalleIngresos({ onBack }) {
       <div className="d-flex justify-content-center mb-3">
       <div
         className="card shadow-sm"
-        style={{ width: 480, fontFamily: 'inherit' }}
+        style={{ width: '100%', maxWidth: 480, fontFamily: 'inherit' }}
       >
         <div
           className="card-header py-2 px-3 d-flex align-items-center"
@@ -270,21 +270,23 @@ export default function DetalleIngresos({ onBack }) {
 
           {/* ── Rango de fechas ── */}
           <div
-            className="rounded p-2 mb-3 d-flex align-items-center gap-2"
+            className="rounded p-2 mb-3 d-flex flex-wrap align-items-center gap-2"
             style={{ background: '#e8e8e8', border: '1px solid #bbb' }}
           >
-            <label className="mb-0 small fw-semibold" style={{ width: 24 }}>De:</label>
+            <label className="mb-0 small fw-semibold" style={{ width: 24 }} htmlFor="detalle-ingresos-desde">De:</label>
             <input
               type="date"
+              id="detalle-ingresos-desde"
               className="form-control form-control-sm"
               style={{ width: 145 }}
               value={fechaDesde}
               disabled={!datesEnabled}
               onChange={(e) => handleFechaDesde(e.target.value)}
             />
-            <label className="mb-0 small fw-semibold" style={{ width: 18 }}>A:</label>
+            <label className="mb-0 small fw-semibold" style={{ width: 18 }} htmlFor="detalle-ingresos-hasta">A:</label>
             <input
               type="date"
+              id="detalle-ingresos-hasta"
               className="form-control form-control-sm"
               style={{ width: 145 }}
               value={fechaHasta}
@@ -297,7 +299,7 @@ export default function DetalleIngresos({ onBack }) {
           )}
 
           {/* ── RadioGroup Tipo Movimiento ── */}
-          <div className="d-flex gap-3 mb-3">
+          <div className="d-flex flex-wrap gap-3 mb-3">
             {[
               { val: 1, label: 'Ambos' },
               { val: 2, label: 'Alquileres' },

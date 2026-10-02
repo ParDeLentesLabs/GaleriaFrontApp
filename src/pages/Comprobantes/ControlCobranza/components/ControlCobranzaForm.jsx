@@ -27,8 +27,8 @@ export default function ControlCobranzaForm({
       <div className="row g-3 align-items-end">
 
         <div className="col-md-3">
-          <label className="form-label fw-semibold small">Tienda:</label>
-          <input
+          <label htmlFor="control-cobranza-tienda" className="form-label fw-semibold small">Tienda:</label>
+          <input id="control-cobranza-tienda"
             type="text"
             className="form-control"
             placeholder="Código tienda"
@@ -39,8 +39,8 @@ export default function ControlCobranzaForm({
         </div>
 
         <div className="col-md-2">
-          <label className="form-label fw-semibold small">Piso:</label>
-          <input
+          <label htmlFor="control-cobranza-piso" className="form-label fw-semibold small">Piso:</label>
+          <input id="control-cobranza-piso"
             type="text"
             className="form-control"
             placeholder="Piso"
@@ -51,8 +51,8 @@ export default function ControlCobranzaForm({
         </div>
 
         <div className="col-md-3">
-          <label className="form-label fw-semibold small">Cliente / DNI:</label>
-          <input
+          <label htmlFor="control-cobranza-cliente-dni" className="form-label fw-semibold small">Cliente / DNI:</label>
+          <input id="control-cobranza-cliente-dni"
             type="text"
             className="form-control"
             placeholder="Nombre o DNI"
@@ -63,8 +63,8 @@ export default function ControlCobranzaForm({
         </div>
 
         <div className="col-md-2">
-          <label className="form-label fw-semibold small">Concepto:</label>
-          <select
+          <label htmlFor="control-cobranza-concepto" className="form-label fw-semibold small">Concepto:</label>
+          <select id="control-cobranza-concepto"
             className="form-select"
             value={grupo}
             onChange={(e) => setGrupo(e.target.value)}
@@ -77,8 +77,8 @@ export default function ControlCobranzaForm({
         </div>
 
         <div className="col-md-2">
-          <label className="form-label fw-semibold small">Fecha desde:</label>
-          <input
+          <label htmlFor="control-cobranza-fecha-desde" className="form-label fw-semibold small">Fecha desde:</label>
+          <input id="control-cobranza-fecha-desde"
             type="date"
             className="form-control"
             value={fechaDesde}
@@ -88,8 +88,8 @@ export default function ControlCobranzaForm({
         </div>
 
         <div className="col-md-2">
-          <label className="form-label fw-semibold small">Fecha hasta:</label>
-          <input
+          <label htmlFor="control-cobranza-fecha-hasta" className="form-label fw-semibold small">Fecha hasta:</label>
+          <input id="control-cobranza-fecha-hasta"
             type="date"
             className="form-control"
             value={fechaHasta}
@@ -161,6 +161,8 @@ export default function ControlCobranzaForm({
             style={{ height: '38px' }}
             onClick={limpiar}
             disabled={cargando}
+            aria-label="Limpiar filtros"
+            title="Limpiar filtros"
           >
             <i className="bi bi-x-lg" />
           </button>

@@ -11,8 +11,8 @@ const breadcrumbItems = [
 function Campo({ label, name, value, onChange, type = 'text', placeholder = '' }) {
   return (
     <div className="mb-2">
-      <label className="form-label form-label-sm fw-semibold">{label}</label>
-      <input
+      <label htmlFor="configuracion-galeria-campo" className="form-label form-label-sm fw-semibold">{label}</label>
+      <input id="configuracion-galeria-campo"
         className="form-control form-control-sm"
         type={type}
         name={name}
@@ -195,8 +195,8 @@ export default function ConfiguracionGaleriaPage() {
               </div>
               <div className="card-body">
                 <div className="mb-2">
-                  <label className="form-label form-label-sm fw-semibold">Moneda por defecto</label>
-                  <select
+                  <label htmlFor="configuracion-galeria-moneda-por-defecto" className="form-label form-label-sm fw-semibold">Moneda por defecto</label>
+                  <select id="configuracion-galeria-moneda-por-defecto"
                     className="form-select form-select-sm"
                     name="monedaDefecto"
                     value={config.monedaDefecto ?? ''}

@@ -114,8 +114,8 @@ export default function ReporteOcupacionView() {
 
             {buscado && pisos.length > 1 && (
               <div>
-                <label className="form-label small mb-1 fw-semibold">Filtrar por Piso</label>
-                <select className="form-select form-select-sm" style={{ width: 160 }}
+                <label htmlFor="ocupacion-filtrar-por-piso" className="form-label small mb-1 fw-semibold">Filtrar por Piso</label>
+                <select id="ocupacion-filtrar-por-piso" className="form-select form-select-sm" style={{ width: 160 }}
                   value={filtroPiso} onChange={e => setFiltroPiso(e.target.value)}>
                   <option value="">Todos los pisos</option>
                   {pisos.map(p => <option key={p} value={p}>{p}</option>)}

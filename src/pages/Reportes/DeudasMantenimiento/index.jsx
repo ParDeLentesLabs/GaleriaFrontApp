@@ -194,7 +194,7 @@ export default function DeudasMantenimientoView() {
                         </td>
                         <td className="text-end">
                           {(r.saldoDolares || 0) > 0
-                            ? <span style={{ color: '#d97706', fontWeight: 600 }}>$ {fmt(r.saldoDolares)}</span>
+                            ? <span style={{ color: '#d97706', fontWeight: 600 }}>US$ {fmt(r.saldoDolares)}</span>
                             : <span style={{ color: '#d1d5db' }}>—</span>
                           }
                         </td>

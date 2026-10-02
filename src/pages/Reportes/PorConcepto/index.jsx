@@ -90,13 +90,13 @@ export default function ReportePorConceptoView() {
         <div className="bg-light rounded p-3 mb-3 border">
           <div className="row g-3 align-items-end">
             <div className="col-md-3">
-              <label className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>Desde</label>
-              <input type="date" className="form-control form-control-sm"
+              <label htmlFor="por-concepto-desde" className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>Desde</label>
+              <input id="por-concepto-desde" type="date" className="form-control form-control-sm"
                 value={fechaDesde} onChange={e => { setFechaDesde(e.target.value); setConsultado(false); }} />
             </div>
             <div className="col-md-3">
-              <label className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>Hasta</label>
-              <input type="date" className="form-control form-control-sm"
+              <label htmlFor="por-concepto-hasta" className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>Hasta</label>
+              <input id="por-concepto-hasta" type="date" className="form-control form-control-sm"
                 value={fechaHasta} onChange={e => { setFechaHasta(e.target.value); setConsultado(false); }} />
             </div>
             <div className="col-auto">
@@ -113,7 +113,7 @@ export default function ReportePorConceptoView() {
               <div className="col-md-4 d-flex gap-3 justify-content-end align-items-center small flex-wrap">
                 <span className="text-muted">{datos.length} mov.</span>
                 <span className="fw-semibold">S/ {fmt2(grandTotalSoles)}</span>
-                {grandTotalDolares > 0 && <span className="fw-semibold text-warning">$ {fmt2(grandTotalDolares)}</span>}
+                {grandTotalDolares > 0 && <span className="fw-semibold text-warning">US$ {fmt2(grandTotalDolares)}</span>}
                 {datos.length > 0 && (
                   <button className="btn btn-outline-success btn-sm" onClick={handleExport}>
                     <i className="bi bi-file-earmark-excel me-1" />Excel
@@ -168,7 +168,7 @@ export default function ReportePorConceptoView() {
                           <>
                             <div className="d-flex justify-content-between small mb-1">
                               <span className="text-muted">Dólares</span>
-                              <strong className="text-warning">$ {fmt2(g.dolares)}</strong>
+                              <strong className="text-warning">US$ {fmt2(g.dolares)}</strong>
                             </div>
                             <div className="progress" style={{ height: 5 }}>
                               <div className="progress-bar bg-warning" style={{ width: `${pctDolares}%` }} />
@@ -189,7 +189,7 @@ export default function ReportePorConceptoView() {
                   <span className={`badge ${COLORES[key] ?? 'bg-dark'} me-2`}>{key}</span>
                   <span className="fw-semibold me-3">{g.count} movimiento(s)</span>
                   {g.soles   > 0 && <span className="text-muted small me-2">S/ {fmt2(g.soles)}</span>}
-                  {g.dolares > 0 && <span className="text-warning small">$ {fmt2(g.dolares)}</span>}
+                  {g.dolares > 0 && <span className="text-warning small">US$ {fmt2(g.dolares)}</span>}
                 </div>
                 <div className="table-responsive">
                   <table className="table table-sm table-hover mb-0 border" style={{ fontSize: '0.78rem' }}>

@@ -400,6 +400,7 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
                   <td className="p-0" style={{ background: enCeroFila ? '#ffe3e3' : '#fffbe6' }}>
                     <input
                       type="number" step="0.01" min="0"
+                      aria-label={`Lectura de la tienda ${row.puesto}`}
                       className="form-control form-control-sm text-end border-0 fw-semibold h-100"
                       style={{ fontSize: '0.83rem', background: 'transparent', width: '100%', color: cfg.acento }}
                       value={row.lecturaManualEdit}

@@ -1,5 +1,11 @@
 import React from 'react';
 
+/** «2026-09-10T00:00:00» → «10/09/2026», sin pasar por Date (que la correría un día por la zona horaria). */
+const fechaCorta = (iso) => {
+  const [a, m, d] = String(iso).slice(0, 10).split('-');
+  return d ? `${d}/${m}/${a}` : String(iso);
+};
+
 function ClientesTable({
   pagedClientes,
   pisos,
@@ -49,8 +55,8 @@ function ClientesTable({
                 <td>
                   {c.fechaInicio || c.fechaFin ? (
                     <small>
-                      {c.fechaInicio ? c.fechaInicio.substring(0, 10) : '?'} →{' '}
-                      {c.fechaFin ? c.fechaFin.substring(0, 10) : '?'}
+                      {c.fechaInicio ? fechaCorta(c.fechaInicio) : '?'} →{' '}
+                      {c.fechaFin ? fechaCorta(c.fechaFin) : '?'}
                     </small>
                   ) : <span className="text-muted">—</span>}
                 </td>

@@ -168,25 +168,25 @@ export default function ImpuestosPeriodosPage() {
             <form onSubmit={crear}>
               <div className="row g-3 align-items-end">
                 <div className="col-6 col-md-2">
-                  <label className="form-label form-label-sm fw-semibold">Año</label>
-                  <input type="number" className="form-control form-control-sm" min={2000} max={2099}
+                  <label htmlFor="impuestos-periodos-ano" className="form-label form-label-sm fw-semibold">Año</label>
+                  <input id="impuestos-periodos-ano" type="number" className="form-control form-control-sm" min={2000} max={2099}
                     value={form.anio} onChange={e => setForm(f => ({ ...f, anio: e.target.value }))} />
                 </div>
                 <div className="col-6 col-md-3">
-                  <label className="form-label form-label-sm fw-semibold">Mes</label>
-                  <select className="form-select form-select-sm" value={form.mes}
+                  <label htmlFor="impuestos-periodos-mes" className="form-label form-label-sm fw-semibold">Mes</label>
+                  <select id="impuestos-periodos-mes" className="form-select form-select-sm" value={form.mes}
                     onChange={e => setForm(f => ({ ...f, mes: e.target.value }))}>
                     {MESES_FULL.map((m, i) => <option key={i + 1} value={i + 1}>{m}</option>)}
                   </select>
                 </div>
                 <div className="col-6 col-md-3">
-                  <label className="form-label form-label-sm fw-semibold">Vencimiento</label>
-                  <input type="date" className="form-control form-control-sm"
+                  <label htmlFor="impuestos-periodos-vencimiento" className="form-label form-label-sm fw-semibold">Vencimiento</label>
+                  <input id="impuestos-periodos-vencimiento" type="date" className="form-control form-control-sm"
                     value={form.fechaVencimiento} onChange={e => setForm(f => ({ ...f, fechaVencimiento: e.target.value }))} />
                 </div>
                 <div className="col-6 col-md-2">
-                  <label className="form-label form-label-sm fw-semibold">T. cambio</label>
-                  <input type="number" className="form-control form-control-sm" step="0.001" min="0" placeholder="SUNAT"
+                  <label htmlFor="impuestos-periodos-t-cambio" className="form-label form-label-sm fw-semibold">T. cambio</label>
+                  <input id="impuestos-periodos-t-cambio" type="number" className="form-control form-control-sm" step="0.001" min="0" placeholder="SUNAT"
                     value={form.tipoCambio} onChange={e => setForm(f => ({ ...f, tipoCambio: e.target.value }))} />
                 </div>
                 <div className="col-12 col-md-2 d-flex gap-2">

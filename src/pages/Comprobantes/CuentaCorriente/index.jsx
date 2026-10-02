@@ -116,11 +116,11 @@ function CuentaCorrienteView({ onBack }) {
 
             {/* Tienda */}
             <div className="col-md-2">
-              <label className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>
+              <label htmlFor="cuenta-corriente-tienda" className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>
                 Tienda
               </label>
               <div className="input-group input-group-sm">
-                <input
+                <input id="cuenta-corriente-tienda"
                   className="form-control"
                   value={tienda}
                   readOnly
@@ -139,27 +139,27 @@ function CuentaCorrienteView({ onBack }) {
 
             {/* Inquilino */}
             <div className="col-md-4">
-              <label className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>
+              <label htmlFor="cuenta-corriente-inquilino" className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>
                 Inquilino
               </label>
-              <input className="form-control form-control-sm" value={inquilino} readOnly placeholder="—" />
+              <input id="cuenta-corriente-inquilino" className="form-control form-control-sm" value={inquilino} readOnly placeholder="—" />
             </div>
 
             {/* Reg */}
             <div className="col-md-1">
-              <label className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>
+              <label htmlFor="cuenta-corriente-reg" className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>
                 Reg
               </label>
-              <input className="form-control form-control-sm" value={reg} readOnly
+              <input id="cuenta-corriente-reg" className="form-control form-control-sm" value={reg} readOnly
                      placeholder={tienda ? 'Todos' : '—'} title="Se muestran todos los contratos de la tienda" />
             </div>
 
             {/* Piso */}
             <div className="col-md-1">
-              <label className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>
+              <label htmlFor="cuenta-corriente-piso" className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>
                 Piso
               </label>
-              <input className="form-control form-control-sm" value={piso} readOnly placeholder="—" />
+              <input id="cuenta-corriente-piso" className="form-control form-control-sm" value={piso} readOnly placeholder="—" />
             </div>
 
             {/* Radios */}

@@ -9,6 +9,8 @@ import { exportXlsx } from '../../../utils/exportXlsx';
 import '../../../styles/pages/TipoCambio.css';
 import { SectionSpinner, ButtonSpinner } from '../../../components/Spinner';
 import { toLocalISODate } from '../../../utils/formatters';
+import useAuth from '../../../hooks/useAuth';
+import { esSoloConsulta, MOTIVO_SOLO_CONSULTA } from '../../../utils/roleUtils';
 
 const MESES = [
   { v: 1, l: 'Enero' }, { v: 2, l: 'Febrero' }, { v: 3, l: 'Marzo' },
@@ -25,6 +27,10 @@ function formatFecha(isoDate) {
 
 export default function TipoCambioPage() {
   const h = useTipoCambio();
+  const { user } = useAuth();
+  // Consulta (Lector): ve el histórico, no carga ni corrige (la API lo frena igual).
+  const soloConsulta = esSoloConsulta(user);
+  const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
   const [showAyuda, setShowAyuda] = useState(false);
   const [porEliminar, setPorEliminar] = useState(null);
 
@@ -103,7 +109,7 @@ export default function TipoCambioPage() {
       </div>
 
       {/* ── El que escribe la oficina y usan los cobros en dólares ── */}
-      <TipoCambioDiaCard />
+      <TipoCambioDiaCard soloConsulta={soloConsulta} />
 
       {/* ── Sincronización ───────────────────────── */}
       <div className="card tc-filters-card mb-4">
@@ -116,8 +122,8 @@ export default function TipoCambioPage() {
               </h6>
               <div className="row g-2 align-items-end">
                 <div className="col-auto">
-                  <label className="form-label small mb-1">Fecha</label>
-                  <input
+                  <label htmlFor="tipo-cambio-fecha" className="form-label small mb-1">Fecha</label>
+                  <input id="tipo-cambio-fecha"
                     type="date"
                     className="form-control form-control-sm"
                     value={h.fechaSinc}
@@ -129,7 +135,8 @@ export default function TipoCambioPage() {
                   <button
                     className="btn btn-primary btn-sm"
                     onClick={h.handleSincronizar}
-                    disabled={!h.fechaSinc || h.loadingSinc || h.loadingRango}
+                    disabled={soloConsulta || !h.fechaSinc || h.loadingSinc || h.loadingRango}
+                    title={motivo}
                   >
                     {h.loadingSinc
                       ? <><ButtonSpinner />Sincronizando…</>
@@ -160,8 +167,8 @@ export default function TipoCambioPage() {
               </h6>
               <div className="row g-2 align-items-end">
                 <div className="col-auto">
-                  <label className="form-label small mb-1">Desde</label>
-                  <input
+                  <label htmlFor="tipo-cambio-desde" className="form-label small mb-1">Desde</label>
+                  <input id="tipo-cambio-desde"
                     type="date"
                     className="form-control form-control-sm"
                     value={h.rangoDesde}
@@ -170,8 +177,8 @@ export default function TipoCambioPage() {
                   />
                 </div>
                 <div className="col-auto">
-                  <label className="form-label small mb-1">Hasta</label>
-                  <input
+                  <label htmlFor="tipo-cambio-hasta" className="form-label small mb-1">Hasta</label>
+                  <input id="tipo-cambio-hasta"
                     type="date"
                     className="form-control form-control-sm"
                     value={h.rangoHasta}
@@ -183,7 +190,8 @@ export default function TipoCambioPage() {
                   <button
                     className="btn btn-outline-primary btn-sm"
                     onClick={h.handleSincronizarRango}
-                    disabled={!h.rangoDesde || !h.rangoHasta || h.rangoDesde > h.rangoHasta || h.loadingRango || h.loadingSinc}
+                    disabled={soloConsulta || !h.rangoDesde || !h.rangoHasta || h.rangoDesde > h.rangoHasta || h.loadingRango || h.loadingSinc}
+                    title={motivo}
                   >
                     {h.loadingRango
                       ? <><ButtonSpinner />Procesando…</>
@@ -263,7 +271,7 @@ export default function TipoCambioPage() {
                      onChange={(e) => h.cambiarManual('venta', e.target.value)} />
             </div>
             <div className="col-auto">
-              <button className="btn btn-success btn-sm" onClick={h.guardarManual} disabled={h.guardandoManual}>
+              <button className="btn btn-success btn-sm" onClick={h.guardarManual} disabled={soloConsulta || h.guardandoManual} title={motivo}>
                 {h.guardandoManual
                   ? <><ButtonSpinner />Guardando…</>
                   : <><i className="bi bi-save me-1"></i>Guardar</>}
@@ -290,8 +298,8 @@ export default function TipoCambioPage() {
         <div className="card-body p-3">
           <div className="row g-2 align-items-end">
             <div className="col-sm-3 col-6">
-              <label className="form-label small mb-1">Año</label>
-              <select
+              <label htmlFor="tipo-cambio-ano" className="form-label small mb-1">Año</label>
+              <select id="tipo-cambio-ano"
                 className="form-select form-select-sm"
                 value={h.filters.anio}
                 onChange={(e) => h.handleFilterChange('anio', e.target.value)}
@@ -301,8 +309,8 @@ export default function TipoCambioPage() {
               </select>
             </div>
             <div className="col-sm-3 col-6">
-              <label className="form-label small mb-1">Mes</label>
-              <select
+              <label htmlFor="tipo-cambio-mes" className="form-label small mb-1">Mes</label>
+              <select id="tipo-cambio-mes"
                 className="form-select form-select-sm"
                 value={h.filters.mes}
                 onChange={(e) => h.handleFilterChange('mes', e.target.value)}
@@ -312,8 +320,8 @@ export default function TipoCambioPage() {
               </select>
             </div>
             <div className="col-sm-3 col-6">
-              <label className="form-label small mb-1">Desde</label>
-              <input
+              <label htmlFor="tipo-cambio-desde-2" className="form-label small mb-1">Desde</label>
+              <input id="tipo-cambio-desde-2"
                 type="date"
                 className="form-control form-control-sm"
                 value={h.filters.fechaDesde}
@@ -321,8 +329,8 @@ export default function TipoCambioPage() {
               />
             </div>
             <div className="col-sm-3 col-6">
-              <label className="form-label small mb-1">Hasta</label>
-              <input
+              <label htmlFor="tipo-cambio-hasta-2" className="form-label small mb-1">Hasta</label>
+              <input id="tipo-cambio-hasta-2"
                 type="date"
                 className="form-control form-control-sm"
                 value={h.filters.fechaHasta}
@@ -330,8 +338,8 @@ export default function TipoCambioPage() {
               />
             </div>
             <div className="col-sm-2 col-6">
-              <label className="form-label small mb-1">Por página</label>
-              <select
+              <label htmlFor="tipo-cambio-por-pagina" className="form-label small mb-1">Por página</label>
+              <select id="tipo-cambio-por-pagina"
                 className="form-select form-select-sm"
                 value={h.filters.porPagina}
                 onChange={(e) => h.handleFilterChange('porPagina', Number(e.target.value))}
@@ -416,12 +424,12 @@ export default function TipoCambioPage() {
                           : '-'}
                       </td>
                       <td className="text-center text-nowrap">
-                        <button className="btn btn-outline-secondary btn-sm py-0 px-2 me-1" title="Corregir"
-                                onClick={() => h.editarManual(row)}>
+                        <button className="btn btn-outline-secondary btn-sm py-0 px-2 me-1" title={motivo || 'Corregir'}
+                                aria-label="Corregir" disabled={soloConsulta} onClick={() => h.editarManual(row)}>
                           <i className="bi bi-pencil" />
                         </button>
-                        <button className="btn btn-outline-danger btn-sm py-0 px-2" title="Eliminar"
-                                onClick={() => setPorEliminar(row)}>
+                        <button className="btn btn-outline-danger btn-sm py-0 px-2" title={motivo || 'Eliminar'}
+                                aria-label="Eliminar" disabled={soloConsulta} onClick={() => setPorEliminar(row)}>
                           <i className="bi bi-trash" />
                         </button>
                       </td>

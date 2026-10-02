@@ -338,8 +338,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
 
                   {/* Catálogo tiendas */}
                   <div className="col-12 col-md-6">
-                    <label className="form-label fw-semibold small">SELECCIONAR TIENDA DEL CATÁLOGO:</label>
-                    <input type="search" className="form-control form-control-sm mb-1"
+                    <label htmlFor="modal-agregar-tienda-seleccionar-tienda-del-catal" className="form-label fw-semibold small">SELECCIONAR TIENDA DEL CATÁLOGO:</label>
+                    <input id="modal-agregar-tienda-seleccionar-tienda-del-catal" type="search" className="form-control form-control-sm mb-1"
                       placeholder="Filtrar por código, nombre, RUC, DNI o piso..."
                       value={tiendaFilter} onChange={e => setTiendaFilter(e.target.value)} />
                     <select className="form-select form-select-sm" value={form.tiendaId} onChange={handleTiendaSelect}>
@@ -356,8 +356,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
 
                   {/* Inquilino */}
                   <div className="col-12 col-md-6">
-                    <label className="form-label fw-semibold small">INQUILINO (fuente de datos):</label>
-                    <select className="form-select form-select-sm" value={form.inquilinoId} onChange={handleInquilinoSelect}>
+                    <label htmlFor="modal-agregar-tienda-inquilino-fuente-de-datos" className="form-label fw-semibold small">INQUILINO (fuente de datos):</label>
+                    <select id="modal-agregar-tienda-inquilino-fuente-de-datos" className="form-select form-select-sm" value={form.inquilinoId} onChange={handleInquilinoSelect}>
                       <option value="">Seleccionar inquilino...</option>
                       {inquilinos.map(inq => (
                         <option key={inq.id} value={String(inq.id)}>
@@ -370,9 +370,9 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
 
                   {/* RUC */}
                   <div className="col-md-4">
-                    <label className="form-label fw-semibold small">RUC:</label>
+                    <label htmlFor="modal-agregar-tienda-ruc" className="form-label fw-semibold small">RUC:</label>
                     <div className="input-group input-group-sm">
-                      <input name="ruc" type="text" className="form-control form-control-sm"
+                      <input id="modal-agregar-tienda-ruc" name="ruc" type="text" className="form-control form-control-sm"
                         value={form.ruc} onChange={handleChange} inputMode="numeric" maxLength={11} placeholder="11 dígitos" />
                       <button type="button" className="btn btn-outline-primary btn-sm"
                         onClick={() => handleBuscar('RUC')} disabled={searching}>
@@ -383,9 +383,9 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
 
                   {/* DNI */}
                   <div className="col-md-3">
-                    <label className="form-label fw-semibold small">DNI: <span className="text-danger">*</span></label>
+                    <label htmlFor="modal-agregar-tienda-dni" className="form-label fw-semibold small">DNI: <span className="text-danger">*</span></label>
                     <div className="input-group input-group-sm">
-                      <input name="dni" type="text" className="form-control form-control-sm"
+                      <input id="modal-agregar-tienda-dni" name="dni" type="text" className="form-control form-control-sm"
                         value={form.dni} onChange={handleChange} inputMode="numeric" maxLength={8} placeholder="8 dígitos" />
                       <button type="button" className="btn btn-outline-primary btn-sm"
                         onClick={() => handleBuscar('DNI')} disabled={searching}>
@@ -396,8 +396,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
 
                   {/* Código tienda */}
                   <div className="col-md-2">
-                    <label className="form-label fw-semibold small">TIENDA: <span className="text-danger">*</span></label>
-                    <input name="tienda" type="text" className="form-control form-control-sm fw-semibold"
+                    <label htmlFor="modal-agregar-tienda-tienda" className="form-label fw-semibold small">TIENDA: <span className="text-danger">*</span></label>
+                    <input id="modal-agregar-tienda-tienda" name="tienda" type="text" className="form-control form-control-sm fw-semibold"
                       value={form.tienda} onChange={handleChange}
                       readOnly={desdeCat}
                       style={desdeCat ? { backgroundColor: '#f8f9fa', cursor: 'default' } : {}}
@@ -406,8 +406,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
 
                   {/* Nombre inquilino */}
                   <div className="col-md-9">
-                    <label className="form-label fw-semibold small">INQUILINO: <span className="text-danger">*</span></label>
-                    <input name="inquilino" type="text" className="form-control form-control-sm"
+                    <label htmlFor="modal-agregar-tienda-inquilino" className="form-label fw-semibold small">INQUILINO: <span className="text-danger">*</span></label>
+                    <input id="modal-agregar-tienda-inquilino" name="inquilino" type="text" className="form-control form-control-sm"
                       value={form.inquilino} onChange={handleChange}
                       readOnly={isInquilinoReadOnly} />
                   </div>
@@ -421,30 +421,30 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                 </h6>
                 <div className="row g-2">
                   <div className="col-md-3">
-                    <label className="form-label fw-semibold small">FECHA INICIO:</label>
-                    <input name="fechaInicio" type="date" className="form-control form-control-sm"
+                    <label htmlFor="modal-agregar-tienda-fecha-inicio" className="form-label fw-semibold small">FECHA INICIO:</label>
+                    <input id="modal-agregar-tienda-fecha-inicio" name="fechaInicio" type="date" className="form-control form-control-sm"
                       value={form.fechaInicio} onChange={handleChange} />
                   </div>
                   <div className="col-md-3">
-                    <label className="form-label fw-semibold small">FECHA FINAL:</label>
-                    <input name="fechaFinal" type="date" className="form-control form-control-sm"
+                    <label htmlFor="modal-agregar-tienda-fecha-final" className="form-label fw-semibold small">FECHA FINAL:</label>
+                    <input id="modal-agregar-tienda-fecha-final" name="fechaFinal" type="date" className="form-control form-control-sm"
                       value={form.fechaFinal} onChange={handleChange} />
                   </div>
                   <div className="col-md-2">
-                    <label className="form-label fw-semibold small">N° MESES:</label>
-                    <input name="meses" type="number" className="form-control form-control-sm text-end"
+                    <label htmlFor="modal-agregar-tienda-n-meses" className="form-label fw-semibold small">N° MESES:</label>
+                    <input id="modal-agregar-tienda-n-meses" name="meses" type="number" className="form-control form-control-sm text-end"
                       value={form.meses} onChange={handleChange} min="1" step="1"
                       title="Al ingresar meses se calcula la fecha final. Al cambiar fechas se recalculan los meses." />
                     <small className="text-muted">Meses ↔ Fechas se sincronizan.</small>
                   </div>
                   <div className="col-md-2">
-                    <label className="form-label fw-semibold small">PAGO MENSUAL:</label>
-                    <input name="pagoMensual" type="number" className="form-control form-control-sm text-end"
+                    <label htmlFor="modal-agregar-tienda-pago-mensual" className="form-label fw-semibold small">PAGO MENSUAL:</label>
+                    <input id="modal-agregar-tienda-pago-mensual" name="pagoMensual" type="number" className="form-control form-control-sm text-end"
                       value={form.pagoMensual} onChange={handleChange} min="0" step="0.01" placeholder="Monto" />
                   </div>
                   <div className="col-md-2">
-                    <label className="form-label fw-semibold small">MONEDA:</label>
-                    <select name="moneda" className="form-select form-select-sm" value={form.moneda} onChange={handleChange}>
+                    <label htmlFor="modal-agregar-tienda-moneda" className="form-label fw-semibold small">MONEDA:</label>
+                    <select id="modal-agregar-tienda-moneda" name="moneda" className="form-select form-select-sm" value={form.moneda} onChange={handleChange}>
                       <option value="">Seleccionar...</option>
                       <option value="SOLES">SOLES</option>
                       <option value="DOLARES">DOLARES</option>
@@ -453,8 +453,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
 
                   {/* Metraje readonly */}
                   <div className="col-md-2">
-                    <label className="form-label fw-semibold small">METRAJE (m²):</label>
-                    <input className="form-control form-control-sm text-end"
+                    <label htmlFor="modal-agregar-tienda-metraje-m2" className="form-label fw-semibold small">METRAJE (m²):</label>
+                    <input id="modal-agregar-tienda-metraje-m2" className="form-control form-control-sm text-end"
                       value={form.metraje || '—'} readOnly tabIndex={-1}
                       style={{ backgroundColor: '#f8f9fa', cursor: 'default' }}
                       title="Dato fijo de la tienda" />
@@ -462,9 +462,9 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
 
                   {/* Piso readonly si viene de catálogo */}
                   <div className="col-md-3">
-                    <label className="form-label fw-semibold small">PISO:</label>
+                    <label htmlFor="modal-agregar-tienda-piso" className="form-label fw-semibold small">PISO:</label>
                     {desdeCat || form.pisoTexto ? (
-                      <input className="form-control form-control-sm"
+                      <input id="modal-agregar-tienda-piso" className="form-control form-control-sm"
                         value={form.pisoTexto || '—'} readOnly tabIndex={-1}
                         style={{ backgroundColor: '#f8f9fa', cursor: 'default' }} />
                     ) : (
@@ -499,39 +499,39 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                 </h6>
                 <div className="row g-2">
                   <div className="col-md-4">
-                    <label className="form-label fw-semibold small">TELÉFONO:</label>
-                    <input name="telefono" className="form-control form-control-sm"
+                    <label htmlFor="modal-agregar-tienda-telefono" className="form-label fw-semibold small">TELÉFONO:</label>
+                    <input id="modal-agregar-tienda-telefono" name="telefono" className="form-control form-control-sm"
                       value={form.telefono} onChange={handleChange} inputMode="numeric" maxLength={15} />
                   </div>
                   <div className="col-md-4">
-                    <label className="form-label fw-semibold small">CELULAR:</label>
-                    <input name="celular" className="form-control form-control-sm"
+                    <label htmlFor="modal-agregar-tienda-celular" className="form-label fw-semibold small">CELULAR:</label>
+                    <input id="modal-agregar-tienda-celular" name="celular" className="form-control form-control-sm"
                       value={form.celular} onChange={handleChange} inputMode="numeric" maxLength={15} />
                   </div>
                   <div className="col-md-4">
-                    <label className="form-label fw-semibold small">FAX:</label>
-                    <input name="fax" className="form-control form-control-sm"
+                    <label htmlFor="modal-agregar-tienda-fax" className="form-label fw-semibold small">FAX:</label>
+                    <input id="modal-agregar-tienda-fax" name="fax" className="form-control form-control-sm"
                       value={form.fax} onChange={handleChange} inputMode="numeric" maxLength={15} />
                   </div>
                   <div className="col-md-4">
-                    <label className="form-label fw-semibold small">N° CARNET EXTRA:</label>
-                    <input name="carnetExtra" className="form-control form-control-sm"
+                    <label htmlFor="modal-agregar-tienda-n-carnet-extra" className="form-label fw-semibold small">N° CARNET EXTRA:</label>
+                    <input id="modal-agregar-tienda-n-carnet-extra" name="carnetExtra" className="form-control form-control-sm"
                       value={form.carnetExtra} onChange={handleChange} maxLength={50}
                       title="Carnet del cliente — se autocompleta al seleccionar inquilino" />
                   </div>
                   <div className="col-md-4">
-                    <label className="form-label fw-semibold small">REPRESENTACIÓN LEGAL:</label>
-                    <input name="representante" className="form-control form-control-sm"
+                    <label htmlFor="modal-agregar-tienda-representacion-legal" className="form-label fw-semibold small">REPRESENTACIÓN LEGAL:</label>
+                    <input id="modal-agregar-tienda-representacion-legal" name="representante" className="form-control form-control-sm"
                       value={form.representante} onChange={handleChange} maxLength={100} />
                   </div>
                   <div className="col-md-4">
-                    <label className="form-label fw-semibold small">DIRECCIÓN:</label>
-                    <input name="direccion" className="form-control form-control-sm"
+                    <label htmlFor="modal-agregar-tienda-direccion" className="form-label fw-semibold small">DIRECCIÓN:</label>
+                    <input id="modal-agregar-tienda-direccion" name="direccion" className="form-control form-control-sm"
                       value={form.direccion} onChange={handleChange} maxLength={200} />
                   </div>
                   <div className="col-12">
-                    <label className="form-label fw-semibold small">REFERENCIA / OBSERVACIONES:</label>
-                    <textarea name="referencia" className="form-control form-control-sm" rows="2"
+                    <label htmlFor="modal-agregar-tienda-referencia-observaciones" className="form-label fw-semibold small">REFERENCIA / OBSERVACIONES:</label>
+                    <textarea id="modal-agregar-tienda-referencia-observaciones" name="referencia" className="form-control form-control-sm" rows="2"
                       value={form.referencia} onChange={handleChange} />
                   </div>
                 </div>
@@ -549,8 +549,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                     { label: 'U.P.E.',                 name: 'upe' },
                   ].map(({ label, name }) => (
                     <div className="col-md-6" key={name}>
-                      <label className="form-label fw-semibold small">{label}:</label>
-                      <input name={name} className="form-control form-control-sm"
+                      <label className="form-label fw-semibold small" htmlFor={`agregar-tienda-${name}`}>{label}:</label>
+                      <input id={`agregar-tienda-${name}`} name={name} className="form-control form-control-sm"
                         value={form[name]}
                         onChange={desdeCat ? undefined : handleChange}
                         readOnly={desdeCat} tabIndex={desdeCat ? -1 : undefined}
@@ -600,8 +600,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                 ) : (
                   <div className="row g-2">
                     <div className="col-md-4">
-                      <label className="form-label fw-semibold small">TIENDA LIBRE:</label>
-                      <select name="tiendaLibre" className="form-select form-select-sm"
+                      <label htmlFor="modal-agregar-tienda-tienda-libre" className="form-label fw-semibold small">TIENDA LIBRE:</label>
+                      <select id="modal-agregar-tienda-tienda-libre" name="tiendaLibre" className="form-select form-select-sm"
                         value={form.tiendaLibre} onChange={handleChange}>
                         <option value="">Seleccionar...</option>
                         <option value="S">S — Libre</option>
@@ -612,8 +612,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                       </small>
                     </div>
                     <div className="col-md-4">
-                      <label className="form-label fw-semibold small">ACTIVO:</label>
-                      <select name="activo" className="form-select form-select-sm"
+                      <label htmlFor="modal-agregar-tienda-activo" className="form-label fw-semibold small">ACTIVO:</label>
+                      <select id="modal-agregar-tienda-activo" name="activo" className="form-select form-select-sm"
                         value={form.activo} onChange={handleChange}>
                         <option value="">Activo (dejar vacío)</option>
                         <option value="N">N — Inactivo</option>

@@ -104,16 +104,16 @@ export default function ModalEditarUsuario({ usuario, onClose, onGuardado }) {
 
             <div className="row g-3">
               <div className="col-md-6">
-                <label className="form-label small fw-semibold">Nombre *</label>
-                <input className="form-control" value={form.nombre} onChange={cambiar('nombre')} maxLength={100} />
+                <label htmlFor="modal-editar-usuario-nombre" className="form-label small fw-semibold">Nombre *</label>
+                <input id="modal-editar-usuario-nombre" className="form-control" value={form.nombre} onChange={cambiar('nombre')} maxLength={100} />
               </div>
               <div className="col-md-6">
-                <label className="form-label small fw-semibold">Apellido</label>
-                <input className="form-control" value={form.apellido} onChange={cambiar('apellido')} maxLength={100} />
+                <label htmlFor="modal-editar-usuario-apellido" className="form-label small fw-semibold">Apellido</label>
+                <input id="modal-editar-usuario-apellido" className="form-control" value={form.apellido} onChange={cambiar('apellido')} maxLength={100} />
               </div>
               <div className="col-md-7">
-                <label className="form-label small fw-semibold">Correo *</label>
-                <input className="form-control" type="email" value={form.email} onChange={cambiar('email')} maxLength={250} />
+                <label htmlFor="modal-editar-usuario-correo" className="form-label small fw-semibold">Correo *</label>
+                <input id="modal-editar-usuario-correo" className="form-control" type="email" value={form.email} onChange={cambiar('email')} maxLength={250} />
                 {correoCambia && (
                   <div className="form-text text-warning">
                     <i className="bi bi-exclamation-triangle me-1" />
@@ -122,8 +122,8 @@ export default function ModalEditarUsuario({ usuario, onClose, onGuardado }) {
                 )}
               </div>
               <div className="col-md-5">
-                <label className="form-label small fw-semibold">Teléfono</label>
-                <input className="form-control" value={form.telefono} onChange={cambiar('telefono')} maxLength={20} />
+                <label htmlFor="modal-editar-usuario-telefono" className="form-label small fw-semibold">Teléfono</label>
+                <input id="modal-editar-usuario-telefono" className="form-control" value={form.telefono} onChange={cambiar('telefono')} maxLength={20} />
               </div>
             </div>
 
