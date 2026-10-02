@@ -54,11 +54,11 @@ function ModalGenerarDeudaServicio({
           <div className="modal-body p-4 bg-light">
             <div className="row g-3">
               <div className="col-12">
-                <label className="form-label small text-secondary fw-semibold mb-1">
+                <label htmlFor="modal-generar-deuda-servicio-factor-s-por-precio-por-unid" className="form-label small text-secondary fw-semibold mb-1">
                   Factor (S/ por {servicio.unidad})
                   <span className="text-muted ms-2" style={{ fontSize: '0.78rem' }}>— precio por unidad de consumo</span>
                 </label>
-                <input type="number" step="0.01" min="0" className="form-control"
+                <input id="modal-generar-deuda-servicio-factor-s-por-precio-por-unid" type="number" step="0.01" min="0" className="form-control"
                        value={factor} onChange={e => onFactorChange(e.target.value)}
                        disabled={pendientes === 0}
                        style={{ height: '36.06px', fontSize: '0.85rem' }} />
@@ -69,22 +69,22 @@ function ModalGenerarDeudaServicio({
                 </div>
               </div>
               <div className="col-12 col-md-6">
-                <label className="form-label small text-secondary fw-semibold mb-1">Mes</label>
-                <select className="form-select" value={mes} onChange={e => { const m = Number(e.target.value); setMes(m); setFechaEmision(day28ISO(m, anno)); }}
+                <label htmlFor="modal-generar-deuda-servicio-mes" className="form-label small text-secondary fw-semibold mb-1">Mes</label>
+                <select id="modal-generar-deuda-servicio-mes" className="form-select" value={mes} onChange={e => { const m = Number(e.target.value); setMes(m); setFechaEmision(day28ISO(m, anno)); }}
                         style={{ height: '36.06px', fontSize: '0.85rem' }}>
                   {MESES.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
                 </select>
               </div>
               <div className="col-12 col-md-6">
-                <label className="form-label small text-secondary fw-semibold mb-1">Año</label>
-                <input type="number" className="form-control text-center"
+                <label htmlFor="modal-generar-deuda-servicio-ano" className="form-label small text-secondary fw-semibold mb-1">Año</label>
+                <input id="modal-generar-deuda-servicio-ano" type="number" className="form-control text-center"
                        value={anno} onChange={e => { const a = Number(e.target.value); setAnno(a); setFechaEmision(day28ISO(mes, a)); }}
                        style={{ height: '36.06px', fontSize: '0.85rem' }} />
               </div>
               <div className="col-12">
-                <label className="form-label small text-secondary fw-semibold mb-1">Fecha de Emisión</label>
+                <label htmlFor="modal-generar-deuda-servicio-fecha-de-emision" className="form-label small text-secondary fw-semibold mb-1">Fecha de Emisión</label>
                 <div className="input-group" style={{ height: '36.06px' }}>
-                  <input type="date" className="form-control custom-date-input" value={fechaEmision}
+                  <input id="modal-generar-deuda-servicio-fecha-de-emision" type="date" className="form-control custom-date-input" value={fechaEmision}
                          onChange={e => setFechaEmision(e.target.value)} style={{ fontSize: '0.85rem' }} ref={fechaEmisionRef} />
                   <button className="btn btn-outline-secondary bg-white" type="button"
                           onClick={() => fechaEmisionRef.current?.showPicker()}>
@@ -93,9 +93,9 @@ function ModalGenerarDeudaServicio({
                 </div>
               </div>
               <div className="col-12">
-                <label className="form-label small text-secondary fw-semibold mb-1">Fecha de Vencimiento</label>
+                <label htmlFor="modal-generar-deuda-servicio-fecha-de-vencimiento" className="form-label small text-secondary fw-semibold mb-1">Fecha de Vencimiento</label>
                 <div className="input-group" style={{ height: '36.06px' }}>
-                  <input type="date" className="form-control custom-date-input" value={fechaVencimiento}
+                  <input id="modal-generar-deuda-servicio-fecha-de-vencimiento" type="date" className="form-control custom-date-input" value={fechaVencimiento}
                          onChange={e => setFechaVencimiento(e.target.value)} style={{ fontSize: '0.85rem' }} ref={fechaVencRef} />
                   <button className="btn btn-outline-secondary bg-white" type="button"
                           onClick={() => fechaVencRef.current?.showPicker()}>

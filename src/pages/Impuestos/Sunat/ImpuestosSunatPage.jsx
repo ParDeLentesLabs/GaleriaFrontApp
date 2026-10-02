@@ -223,8 +223,10 @@ export default function ImpuestosSunatPage() {
     totalsLastRow: false,
   });
 
+  const NOMBRES_CAMPO = { tienda: 'Tienda', piso: 'Piso', nombre: 'Nombre', documento: 'Documento' };
   const celda = (f, campo, props = {}) => (
     <input
+      aria-label={`${NOMBRES_CAMPO[campo] ?? campo} de la fila ${f.tienda || f.nombre || ''}`.trim()}
       className={`form-control form-control-sm ${props.className ?? ''}`}
       style={{ minWidth: props.ancho ?? 70, padding: '.1rem .3rem', fontSize: '.8rem' }}
       value={f[campo] ?? ''}
@@ -272,7 +274,7 @@ export default function ImpuestosSunatPage() {
             <div className="nm-form-section__body">
               <div className="row g-3 align-items-end">
                 <div className="col-12 col-md-4">
-                  <select className="form-select form-select-sm" value={periodoId} onChange={e => setPeriodoId(e.target.value)}>
+                  <select className="form-select form-select-sm" aria-label="Período" value={periodoId} onChange={e => setPeriodoId(e.target.value)}>
                     <option value="">-- Selecciona un período --</option>
                     {periodos.map(p => (
                       <option key={p.periodoId} value={p.periodoId}>
@@ -345,6 +347,7 @@ export default function ImpuestosSunatPage() {
                           <td>{celda(f, 'documento', { ancho: 100 })}</td>
                           <td>
                             <select className="form-select form-select-sm" style={{ minWidth: 88, padding: '.1rem .3rem', fontSize: '.8rem' }}
+                              aria-label={`Moneda de la fila ${f.tienda || f.nombre || ''}`.trim()}
                               value={f.moneda} disabled={!editable} onChange={e => cambiar(f._key, 'moneda', e.target.value)}>
                               <option value="SOLES">SOLES</option>
                               <option value="DOLARES">DOLARES</option>

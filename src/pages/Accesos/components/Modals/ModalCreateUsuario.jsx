@@ -38,28 +38,28 @@ export default function ModalCreateUsuario({
             ) : (
               <div className="row g-3">
                 <div className="col-md-6">
-                  <label className="form-label">Nombre <span className="text-danger">*</span></label>
-                  <input className="form-control" value={createUsuarioForm.nombre} onChange={(e) => handleCreateInputChange('nombre', e.target.value)} maxLength={100} />
+                  <label htmlFor="modal-create-usuario-nombre" className="form-label">Nombre <span className="text-danger">*</span></label>
+                  <input id="modal-create-usuario-nombre" className="form-control" value={createUsuarioForm.nombre} onChange={(e) => handleCreateInputChange('nombre', e.target.value)} maxLength={100} />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Apellido <span className="text-danger">*</span></label>
-                  <input className="form-control" value={createUsuarioForm.apellido} onChange={(e) => handleCreateInputChange('apellido', e.target.value)} maxLength={100} />
+                  <label htmlFor="modal-create-usuario-apellido" className="form-label">Apellido <span className="text-danger">*</span></label>
+                  <input id="modal-create-usuario-apellido" className="form-control" value={createUsuarioForm.apellido} onChange={(e) => handleCreateInputChange('apellido', e.target.value)} maxLength={100} />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Email <span className="text-danger">*</span></label>
-                  <input type="email" className="form-control" value={createUsuarioForm.email} onChange={(e) => handleCreateInputChange('email', e.target.value)} maxLength={250} />
+                  <label htmlFor="modal-create-usuario-email" className="form-label">Email <span className="text-danger">*</span></label>
+                  <input id="modal-create-usuario-email" type="email" className="form-control" value={createUsuarioForm.email} onChange={(e) => handleCreateInputChange('email', e.target.value)} maxLength={250} />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Nombre de usuario</label>
-                  <input className="form-control" value={createUsuarioForm.nombreUsuario} onChange={(e) => handleCreateInputChange('nombreUsuario', e.target.value)} maxLength={100} />
+                  <label htmlFor="modal-create-usuario-nombre-de-usuario" className="form-label">Nombre de usuario</label>
+                  <input id="modal-create-usuario-nombre-de-usuario" className="form-control" value={createUsuarioForm.nombreUsuario} onChange={(e) => handleCreateInputChange('nombreUsuario', e.target.value)} maxLength={100} />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Teléfono</label>
-                  <input className="form-control" value={createUsuarioForm.telefono} onChange={(e) => handleCreateInputChange('telefono', e.target.value)} maxLength={20} inputMode="tel" />
+                  <label htmlFor="modal-create-usuario-telefono" className="form-label">Teléfono</label>
+                  <input id="modal-create-usuario-telefono" className="form-control" value={createUsuarioForm.telefono} onChange={(e) => handleCreateInputChange('telefono', e.target.value)} maxLength={20} inputMode="tel" />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Rol inicial <span className="text-danger">*</span></label>
-                  <select className="form-select" value={createUsuarioForm.rolId} onChange={(e) => handleCreateRoleChange(e.target.value)}>
+                  <label htmlFor="modal-create-usuario-rol-inicial" className="form-label">Rol inicial <span className="text-danger">*</span></label>
+                  <select id="modal-create-usuario-rol-inicial" className="form-select" value={createUsuarioForm.rolId} onChange={(e) => handleCreateRoleChange(e.target.value)}>
                     <option value="">Seleccione rol</option>
                     {assignableRoles.map((role) => (
                       <option key={role.roleId} value={role.roleId}>{role.name}</option>
@@ -67,9 +67,9 @@ export default function ModalCreateUsuario({
                   </select>
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Contraseña <span className="text-danger">*</span></label>
+                  <label htmlFor="modal-create-usuario-contrasena" className="form-label">Contraseña <span className="text-danger">*</span></label>
                   <div className="input-group">
-                    <input
+                    <input id="modal-create-usuario-contrasena"
                       type={showPwd ? 'text' : 'password'}
                       className="form-control"
                       value={createUsuarioForm.password}
@@ -84,9 +84,9 @@ export default function ModalCreateUsuario({
                   <div className="form-text">Mínimo 6 caracteres</div>
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Confirmar contraseña <span className="text-danger">*</span></label>
+                  <label htmlFor="modal-create-usuario-confirmar-contrasena" className="form-label">Confirmar contraseña <span className="text-danger">*</span></label>
                   <div className="input-group">
-                    <input
+                    <input id="modal-create-usuario-confirmar-contrasena"
                       type={showPwd ? 'text' : 'password'}
                       className={`form-control${passwordMismatch ? ' is-invalid' : ''}`}
                       value={createUsuarioForm.confirmPassword}

@@ -200,8 +200,8 @@ export default function ImpuestosGenerarPage() {
             <div className="nm-form-section__body">
               <div className="row g-3 align-items-end">
                 <div className="col-12 col-md-3">
-                  <label className="form-label form-label-sm fw-semibold">Período</label>
-                  <select className="form-select form-select-sm" value={periodoId} onChange={e => setPeriodoId(e.target.value)}>
+                  <label htmlFor="impuestos-generar-periodo" className="form-label form-label-sm fw-semibold">Período</label>
+                  <select id="impuestos-generar-periodo" className="form-select form-select-sm" value={periodoId} onChange={e => setPeriodoId(e.target.value)}>
                     <option value="">-- Selecciona --</option>
                     {periodos.map(p => (
                       <option key={p.periodoId} value={p.periodoId}>{p.periodo} · {nombrePeriodo(p)}</option>
@@ -209,13 +209,13 @@ export default function ImpuestosGenerarPage() {
                   </select>
                 </div>
                 <div className="col-6 col-md-2">
-                  <label className="form-label form-label-sm fw-semibold">Emisión</label>
-                  <input type="date" className="form-control form-control-sm" value={fechaEmision}
+                  <label htmlFor="impuestos-generar-emision" className="form-label form-label-sm fw-semibold">Emisión</label>
+                  <input id="impuestos-generar-emision" type="date" className="form-control form-control-sm" value={fechaEmision}
                     onChange={e => setFechaEmision(e.target.value)} disabled={!propuesta} />
                 </div>
                 <div className="col-6 col-md-2">
-                  <label className="form-label form-label-sm fw-semibold">T. cambio</label>
-                  <input type="number" step="0.001" min="0" className={`form-control form-control-sm text-end ${tcCambiado ? 'border-warning' : ''}`}
+                  <label htmlFor="impuestos-generar-t-cambio" className="form-label form-label-sm fw-semibold">T. cambio</label>
+                  <input id="impuestos-generar-t-cambio" type="number" step="0.001" min="0" className={`form-control form-control-sm text-end ${tcCambiado ? 'border-warning' : ''}`}
                     value={tc} onChange={e => setTc(e.target.value)} disabled={!propuesta}
                     onKeyDown={e => { if (e.key === 'Enter') generar(tc); }} />
                 </div>

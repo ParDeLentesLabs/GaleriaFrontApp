@@ -310,8 +310,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">INFORMACIÓN GENERAL</h6>
               <div className="row g-3">
                 <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold small">INQUILINO (fuente de datos):</label>
-                  <select
+                  <label htmlFor="modal-modificar-tienda-inquilino-fuente-de-datos" className="form-label fw-semibold small">INQUILINO (fuente de datos):</label>
+                  <select id="modal-modificar-tienda-inquilino-fuente-de-datos"
                     className="form-select form-select-sm"
                     value={form.inquilinoId}
                     onChange={handleInquilinoSelect}
@@ -326,8 +326,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   <small className="text-muted">Al seleccionar un inquilino se autocompletan sus datos.</small>
                 </div>
                 <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold small">VINCULAR A TIENDA:</label>
-                  <select
+                  <label htmlFor="modal-modificar-tienda-vincular-a-tienda" className="form-label fw-semibold small">VINCULAR A TIENDA:</label>
+                  <select id="modal-modificar-tienda-vincular-a-tienda"
                     className="form-select form-select-sm"
                     value={form.tiendaId}
                     onChange={handleTiendaSelect}
@@ -341,8 +341,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   </select>
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">TIENDA: <span className="text-danger">*</span></label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-tienda" className="form-label fw-semibold small">TIENDA: <span className="text-danger">*</span></label>
+                  <input id="modal-modificar-tienda-tienda"
                     type="text"
                     className="form-control form-control-sm"
                     name="tienda"
@@ -351,8 +351,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-6 col-md-3 col-lg-2">
-                  <label className="form-label fw-semibold small">REG:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-reg" className="form-label fw-semibold small">REG:</label>
+                  <input id="modal-modificar-tienda-reg"
                     type="text"
                     className="form-control form-control-sm"
                     name="reg"
@@ -363,8 +363,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-6 col-md-3 col-lg-2">
-                  <label className="form-label fw-semibold small">N° ORDEN:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-n-orden" className="form-label fw-semibold small">N° ORDEN:</label>
+                  <input id="modal-modificar-tienda-n-orden"
                     type="number"
                     className="form-control form-control-sm"
                     name="nOrden"
@@ -375,8 +375,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">PISO:</label>
-                  <select className="form-select form-select-sm" name="pisoId" value={form.pisoId} onChange={handlePisoChange}>
+                  <label htmlFor="modal-modificar-tienda-piso" className="form-label fw-semibold small">PISO:</label>
+                  <select id="modal-modificar-tienda-piso" className="form-select form-select-sm" name="pisoId" value={form.pisoId} onChange={handlePisoChange}>
                     <option value="">Seleccionar...</option>
                     {pisosOptions.map((piso) => (
                       <option key={piso.value} value={piso.value}>{piso.label}</option>
@@ -387,8 +387,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   </select>
                 </div>
                 <div className="col-12 col-md-6 col-lg-8">
-                  <label className="form-label fw-semibold small">INQUILINO: <span className="text-danger">*</span></label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-inquilino" className="form-label fw-semibold small">INQUILINO: <span className="text-danger">*</span></label>
+                  <input id="modal-modificar-tienda-inquilino"
                     type="text"
                     className="form-control form-control-sm"
                     name="inquilino"
@@ -397,8 +397,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-6 col-md-4 col-lg-3">
-                  <label className="form-label fw-semibold small">DNI: <span className="text-danger">*</span></label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-dni" className="form-label fw-semibold small">DNI: <span className="text-danger">*</span></label>
+                  <input id="modal-modificar-tienda-dni"
                     type="text"
                     className="form-control form-control-sm"
                     name="dni"
@@ -410,8 +410,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-6 col-md-4 col-lg-3">
-                  <label className="form-label fw-semibold small">R.U.C:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-r-u-c" className="form-label fw-semibold small">R.U.C:</label>
+                  <input id="modal-modificar-tienda-r-u-c"
                     type="text"
                     className="form-control form-control-sm"
                     name="ruc"
@@ -423,8 +423,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12 col-md-4 col-lg-6">
-                  <label className="form-label fw-semibold small">U.P.E:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-u-p-e" className="form-label fw-semibold small">U.P.E:</label>
+                  <input id="modal-modificar-tienda-u-p-e"
                     type="text"
                     className="form-control form-control-sm"
                     name="upe"
@@ -440,8 +440,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">FECHAS Y MEDIDAS</h6>
               <div className="row g-3">
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">FECHA INICIO:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-fecha-inicio" className="form-label fw-semibold small">FECHA INICIO:</label>
+                  <input id="modal-modificar-tienda-fecha-inicio"
                     type="date"
                     className="form-control form-control-sm"
                     name="fechaInicio"
@@ -450,8 +450,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">FECHA FINAL:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-fecha-final" className="form-label fw-semibold small">FECHA FINAL:</label>
+                  <input id="modal-modificar-tienda-fecha-final"
                     type="date"
                     className="form-control form-control-sm"
                     name="fechaFinal"
@@ -460,8 +460,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">N° DE MESES:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-n-de-meses" className="form-label fw-semibold small">N° DE MESES:</label>
+                  <input id="modal-modificar-tienda-n-de-meses"
                     type="number"
                     className="form-control form-control-sm"
                     name="meses"
@@ -472,8 +472,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">METRAJE:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-metraje" className="form-label fw-semibold small">METRAJE:</label>
+                  <input id="modal-modificar-tienda-metraje"
                     type="number"
                     className="form-control form-control-sm"
                     name="metraje"
@@ -484,8 +484,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">PAGO MENSUAL:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-pago-mensual" className="form-label fw-semibold small">PAGO MENSUAL:</label>
+                  <input id="modal-modificar-tienda-pago-mensual"
                     type="number"
                     className="form-control form-control-sm"
                     name="pagoMensual"
@@ -497,8 +497,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">PISO:</label>
-                  <select className="form-select form-select-sm" name="pisoId" value={form.pisoId} onChange={handlePisoChange}>
+                  <label htmlFor="modal-modificar-tienda-piso-2" className="form-label fw-semibold small">PISO:</label>
+                  <select id="modal-modificar-tienda-piso-2" className="form-select form-select-sm" name="pisoId" value={form.pisoId} onChange={handlePisoChange}>
                     <option value="">Seleccionar...</option>
                     {pisosOptions.map((piso) => (
                       <option key={piso.value} value={piso.value}>{piso.label}</option>
@@ -509,8 +509,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   </select>
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">MONEDA:</label>
-                  <select className="form-select form-select-sm" name="moneda" value={form.moneda || ''} onChange={handleChange}>
+                  <label htmlFor="modal-modificar-tienda-moneda" className="form-label fw-semibold small">MONEDA:</label>
+                  <select id="modal-modificar-tienda-moneda" className="form-select form-select-sm" name="moneda" value={form.moneda || ''} onChange={handleChange}>
                     <option value="">Seleccionar...</option>
                     <option value="SOLES">SOLES</option>
                     <option value="DOLARES">DÓLARES</option>
@@ -524,8 +524,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">DATOS DE CONTACTO</h6>
               <div className="row g-3">
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">TELÉFONO:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-telefono" className="form-label fw-semibold small">TELÉFONO:</label>
+                  <input id="modal-modificar-tienda-telefono"
                     type="text"
                     className="form-control form-control-sm"
                     name="telefono"
@@ -536,8 +536,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">CELULAR:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-celular" className="form-label fw-semibold small">CELULAR:</label>
+                  <input id="modal-modificar-tienda-celular"
                     type="text"
                     className="form-control form-control-sm"
                     name="celular"
@@ -548,8 +548,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">FAX:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-fax" className="form-label fw-semibold small">FAX:</label>
+                  <input id="modal-modificar-tienda-fax"
                     type="text"
                     className="form-control form-control-sm"
                     name="fax"
@@ -560,8 +560,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12">
-                  <label className="form-label fw-semibold small">DIRECCIÓN:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-direccion" className="form-label fw-semibold small">DIRECCIÓN:</label>
+                  <input id="modal-modificar-tienda-direccion"
                     type="text"
                     className="form-control form-control-sm"
                     name="direccion"
@@ -577,8 +577,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">INFORMACIÓN ADMINISTRATIVA</h6>
               <div className="row g-3">
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">N° PARTIDA ELECTRÓNICA:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-n-partida-electronica" className="form-label fw-semibold small">N° PARTIDA ELECTRÓNICA:</label>
+                  <input id="modal-modificar-tienda-n-partida-electronica"
                     type="text"
                     className="form-control form-control-sm"
                     name="partidaElectronica"
@@ -587,8 +587,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">N° CARNET EXTRA:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-n-carnet-extra" className="form-label fw-semibold small">N° CARNET EXTRA:</label>
+                  <input id="modal-modificar-tienda-n-carnet-extra"
                     type="text"
                     className="form-control form-control-sm"
                     name="carnetExtra"
@@ -597,8 +597,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">U.P.E:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-u-p-e-2" className="form-label fw-semibold small">U.P.E:</label>
+                  <input id="modal-modificar-tienda-u-p-e-2"
                     type="text"
                     className="form-control form-control-sm"
                     name="upe"
@@ -607,8 +607,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12 col-md-6 col-lg-4">
-                  <label className="form-label fw-semibold small">REPRESENTANTE LEGAL:</label>
-                  <input
+                  <label htmlFor="modal-modificar-tienda-representante-legal" className="form-label fw-semibold small">REPRESENTANTE LEGAL:</label>
+                  <input id="modal-modificar-tienda-representante-legal"
                     type="text"
                     className="form-control form-control-sm"
                     name="representante"
@@ -617,8 +617,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   />
                 </div>
                 <div className="col-12">
-                  <label className="form-label fw-semibold small">REFERENCIA:</label>
-                  <textarea
+                  <label htmlFor="modal-modificar-tienda-referencia" className="form-label fw-semibold small">REFERENCIA:</label>
+                  <textarea id="modal-modificar-tienda-referencia"
                     className="form-control form-control-sm"
                     rows="3"
                     name="referencia"
@@ -634,8 +634,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
               <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom">ESTADO Y CONFIGURACIÓN</h6>
               <div className="row g-3">
                 <div className="col-12 col-md-4">
-                  <label className="form-label fw-semibold small">TIENDA LIBRE:</label>
-                  <select className="form-select form-select-sm" name="tiendaLibre" value={form.tiendaLibre} onChange={handleChange}>
+                  <label htmlFor="modal-modificar-tienda-tienda-libre" className="form-label fw-semibold small">TIENDA LIBRE:</label>
+                  <select id="modal-modificar-tienda-tienda-libre" className="form-select form-select-sm" name="tiendaLibre" value={form.tiendaLibre} onChange={handleChange}>
                     <option value="N">No</option>
                     <option value="S">Sí</option>
                   </select>
@@ -644,8 +644,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   </small>
                 </div>
                 <div className="col-12 col-md-4">
-                  <label className="form-label fw-semibold small">ACTIVO:</label>
-                  <select className="form-select form-select-sm" name="activo" value={form.activo} onChange={handleChange}>
+                  <label htmlFor="modal-modificar-tienda-activo" className="form-label fw-semibold small">ACTIVO:</label>
+                  <select id="modal-modificar-tienda-activo" className="form-select form-select-sm" name="activo" value={form.activo} onChange={handleChange}>
                     <option value="S">S — Activo</option>
                     <option value="N">N — Inactivo</option>
                   </select>
@@ -654,8 +654,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   </small>
                 </div>
                 <div className="col-12 col-md-4">
-                  <label className="form-label fw-semibold small">SITUACIÓN DE CONTRATO:</label>
-                  <select className="form-select form-select-sm" name="situacion" value={form.situacion} onChange={handleChange}>
+                  <label htmlFor="modal-modificar-tienda-situacion-de-contrato" className="form-label fw-semibold small">SITUACIÓN DE CONTRATO:</label>
+                  <select id="modal-modificar-tienda-situacion-de-contrato" className="form-select form-select-sm" name="situacion" value={form.situacion} onChange={handleChange}>
                     <option value="">N/A</option>
                     <option value="ACTUAL">ACTUAL</option>
                     <option value="VENCIDO">VENCIDO</option>

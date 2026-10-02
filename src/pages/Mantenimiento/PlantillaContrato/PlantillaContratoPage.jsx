@@ -151,10 +151,11 @@ export default function PlantillaContratoPage() {
 
             {clausulas.map((c, idx) => (
               <div key={c.numero} className="mb-4">
-                <label className="form-label fw-semibold text-primary mb-1">
+                <label className="form-label fw-semibold text-primary mb-1" htmlFor={`clausula-${idx}`}>
                   {c.numero}
                 </label>
                 <textarea
+                  id={`clausula-${idx}`}
                   className="form-control form-control-sm"
                   rows={4}
                   value={c.cuerpo}

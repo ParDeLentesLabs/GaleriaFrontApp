@@ -10,6 +10,8 @@ import { useAsignaciones } from './hooks/useAsignaciones';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
 import { ButtonSpinner } from '../../../components/Spinner';
+import useAuth from '../../../hooks/useAuth';
+import { esSoloConsulta, MOTIVO_SOLO_CONSULTA } from '../../../utils/roleUtils';
 
 const SIT_OPTS = [
   { value: '',        label: 'Todas' },
@@ -30,7 +32,8 @@ function sitBadge(sit) {
 
 function fmtFecha(iso) {
   if (!iso) return '—';
-  return iso.split('T')[0];
+  const [a, m, d] = String(iso).split('T')[0].split('-');
+  return d ? `${d}/${m}/${a}` : iso;
 }
 
 function fmtNum(v, dec = 2) {
@@ -40,6 +43,10 @@ function fmtNum(v, dec = 2) {
 
 export default function AsignacionesPage() {
   const h = useAsignaciones();
+  const { user } = useAuth();
+  // Consulta (Lector): ve, descarga e imprime los contratos; no los crea, edita, renueva ni borra.
+  const soloConsulta = esSoloConsulta(user);
+  const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
   const [showAyuda, setShowAyuda] = useState(false);
   const [descargaTitulo, setDescargaTitulo] = useState(undefined);
   const [renovando, setRenovando] = useState(null);
@@ -61,11 +68,11 @@ export default function AsignacionesPage() {
           <i className="bi bi-file-earmark-text me-2 text-primary" />
           Contratos de Tienda
         </h5>
-        <div className="d-flex gap-2">
+        <div className="d-flex gap-2 flex-wrap">
           <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
             <i className="bi bi-question-circle me-1" />Ayuda
           </button>
-          <button className="btn btn-primary btn-sm" onClick={h.openNuevo}>
+          <button className="btn btn-primary btn-sm" onClick={h.openNuevo} disabled={soloConsulta} title={motivo}>
             <i className="bi bi-plus-lg me-1" />Nuevo Contrato
           </button>
         </div>
@@ -102,10 +109,10 @@ export default function AsignacionesPage() {
         <div className="card-body py-2 px-3">
           <div className="row g-2 align-items-end">
             <div className="col-md-4">
-              <label className="form-label small mb-1">Buscar</label>
+              <label htmlFor="asignaciones-buscar" className="form-label small mb-1">Buscar</label>
               <div className="input-group input-group-sm">
                 <span className="input-group-text"><i className="bi bi-search" /></span>
-                <input
+                <input id="asignaciones-buscar"
                   type="text" className="form-control"
                   placeholder="Nombre, tienda, DNI, RUC..."
                   value={h.busqueda} onChange={h.handleBusquedaChange}
@@ -113,20 +120,21 @@ export default function AsignacionesPage() {
               </div>
             </div>
             <div className="col-md-3">
-              <label className="form-label small mb-1">Piso</label>
-              <select className="form-select form-select-sm" value={h.filtroPiso} onChange={e => h.handleFiltroPiso(e.target.value)}>
+              <label htmlFor="asignaciones-piso" className="form-label small mb-1">Piso</label>
+              <select id="asignaciones-piso" className="form-select form-select-sm" value={h.filtroPiso} onChange={e => h.handleFiltroPiso(e.target.value)}>
                 <option value="">Todos los pisos</option>
                 {h.pisos.map(p => <option key={p} value={p}>{p}</option>)}
               </select>
             </div>
             <div className="col-md-3">
               <label className="form-label small mb-1">Situación</label>
-              <div className="btn-group btn-group-sm w-100" role="group">
+              <div className="d-flex flex-wrap gap-1" role="group" aria-label="Situación">
                 {SIT_OPTS.map(o => (
                   <button
                     key={o.value}
                     type="button"
-                    className={`btn ${h.filtroSit === o.value ? 'btn-primary' : 'btn-outline-secondary'}`}
+                    className={`btn btn-sm ${h.filtroSit === o.value ? 'btn-primary' : 'btn-outline-secondary'}`}
+                    aria-pressed={h.filtroSit === o.value}
                     onClick={() => h.handleFiltroSit(o.value)}
                   >
                     {o.label}
@@ -192,7 +200,7 @@ export default function AsignacionesPage() {
                       </td>
                       <td className="text-end small">{row.metraje ? `${fmtNum(row.metraje, 2)} m²` : '—'}</td>
                       <td className="text-end small">
-                        {row.pagoMensual ? `${row.moneda === 'Dólares' ? '$' : 'S/'} ${fmtNum(row.pagoMensual)}` : '—'}
+                        {row.pagoMensual ? `${row.moneda === 'Dólares' ? 'US$' : 'S/'} ${fmtNum(row.pagoMensual)}` : '—'}
                       </td>
                       <td className="small">{fmtFecha(row.fechaInicio)}</td>
                       <td className="small">{fmtFecha(row.fechaFin)}</td>
@@ -212,7 +220,8 @@ export default function AsignacionesPage() {
                         </button>
                         <button
                           className="btn btn-sm btn-outline-primary py-0 px-1 me-1"
-                          title="Editar contrato"
+                          title={motivo || 'Editar contrato'}
+                          disabled={soloConsulta}
                           onClick={() => h.openEdit(row)}
                         >
                           <i className="bi bi-pencil" />
@@ -221,7 +230,8 @@ export default function AsignacionesPage() {
                           <>
                             <button
                               className="btn btn-sm btn-outline-success py-0 px-1 me-1"
-                              title="Renovar contrato: crea el contrato nuevo con sus cuotas y deja este VENCIDO"
+                              title={motivo || 'Renovar contrato: crea el contrato nuevo con sus cuotas y deja este VENCIDO'}
+                              disabled={soloConsulta}
                               onClick={() => setRenovando({
                                 id: row.id,
                                 tienda: row.puesto,
@@ -247,7 +257,8 @@ export default function AsignacionesPage() {
                         )}
                         <button
                           className="btn btn-sm btn-outline-danger py-0 px-1"
-                          title="Eliminar"
+                          title={motivo || 'Eliminar'}
+                          disabled={soloConsulta}
                           onClick={() => h.openDel(row)}
                         >
                           <i className="bi bi-trash" />

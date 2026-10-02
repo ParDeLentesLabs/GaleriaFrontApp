@@ -143,14 +143,14 @@ function AnulacionRecibosView({ onBack }) {
           <h6 className="fw-bold text-primary mb-3 pb-2 border-bottom small">FILTROS DE BÚSQUEDA</h6>
           <div className="row g-3 align-items-end">
             <div className="col-md-2">
-              <label className="form-label fw-semibold small mb-1">N° Recibo</label>
-              <input className="form-control form-control-sm" placeholder="000123"
+              <label htmlFor="anulacion-recibos-n-recibo" className="form-label fw-semibold small mb-1">N° Recibo</label>
+              <input id="anulacion-recibos-n-recibo" className="form-control form-control-sm" placeholder="000123"
                 value={filtros.recibo} onChange={setF('recibo')} onKeyDown={onKeyDown} />
             </div>
             <div className="col-md-2">
-              <label className="form-label fw-semibold small mb-1">Tienda</label>
+              <label htmlFor="anulacion-recibos-tienda" className="form-label fw-semibold small mb-1">Tienda</label>
               <div className="input-group input-group-sm">
-                <input className="form-control form-control-sm" placeholder="Código tienda"
+                <input id="anulacion-recibos-tienda" className="form-control form-control-sm" placeholder="Código tienda"
                   value={filtros.tienda}
                   onChange={(e) => setFiltros((p) => ({ ...p, tienda: e.target.value.toUpperCase() }))}
                   onKeyDown={onKeyDown} />
@@ -162,9 +162,9 @@ function AnulacionRecibosView({ onBack }) {
               </div>
             </div>
             <div className="col-md-2">
-              <label className="form-label fw-semibold small mb-1">Piso</label>
+              <label htmlFor="anulacion-recibos-piso" className="form-label fw-semibold small mb-1">Piso</label>
               <div className="input-group input-group-sm">
-                <input className="form-control form-control-sm" placeholder="Piso"
+                <input id="anulacion-recibos-piso" className="form-control form-control-sm" placeholder="Piso"
                   value={filtros.piso} onChange={setF('piso')} onKeyDown={onKeyDown} />
                 <button className="btn btn-outline-secondary" type="button"
                   title="Elegir piso de una lista" aria-label="Elegir piso de una lista"
@@ -174,13 +174,13 @@ function AnulacionRecibosView({ onBack }) {
               </div>
             </div>
             <div className="col-md-2">
-              <label className="form-label fw-semibold small mb-1">Cliente / DNI</label>
-              <input className="form-control form-control-sm" placeholder="Nombre o DNI"
+              <label htmlFor="anulacion-recibos-cliente-dni" className="form-label fw-semibold small mb-1">Cliente / DNI</label>
+              <input id="anulacion-recibos-cliente-dni" className="form-control form-control-sm" placeholder="Nombre o DNI"
                 value={filtros.cliente} onChange={setF('cliente')} onKeyDown={onKeyDown} />
             </div>
             <div className="col-md-2">
-              <label className="form-label fw-semibold small mb-1">Grupo</label>
-              <select className="form-select form-select-sm" value={filtros.grupo} onChange={setF('grupo')}>
+              <label htmlFor="anulacion-recibos-grupo" className="form-label fw-semibold small mb-1">Grupo</label>
+              <select id="anulacion-recibos-grupo" className="form-select form-select-sm" value={filtros.grupo} onChange={setF('grupo')}>
                 <option value="">Todos (cobros)</option>
                 <option value="ALQUILER">Alquiler</option>
                 <option value="MANTENIMIENTO">Mantenimiento</option>

@@ -114,8 +114,8 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
                 <h6 className="fw-bold mb-3">{editingId ? 'Editar concepto' : 'Nuevo concepto'}</h6>
                 <div className="row g-2">
                   <div className="col-md-3">
-                    <label className="form-label fw-semibold small">CODIGO:</label>
-                    <input
+                    <label htmlFor="modal-mantenimiento-concepto-codigo" className="form-label fw-semibold small">CODIGO:</label>
+                    <input id="modal-mantenimiento-concepto-codigo"
                       className="form-control form-control-sm"
                       value={form.codigo}
                       onChange={(e) => setForm((p) => ({ ...p, codigo: e.target.value.toUpperCase() }))}
@@ -124,8 +124,8 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
                     />
                   </div>
                   <div className="col-md-4">
-                    <label className="form-label fw-semibold small">CUENTA:</label>
-                    <input
+                    <label htmlFor="modal-mantenimiento-concepto-cuenta" className="form-label fw-semibold small">CUENTA:</label>
+                    <input id="modal-mantenimiento-concepto-cuenta"
                       className="form-control form-control-sm"
                       value={form.cuenta}
                       onChange={(e) => setForm((p) => ({ ...p, cuenta: e.target.value.toUpperCase() }))}
@@ -133,8 +133,8 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
                     />
                   </div>
                   <div className="col-md-5">
-                    <label className="form-label fw-semibold small">DESCRIPCION:</label>
-                    <input
+                    <label htmlFor="modal-mantenimiento-concepto-descripcion" className="form-label fw-semibold small">DESCRIPCION:</label>
+                    <input id="modal-mantenimiento-concepto-descripcion"
                       className="form-control form-control-sm"
                       value={form.descripcion}
                       onChange={(e) => setForm((p) => ({ ...p, descripcion: e.target.value }))}
@@ -142,8 +142,8 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
                     />
                   </div>
                   <div className="col-md-4">
-                    <label className="form-label fw-semibold small">GRUPO:</label>
-                    <select
+                    <label htmlFor="modal-mantenimiento-concepto-grupo" className="form-label fw-semibold small">GRUPO:</label>
+                    <select id="modal-mantenimiento-concepto-grupo"
                       className="form-select form-select-sm"
                       value={form.grupo}
                       onChange={(e) => setForm((p) => ({ ...p, grupo: e.target.value }))}

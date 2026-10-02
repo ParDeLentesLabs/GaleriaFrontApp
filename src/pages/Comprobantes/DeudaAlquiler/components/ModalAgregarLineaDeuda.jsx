@@ -72,29 +72,29 @@ function ModalAgregarLineaDeuda({ show, onClose, onAdd, tienda = '', pagoMensual
 
             <form onSubmit={handleSubmit} className="row g-3">
               <div className="col-md-6">
-                <label className="form-label text-secondary mb-1" style={LBL}>Fecha Vencimiento</label>
-                <input type="date" className="form-control form-control-sm"
+                <label htmlFor="modal-agregar-linea-deuda-fecha-vencimiento" className="form-label text-secondary mb-1" style={LBL}>Fecha Vencimiento</label>
+                <input id="modal-agregar-linea-deuda-fecha-vencimiento" type="date" className="form-control form-control-sm"
                   value={fechaVencimiento} onChange={e => setFechaVencimiento(e.target.value)} required />
               </div>
               <div className="col-md-6">
-                <label className="form-label text-secondary mb-1" style={LBL}>Importe ({moneda})</label>
-                <input type="number" step="0.01" min="0.01"
+                <label htmlFor="modal-agregar-linea-deuda-importe" className="form-label text-secondary mb-1" style={LBL}>Importe ({moneda})</label>
+                <input id="modal-agregar-linea-deuda-importe" type="number" step="0.01" min="0.01"
                   className="form-control form-control-sm text-end"
                   value={importe} onChange={e => setImporte(e.target.value)} required />
               </div>
               <div className="col-md-6">
-                <label className="form-label text-secondary mb-1" style={LBL}>Desde</label>
-                <input type="date" className="form-control form-control-sm"
+                <label htmlFor="modal-agregar-linea-deuda-desde" className="form-label text-secondary mb-1" style={LBL}>Desde</label>
+                <input id="modal-agregar-linea-deuda-desde" type="date" className="form-control form-control-sm"
                   value={desde} onChange={e => setDesde(e.target.value)} required />
               </div>
               <div className="col-md-6">
-                <label className="form-label text-secondary mb-1" style={LBL}>Hasta</label>
-                <input type="date" className="form-control form-control-sm"
+                <label htmlFor="modal-agregar-linea-deuda-hasta" className="form-label text-secondary mb-1" style={LBL}>Hasta</label>
+                <input id="modal-agregar-linea-deuda-hasta" type="date" className="form-control form-control-sm"
                   value={hasta} onChange={e => setHasta(e.target.value)} required />
               </div>
               <div className="col-md-6">
-                <label className="form-label text-secondary mb-1" style={LBL}>Mes</label>
-                <select className="form-select form-select-sm" value={mes} onChange={e => setMes(e.target.value)} required>
+                <label htmlFor="modal-agregar-linea-deuda-mes" className="form-label text-secondary mb-1" style={LBL}>Mes</label>
+                <select id="modal-agregar-linea-deuda-mes" className="form-select form-select-sm" value={mes} onChange={e => setMes(e.target.value)} required>
                   <option value="">-- Mes --</option>
                   {[...Array(12)].map((_, i) => (
                     <option key={i + 1} value={i + 1}>
@@ -104,8 +104,8 @@ function ModalAgregarLineaDeuda({ show, onClose, onAdd, tienda = '', pagoMensual
                 </select>
               </div>
               <div className="col-md-6">
-                <label className="form-label text-secondary mb-1" style={LBL}>Año</label>
-                <input type="number" min="2000" max="2100"
+                <label htmlFor="modal-agregar-linea-deuda-ano" className="form-label text-secondary mb-1" style={LBL}>Año</label>
+                <input id="modal-agregar-linea-deuda-ano" type="number" min="2000" max="2100"
                   className="form-control form-control-sm text-center"
                   value={anno} onChange={e => setAnno(e.target.value)} required />
               </div>

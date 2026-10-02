@@ -263,30 +263,30 @@ function SeriesPage() {
               <div className="modal-body">
                 <div className="row g-3">
                   <div className="col-6">
-                    <label className="form-label form-label-sm fw-semibold">Código *</label>
-                    <input className="form-control text-uppercase"
+                    <label htmlFor="series-codigo" className="form-label form-label-sm fw-semibold">Código *</label>
+                    <input id="series-codigo" className="form-control text-uppercase"
                       value={form.codigo}
                       disabled={!!modoEdit}
                       onChange={e => setForm(f => ({ ...f, codigo: e.target.value.toUpperCase() }))}
                       placeholder="Ej: CO" />
                   </div>
                   <div className="col-6">
-                    <label className="form-label form-label-sm fw-semibold">Prefijo</label>
-                    <input className="form-control text-uppercase"
+                    <label htmlFor="series-prefijo" className="form-label form-label-sm fw-semibold">Prefijo</label>
+                    <input id="series-prefijo" className="form-control text-uppercase"
                       value={form.prefijo}
                       onChange={e => setForm(f => ({ ...f, prefijo: e.target.value.toUpperCase() }))}
                       placeholder="Igual al código si vacío" />
                   </div>
                   <div className="col-12">
-                    <label className="form-label form-label-sm fw-semibold">Descripción</label>
-                    <input className="form-control"
+                    <label htmlFor="series-descripcion" className="form-label form-label-sm fw-semibold">Descripción</label>
+                    <input id="series-descripcion" className="form-control"
                       value={form.descripcion}
                       onChange={e => setForm(f => ({ ...f, descripcion: e.target.value }))}
                       placeholder="Cobros Alquiler..." />
                   </div>
                   <div className="col-6">
-                    <label className="form-label form-label-sm fw-semibold">Número actual</label>
-                    <input type="number" className="form-control text-end" min={0}
+                    <label htmlFor="series-numero-actual" className="form-label form-label-sm fw-semibold">Número actual</label>
+                    <input id="series-numero-actual" type="number" className="form-control text-end" min={0}
                       value={form.numeroActual}
                       onChange={e => setForm(f => ({ ...f, numeroActual: e.target.value }))} />
                     <div className="form-text">El próximo recibo usará N+1.</div>

@@ -51,8 +51,8 @@ function PlanCuentasModal({ show, onHide, onSave, initialData, mode }) {
             </div>
             <div className="modal-body">
               <div className="mb-2">
-                <label className="form-label">Código</label>
-                <input
+                <label htmlFor="plan-cuentas-codigo" className="form-label">Código</label>
+                <input id="plan-cuentas-codigo"
                   name="codigo"
                   className="form-control"
                   value={form.codigo}
@@ -63,8 +63,8 @@ function PlanCuentasModal({ show, onHide, onSave, initialData, mode }) {
                 />
               </div>
               <div className="mb-2">
-                <label className="form-label">Cuenta</label>
-                <input
+                <label htmlFor="plan-cuentas-cuenta" className="form-label">Cuenta</label>
+                <input id="plan-cuentas-cuenta"
                   name="cuenta"
                   className="form-control"
                   value={form.cuenta}
@@ -74,9 +74,9 @@ function PlanCuentasModal({ show, onHide, onSave, initialData, mode }) {
                 />
               </div>
               <div className="mb-2">
-                <label className="form-label">Tipo de Cuenta</label>
+                <label htmlFor="plan-cuentas-tipo-de-cuenta" className="form-label">Tipo de Cuenta</label>
                 <div className="d-flex align-items-center gap-2">
-                  <select name="tc" className="form-select" value={form.tc} onChange={handleChange} required>
+                  <select id="plan-cuentas-tipo-de-cuenta" name="tc" className="form-select" value={form.tc} onChange={handleChange} required>
                     {TIPO_CUENTA_OPTIONS.map(opt => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
                     ))}
@@ -85,8 +85,8 @@ function PlanCuentasModal({ show, onHide, onSave, initialData, mode }) {
                 </div>
               </div>
               <div className="mb-2">
-                <label className="form-label">Descripción</label>
-                <input
+                <label htmlFor="plan-cuentas-descripcion" className="form-label">Descripción</label>
+                <input id="plan-cuentas-descripcion"
                   name="descripcion"
                   className="form-control"
                   value={form.descripcion}
@@ -95,8 +95,8 @@ function PlanCuentasModal({ show, onHide, onSave, initialData, mode }) {
                 />
               </div>
               <div className="mb-2">
-                <label className="form-label">Grupo</label>
-                <select name="grupo" className="form-select" value={form.grupo} onChange={handleChange} required>
+                <label htmlFor="plan-cuentas-grupo" className="form-label">Grupo</label>
+                <select id="plan-cuentas-grupo" name="grupo" className="form-select" value={form.grupo} onChange={handleChange} required>
                   {GRUPO_OPTIONS.map(opt => (
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
                   ))}

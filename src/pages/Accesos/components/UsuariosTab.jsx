@@ -35,8 +35,8 @@ function ModalCambiarRol({ usuario, assignableRoles, selectedRoleId, onChangeRol
             <div className="mb-3 small text-muted">
               Rol actual: <span className="accesos-role-chip" style={{ background: rs.bg, color: rs.color }}><i className={`bi ${rs.icon}`} />{currentRole}</span>
             </div>
-            <label className="form-label">Nuevo rol</label>
-            <select
+            <label htmlFor="usuarios-tab-nuevo-rol" className="form-label">Nuevo rol</label>
+            <select id="usuarios-tab-nuevo-rol"
               className="form-select"
               value={selectedRoleId}
               onChange={(e) => onChangeRole(e.target.value)}

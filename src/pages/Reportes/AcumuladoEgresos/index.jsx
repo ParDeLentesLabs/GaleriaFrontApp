@@ -105,8 +105,8 @@ export default function AcumuladoEgresosView() {
       <div className="nm-filters mb-3">
         <div className="row g-2 align-items-end">
           <div className="col-auto">
-            <label className="form-label small mb-1">Año</label>
-            <select className="form-select form-select-sm" value={anio} onChange={e => setAnio(Number(e.target.value))}>
+            <label htmlFor="acumulado-egresos-ano" className="form-label small mb-1">Año</label>
+            <select id="acumulado-egresos-ano" className="form-select form-select-sm" value={anio} onChange={e => setAnio(Number(e.target.value))}>
               {anioOpts.map(a => <option key={a} value={a}>{a}</option>)}
             </select>
           </div>

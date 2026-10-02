@@ -3,8 +3,29 @@ import { formatDate } from '../utils';
 
 const PAGE_SIZE_AUDIT = 20;
 
+// Ingresos a la aplicación: los anota la API desde el 02/10/2026 (AuthService), con correo, IP y motivo.
+const INGRESOS = {
+  'AUTH.LOGIN.OK': 'Ingreso con clave',
+  'AUTH.LOGIN.FALLIDO': 'Ingreso rechazado (clave)',
+  'AUTH.GOOGLE.OK': 'Ingreso con Google',
+  'AUTH.GOOGLE.FALLIDO': 'Ingreso rechazado (Google)',
+};
+const nombreAccion = (accion = '') => INGRESOS[accion] || accion;
+
+/** El detalle de un ingreso viene en JSON: se muestra «correo · IP · motivo». */
+const leerIngreso = (row) => {
+  if (!INGRESOS[row.accion] || !row.detalle) return null;
+  try {
+    return JSON.parse(row.detalle);
+  } catch {
+    return null;
+  }
+};
+
 const accionStyle = (accion = '') => {
   const a = accion.toUpperCase();
+  if (a.startsWith('AUTH.') && a.endsWith('.FALLIDO')) return { background: '#fee2e2', color: '#991b1b' };
+  if (a.startsWith('AUTH.')) return { background: '#dcfce7', color: '#15803d' };
   if (/(CREAR|CREATE|ALTA|ASIGN)/.test(a))    return { background: '#dcfce7', color: '#15803d' };
   if (/(ELIMIN|DELETE|REVOC|BAJA|DESACT)/.test(a)) return { background: '#fee2e2', color: '#991b1b' };
   if (/(ACTUALIZ|UPDATE|CAMBI|MODIF|REEMPLAZ)/.test(a)) return { background: '#fff7ed', color: '#b45309' };
@@ -53,7 +74,7 @@ export default function AuditoriaTab({ refreshAuditoria, auditoria, usuarios }) 
       <div className="accesos-toolbar" style={{ gridTemplateColumns: 'minmax(200px, 260px) auto' }}>
         <select className="form-select" value={filtroAccion} onChange={(e) => handleFiltroChange(e.target.value)}>
           <option value="">Todas las acciones</option>
-          {accionesUnicas.map((a) => <option key={a} value={a}>{a}</option>)}
+          {accionesUnicas.map((a) => <option key={a} value={a}>{nombreAccion(a)}</option>)}
         </select>
         <div className="accesos-toolbar-meta" style={{ justifyContent: 'flex-start' }}>
           <span><strong>{filasFiltradas.length}</strong> registro{filasFiltradas.length !== 1 ? 's' : ''}</span>
@@ -77,19 +98,28 @@ export default function AuditoriaTab({ refreshAuditoria, auditoria, usuarios }) 
             </tr>
           </thead>
           <tbody>
-            {filasPagina.map((row) => (
-              <tr key={row.auditoriaSeguridadId}>
-                <td className="text-nowrap text-muted" style={{ fontSize: '0.83rem' }}>{formatDate(row.fechaUtc)}</td>
-                <td>
-                  <span title={`ID: ${row.actorUsuarioId}`}>
-                    {row.actorUsuarioId ? (usuarioMap[row.actorUsuarioId] || `#${row.actorUsuarioId}`) : '—'}
-                  </span>
-                </td>
-                <td><span className="accesos-cell-pill" style={accionStyle(row.accion)}>{row.accion}</span></td>
-                <td>{`${row.entidad}${row.entidadId ? ` (${row.entidadId})` : ''}`}</td>
-                <td className="text-muted" style={{ fontSize: '0.83rem' }}>{row.detalle || '—'}</td>
-              </tr>
-            ))}
+            {filasPagina.map((row) => {
+              const ingreso = leerIngreso(row);
+              return (
+                <tr key={row.auditoriaSeguridadId}>
+                  <td className="text-nowrap text-muted" style={{ fontSize: '0.83rem' }}>{formatDate(row.fechaUtc)}</td>
+                  <td>
+                    <span title={`ID: ${row.actorUsuarioId}`}>
+                      {row.actorUsuarioId
+                        ? (usuarioMap[row.actorUsuarioId] || `#${row.actorUsuarioId}`)
+                        : (ingreso?.email || '—')}
+                    </span>
+                  </td>
+                  <td><span className="accesos-cell-pill" style={accionStyle(row.accion)}>{nombreAccion(row.accion)}</span></td>
+                  <td>{`${row.entidad}${row.entidadId ? ` (${row.entidadId})` : ''}`}</td>
+                  <td className="text-muted text-break" style={{ fontSize: '0.83rem' }}>
+                    {ingreso
+                      ? [ingreso.email, ingreso.ip && `IP ${ingreso.ip}`, ingreso.motivo].filter(Boolean).join(' · ')
+                      : (row.detalle || '—')}
+                  </td>
+                </tr>
+              );
+            })}
             {filasPagina.length === 0 && (
               <tr>
                 <td colSpan={5}>
