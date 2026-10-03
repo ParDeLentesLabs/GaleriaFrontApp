@@ -3,6 +3,19 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'ayuda-sin-datos-reales-oct',
+    fecha: '3 Oct 2026',
+    titulo: 'El Centro de Ayuda ya no muestra datos de inquilinos',
+    subtitulo: 'Esos pasos siguen con su explicación mientras sus fotos se rehacen con datos de ejemplo',
+    tags: ['Seguridad', 'Ayuda'],
+    color: '#b91c1c',
+    icon: 'bi-shield-lock',
+    items: [
+      { cat: 'Seguridad', icon: 'bi-eye-slash', text: 'Se quitaron de la ayuda las fotos que mostraban nombres, documentos o deudas de inquilinos, y la del estado del servidor' },
+      { cat: 'Ayuda', icon: 'bi-journal-text', text: 'Los pasos de esas fotos siguen con su texto; las fotos vuelven con datos de ejemplo' },
+    ],
+  },
+  {
     id: 'contratos-arreglos-qa-oct',
     fecha: '3 Oct 2026',
     titulo: 'Contratos con fin «último día» sin meses repetidos ni perdidos',
