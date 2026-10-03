@@ -54,6 +54,7 @@ function ClientesToolbar({
             >
               <option value="">— Todas las situaciones —</option>
               <option value="ACTUAL">ACTUAL</option>
+              <option value="FUTURO">A FUTURO</option>
               <option value="VENCIDO">VENCIDO</option>
             </select>
           </div>

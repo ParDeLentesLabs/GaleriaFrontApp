@@ -3,6 +3,25 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'contratos-arreglos-qa-oct',
+    fecha: '3 Oct 2026',
+    titulo: 'Contratos con fin «último día» sin meses repetidos ni perdidos',
+    subtitulo: 'La adenda y el contrato siguiente empiezan el día después de la última cuota, y otros arreglos de la revisión',
+    tags: ['Contratos', 'Cobranza', 'Seguridad', 'Frontend', 'Backend'],
+    color: '#0369a1',
+    icon: 'bi-calendar-check',
+    items: [
+      { cat: 'Contratos', icon: 'bi-calendar-check', text: 'Un contrato del 01/01 al 31/12 ampliado 6 meses genera las cuotas de enero a junio y termina el 30/06, y el contrato siguiente se propone desde el 01/01 (antes repetía un mes o perdía el último)' },
+      { cat: 'Contratos', icon: 'bi-hourglass-split', text: 'Todo contrato que empieza después de hoy queda «A futuro», también en una tienda libre: así no se le cobra el mes antes de empezar' },
+      { cat: 'Contratos', icon: 'bi-calculator', text: 'Contratos y Ver Padrón cuentan igual los meses (del 01/01 al 31/12 son 12) y el 31/01 más un mes es el 28/02' },
+      { cat: 'Contratos', icon: 'bi-shield-check', text: 'El puesto tiene que ser el de la tienda elegida, un doble clic ya no deja dos adendas y el aviso de tienda ocupada ya no se queda con la tienda que se eligió antes' },
+      { cat: 'Cobranza', icon: 'bi-cash-coin', text: 'Una cuota no recibe más que su saldo y un cobro repetido de cuotas ya pagadas se rechaza, en lugar de grabar otro recibo que no paga nada' },
+      { cat: 'Seguridad', icon: 'bi-lock', text: 'Las adendas solo se ven con los módulos de contratos, Cobranzas baja el contrato que registra y el rol de consulta ve apagados los botones de Ver Padrón que modifican' },
+      { cat: 'UX', icon: 'bi-person-x', text: 'Si una cuenta se desactiva mientras está dentro, la pantalla de ingreso dice por qué se cerró la sesión' },
+      { cat: 'Frontend', icon: 'bi-funnel', text: 'El catálogo de tiendas y Clientes se pueden filtrar por «A futuro»' },
+    ],
+  },
+  {
     id: 'contrato-futuro-adenda-oct',
     fecha: '3 Oct 2026',
     titulo: 'El contrato siguiente se firma por adelantado y los meses extra salen con adenda',

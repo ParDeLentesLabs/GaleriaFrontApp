@@ -1,8 +1,10 @@
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AuthContext } from '../../../../../context/AuthContext';
 import { inquilinosService, localesService, mantenimientoService, pisosEdificioService } from '../../../../../api/services';
 import padronService from '../../../../../api/services/padronService';
 import { sumarMeses, toLocalISODate } from '../../../../../utils/formatters';
+import { mesesEntre } from '../../../../../utils/plazoContrato';
+import { claveInquilino } from '../../../../Clientes/Asignaciones/utils/inquilinos';
 import { isValidDNI, LARGO_DOCUMENTO } from '../../../../../utils/validators';
 
 const todayStr = () => toLocalISODate();
@@ -16,12 +18,8 @@ const toDateInput = (value) => {
   return isNaN(d) ? '' : d.toISOString().slice(0, 10);
 };
 
-const calcMeses = (inicio, fin) => {
-  if (!inicio || !fin) return '';
-  const d1 = new Date(inicio), d2 = new Date(fin);
-  if (isNaN(d1) || isNaN(d2) || d2 <= d1) return '';
-  return String(Math.max(0, (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth())));
-};
+// El mismo cálculo que Contratos y el servidor: 01/01–31/12 son 12 meses, sin corrimientos por zona horaria (B-28).
+const calcMeses = (inicio, fin) => mesesEntre(inicio, fin);
 
 // Como AddMonths del servidor: 31/01 + 1 mes es 28/02 (con setMonth daba 03/03, y en UTC podía correrse un día).
 const addMonths = (dateStr, months) => {
@@ -80,6 +78,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
   const [tiendaOcupada,      setTiendaOcupada]      = useState(null);
   // Tienda con contrato vigente: el usuario confirma que registra el contrato siguiente.
   const [confirmaSiguiente,  setConfirmaSiguiente]  = useState(false);
+  // Tienda cuya consulta de contrato vigente vale: la respuesta tardía de otra tienda se descarta (B-29).
+  const tiendaConsultada = useRef(null);
 
   // Cargar catálogos al abrir
   useEffect(() => {
@@ -90,6 +90,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
     setIsInquilinoReadOnly(false);
     setTiendaOcupada(null);
     setConfirmaSiguiente(false);
+    tiendaConsultada.current = null;
     localesService.getLocales()
       .then(data => setTiendas(data || []))
       .catch(() => setTiendas([]));
@@ -132,9 +133,10 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
       setFormError('La fecha inicio no puede ser mayor que la fecha final.'); return;
     }
     if (tiendaOcupada) {
+      const desde = tiendaOcupada.inicioSiguiente || tiendaOcupada.fechaFin;
       if (!form.fechaInicio) { setFormError('Indique desde qué fecha empieza el contrato nuevo.'); return; }
-      if (tiendaOcupada.fechaFin && form.fechaInicio < tiendaOcupada.fechaFin) {
-        setFormError(`La tienda tiene contrato vigente hasta el ${fechaCorta(tiendaOcupada.fechaFin)}: el contrato nuevo tiene que empezar ese día o después. Para sumar meses al vigente use «Ampliar o renovar».`);
+      if (desde && form.fechaInicio < desde) {
+        setFormError(`La tienda tiene contrato vigente hasta el ${fechaCorta(tiendaOcupada.fechaFin || desde)}: el contrato nuevo tiene que empezar el ${fechaCorta(desde)} o después. Para sumar meses al vigente use «Ampliar o renovar».`);
         return;
       }
       if (!confirmaSiguiente) {
@@ -143,7 +145,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
       }
     }
     setFormError('');
-    onSave?.({ ...form });
+    // Los inquilinos que solo están en el padrón no tienen id: se eligen por su clave y se graban sin id (B-32).
+    onSave?.({ ...form, inquilinoId: Number(form.inquilinoId) > 0 ? form.inquilinoId : '' });
   };
 
   // Cambios genéricos con lógica bidireccional de fechas
@@ -193,6 +196,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
   const handleTiendaSelect = (e) => {
     const id = e.target.value;
     const t = tiendas.find(x => String(x.tiendaId) === id);
+    tiendaConsultada.current = t ? id : null;
     setConfirmaSiguiente(false);
     if (!t) {
       setForm(p => ({ ...p, tiendaId: '', tienda: '' }));
@@ -207,16 +211,18 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
       && nombreNorm !== '' && nombreNorm !== 'LIBRE' && t.tiendaLibre !== 'S';
     setTiendaOcupada(estaOcupada ? { nombre: t.nombre, situacion: t.situacion } : null);
 
-    // Contrato siguiente: empieza el día en que termina el vigente (o el último firmado a futuro).
+    // Contrato siguiente: empieza el primer día libre del vigente (o del último firmado a futuro), el día siguiente a
+    // su última cuota: con fin «último día» (31/12) es el 01/01.
     if (estaOcupada && t.codigo) {
       padronService.vigenteDeTienda(t.codigo)
         .then((c) => {
-          if (!c) return;
+          if (!c || tiendaConsultada.current !== id) return;
           const fin = c.fechaFin ? String(c.fechaFin).slice(0, 10) : '';
-          setTiendaOcupada({ nombre: c.nombre || t.nombre, situacion: c.situacion, reg: c.reg, fechaFin: fin });
-          if (fin) {
+          const libre = c.inicioSiguiente ? String(c.inicioSiguiente).slice(0, 10) : fin;
+          setTiendaOcupada({ nombre: c.nombre || t.nombre, situacion: c.situacion, reg: c.reg, fechaFin: fin, inicioSiguiente: libre });
+          if (libre) {
             setForm(p => (p.tiendaId === id
-              ? { ...p, fechaInicio: fin, fechaFinal: p.meses ? addMonths(fin, p.meses) : p.fechaFinal }
+              ? { ...p, fechaInicio: libre, fechaFinal: p.meses ? addMonths(libre, p.meses) : p.fechaFinal }
               : p));
           }
         })
@@ -263,7 +269,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
   // Inquilino desde select
   const handleInquilinoSelect = (e) => {
     const id  = e.target.value;
-    const inq = inquilinos.find(i => String(i.id) === id);
+    // Por la clave, no por el id: los inquilinos que solo están en el padrón comparten el id 0 (B-32).
+    const inq = inquilinos.find(i => claveInquilino(i) === id);
     if (!inq) { setForm(p => ({ ...p, inquilinoId: '' })); setIsInquilinoReadOnly(false); return; }
     setForm(p => ({
       ...p,
@@ -366,9 +373,10 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                       {tiendaOcupada.fechaFin ? <> hasta el <strong>{fechaCorta(tiendaOcupada.fechaFin)}</strong></> : ''}.
                     </div>
                     <div className="mt-1">
-                      Este es un contrato nuevo, aparte de ese: empieza el día en que aquel termina o después. Si empieza
-                      después de hoy queda <strong>A FUTURO</strong> y ese día pasa solo a ACTUAL. Para sumar meses al
-                      contrato vigente use <strong>«Ampliar o renovar»</strong>.
+                      Este es un contrato nuevo, aparte de ese: empieza
+                      {tiendaOcupada.inicioSiguiente ? <> el <strong>{fechaCorta(tiendaOcupada.inicioSiguiente)}</strong></> : ' el día en que aquel termina'} o
+                      después. Si empieza después de hoy queda <strong>A FUTURO</strong> y ese día pasa solo a ACTUAL. Para
+                      sumar meses al contrato vigente use <strong>«Ampliar o renovar»</strong>.
                     </div>
                     <div className="form-check mt-2 mb-0">
                       <input className="form-check-input" type="checkbox" id="modal-agregar-tienda-confirma-siguiente"
@@ -399,7 +407,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                       {filteredTiendas.map(t => (
                         <option key={t.tiendaId} value={String(t.tiendaId)}>
                           {t.codigo} — {t.nombre || t.codigo}{t.pisoTexto ? ` (${t.pisoTexto})` : ''}
-                          {(t.situacion ?? '').toUpperCase() === 'ACTUAL' && t.nombre?.toUpperCase() !== 'LIBRE' ? ' ●' : ''}
+                          {['ACTUAL', 'FUTURO'].includes((t.situacion ?? '').toUpperCase()) && t.nombre?.toUpperCase() !== 'LIBRE' ? ' ●' : ''}
                         </option>
                       ))}
                     </select>
@@ -412,7 +420,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                     <select id="modal-agregar-tienda-inquilino-fuente-de-datos" className="form-select form-select-sm" value={form.inquilinoId} onChange={handleInquilinoSelect}>
                       <option value="">Seleccionar inquilino...</option>
                       {inquilinos.map(inq => (
-                        <option key={inq.id} value={String(inq.id)}>
+                        <option key={claveInquilino(inq)} value={claveInquilino(inq)}>
                           {inq.nombre}{inq.dni ? ` — DNI: ${inq.dni}` : ''}{inq.ruc ? ` / RUC: ${inq.ruc}` : ''}
                         </option>
                       ))}

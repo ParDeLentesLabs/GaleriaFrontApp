@@ -30,9 +30,10 @@ export default function ModalAsignacion({
 
   const titulo   = editRow ? `Editar Contrato — ${editRow.puesto}` : 'Nuevo Contrato';
   const desdeCat = !!form.tiendaId; // vino del catálogo
-  // Alta en tienda ocupada: el contrato nuevo es el siguiente y, si empieza después de hoy, queda A FUTURO.
+  // Alta en tienda ocupada: el contrato nuevo es el siguiente. Todo contrato nuevo que empieza después de hoy queda
+  // A FUTURO, también en una tienda libre (así lo decide el servidor).
   const siguiente = !editRow && !!tiendaOcupada;
-  const nuevoAFuturo = siguiente && !!form.fechaInicio && form.fechaInicio > hoyIso();
+  const nuevoAFuturo = !editRow && !!form.fechaInicio && form.fechaInicio > hoyIso();
   // Al editar, sumar meses a mano no deja documento ni cuotas: se ofrece la adenda o un contrato nuevo.
   const sumaMeses = !!editRow && !!onAmpliar
     && Number(form.numeroMeses) > Number(editRow.numeroMeses ?? 0)
@@ -75,9 +76,10 @@ export default function ModalAsignacion({
                     {tiendaOcupada.fechaFin ? <> hasta el <strong>{fechaCorta(tiendaOcupada.fechaFin)}</strong></> : ''}.
                   </div>
                   <div className="mt-1">
-                    Este es un contrato nuevo, aparte de ese: empieza el día en que aquel termina o después. Si empieza
-                    después de hoy queda <strong>A FUTURO</strong> y ese día pasa solo a ACTUAL. Para sumar meses al
-                    contrato vigente use <strong>«Ampliar o renovar»</strong> en la lista.
+                    Este es un contrato nuevo, aparte de ese: empieza
+                    {tiendaOcupada.inicioSiguiente ? <> el <strong>{fechaCorta(tiendaOcupada.inicioSiguiente)}</strong></> : ' el día en que aquel termina'} o
+                    después. Si empieza después de hoy queda <strong>A FUTURO</strong> y ese día pasa solo a ACTUAL. Para
+                    sumar meses al contrato vigente use <strong>«Ampliar o renovar»</strong> en la lista.
                   </div>
                   <div className="form-check mt-2 mb-0">
                     <input className="form-check-input" type="checkbox" id="modal-asignacion-confirma-siguiente"
@@ -414,7 +416,7 @@ export default function ModalAsignacion({
                           Contrato {tiendaOcupada.situacion?.toUpperCase() === 'FUTURO' ? 'a futuro' : 'vigente'} con
                           {' '}<strong>{tiendaOcupada.nombre}</strong>
                           {tiendaOcupada.fechaFin ? ` hasta el ${fechaCorta(tiendaOcupada.fechaFin)}` : ''}.
-                          Este contrato empieza cuando aquel termina.
+                          Este contrato empieza {tiendaOcupada.inicioSiguiente ? `el ${fechaCorta(tiendaOcupada.inicioSiguiente)} o después` : 'cuando aquel termina'}.
                         </small>
                       )}
                     </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MOTIVO_SOLO_CONSULTA } from '../../../../../utils/roleUtils';
 
 const VerPadronActions = ({
   setShowModal,
@@ -10,8 +11,11 @@ const VerPadronActions = ({
   handleCobranza2Click,
   onGestionar,
   onAyuda,
+  soloConsulta = false,
 }) => {
   const navigate = useNavigate();
+  // El rol de consulta ve apagados los botones que registran o modifican, con el motivo (B-34; la API también lo impide).
+  const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
 
   return (
     <div className="row g-2 mb-2 align-items-center ver-padron-actions">
@@ -19,7 +23,8 @@ const VerPadronActions = ({
         <button
           className="btn btn-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
           onClick={() => setShowModal(true)}
-          title="Crear un nuevo registro en el padrón de tiendas"
+          disabled={soloConsulta}
+          title={motivo ?? 'Crear un nuevo registro en el padrón de tiendas'}
         >
           <i className="bi bi-plus-lg me-2"></i>Agregar
         </button>
@@ -28,7 +33,8 @@ const VerPadronActions = ({
         <button
           className="btn btn-outline-dark btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
           onClick={handleRenovar}
-          title="Ampliar o renovar el contrato seleccionado: sumar meses con una adenda (mismo contrato) o registrar el contrato nuevo a continuación (con su Reg y sus cuotas)."
+          disabled={soloConsulta}
+          title={motivo ?? 'Ampliar o renovar el contrato seleccionado: sumar meses con una adenda (mismo contrato) o registrar el contrato nuevo a continuación (con su Reg y sus cuotas).'}
         >
           <i className="bi bi-arrow-repeat me-2"></i>
           {/* En anchos chicos la columna no da para el nombre completo: el título lo explica. */}
@@ -57,7 +63,8 @@ const VerPadronActions = ({
       <div className="col-6 col-md-2">
         <button
           className="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center fw-bold toolbar-btn"
-          title="Registrar un cobro de alquiler o mantenimiento para la tienda seleccionada"
+          disabled={soloConsulta}
+          title={motivo ?? 'Registrar un cobro de alquiler o mantenimiento para la tienda seleccionada'}
           onClick={async () => {
             const selected = handleCobranza2Click ? await handleCobranza2Click() : null;
             if (selected) {
@@ -81,7 +88,8 @@ const VerPadronActions = ({
         <button
           className="btn btn-outline-warning btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
           onClick={onGestionar}
-          title="Cambiar la situación del registro (ACTUAL, VENCIDO, LIBRE) de la tienda seleccionada"
+          disabled={soloConsulta}
+          title={motivo ?? 'Cambiar la situación del registro (ACTUAL, VENCIDO, LIBRE) de la tienda seleccionada'}
         >
           <i className="bi bi-toggles me-2"></i>Gestionar
         </button>
