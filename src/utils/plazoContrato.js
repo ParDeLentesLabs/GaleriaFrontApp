@@ -77,7 +77,8 @@ export const ampliarPlazo = (inicio, fin, meses, agregados) => {
   const n = Math.trunc(Number(agregados));
   const actuales = Math.max(0, Math.trunc(Number(meses)) || 0);
   const inicioCuotas = primerDiaLibre(inicio, actuales, fin);
-  if (!inicioCuotas || !(n >= 1)) return null;
+  // Como el servidor: un fin después de 2100 es un dato roto y la adenda no se calcula (I-07 del CODIGO 123).
+  if (!inicioCuotas || !(n >= 1) || inicioCuotas > '2100-12-31') return null;
   const finAnterior = iso(fin) || inicioCuotas;
   const finCuotas = sumarMeses(inicioCuotas, n);
   const desfase = diasEntre(finAnterior, inicioCuotas);

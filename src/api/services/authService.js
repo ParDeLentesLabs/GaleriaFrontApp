@@ -18,6 +18,8 @@ const authService = {
     localStorage.removeItem('selectedGaleria');
     localStorage.removeItem('empresasDisponibles');
     localStorage.removeItem('preAuthEmail');
+    // Los errores anotados por la sesión que se cierra no quedan para quien entra después en esa PC (F-08).
+    localStorage.removeItem('galeia_error_log');
   },
 
   /**
