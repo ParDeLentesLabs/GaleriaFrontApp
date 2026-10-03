@@ -226,7 +226,10 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
               : p));
           }
         })
-        .catch(() => {});
+        // Sin esta consulta no se sabe desde cuándo puede empezar el contrato nuevo: se avisa en vez de callar (M-12).
+        .catch(() => {
+          if (tiendaConsultada.current === id) setTiendaOcupada(p => (p ? { ...p, errorConsulta: true } : p));
+        });
     }
 
     const pisoId    = t.pisoId ?? t.piso_id ?? null;
@@ -372,6 +375,12 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                       {tiendaOcupada.reg ? ` (Reg ${tiendaOcupada.reg})` : ''}
                       {tiendaOcupada.fechaFin ? <> hasta el <strong>{fechaCorta(tiendaOcupada.fechaFin)}</strong></> : ''}.
                     </div>
+                    {tiendaOcupada.errorConsulta && (
+                      <div className="mt-1 text-danger">
+                        No se pudo consultar hasta cuándo va ese contrato: revise la fecha de inicio. Al guardar, el sistema
+                        vuelve a comprobar que no se cruce con él.
+                      </div>
+                    )}
                     <div className="mt-1">
                       Este es un contrato nuevo, aparte de ese: empieza
                       {tiendaOcupada.inicioSiguiente ? <> el <strong>{fechaCorta(tiendaOcupada.inicioSiguiente)}</strong></> : ' el día en que aquel termina'} o

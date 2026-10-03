@@ -3,6 +3,24 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'revision-qa-3-oct',
+    fecha: '3 Oct 2026',
+    titulo: 'Cobros, plazos y botones del rol de consulta, revisados otra vez',
+    subtitulo: 'Arreglos de la tercera revisión completa del sistema',
+    tags: ['Cobranza', 'Contratos', 'Seguridad', 'UX', 'Frontend', 'Backend'],
+    color: '#15803d',
+    icon: 'bi-clipboard2-check',
+    items: [
+      { cat: 'Cobranza', icon: 'bi-cash-coin', text: 'Un cobro de mantenimiento ya no puede cancelar cuotas de alquiler (ni al revés), y un cobro repetido se rechaza también cuando no se eligieron importes por cuota' },
+      { cat: 'Cobranza', icon: 'bi-currency-exchange', text: 'Los soles de un cobro en dólares tienen que salir del tipo de cambio del día; si no, el sistema dice cuánto corresponde' },
+      { cat: 'Contratos', icon: 'bi-calendar-range', text: 'En Ver Padrón → Modificar, cambiar el N° de meses corrige la fecha final (y al revés), y un plazo que no calza con las fechas se avisa al guardar' },
+      { cat: 'Contratos', icon: 'bi-calendar-x', text: 'Fechas fuera de 1900–2100 se rechazan, y un contrato posterior que ya venció no traba la adenda del actual' },
+      { cat: 'Seguridad', icon: 'bi-eye', text: 'El rol de consulta ve apagados, con el motivo, los botones que graban en Tiendas, Inquilinos, Clientes, Pisos, deudas, impuestos, plantilla de contrato, Cobranza e Inicio' },
+      { cat: 'UX', icon: 'bi-chat-left-text', text: 'Un dato demasiado largo, un número enorme o una fecha imposible responden con un mensaje claro en español, que dice qué campo corregir' },
+      { cat: 'Frontend', icon: 'bi-tag', text: 'En el catálogo de tiendas, «A futuro» sale en amarillo, como en Contratos' },
+    ],
+  },
+  {
     id: 'ayuda-sin-datos-reales-oct',
     fecha: '3 Oct 2026',
     titulo: 'El Centro de Ayuda ya no muestra datos de inquilinos',

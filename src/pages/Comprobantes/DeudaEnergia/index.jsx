@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Spinner, { ButtonSpinner } from '../../../components/Spinner';
 import { AuthContext } from '../../../context/AuthContext';
 import useAltoDeVentana from '../../../hooks/useAltoDeVentana';
+import { esSoloConsulta } from '../../../utils/roleUtils';
 import TablaEnergia from './components/TablaEnergia';
 import PanelEnergia from './components/PanelEnergia';
 import ModalConvertirLecturas from './components/ModalConvertirLecturas';
@@ -30,6 +31,8 @@ export default function DeudaEnergiaView({ titulo, onAyuda, onBack }) {
   const en = useEnergia();
   const navigate = useNavigate();
   const auth = useContext(AuthContext);
+  // Consulta (Lector): ve las lecturas e imprime; no las escribe, no convierte ni genera la deuda.
+  const soloConsulta = esSoloConsulta(auth?.user);
   const [modal, setModal] = useState(null);
   const layoutRef = useRef(null);
   useAltoDeVentana(layoutRef, !en.loading);
@@ -128,6 +131,7 @@ export default function DeudaEnergiaView({ titulo, onAyuda, onBack }) {
             mensajeVacio={mensajeVacio}
             onGuardarLectura={en.guardarLectura}
             onCambiarMarca={en.cambiarMarca}
+            soloConsulta={soloConsulta}
           />
 
           <div className="small d-flex flex-wrap column-gap-3 row-gap-1 px-1" style={{ fontVariantNumeric: 'tabular-nums' }}>
@@ -154,6 +158,7 @@ export default function DeudaEnergiaView({ titulo, onAyuda, onBack }) {
           onImprimirLectura={() => setModal('hoja')}
           onPaso2={() => setModal('paso2')}
           onPaso3={() => setModal('paso3')}
+          soloConsulta={soloConsulta}
         />
       </div>
 

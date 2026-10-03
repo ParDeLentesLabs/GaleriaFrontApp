@@ -1,11 +1,13 @@
 import React from 'react';
 import { SectionSpinner } from '../../../../components/Spinner';
+import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
 
 export default function PisosTable({
   pisos, loading,
   editingId, editingData, setEditingData,
   iniciarEdicion, cancelarEdicion, guardarEdicion,
-  handleEliminarPiso, handleVerDetalle
+  handleEliminarPiso, handleVerDetalle,
+  soloConsulta = false,
 }) {
   if (loading && pisos.length === 0) {
     return <SectionSpinner />;
@@ -75,9 +77,9 @@ export default function PisosTable({
                     )}
                   </td>
                   <td className="text-center">
-                    <button className="btn btn-sm btn-primary me-2" onClick={() => iniciarEdicion(piso)} disabled={loading} title="Editar" aria-label="Editar"><i className="bi bi-pencil"></i></button>
+                    <button className="btn btn-sm btn-primary me-2" onClick={() => iniciarEdicion(piso)} disabled={loading || soloConsulta} title={soloConsulta ? MOTIVO_SOLO_CONSULTA : 'Editar'} aria-label="Editar"><i className="bi bi-pencil"></i></button>
                     <button className="btn btn-sm btn-outline-info me-2" onClick={() => handleVerDetalle(piso)} disabled={loading} title="Ver detalles" aria-label="Ver detalles"><i className="bi bi-eye"></i></button>
-                    <button className="btn btn-sm btn-danger" onClick={() => handleEliminarPiso(piso.id)} disabled={loading} title="Eliminar" aria-label="Eliminar"><i className="bi bi-trash"></i></button>
+                    <button className="btn btn-sm btn-danger" onClick={() => handleEliminarPiso(piso.id)} disabled={loading || soloConsulta} title={soloConsulta ? MOTIVO_SOLO_CONSULTA : 'Eliminar'} aria-label="Eliminar"><i className="bi bi-trash"></i></button>
                   </td>
                 </>
               )}

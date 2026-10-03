@@ -276,10 +276,16 @@
   width: 100%;
 }
 
-.db-shortcut-btn:hover {
+.db-shortcut-btn:hover:not(:disabled) {
   border-color: var(--sc);
   background: #fff;
   color: var(--sc);
+}
+
+/* Atajo apagado (rol de consulta): el motivo va en el title. */
+.db-shortcut-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* All modules grid */

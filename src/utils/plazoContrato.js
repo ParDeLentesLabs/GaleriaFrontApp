@@ -41,12 +41,28 @@ export const mesesEntre = (inicio, fin) => {
   return n > 0 ? String(n) : '';
 };
 
+/**
+ * Fin para otro plazo, escrito como el fin actual: «último día» (01/01–31/12, un día antes) o el mismo día del mes
+ * (15/01–15/01). Sin fin actual, el mismo día del mes. '' si no hay inicio o el plazo no sirve.
+ */
+export const finParaPlazo = (inicio, finActual, meses) => {
+  const a = iso(inicio);
+  const n = Math.trunc(Number(meses));
+  if (!a || !(n >= 1 && n <= MESES_CREIBLES)) return '';
+  const porPlazo = sumarMeses(a, n);
+  const b = iso(finActual);
+  const actuales = b ? Math.trunc(Number(mesesEntre(a, b))) : 0;
+  const ultimoDia = actuales >= 1 && sumarDias(b, 1) === sumarMeses(a, actuales);
+  return ultimoDia ? sumarDias(porPlazo, -1) : porPlazo;
+};
+
 /** Primer día libre del contrato, el día en que empezaría su cuota siguiente (FinExclusivo del servidor). */
 export const primerDiaLibre = (inicio, meses, fin) => {
   const a = iso(inicio);
   const b = iso(fin);
   const n = Math.trunc(Number(meses));
-  if (a && n >= 1 && n <= MESES_CREIBLES) {
+  // Un inicio cerca del año 9999 es un dato roto: el servidor toma el fin tal cual (B-07).
+  if (a && a < '9000-01-01' && n >= 1 && n <= MESES_CREIBLES) {
     const porPlazo = sumarMeses(a, n);
     return b && b > porPlazo ? b : porPlazo;
   }

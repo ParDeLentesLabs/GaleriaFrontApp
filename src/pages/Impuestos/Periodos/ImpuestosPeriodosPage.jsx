@@ -4,6 +4,8 @@ import { formatNumber } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { ButtonSpinner } from '../../../components/Spinner';
+import useAuth from '../../../hooks/useAuth';
+import { esSoloConsulta, MOTIVO_SOLO_CONSULTA } from '../../../utils/roleUtils';
 
 const MESES_FULL = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
 
@@ -12,6 +14,10 @@ const aInput = (d) => (d ? String(d).slice(0, 10) : '');
 const nombreDe = (p) => p.descripcion || `${MESES_FULL[p.mes - 1]} ${p.anio}`;
 
 export default function ImpuestosPeriodosPage() {
+  const { user } = useAuth();
+  // Consulta (Lector): ve los períodos; no los crea, corrige, cierra, reabre ni borra (la API lo frena igual).
+  const soloConsulta = esSoloConsulta(user);
+  const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
   const anioActual = new Date().getFullYear();
   const [periodos, setPeriodos]     = useState([]);
   const [loading, setLoading]       = useState(true);
@@ -138,7 +144,7 @@ export default function ImpuestosPeriodosPage() {
           </p>
         </div>
         <div className="nm-header-actions d-flex gap-2 flex-wrap">
-          <button className="btn btn-primary btn-sm" onClick={() => setShowForm(v => !v)}>
+          <button className="btn btn-primary btn-sm" onClick={() => setShowForm(v => !v)} disabled={soloConsulta} title={motivo}>
             <i className={`bi bi-${showForm ? 'x' : 'plus-circle'} me-1`} />
             {showForm ? 'Cancelar' : 'Nuevo período'}
           </button>
@@ -280,24 +286,24 @@ export default function ImpuestosPeriodosPage() {
                         ) : (
                           <>
                             <button className="btn btn-outline-primary btn-sm py-0 px-2 me-1" style={{ fontSize: '.78rem' }}
-                              title="Vencimiento y tipo de cambio"
+                              title={motivo ?? 'Vencimiento y tipo de cambio'} disabled={soloConsulta}
                               onClick={() => setEdicion({ periodoId: p.periodoId, fechaVencimiento: aInput(p.fechaVencimiento), tipoCambio: p.tipoCambio ?? '' })}>
                               <i className="bi bi-pencil" />
                             </button>
                             {p.estado === 'ABIERTO' ? (
                               <button className="btn btn-outline-danger btn-sm py-0 px-2 me-1" style={{ fontSize: '.78rem' }}
-                                onClick={() => cerrar(p)} disabled={ocupado} title="Cerrar período">
+                                onClick={() => cerrar(p)} disabled={ocupado || soloConsulta} title={motivo ?? 'Cerrar período'}>
                                 {ocupado ? <ButtonSpinner /> : <><i className="bi bi-lock me-1" />Cerrar</>}
                               </button>
                             ) : (
                               <button className="btn btn-outline-secondary btn-sm py-0 px-2 me-1" style={{ fontSize: '.78rem' }}
-                                onClick={() => reabrir(p)} disabled={ocupado} title="Reabrir período">
+                                onClick={() => reabrir(p)} disabled={ocupado || soloConsulta} title={motivo ?? 'Reabrir período'}>
                                 {ocupado ? <ButtonSpinner /> : <><i className="bi bi-unlock me-1" />Reabrir</>}
                               </button>
                             )}
                             {p.filas === 0 && (
                               <button className="btn btn-outline-danger btn-sm py-0 px-2" style={{ fontSize: '.78rem' }}
-                                onClick={() => borrar(p)} disabled={ocupado} title="Borrar período vacío">
+                                onClick={() => borrar(p)} disabled={ocupado || soloConsulta} title={motivo ?? 'Borrar período vacío'}>
                                 <i className="bi bi-trash" />
                               </button>
                             )}

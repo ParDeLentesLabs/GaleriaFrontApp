@@ -1,7 +1,7 @@
 import { useContext, useMemo, useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
-import { resolveEffectiveRole } from '../../utils/roleUtils';
+import { esSoloConsulta, MOTIVO_SOLO_CONSULTA, resolveEffectiveRole } from '../../utils/roleUtils';
 import useMenusByRole from '../../hooks/useMenusByRole';
 import inicioService from '../../api/services/inicioService';
 import { extractAllowedPathsFromBackendMenu } from '../../utils/menuVisibility';
@@ -13,9 +13,9 @@ const fmt0 = (n) => formatNumber(n, 0);
 const fmt2 = (n) => formatNumber(n, 2);
 const fechaCorta = (d) => (d ? new Date(String(d).slice(0, 10) + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit' }) : '');
 
-/** Accesos directos: se muestran solo los que el rol puede abrir. */
+/** Accesos directos: se muestran solo los que el rol puede abrir. «cobro»: abre el cobro, no solo una pantalla. */
 const ATAJOS = [
-  { icon: 'bi-cash-coin',          label: 'Cobrar',                 path: '/comprobantes/cobranzas',              color: '#16a34a' },
+  { icon: 'bi-cash-coin',          label: 'Cobrar',                 path: '/comprobantes/cobranzas',              color: '#16a34a', cobro: true },
   { icon: 'bi-box-arrow-up',       label: 'Egreso de caja',         path: '/comprobantes/egreso-caja',            color: '#64748b' },
   { icon: 'bi-file-earmark-plus',  label: 'Deuda de alquiler',      path: '/comprobantes/deuda-alquiler',         color: '#2563eb' },
   { icon: 'bi-lightning-charge',   label: 'Energía',                path: '/comprobantes/deuda-energia-electrica', color: '#ca8a04' },
@@ -77,6 +77,9 @@ function Home() {
   const galeria = authContext?.selectedGaleria;
   const menus = useMenusByRole(resolveEffectiveRole(user), user?.menu || []);
   const navigate = useNavigate();
+  // Consulta (Lector): «Cobrar» queda apagado con el motivo; ir a las demás pantallas sí puede.
+  const soloConsulta = esSoloConsulta(user);
+  const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
 
   const [resumen, setResumen] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -139,7 +142,8 @@ function Home() {
             <i className={`bi bi-arrow-clockwise ${cargando ? 'db-girando' : ''}`} />
           </button>
           {puedeIr('/comprobantes/cobranzas') && (
-            <button className="btn btn-success btn-sm" onClick={() => navigate('/comprobantes/cobranzas')}>
+            <button className="btn btn-success btn-sm" onClick={() => navigate('/comprobantes/cobranzas')}
+                    disabled={soloConsulta} title={motivo}>
               <i className="bi bi-cash-coin me-1" />Cobrar
             </button>
           )}
@@ -354,7 +358,8 @@ function Home() {
           </div>
           <div className="db-shortcuts db-shortcuts--grid">
             {atajos.map((a) => (
-              <button key={a.path} className="db-shortcut-btn" style={{ '--sc': a.color }} onClick={() => navigate(a.path)}>
+              <button key={a.path} className="db-shortcut-btn" style={{ '--sc': a.color }} onClick={() => navigate(a.path)}
+                      disabled={soloConsulta && a.cobro} title={a.cobro ? motivo : undefined}>
                 <i className={`bi ${a.icon}`} style={{ color: a.color }} />
                 <span>{a.label}</span>
               </button>

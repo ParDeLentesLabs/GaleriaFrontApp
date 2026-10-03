@@ -75,6 +75,12 @@ export default function ModalAsignacion({
                     {tiendaOcupada.reg ? ` (Reg ${tiendaOcupada.reg})` : ''}
                     {tiendaOcupada.fechaFin ? <> hasta el <strong>{fechaCorta(tiendaOcupada.fechaFin)}</strong></> : ''}.
                   </div>
+                  {tiendaOcupada.errorConsulta && (
+                    <div className="mt-1 text-danger">
+                      No se pudo consultar hasta cuándo va ese contrato: revise la fecha de inicio. Al guardar, el sistema
+                      vuelve a comprobar que no se cruce con él.
+                    </div>
+                  )}
                   <div className="mt-1">
                     Este es un contrato nuevo, aparte de ese: empieza
                     {tiendaOcupada.inicioSiguiente ? <> el <strong>{fechaCorta(tiendaOcupada.inicioSiguiente)}</strong></> : ' el día en que aquel termina'} o

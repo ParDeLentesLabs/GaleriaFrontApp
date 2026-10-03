@@ -5,6 +5,8 @@ import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
 import { SectionSpinner } from '../../../components/Spinner';
 import { exportXlsx } from '../../../utils/exportXlsx';
+import useAuth from '../../../hooks/useAuth';
+import { esSoloConsulta } from '../../../utils/roleUtils';
 
 import ClientesToolbar from './components/ClientesToolbar';
 import ClientesTable from './components/ClientesTable';
@@ -14,6 +16,9 @@ import ModalEliminarCliente from './components/Modals/ModalEliminarCliente';
 
 function ClientesPage() {
   const [showAyuda, setShowAyuda] = useState(false);
+  const { user } = useAuth();
+  // Consulta (Lector): ve y exporta los clientes; no los crea, edita ni borra (la API lo frena igual).
+  const soloConsulta = esSoloConsulta(user);
   const {
     selectedGaleria,
     loading,
@@ -87,6 +92,7 @@ function ClientesPage() {
         onAyuda={() => setShowAyuda(true)}
         onExport={handleExport}
         exportCount={filteredClientes.length}
+        soloConsulta={soloConsulta}
       />
 
       {loading ? (
@@ -98,6 +104,7 @@ function ClientesPage() {
             pisos={pisos}
             handleOpenEdit={handleOpenEdit}
             handleDeleteClick={handleDeleteClick}
+            soloConsulta={soloConsulta}
           />
 
           <ClientesPagination 
