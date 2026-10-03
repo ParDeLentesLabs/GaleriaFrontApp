@@ -48,6 +48,11 @@ export const MANTENIMIENTO_ENDPOINTS = {
   UPDATE_PADRON: (id) => `/api/padron/${id}`,
   DELETE_PADRON: (id) => `/api/padron/${id}`,
   RENOVAR_PADRON: (id) => `/api/padron/${id}/renovar`,
+  // Ampliación de plazo con adenda (mismo contrato) y las adendas ya hechas.
+  AMPLIAR_PADRON: (id) => `/api/padron/${id}/ampliar`,
+  AMPLIACIONES_PADRON: (id) => `/api/padron/${id}/ampliaciones`,
+  // Contrato vigente (o a futuro) de la tienda que el contrato siguiente tiene que seguir.
+  VIGENTE_DE_TIENDA: '/api/padron/vigente-de-tienda',
   PADRON_PARA_GESTIONAR: '/api/padron/para-gestionar',
   PATCH_PADRON_SITUACION: (id) => `/api/padron/${id}/situacion`,
   PATCH_PADRON_PAGO_MENSUAL: (id) => `/api/padron/${id}/pago-mensual`,

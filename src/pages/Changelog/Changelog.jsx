@@ -3,6 +3,25 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'contrato-futuro-adenda-oct',
+    fecha: '3 Oct 2026',
+    titulo: 'El contrato siguiente se firma por adelantado y los meses extra salen con adenda',
+    subtitulo: 'Antes de sumar meses se elige: adenda del mismo contrato o contrato nuevo a continuación',
+    tags: ['Contratos', 'Frontend', 'Backend', 'Seguridad'],
+    color: '#0d9488',
+    icon: 'bi-file-earmark-plus',
+    items: [
+      { cat: 'Contratos', icon: 'bi-calendar-plus', text: 'Una tienda con contrato vigente ya puede tener firmado el siguiente: empieza el día en que termina el vigente, queda «A futuro» y ese día pasa solo a ACTUAL' },
+      { cat: 'Contratos', icon: 'bi-file-earmark-plus', text: '«Ampliar o renovar»: se elige si los meses se suman al mismo contrato con una adenda (con sus cuotas y la adenda en Word y PDF para firmar) o con un contrato nuevo a continuación, aunque el vigente no haya terminado' },
+      { cat: 'Contratos', icon: 'bi-pencil-square', text: 'Si al editar un contrato se suben los meses a mano, la pantalla avisa que así no hay documento ni cuotas y lleva a «Ampliar o renovar»' },
+      { cat: 'Contratos', icon: 'bi-shield-check', text: 'Ya no se pueden tener dos contratos vigentes en la misma tienda ni contratos con fechas cruzadas: el sistema dice hasta cuándo va el vigente' },
+      { cat: 'Contratos', icon: 'bi-funnel', text: 'Contratos tiene la pestaña y el contador «A futuro», y Ver Padrón y Gestionar situación muestran esos contratos' },
+      { cat: 'Contratos', icon: 'bi-card-text', text: 'La partida electrónica, el carné y «tienda libre» del contrato se guardan (se perdían al grabar desde Contratos)' },
+      { cat: 'Seguridad', icon: 'bi-person-x', text: 'Una cuenta dada de baja deja de entrar al momento, y el aviso del ingreso lo menciona; Contabilidad abre sus reportes de ingresos' },
+      { cat: 'Frontend', icon: 'bi-printer', text: 'Si al contrato le falta el documento o el domicilio del inquilino, el contrato y la adenda impresos dejan la línea para completarlo a mano' },
+    ],
+  },
+  {
     id: 'seguridad-pantallas-oct',
     fecha: '2 Oct 2026',
     titulo: 'Anular es de la administración y las pantallas se ven bien en el celular',
@@ -680,6 +699,7 @@ const TAG_COLORS = {
   'Tests':        { bg: '#f3e8ff', color: '#6f42c1' },
   'Infra':        { bg: '#e2e3e5', color: '#495057' },
   'Seguridad':    { bg: '#fdecef', color: '#b02a37' },
+  'Contratos':    { bg: '#ccfbf1', color: '#0f766e' },
 };
 
 const CAT_COLORS = {
@@ -690,6 +710,7 @@ const CAT_COLORS = {
   'Tests':        '#6f42c1',
   'Infra':        '#6c757d',
   'Seguridad':    '#b02a37',
+  'Contratos':    '#0d9488',
 };
 
 function Changelog() {

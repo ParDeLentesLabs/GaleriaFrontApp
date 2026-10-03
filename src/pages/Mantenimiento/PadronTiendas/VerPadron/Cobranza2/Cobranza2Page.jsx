@@ -512,7 +512,7 @@ function Cobranza2Page() {
                         <td className="d-none d-sm-table-cell text-center">{item.piso ?? '—'}</td>
                         <td className="d-none d-md-table-cell text-center">
                           {item.situacion
-                            ? <span className={`badge ${String(item.situacion).toUpperCase() === 'VENCIDO' ? 'bg-danger' : 'bg-success'}`}>{item.situacion}</span>
+                            ? <span className={`badge ${String(item.situacion).toUpperCase() === 'VENCIDO' ? 'bg-danger' : String(item.situacion).toUpperCase() === 'FUTURO' ? 'bg-warning text-dark' : 'bg-success'}`}>{String(item.situacion).toUpperCase() === 'FUTURO' ? 'A FUTURO' : item.situacion}</span>
                             : '—'}
                         </td>
                         <td className="d-none d-md-table-cell text-end">

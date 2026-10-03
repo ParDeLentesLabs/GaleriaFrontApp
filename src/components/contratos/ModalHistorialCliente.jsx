@@ -16,6 +16,7 @@ function BadgeSituacion({ situacion, activo }) {
   if (String(activo ?? '').toUpperCase() === 'N') return <span className="badge bg-secondary">DE BAJA</span>;
   const s = String(situacion ?? '').toUpperCase();
   if (s === 'ACTUAL') return <span className="badge bg-success">ACTUAL</span>;
+  if (s === 'FUTURO') return <span className="badge bg-warning text-dark">A FUTURO</span>;
   if (s === 'VENCIDO') return <span className="badge bg-danger">VENCIDO</span>;
   return <span className="badge bg-light text-dark border">{s || 'SIN SITUACIÓN'}</span>;
 }

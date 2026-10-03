@@ -43,7 +43,7 @@ export const useLogin = () => {
       navigate('/seleccion-galeria');
     } catch (error) {
       setErrorMessage(mensajeDeError(error,
-        'No se pudo iniciar sesión con Google: la cuenta no está registrada o no tiene una galería asignada.'));
+        'No se pudo iniciar sesión con Google: la cuenta no está registrada, está desactivada o no tiene una galería asignada.'));
     } finally {
       setIsLoading(false);
     }
@@ -111,7 +111,7 @@ export const useLogin = () => {
       navigate('/seleccion-galeria');
     } catch (error) {
       setErrorMessage(mensajeDeError(error,
-        'Usuario o contraseña incorrectos, o la cuenta no tiene una galería asignada.'));
+        'Usuario o contraseña incorrectos, o la cuenta está desactivada o no tiene una galería asignada.'));
     } finally {
       setIsLoading(false);
     }

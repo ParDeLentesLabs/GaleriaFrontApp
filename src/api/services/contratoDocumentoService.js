@@ -7,6 +7,13 @@ const contratoDocumentoService = {
   descargarPdf: (padronId) =>
     mantenimientoApi.get(`/api/padron/${padronId}/contrato/pdf`, { responseType: 'blob' }),
 
+  // Adenda de ampliación de plazo del contrato.
+  descargarAdendaWord: (padronId, ampliacionId) =>
+    mantenimientoApi.get(`/api/padron/${padronId}/contrato/adenda/${ampliacionId}/word`, { responseType: 'blob' }),
+
+  descargarAdendaPdf: (padronId, ampliacionId) =>
+    mantenimientoApi.get(`/api/padron/${padronId}/contrato/adenda/${ampliacionId}/pdf`, { responseType: 'blob' }),
+
   listarDescargas: (padronId) =>
     mantenimientoApi.get(`/api/padron/${padronId}/contrato/descargas`).then(r => r.data),
 
