@@ -16,6 +16,8 @@ import { esSoloConsulta, MOTIVO_SOLO_CONSULTA } from '../../../utils/roleUtils';
 const SIT_OPTS = [
   { value: '',        label: 'Todas' },
   { value: 'ACTUAL',  label: 'Actuales' },
+  // Contratos firmados que empiezan cuando termina el vigente de su tienda.
+  { value: 'FUTURO',  label: 'A futuro' },
   { value: 'VENCIDO', label: 'Vencidas' },
   { value: 'LIBRE',   label: 'Libres' },
   // Fichas heredadas de FoxPro que no tienen situación: si no se listan, desaparecen del total.
@@ -25,10 +27,25 @@ const SIT_OPTS = [
 function sitBadge(sit) {
   const s = (sit ?? '').toUpperCase();
   if (s === 'ACTUAL')  return <span className="badge bg-success">ACTUAL</span>;
+  if (s === 'FUTURO')  return <span className="badge bg-warning text-dark" title="Firmado: empieza cuando termina el contrato vigente de la tienda">A FUTURO</span>;
   if (s === 'VENCIDO') return <span className="badge bg-danger">VENCIDO</span>;
   if (s === 'LIBRE')   return <span className="badge bg-info text-dark">LIBRE</span>;
   return <span className="badge bg-secondary">{sit || '—'}</span>;
 }
+
+/** Lo que el modal «Ampliar o renovar» necesita de una fila de la lista. */
+const contratoDeFila = (row) => ({
+  id: row.id,
+  tienda: row.puesto,
+  reg: row.reg,
+  nombre: row.nombre,
+  situacion: row.situacion,
+  fechaInicio: row.fechaInicio,
+  fechaFin: row.fechaFin,
+  meses: row.numeroMeses,
+  pagoMensual: row.pagoMensual,
+  moneda: row.moneda,
+});
 
 function fmtFecha(iso) {
   if (!iso) return '—';
@@ -83,6 +100,9 @@ export default function AsignacionesPage() {
         {[
           { label: 'Total',     val: h.kpi.total,    sub: 'todos los contratos', icon: 'bi-building', color: 'primary' },
           { label: 'Actuales',  val: h.kpi.actuales, sub: 'contratos vigentes',  icon: 'bi-check-circle', color: 'success' },
+          ...(h.kpi.futuros > 0
+            ? [{ label: 'A futuro', val: h.kpi.futuros, sub: 'empiezan al terminar el vigente', icon: 'bi-calendar-plus', color: 'warning' }]
+            : []),
           { label: 'Vencidas',  val: h.kpi.vencidos, sub: 'contratos vencidos',  icon: 'bi-exclamation-circle', color: 'danger' },
           { label: 'Libres',    val: h.kpi.libres,   sub: 'tiendas sin contrato',icon: 'bi-door-open', color: 'info' },
           ...(h.kpi.sinSituacion > 0
@@ -230,19 +250,9 @@ export default function AsignacionesPage() {
                           <>
                             <button
                               className="btn btn-sm btn-outline-success py-0 px-1 me-1"
-                              title={motivo || 'Renovar contrato: crea el contrato nuevo con sus cuotas y deja este VENCIDO'}
+                              title={motivo || 'Ampliar o renovar: sumar meses con una adenda o registrar el contrato siguiente'}
                               disabled={soloConsulta}
-                              onClick={() => setRenovando({
-                                id: row.id,
-                                tienda: row.puesto,
-                                reg: row.reg,
-                                nombre: row.nombre,
-                                fechaInicio: row.fechaInicio,
-                                fechaFin: row.fechaFin,
-                                meses: row.numeroMeses,
-                                pagoMensual: row.pagoMensual,
-                                moneda: row.moneda,
-                              })}
+                              onClick={() => setRenovando(contratoDeFila(row))}
                             >
                               <i className="bi bi-arrow-repeat" />
                             </button>
@@ -322,6 +332,14 @@ export default function AsignacionesPage() {
         searchingPadron={h.searchingPadron}
         isInquilinoReadOnly={h.isInquilinoReadOnly}
         tiendaOcupada={h.tiendaOcupada}
+        confirmaSiguiente={h.confirmaSiguiente}
+        onConfirmaSiguiente={h.setConfirmaSiguiente}
+        onAmpliar={h.editRow && !soloConsulta ? () => {
+          // Sumar meses a mano no deja documento ni cuotas: se ofrece hacerlo con adenda o con un contrato nuevo.
+          const fila = h.editRow;
+          h.setShowModal(false);
+          setRenovando(contratoDeFila(fila));
+        } : undefined}
       />
 
       {/* ── Modal confirmar eliminar ── */}

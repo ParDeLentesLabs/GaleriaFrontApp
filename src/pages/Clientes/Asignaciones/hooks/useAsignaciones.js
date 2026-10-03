@@ -124,6 +124,8 @@ export function useAsignaciones() {
   const [isInquilinoReadOnly, setIsInquilinoReadOnly] = useState(false);
   const [searchingPadron,     setSearchingPadron]     = useState(false);
   const [tiendaOcupada,       setTiendaOcupada]       = useState(null);
+  // Alta en una tienda con contrato vigente: el usuario confirma que es el contrato siguiente.
+  const [confirmaSiguiente,   setConfirmaSiguiente]   = useState(false);
 
   const searchTimer = useRef(null);
   const fmtDate = (iso) => iso ? iso.split('T')[0] : '';
@@ -209,6 +211,7 @@ export function useAsignaciones() {
     setTiendaFilter('');
     setIsInquilinoReadOnly(false);
     setTiendaOcupada(null);
+    setConfirmaSiguiente(false);
     setShowModal(true);
   };
 
@@ -246,6 +249,7 @@ export function useAsignaciones() {
     setTiendaFilter('');
     setIsInquilinoReadOnly(false);
     setTiendaOcupada(null);
+    setConfirmaSiguiente(false);
     setShowModal(true);
   };
 
@@ -325,6 +329,7 @@ export function useAsignaciones() {
   const handleTiendaSelect = (e) => {
     const id = e.target.value;
     const t = tiendas.find(x => String(x.tiendaId) === id);
+    setConfirmaSiguiente(false);
     if (!t) {
       setForm(p => ({ ...p, tiendaId: '', puesto: '' }));
       setIsInquilinoReadOnly(false);
@@ -332,11 +337,29 @@ export function useAsignaciones() {
       return;
     }
 
-    // Tienda ocupada: tiene situacion ACTUAL y no está marcada como libre
+    // Tienda ocupada: tiene un contrato ACTUAL (o uno firmado A FUTURO) y no está marcada como libre.
     // El nombre del local (tienda) no determina si hay contrato — solo situacion y tiendaLibre
-    const estaOcupada = (t.situacion ?? '').toUpperCase() === 'ACTUAL'
+    const sitTienda = (t.situacion ?? '').toUpperCase();
+    const estaOcupada = (sitTienda === 'ACTUAL' || sitTienda === 'FUTURO')
       && t.tiendaLibre !== 'S';
     setTiendaOcupada(estaOcupada ? { nombre: t.nombre, situacion: t.situacion } : null);
+
+    // El contrato nuevo de una tienda ocupada es el siguiente: empieza el día en que termina el vigente
+    // (o el último firmado a futuro). Se trae ese contrato para proponer la fecha y avisar hasta cuándo va.
+    if (estaOcupada && t.codigo) {
+      padronService.vigenteDeTienda(t.codigo)
+        .then((c) => {
+          if (!c) return;
+          const fin = c.fechaFin ? fmtDate(c.fechaFin) : '';
+          setTiendaOcupada({ nombre: c.nombre || t.nombre, situacion: c.situacion, reg: c.reg, fechaFin: fin });
+          if (fin) {
+            setForm(p => (p.tiendaId === id
+              ? { ...p, fechaInicio: fin, fechaFin: p.numeroMeses ? addMonths(fin, p.numeroMeses) : p.fechaFin }
+              : p));
+          }
+        })
+        .catch(() => {});
+    }
 
     // El contrato nuevo empieza hoy: no se copian las fechas ni los meses de la tienda.
     const tiendaLibreVal = t.tiendaLibre || (estaOcupada ? 'N' : 'S');
@@ -423,6 +446,19 @@ export function useAsignaciones() {
     if (form.fechaInicio && form.fechaFin && new Date(form.fechaInicio) > new Date(form.fechaFin)) {
       setFormErr('La fecha inicio no puede ser mayor que la fecha fin.'); return;
     }
+    if (!editRow && tiendaOcupada) {
+      const finVigente = tiendaOcupada.fechaFin;
+      if (!form.fechaInicio) { setFormErr('Indique desde qué fecha empieza el contrato nuevo.'); return; }
+      if (finVigente && form.fechaInicio < finVigente) {
+        const [a, m, d] = finVigente.split('-');
+        setFormErr(`La tienda tiene contrato vigente hasta el ${d}/${m}/${a}: el contrato nuevo tiene que empezar ese día o después. Para sumar meses al vigente use «Ampliar o renovar» en la lista.`);
+        return;
+      }
+      if (!confirmaSiguiente) {
+        setFormErr('Marque la confirmación: la tienda ya tiene contrato y este es un contrato nuevo, aparte del vigente.');
+        return;
+      }
+    }
 
     setSaving(true);
     setFormErr('');
@@ -449,10 +485,12 @@ export function useAsignaciones() {
         direccion:          form.direccion          || null,
         representanteLegal: form.representanteLegal || null,
         observaciones:      form.observaciones      || null,
-        partidaElectronica: form.partidaElectronica || null,
-        carnetExtra:        form.carnetExtra        || null,
+        // Con los nombres del DTO de la API (NumeroPartida, NumeroCarnet, Libre): con los de la pantalla
+        // se perdían y quedaban en NULL (B-03).
+        numeroPartida:      form.partidaElectronica || null,
+        numeroCarnet:       form.carnetExtra        || null,
         upe:                form.upe                || null,
-        tiendaLibre:        form.tiendaLibre        || null,
+        libre:              form.tiendaLibre        || null,
         activo:             form.activo             || null,
       };
 
@@ -465,6 +503,10 @@ export function useAsignaciones() {
         // Algunos backends devuelven { id, padronId } u object con el ID
         const newId = resp?.data?.id ?? resp?.data?.padronId ?? resp?.id ?? resp?.padronId ?? null;
         setShowModal(false);
+        // Contrato siguiente de una tienda ocupada: queda a futuro o reemplaza al vigente; la API dice cuál.
+        if (resp?.situacion === 'FUTURO' || resp?.anteriorCerrado) {
+          notify(resp.message, 'info');
+        }
         if (newId) {
           // El alta no genera la deuda: se pregunta aqui mismo, porque sin cuotas
           // el inquilino no aparece en Cobranzas y eso recien se nota al ir a cobrarle.
@@ -517,6 +559,7 @@ export function useAsignaciones() {
     actuales: conteosSituacion['ACTUAL']  ?? 0,
     libres:   conteosSituacion['LIBRE']   ?? 0,
     vencidos: conteosSituacion['VENCIDO'] ?? 0,
+    futuros:  conteosSituacion['FUTURO']  ?? 0,
     sinSituacion: conteosSituacion[''] ?? 0,
   };
 
@@ -536,6 +579,7 @@ export function useAsignaciones() {
     // catálogos modal
     tiendaFilter, setTiendaFilter, filteredTiendas,
     pisosOptions, isInquilinoReadOnly, searchingPadron, tiendaOcupada,
+    confirmaSiguiente, setConfirmaSiguiente,
     // handlers modal
     openNuevo, openEdit, handleFormChange, handleSave,
     handleTiendaSelect, handleBuscarPadron, handlePisoChange,

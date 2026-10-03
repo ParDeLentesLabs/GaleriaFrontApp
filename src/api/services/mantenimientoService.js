@@ -114,6 +114,21 @@ const mantenimientoService = {
     return response.data;
   },
 
+  /**
+   * Amplía el plazo del mismo contrato con una adenda: { mesesAgregados, pagoMensual?, observacion? }.
+   * @returns {Promise} { id, ampliacion: { ampliacionId, numero, fechaFinAnterior, fechaFinNueva, cuotasGeneradas, ... }, message }
+   */
+  ampliarPadron: async (id, datos) => {
+    const response = await mantenimientoApi.post(MANTENIMIENTO_ENDPOINTS.AMPLIAR_PADRON(id), datos);
+    return response.data;
+  },
+
+  /** Adendas de ampliación del contrato (para volver a imprimirlas). */
+  getAmpliaciones: async (id) => {
+    const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.AMPLIACIONES_PADRON(id));
+    return response.data ?? [];
+  },
+
   /** Contratos del cliente y de su tienda, con sus saldos, renovaciones y memorándums. */
   getHistorialContratos: async (padronId) => {
     const response = await mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.GET_HISTORIAL_CONTRATOS(padronId));

@@ -28,9 +28,12 @@ const VerPadronActions = ({
         <button
           className="btn btn-outline-dark btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
           onClick={handleRenovar}
-          title="Renovar el contrato seleccionado: crea el contrato nuevo (con su Reg y sus cuotas) y deja el anterior VENCIDO."
+          title="Ampliar o renovar el contrato seleccionado: sumar meses con una adenda (mismo contrato) o registrar el contrato nuevo a continuación (con su Reg y sus cuotas)."
         >
-          <i className="bi bi-arrow-repeat me-2"></i>Renovar
+          <i className="bi bi-arrow-repeat me-2"></i>
+          {/* En anchos chicos la columna no da para el nombre completo: el título lo explica. */}
+          <span className="d-none d-xl-inline">Ampliar o renovar</span>
+          <span className="d-xl-none">Ampliar</span>
         </button>
       </div>
       <div className="col-6 col-md-2">

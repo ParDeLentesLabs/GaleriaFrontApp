@@ -658,6 +658,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   <select id="modal-modificar-tienda-situacion-de-contrato" className="form-select form-select-sm" name="situacion" value={form.situacion} onChange={handleChange}>
                     <option value="">N/A</option>
                     <option value="ACTUAL">ACTUAL</option>
+                    {/* Un contrato firmado que todavía no empieza: pasa solo a ACTUAL el día de su inicio. */}
+                    {String(form.situacion ?? '').toUpperCase() === 'FUTURO' && <option value="FUTURO">A FUTURO</option>}
                     <option value="VENCIDO">VENCIDO</option>
                   </select>
                   <small className="d-block mt-1 text-muted">
