@@ -102,10 +102,11 @@ const convertIntegerToWords = (value) => {
 };
 
 const amountToWords = (value, currency) => {
-  const amount = Number(value) || 0;
-  const integerPart = Math.trunc(amount);
-  const cents = Math.round((amount - integerPart) * 100);
-  const currencyLabel = String(currency ?? '').trim().toUpperCase() === 'DOLARES' ? 'Dólares Americanos' : 'Nuevos Soles';
+  // En céntimos enteros, como el monto impreso al lado (toFixed(2)): 10,999 salía «Diez y 100/100» (B-19 del CODIGO 123).
+  const totalCents = Math.round(Number((Number(value) || 0).toFixed(2)) * 100);
+  const integerPart = Math.trunc(totalCents / 100);
+  const cents = totalCents % 100;
+  const currencyLabel = String(currency ?? '').trim().toUpperCase() === 'DOLARES' ? 'Dólares Americanos' : 'Soles';
   return `${convertIntegerToWords(integerPart)} y ${String(cents).padStart(2, '0')}/100 ${currencyLabel}`;
 };
 

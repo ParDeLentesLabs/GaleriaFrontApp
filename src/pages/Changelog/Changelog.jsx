@@ -3,6 +3,23 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'revision-qa-4-oct',
+    fecha: '3 Oct 2026',
+    titulo: 'Montos en letras correctos y anulaciones a prueba de doble clic',
+    subtitulo: 'Arreglos de la cuarta revisión completa del sistema',
+    tags: ['Cobranza', 'Contratos', 'Seguridad', 'Frontend', 'Backend'],
+    color: '#7c3aed',
+    icon: 'bi-shield-check',
+    items: [
+      { cat: 'Cobranza', icon: 'bi-type', text: 'El monto en letras del recibo, del egreso y del contrato redondea al céntimo (10,995 ya no sale «Diez y 100/100»), escribe «Veintidós» y dice «Soles»' },
+      { cat: 'Cobranza', icon: 'bi-x-octagon', text: 'Si dos personas anulan el mismo recibo a la vez, la segunda recibe «ya se encuentra anulado» y la deuda del contrato no se devuelve dos veces; anular un cobro en soles repone también su saldo en soles' },
+      { cat: 'Contratos', icon: 'bi-calendar-check', text: 'El N° de meses es un número entero y tiene que calzar con las fechas (unos días de diferencia por el «último día» o un mes corto)' },
+      { cat: 'Contratos', icon: 'bi-file-earmark-text', text: 'La plantilla del contrato no se puede grabar vacía, y un memorándum no se emite sin elegir su tipo' },
+      { cat: 'Seguridad', icon: 'bi-shield-lock', text: 'Los errores ya no muestran nombres internos del sistema, la clave nueva tiene que ser distinta de la actual y al salir se borra el registro de errores de esa sesión' },
+      { cat: 'UX', icon: 'bi-chat-left-text', text: 'El rol de consulta ve «su rol es de consulta» antes que cualquier aviso de datos, y un reporte con una fecha mal escrita lo dice en vez de traer todo el historial' },
+    ],
+  },
+  {
     id: 'revision-qa-3-oct',
     fecha: '3 Oct 2026',
     titulo: 'Cobros, plazos y botones del rol de consulta, revisados otra vez',
