@@ -19,7 +19,7 @@ function fmtFecha(fecha) {
 
 function fmtPago(monto, moneda) {
   if (!monto || Number(monto) === 0) return '';
-  const simbolo = (moneda || '').toUpperCase() === 'DOLARES' ? '$' : 'S/';
+  const simbolo = (moneda || '').toUpperCase() === 'DOLARES' ? 'US$' : 'S/';
   return `${simbolo} ${Number(monto).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 

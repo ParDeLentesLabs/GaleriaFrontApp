@@ -90,8 +90,8 @@ function ModalBuscarTienda({ show, onClose, onSelect }) {
           <div className="p-3 border-bottom bg-light">
             <div className="row g-2 align-items-end">
               <div className="col-6 col-md-2">
-                <label className="form-label text-secondary" style={LBL}>Piso</label>
-                <select
+                <label htmlFor="modal-buscar-tienda-piso" className="form-label text-secondary" style={LBL}>Piso</label>
+                <select id="modal-buscar-tienda-piso"
                   className="form-select form-select-sm"
                   value={filtroPiso}
                   onChange={e => setFiltroPiso(e.target.value)}
@@ -101,8 +101,8 @@ function ModalBuscarTienda({ show, onClose, onSelect }) {
                 </select>
               </div>
               <div className="col-6 col-md-2">
-                <label className="form-label text-secondary" style={LBL}>Tienda</label>
-                <input
+                <label htmlFor="modal-buscar-tienda-tienda" className="form-label text-secondary" style={LBL}>Tienda</label>
+                <input id="modal-buscar-tienda-tienda"
                   className="form-control form-control-sm"
                   placeholder="Código tienda…"
                   value={filtroTienda}
@@ -110,8 +110,8 @@ function ModalBuscarTienda({ show, onClose, onSelect }) {
                 />
               </div>
               <div className="col-12 col-md-4">
-                <label className="form-label text-secondary" style={LBL}>Nombre / Cliente</label>
-                <input
+                <label htmlFor="modal-buscar-tienda-nombre-cliente" className="form-label text-secondary" style={LBL}>Nombre / Cliente</label>
+                <input id="modal-buscar-tienda-nombre-cliente"
                   className="form-control form-control-sm"
                   placeholder="Nombre del inquilino…"
                   value={filtroNombre}
@@ -119,8 +119,8 @@ function ModalBuscarTienda({ show, onClose, onSelect }) {
                 />
               </div>
               <div className="col-12 col-md-3">
-                <label className="form-label text-secondary" style={LBL}>DNI / RUC</label>
-                <input
+                <label htmlFor="modal-buscar-tienda-dni-ruc" className="form-label text-secondary" style={LBL}>DNI / RUC</label>
+                <input id="modal-buscar-tienda-dni-ruc"
                   className="form-control form-control-sm"
                   placeholder="DNI o RUC…"
                   value={filtroDni}

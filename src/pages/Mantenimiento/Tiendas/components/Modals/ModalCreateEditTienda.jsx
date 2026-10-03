@@ -86,8 +86,8 @@ export default function ModalCreateEditTienda({
               </h6>
               <div className="row g-2 mb-3">
                 <div className="col-md-4">
-                  <label className="form-label form-label-sm">Código <span className="text-danger">*</span></label>
-                  <input
+                  <label htmlFor="modal-create-edit-tienda-codigo" className="form-label form-label-sm">Código <span className="text-danger">*</span></label>
+                  <input id="modal-create-edit-tienda-codigo"
                     className={`form-control form-control-sm ${codigoConflict ? 'border-danger' : ''}`}
                     name="codigo"
                     value={form.codigo}
@@ -114,8 +114,8 @@ export default function ModalCreateEditTienda({
                   )}
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label form-label-sm">Piso</label>
-                  <select className="form-select form-select-sm" name="pisoId" value={form.pisoId} onChange={handleChange}>
+                  <label htmlFor="modal-create-edit-tienda-piso" className="form-label form-label-sm">Piso</label>
+                  <select id="modal-create-edit-tienda-piso" className="form-select form-select-sm" name="pisoId" value={form.pisoId} onChange={handleChange}>
                     <option value="">— Sin piso asignado —</option>
                     {pisos.map((p) => (
                       <option key={p.pisoId ?? p.id} value={p.pisoId ?? p.id}>
@@ -125,27 +125,27 @@ export default function ModalCreateEditTienda({
                   </select>
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label form-label-sm">Piso (texto libre)</label>
-                  <input className="form-control form-control-sm" name="pisoTexto" value={form.pisoTexto} onChange={handleChange} maxLength={50} placeholder="Ej: Piso 1, Semisótano..." />
+                  <label htmlFor="modal-create-edit-tienda-piso-texto-libre" className="form-label form-label-sm">Piso (texto libre)</label>
+                  <input id="modal-create-edit-tienda-piso-texto-libre" className="form-control form-control-sm" name="pisoTexto" value={form.pisoTexto} onChange={handleChange} maxLength={50} placeholder="Ej: Piso 1, Semisótano..." />
                 </div>
                 <div className="col-md-12">
-                  <label className="form-label form-label-sm">Nombre del local</label>
-                  <input className="form-control form-control-sm" name="nombre" value={form.nombre} onChange={handleChange} maxLength={200} />
+                  <label htmlFor="modal-create-edit-tienda-nombre-del-local" className="form-label form-label-sm">Nombre del local</label>
+                  <input id="modal-create-edit-tienda-nombre-del-local" className="form-control form-control-sm" name="nombre" value={form.nombre} onChange={handleChange} maxLength={200} />
                 </div>
               </div>
 
               {/* ── Datos económicos ── */}
               <div className="row g-2 mb-3">
                 <div className="col-md-6">
-                  <label className="form-label form-label-sm">Metraje (m²)</label>
-                  <input className="form-control form-control-sm" name="metraje" type="number" step="0.01" value={form.metraje} onChange={handleChange} />
+                  <label htmlFor="modal-create-edit-tienda-metraje-m2" className="form-label form-label-sm">Metraje (m²)</label>
+                  <input id="modal-create-edit-tienda-metraje-m2" className="form-control form-control-sm" name="metraje" type="number" step="0.01" value={form.metraje} onChange={handleChange} />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label form-label-sm d-flex align-items-center gap-1">
+                  <label htmlFor="modal-create-edit-tienda-partida-electronica-reg-suna" className="form-label form-label-sm d-flex align-items-center gap-1">
                     Partida Electrónica
                     <span className="text-muted" style={{ fontSize: '0.72rem', fontWeight: 'normal' }}>(reg. SUNARP)</span>
                   </label>
-                  <input
+                  <input id="modal-create-edit-tienda-partida-electronica-reg-suna"
                     className="form-control form-control-sm"
                     name="partidaElectronica"
                     value={form.partidaElectronica}
@@ -159,18 +159,18 @@ export default function ModalCreateEditTienda({
               {/* ── Estado y vigencia ── */}
               <div className="row g-2 mb-3">
                 <div className="col-md-3">
-                  <label className="form-label form-label-sm">Activo</label>
-                  <select className="form-select form-select-sm" name="activo" value={form.activo} onChange={handleChange}>
+                  <label htmlFor="modal-create-edit-tienda-activo" className="form-label form-label-sm">Activo</label>
+                  <select id="modal-create-edit-tienda-activo" className="form-select form-select-sm" name="activo" value={form.activo} onChange={handleChange}>
                     <option value="S">Sí</option>
                     <option value="N">No</option>
                   </select>
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label form-label-sm d-flex align-items-center gap-1">
+                  <label htmlFor="modal-create-edit-tienda-upe-cod-municipal-de-predio" className="form-label form-label-sm d-flex align-items-center gap-1">
                     UPE
                     <span className="text-muted" style={{ fontSize: '0.75rem', fontWeight: 'normal' }}>(cód. municipal de predio)</span>
                   </label>
-                  <input
+                  <input id="modal-create-edit-tienda-upe-cod-municipal-de-predio"
                     className={`form-control form-control-sm ${upeConflict ? 'border-warning' : ''}`}
                     name="upe"
                     value={form.upe}
@@ -334,12 +334,12 @@ export default function ModalCreateEditTienda({
                     {propForm.tipoPersona === 'juridica' && (
                       <>
                         <div className="col-md-8">
-                          <label className="form-label form-label-sm">Razón Social <span className="text-danger">*</span></label>
-                          <input className="form-control form-control-sm" name="razonSocial" value={propForm.razonSocial ?? ''} onChange={handlePropChange} maxLength={200} placeholder="Nombre de la empresa" />
+                          <label htmlFor="modal-create-edit-tienda-razon-social" className="form-label form-label-sm">Razón Social <span className="text-danger">*</span></label>
+                          <input id="modal-create-edit-tienda-razon-social" className="form-control form-control-sm" name="razonSocial" value={propForm.razonSocial ?? ''} onChange={handlePropChange} maxLength={200} placeholder="Nombre de la empresa" />
                         </div>
                         <div className="col-md-4">
-                          <label className="form-label form-label-sm">RUC Empresa</label>
-                          <input className="form-control form-control-sm" name="ruc" value={propForm.ruc} onChange={handlePropChange} maxLength={11} placeholder="20XXXXXXXXX" />
+                          <label htmlFor="modal-create-edit-tienda-ruc-empresa" className="form-label form-label-sm">RUC Empresa</label>
+                          <input id="modal-create-edit-tienda-ruc-empresa" className="form-control form-control-sm" name="ruc" value={propForm.ruc} onChange={handlePropChange} maxLength={11} placeholder="20XXXXXXXXX" />
                         </div>
                         <div className="col-12">
                           <div className="alert alert-info py-1 px-2 mb-0 small">
@@ -348,12 +348,12 @@ export default function ModalCreateEditTienda({
                           </div>
                         </div>
                         <div className="col-md-6">
-                          <label className="form-label form-label-sm">Representante Legal <span className="text-danger">*</span></label>
-                          <input className="form-control form-control-sm" name="representanteLegal" value={propForm.representanteLegal} onChange={handlePropChange} maxLength={200} placeholder="Nombre completo del representante" />
+                          <label htmlFor="modal-create-edit-tienda-representante-legal" className="form-label form-label-sm">Representante Legal <span className="text-danger">*</span></label>
+                          <input id="modal-create-edit-tienda-representante-legal" className="form-control form-control-sm" name="representanteLegal" value={propForm.representanteLegal} onChange={handlePropChange} maxLength={200} placeholder="Nombre completo del representante" />
                         </div>
                         <div className="col-md-3">
-                          <label className="form-label form-label-sm">DNI del Representante</label>
-                          <input className="form-control form-control-sm" name="dni" value={propForm.dni} onChange={handlePropChange} maxLength={8} placeholder="DNI" />
+                          <label htmlFor="modal-create-edit-tienda-dni-del-representante" className="form-label form-label-sm">DNI del Representante</label>
+                          <input id="modal-create-edit-tienda-dni-del-representante" className="form-control form-control-sm" name="dni" value={propForm.dni} onChange={handlePropChange} maxLength={8} placeholder="DNI" />
                         </div>
                       </>
                     )}
@@ -362,35 +362,35 @@ export default function ModalCreateEditTienda({
                     {(propForm.tipoPersona ?? 'natural') === 'natural' && (
                       <>
                         <div className="col-md-6">
-                          <label className="form-label form-label-sm">Nombre Completo <span className="text-danger">*</span></label>
-                          <input className="form-control form-control-sm" name="representanteLegal" value={propForm.representanteLegal} onChange={handlePropChange} maxLength={200} placeholder="Apellidos y nombres" />
+                          <label htmlFor="modal-create-edit-tienda-nombre-completo" className="form-label form-label-sm">Nombre Completo <span className="text-danger">*</span></label>
+                          <input id="modal-create-edit-tienda-nombre-completo" className="form-control form-control-sm" name="representanteLegal" value={propForm.representanteLegal} onChange={handlePropChange} maxLength={200} placeholder="Apellidos y nombres" />
                         </div>
                         <div className="col-md-3">
-                          <label className="form-label form-label-sm">DNI</label>
-                          <input className="form-control form-control-sm" name="dni" value={propForm.dni} onChange={handlePropChange} maxLength={8} />
+                          <label htmlFor="modal-create-edit-tienda-dni" className="form-label form-label-sm">DNI</label>
+                          <input id="modal-create-edit-tienda-dni" className="form-control form-control-sm" name="dni" value={propForm.dni} onChange={handlePropChange} maxLength={8} />
                         </div>
                         <div className="col-md-3">
-                          <label className="form-label form-label-sm">RUC (si aplica)</label>
-                          <input className="form-control form-control-sm" name="ruc" value={propForm.ruc} onChange={handlePropChange} maxLength={11} />
+                          <label htmlFor="modal-create-edit-tienda-ruc-si-aplica" className="form-label form-label-sm">RUC (si aplica)</label>
+                          <input id="modal-create-edit-tienda-ruc-si-aplica" className="form-control form-control-sm" name="ruc" value={propForm.ruc} onChange={handlePropChange} maxLength={11} />
                         </div>
                       </>
                     )}
 
                     <div className="col-md-3">
-                      <label className="form-label form-label-sm">Teléfono</label>
-                      <input className="form-control form-control-sm" name="telefono" value={propForm.telefono} onChange={handlePropChange} maxLength={50} />
+                      <label htmlFor="modal-create-edit-tienda-telefono" className="form-label form-label-sm">Teléfono</label>
+                      <input id="modal-create-edit-tienda-telefono" className="form-control form-control-sm" name="telefono" value={propForm.telefono} onChange={handlePropChange} maxLength={50} />
                     </div>
                     <div className="col-md-3">
-                      <label className="form-label form-label-sm">Celular</label>
-                      <input className="form-control form-control-sm" name="celular" value={propForm.celular} onChange={handlePropChange} maxLength={50} />
+                      <label htmlFor="modal-create-edit-tienda-celular" className="form-label form-label-sm">Celular</label>
+                      <input id="modal-create-edit-tienda-celular" className="form-control form-control-sm" name="celular" value={propForm.celular} onChange={handlePropChange} maxLength={50} />
                     </div>
                     <div className="col-md-4">
-                      <label className="form-label form-label-sm">Dirección</label>
-                      <input className="form-control form-control-sm" name="direccion" value={propForm.direccion} onChange={handlePropChange} maxLength={500} />
+                      <label htmlFor="modal-create-edit-tienda-direccion" className="form-label form-label-sm">Dirección</label>
+                      <input id="modal-create-edit-tienda-direccion" className="form-control form-control-sm" name="direccion" value={propForm.direccion} onChange={handlePropChange} maxLength={500} />
                     </div>
                     <div className="col-md-2">
-                      <label className="form-label form-label-sm">Orden</label>
-                      <input className="form-control form-control-sm" name="orden" type="number" value={propForm.orden} onChange={handlePropChange} min={1} />
+                      <label htmlFor="modal-create-edit-tienda-orden" className="form-label form-label-sm">Orden</label>
+                      <input id="modal-create-edit-tienda-orden" className="form-control form-control-sm" name="orden" type="number" value={propForm.orden} onChange={handlePropChange} min={1} />
                     </div>
                   </div>
                   <div className="mt-3 d-flex gap-2">

@@ -175,10 +175,10 @@ export default function ReporteDeudoresView() {
             </div>
 
             <div className="col-auto">
-              <label className="form-label fw-semibold mb-1" style={{ fontSize: '0.82rem' }}>Buscar</label>
+              <label htmlFor="deudores-buscar" className="form-label fw-semibold mb-1" style={{ fontSize: '0.82rem' }}>Buscar</label>
               <div className="input-group input-group-sm" style={{ minWidth: 220 }}>
                 <span className="input-group-text bg-white"><i className="bi bi-search text-secondary" /></span>
-                <input
+                <input id="deudores-buscar"
                   type="text"
                   className="form-control"
                   placeholder="Tienda, nombre, piso…"
@@ -201,7 +201,7 @@ export default function ReporteDeudoresView() {
                   {deudoresFiltrados.length}{filtro ? ` de ${deudores.length}` : ''} con deuda
                 </span>
                 {totalSoles   > 0 && <span className="text-danger fw-semibold small">S/ {fmt2(totalSoles)}</span>}
-                {totalDolares > 0 && <span className="text-warning fw-semibold small">$ {fmt2(totalDolares)}</span>}
+                {totalDolares > 0 && <span className="text-warning fw-semibold small">US$ {fmt2(totalDolares)}</span>}
                 <button className="btn btn-outline-secondary btn-sm" onClick={() => consultar(grupo, porVencer)} disabled={cargando} title="Actualizar">
                   <i className="bi bi-arrow-clockwise" />
                 </button>

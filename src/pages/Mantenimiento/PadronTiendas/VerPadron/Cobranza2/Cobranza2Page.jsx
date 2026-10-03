@@ -92,7 +92,7 @@ function Cobranza2Page() {
   // SituacionActual queda solo para contratos viejos que no tienen cuotas generadas.
   const deudaAlquiler   = tieneCuotasAlq  ? saldoCuotasAlq  : parseNumber(alquilerRow.saldo);
   const deudaMant       = tieneCuotasMant ? saldoCuotasMant : parseNumber(mantRow.saldo);
-  const monedaLabel  = alquilerRow.moneda === 'SOLES' ? 'S/' : '$';
+  const monedaLabel  = alquilerRow.moneda === 'SOLES' ? 'S/' : 'US$';
   const esDolares    = alquilerRow.moneda !== 'SOLES';
   // «Usar monto» tiene que ofrecer la misma deuda que muestra la tarjeta. Seguía leyendo
   // dbo.SituacionActual y en un contrato con cuotas proponía cobrar otra cifra: la tarjeta
@@ -519,7 +519,7 @@ function Cobranza2Page() {
                           {item.origen != null
                             ? (() => {
                                 const saldo = Number(item.saldoSoles || 0) + Number(item.saldoDolares || 0);
-                                const sim = String(item.moneda ?? '').toUpperCase().startsWith('D') ? '$' : 'S/';
+                                const sim = String(item.moneda ?? '').toUpperCase().startsWith('D') ? 'US$' : 'S/';
                                 return <span className={saldo > 0.005 ? 'text-danger fw-semibold' : 'text-success'}>{sim} {fmt(saldo)}</span>;
                               })()
                             : '—'}
@@ -649,10 +649,10 @@ function Cobranza2Page() {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label small fw-semibold text-secondary mb-1">
+                    <label htmlFor="cobranza2-monto-que-paga-ahora" className="form-label small fw-semibold text-secondary mb-1">
                       Monto que paga ahora ({monedaLabel}) <span className="text-danger">*</span>
                     </label>
-                    <input
+                    <input id="cobranza2-monto-que-paga-ahora"
                       type="number" min="0" step="0.01"
                       className="form-control form-control-lg text-end c2-input-main"
                       value={alquilerRow.pagos || ''}
@@ -710,11 +710,11 @@ function Cobranza2Page() {
                       )}
                       <div className="row g-2">
                         <div className="col-12">
-                          <label className="form-label small text-secondary mb-1">
+                          <label htmlFor="cobranza2-equivalente-en-s-solo-si-pag" className="form-label small text-secondary mb-1">
                             Equivalente en S/ <span className="text-muted fw-normal">— solo si paga en soles</span>
                           </label>
                           <div className="input-group input-group-sm">
-                            <input
+                            <input id="cobranza2-equivalente-en-s-solo-si-pag"
                               type="number" className="form-control text-end"
                               value={alquilerRow.soles || ''}
                               onChange={(e) => updateRow(0, 'soles', e.target.value)}
@@ -722,7 +722,7 @@ function Cobranza2Page() {
                             />
                             <button className="btn btn-outline-info" type="button" onClick={calcSoles}
                               title="Calcula soles a partir del monto en $ y el tipo de cambio">
-                              <i className="bi bi-calculator" /><span className="d-none d-sm-inline ms-1">$ → S/</span>
+                              <i className="bi bi-calculator" /><span className="d-none d-sm-inline ms-1">US$ → S/</span>
                             </button>
                             <button className="btn btn-outline-warning" type="button" onClick={calcDolares}
                               title="Calcula dólares a partir del monto en S/ y el tipo de cambio">
@@ -730,7 +730,7 @@ function Cobranza2Page() {
                             </button>
                           </div>
                           <div className="form-text">
-                            <strong>$ → S/:</strong> $ × TC.&nbsp;<strong>S/ → $:</strong> S/ ÷ TC.
+                            <strong>US$ → S/:</strong> US$ × TC.&nbsp;<strong>S/ → US$:</strong> S/ ÷ TC.
                           </div>
                         </div>
                       </div>
@@ -816,10 +816,10 @@ function Cobranza2Page() {
                   )}
 
                   <div className="mb-3">
-                    <label className="form-label small fw-semibold text-secondary mb-1">
+                    <label htmlFor="cobranza2-monto-que-paga-ahora-s" className="form-label small fw-semibold text-secondary mb-1">
                       Monto que paga ahora (S/) <span className="text-danger">*</span>
                     </label>
-                    <input
+                    <input id="cobranza2-monto-que-paga-ahora-s"
                       type="number" min="0" step="0.01"
                       className="form-control form-control-lg text-end c2-input-main c2-input-green"
                       value={mantRow.pagos || ''}
@@ -838,8 +838,8 @@ function Cobranza2Page() {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label small fw-semibold text-secondary mb-1">Fecha de vencimiento</label>
-                    <input
+                    <label htmlFor="cobranza2-fecha-de-vencimiento" className="form-label small fw-semibold text-secondary mb-1">Fecha de vencimiento</label>
+                    <input id="cobranza2-fecha-de-vencimiento"
                       type="date" className="form-control"
                       value={fechaVencMant}
                       onChange={(e) => setFechaVencMant(e.target.value)}
@@ -875,13 +875,13 @@ function Cobranza2Page() {
             <div className="c2-notes-body mt-2 p-3 bg-white rounded-4 shadow-sm">
               <div className="row g-3">
                 <div className="col-12 col-md-6">
-                  <label className="form-label small fw-semibold text-secondary">Observaciones</label>
-                  <textarea className="form-control form-control-sm" rows="3" value={obs}
+                  <label htmlFor="cobranza2-observaciones" className="form-label small fw-semibold text-secondary">Observaciones</label>
+                  <textarea id="cobranza2-observaciones" className="form-control form-control-sm" rows="3" value={obs}
                     onChange={(e) => setObs(e.target.value)} placeholder="Comentario sobre este pago..." />
                 </div>
                 <div className="col-12 col-md-6">
-                  <label className="form-label small fw-semibold text-secondary">Nota interna</label>
-                  <textarea className="form-control form-control-sm" rows="3" value={nota}
+                  <label htmlFor="cobranza2-nota-interna" className="form-label small fw-semibold text-secondary">Nota interna</label>
+                  <textarea id="cobranza2-nota-interna" className="form-control form-control-sm" rows="3" value={nota}
                     onChange={(e) => setNota(e.target.value)} placeholder="Nota para el registro..." />
                 </div>
               </div>

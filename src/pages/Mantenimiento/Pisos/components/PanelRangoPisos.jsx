@@ -22,8 +22,8 @@ export default function PanelRangoPisos({
       <div className="card-body">
         <div className="row g-3 align-items-end">
           <div className="col-md-3">
-            <label className="form-label fw-bold">Piso Mínimo (Sótanos)</label>
-            <input
+            <label htmlFor="panel-rango-pisos-piso-minimo-sotanos" className="form-label fw-bold">Piso Mínimo (Sótanos)</label>
+            <input id="panel-rango-pisos-piso-minimo-sotanos"
               type="number"
               className="form-control"
               name="pisoMinimo"
@@ -35,8 +35,8 @@ export default function PanelRangoPisos({
             <small className="text-muted d-block mt-1">Números negativos = Sótanos (-1, -2, etc.)</small>
           </div>
           <div className="col-md-3">
-            <label className="form-label fw-bold">Piso Máximo</label>
-            <input
+            <label htmlFor="panel-rango-pisos-piso-maximo" className="form-label fw-bold">Piso Máximo</label>
+            <input id="panel-rango-pisos-piso-maximo"
               type="number"
               className="form-control"
               name="pisoMaximo"

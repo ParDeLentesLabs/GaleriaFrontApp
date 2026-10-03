@@ -97,10 +97,10 @@ export default function ModalAsignacion({
 
                 {/* Código tienda */}
                 <div className="col-md-2">
-                  <label className="form-label fw-semibold small mb-1">
+                  <label htmlFor="modal-asignacion-codigo" className="form-label fw-semibold small mb-1">
                     CÓDIGO <span className="text-danger">*</span>
                   </label>
-                  <input
+                  <input id="modal-asignacion-codigo"
                     name="puesto"
                     className="form-control form-control-sm text-uppercase fw-semibold"
                     value={form.puesto}
@@ -113,9 +113,9 @@ export default function ModalAsignacion({
 
                 {/* RUC + buscar */}
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small mb-1">RUC:</label>
+                  <label htmlFor="modal-asignacion-ruc" className="form-label fw-semibold small mb-1">RUC:</label>
                   <div className="input-group input-group-sm">
-                    <input
+                    <input id="modal-asignacion-ruc"
                       name="ruc" type="text"
                       className="form-control form-control-sm"
                       value={form.ruc} onChange={onChange}
@@ -130,9 +130,9 @@ export default function ModalAsignacion({
 
                 {/* DNI + buscar */}
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small mb-1">DNI:</label>
+                  <label htmlFor="modal-asignacion-dni" className="form-label fw-semibold small mb-1">DNI:</label>
                   <div className="input-group input-group-sm">
-                    <input
+                    <input id="modal-asignacion-dni"
                       name="dni" type="text"
                       className="form-control form-control-sm"
                       value={form.dni} onChange={onChange}
@@ -147,10 +147,10 @@ export default function ModalAsignacion({
 
                 {/* Nombre */}
                 <div className="col-md-10">
-                  <label className="form-label fw-semibold small mb-1">
+                  <label htmlFor="modal-asignacion-nombre-razon-social" className="form-label fw-semibold small mb-1">
                     NOMBRE / RAZÓN SOCIAL <span className="text-danger">*</span>
                   </label>
-                  <input
+                  <input id="modal-asignacion-nombre-razon-social"
                     name="nombre"
                     className="form-control form-control-sm text-uppercase"
                     value={form.nombre} onChange={onChange}
@@ -168,18 +168,18 @@ export default function ModalAsignacion({
               </h6>
               <div className="row g-2">
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small mb-1">FECHA INICIO:</label>
-                  <input name="fechaInicio" type="date" className="form-control form-control-sm"
+                  <label htmlFor="modal-asignacion-fecha-inicio" className="form-label fw-semibold small mb-1">FECHA INICIO:</label>
+                  <input id="modal-asignacion-fecha-inicio" name="fechaInicio" type="date" className="form-control form-control-sm"
                     value={form.fechaInicio} onChange={onChange} />
                 </div>
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small mb-1">FECHA FIN:</label>
-                  <input name="fechaFin" type="date" className="form-control form-control-sm"
+                  <label htmlFor="modal-asignacion-fecha-fin" className="form-label fw-semibold small mb-1">FECHA FIN:</label>
+                  <input id="modal-asignacion-fecha-fin" name="fechaFin" type="date" className="form-control form-control-sm"
                     value={form.fechaFin} onChange={onChange} />
                 </div>
                 <div className="col-md-2">
-                  <label className="form-label fw-semibold small mb-1">N° MESES:</label>
-                  <input
+                  <label htmlFor="modal-asignacion-n-meses" className="form-label fw-semibold small mb-1">N° MESES:</label>
+                  <input id="modal-asignacion-n-meses"
                     name="numeroMeses" type="number"
                     className="form-control form-control-sm text-end"
                     value={form.numeroMeses} onChange={onChange}
@@ -189,21 +189,21 @@ export default function ModalAsignacion({
                   <small className="text-muted">Meses ↔ Fechas se sincronizan.</small>
                 </div>
                 <div className="col-md-2">
-                  <label className="form-label fw-semibold small mb-1">PAGO MENSUAL:</label>
-                  <input name="pagoMensual" type="number" className="form-control form-control-sm text-end"
+                  <label htmlFor="modal-asignacion-pago-mensual" className="form-label fw-semibold small mb-1">PAGO MENSUAL:</label>
+                  <input id="modal-asignacion-pago-mensual" name="pagoMensual" type="number" className="form-control form-control-sm text-end"
                     value={form.pagoMensual} onChange={onChange} min="0" step="0.01" placeholder="Monto" />
                 </div>
                 <div className="col-md-2">
-                  <label className="form-label fw-semibold small mb-1">MONEDA:</label>
-                  <select name="moneda" className="form-select form-select-sm" value={form.moneda} onChange={onChange}>
+                  <label htmlFor="modal-asignacion-moneda" className="form-label fw-semibold small mb-1">MONEDA:</label>
+                  <select id="modal-asignacion-moneda" name="moneda" className="form-select form-select-sm" value={form.moneda} onChange={onChange}>
                     {MONEDAS.map(m => <option key={m} value={m}>{m}</option>)}
                   </select>
                 </div>
 
                 {/* Metraje — readonly desde tienda */}
                 <div className="col-md-2">
-                  <label className="form-label fw-semibold small mb-1">METRAJE (m²):</label>
-                  <input
+                  <label htmlFor="modal-asignacion-metraje-m2" className="form-label fw-semibold small mb-1">METRAJE (m²):</label>
+                  <input id="modal-asignacion-metraje-m2"
                     name="metraje"
                     className="form-control form-control-sm text-end"
                     value={form.metraje || '—'}
@@ -216,9 +216,9 @@ export default function ModalAsignacion({
 
                 {/* Piso — readonly desde tienda */}
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small mb-1">PISO:</label>
+                  <label htmlFor="modal-asignacion-piso" className="form-label fw-semibold small mb-1">PISO:</label>
                   {desdeCat || form.pisoTexto ? (
-                    <input
+                    <input id="modal-asignacion-piso"
                       className="form-control form-control-sm"
                       value={form.pisoTexto || '—'}
                       readOnly tabIndex={-1}
@@ -238,9 +238,9 @@ export default function ModalAsignacion({
 
                 {/* Situación — siempre ACTUAL para nuevo */}
                 <div className="col-md-2">
-                  <label className="form-label fw-semibold small mb-1">SITUACIÓN:</label>
+                  <label htmlFor="modal-asignacion-situacion" className="form-label fw-semibold small mb-1">SITUACIÓN:</label>
                   {editRow ? (
-                    <select name="situacion" className="form-select form-select-sm" value={form.situacion} onChange={onChange}>
+                    <select id="modal-asignacion-situacion" name="situacion" className="form-select form-select-sm" value={form.situacion} onChange={onChange}>
                       <option value="ACTUAL">ACTUAL</option>
                       <option value="VENCIDO">VENCIDO</option>
                       <option value="LIBRE">LIBRE</option>
@@ -255,8 +255,8 @@ export default function ModalAsignacion({
                 </div>
 
                 <div className="col-12">
-                  <label className="form-label fw-semibold small mb-1">OBSERVACIONES:</label>
-                  <input name="observaciones" className="form-control form-control-sm"
+                  <label htmlFor="modal-asignacion-observaciones" className="form-label fw-semibold small mb-1">OBSERVACIONES:</label>
+                  <input id="modal-asignacion-observaciones" name="observaciones" className="form-control form-control-sm"
                     value={form.observaciones} onChange={onChange} maxLength={200} />
                 </div>
               </div>
@@ -269,33 +269,33 @@ export default function ModalAsignacion({
               </h6>
               <div className="row g-2">
                 <div className="col-md-4">
-                  <label className="form-label fw-semibold small mb-1">TELÉFONO:</label>
-                  <input name="telefono" className="form-control form-control-sm" value={form.telefono}
+                  <label htmlFor="modal-asignacion-telefono" className="form-label fw-semibold small mb-1">TELÉFONO:</label>
+                  <input id="modal-asignacion-telefono" name="telefono" className="form-control form-control-sm" value={form.telefono}
                     onChange={onChange} inputMode="numeric" maxLength={15} />
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label fw-semibold small mb-1">CELULAR:</label>
-                  <input name="celular" className="form-control form-control-sm" value={form.celular}
+                  <label htmlFor="modal-asignacion-celular" className="form-label fw-semibold small mb-1">CELULAR:</label>
+                  <input id="modal-asignacion-celular" name="celular" className="form-control form-control-sm" value={form.celular}
                     onChange={onChange} inputMode="numeric" maxLength={15} />
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label fw-semibold small mb-1">FAX:</label>
-                  <input name="fax" className="form-control form-control-sm" value={form.fax}
+                  <label htmlFor="modal-asignacion-fax" className="form-label fw-semibold small mb-1">FAX:</label>
+                  <input id="modal-asignacion-fax" name="fax" className="form-control form-control-sm" value={form.fax}
                     onChange={onChange} inputMode="numeric" maxLength={15} />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label fw-semibold small mb-1">REP. LEGAL:</label>
-                  <input name="representanteLegal" className="form-control form-control-sm text-uppercase"
+                  <label htmlFor="modal-asignacion-rep-legal" className="form-label fw-semibold small mb-1">REP. LEGAL:</label>
+                  <input id="modal-asignacion-rep-legal" name="representanteLegal" className="form-control form-control-sm text-uppercase"
                     value={form.representanteLegal} onChange={onChange} maxLength={100} />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label fw-semibold small mb-1">DIRECCIÓN:</label>
-                  <input name="direccion" className="form-control form-control-sm" value={form.direccion}
+                  <label htmlFor="modal-asignacion-direccion" className="form-label fw-semibold small mb-1">DIRECCIÓN:</label>
+                  <input id="modal-asignacion-direccion" name="direccion" className="form-control form-control-sm" value={form.direccion}
                     onChange={onChange} maxLength={200} />
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label fw-semibold small mb-1">N° CARNET EXTRA:</label>
-                  <input name="carnetExtra" className="form-control form-control-sm" value={form.carnetExtra}
+                  <label htmlFor="modal-asignacion-n-carnet-extra" className="form-label fw-semibold small mb-1">N° CARNET EXTRA:</label>
+                  <input id="modal-asignacion-n-carnet-extra" name="carnetExtra" className="form-control form-control-sm" value={form.carnetExtra}
                     onChange={onChange} maxLength={50}
                     title="Carnet del cliente — se autocompleta al seleccionar inquilino" />
                 </div>
@@ -314,8 +314,9 @@ export default function ModalAsignacion({
                   { label: 'U.P.E.',                 name: 'upe' },
                 ].map(({ label, name }) => (
                   <div className="col-md-4" key={name}>
-                    <label className="form-label fw-semibold small mb-1">{label}:</label>
+                    <label className="form-label fw-semibold small mb-1" htmlFor={`asignacion-${name}`}>{label}:</label>
                     <input
+                      id={`asignacion-${name}`}
                       name={name}
                       className="form-control form-control-sm"
                       value={form[name]}
@@ -372,8 +373,8 @@ export default function ModalAsignacion({
                 /* Creación manual o edición: campos editables */
                 <div className="row g-2">
                   <div className="col-md-4">
-                    <label className="form-label fw-semibold small mb-1">TIENDA LIBRE:</label>
-                    <select name="tiendaLibre" className="form-select form-select-sm"
+                    <label htmlFor="modal-asignacion-tienda-libre" className="form-label fw-semibold small mb-1">TIENDA LIBRE:</label>
+                    <select id="modal-asignacion-tienda-libre" name="tiendaLibre" className="form-select form-select-sm"
                       value={form.tiendaLibre} onChange={onChange}>
                       <option value="">Seleccionar...</option>
                       <option value="S">S — Libre</option>
@@ -384,8 +385,8 @@ export default function ModalAsignacion({
                     </small>
                   </div>
                   <div className="col-md-4">
-                    <label className="form-label fw-semibold small mb-1">ACTIVO:</label>
-                    <select name="activo" className="form-select form-select-sm"
+                    <label htmlFor="modal-asignacion-activo" className="form-label fw-semibold small mb-1">ACTIVO:</label>
+                    <select id="modal-asignacion-activo" name="activo" className="form-select form-select-sm"
                       value={form.activo} onChange={onChange}>
                       <option value="">Activo (dejar vacío)</option>
                       <option value="N">N — Inactivo</option>

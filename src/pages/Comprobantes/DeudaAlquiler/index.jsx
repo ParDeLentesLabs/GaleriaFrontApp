@@ -303,8 +303,9 @@ function DeudaAlquilerView() {
 
         {/* ── Sin tienda seleccionada ── */}
         {!padron && (
-          <div className="alert alert-warning py-2 fw-bold text-center mb-3">
-            SELECCIONAR LA TIENDA PREVIAMENTE PARA HACER CUALQUIER OPERACIÓN...
+          <div className="alert alert-warning py-2 text-center mb-3">
+            <i className="bi bi-search me-1" />
+            Primero elige la tienda con <strong>Buscar Tienda</strong>: después se ve su deuda de alquiler y se puede generar.
           </div>
         )}
 
@@ -336,47 +337,47 @@ function DeudaAlquilerView() {
 
               <div className="row g-3 mb-3">
                 <div className="col-md-2">
-                  <label className="form-label fw-semibold small text-secondary">TIENDA:</label>
-                  <input type="text" className="form-control fw-bold" value={padron.puesto || ''} readOnly />
+                  <label htmlFor="deuda-alquiler-tienda" className="form-label fw-semibold small text-secondary">TIENDA:</label>
+                  <input id="deuda-alquiler-tienda" type="text" className="form-control fw-bold" value={padron.puesto || ''} readOnly />
                 </div>
                 <div className="col-md-5">
-                  <label className="form-label fw-semibold small text-secondary">INQUILINO:</label>
-                  <input type="text" className="form-control text-primary fw-bold" value={padron.nombre || ''} readOnly />
+                  <label htmlFor="deuda-alquiler-inquilino" className="form-label fw-semibold small text-secondary">INQUILINO:</label>
+                  <input id="deuda-alquiler-inquilino" type="text" className="form-control text-primary fw-bold" value={padron.nombre || ''} readOnly />
                 </div>
                 <div className="col-md-2">
-                  <label className="form-label fw-semibold small text-secondary">REG:</label>
-                  <input type="text" className="form-control text-primary fw-bold text-center" value={padron.reg || ''} readOnly />
+                  <label htmlFor="deuda-alquiler-reg" className="form-label fw-semibold small text-secondary">REG:</label>
+                  <input id="deuda-alquiler-reg" type="text" className="form-control text-primary fw-bold text-center" value={padron.reg || ''} readOnly />
                 </div>
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small text-secondary">RUC / DNI:</label>
-                  <input type="text" className="form-control text-primary fw-bold text-center" value={padron.ruc || padron.dni || ''} readOnly />
+                  <label htmlFor="deuda-alquiler-ruc-dni" className="form-label fw-semibold small text-secondary">RUC / DNI:</label>
+                  <input id="deuda-alquiler-ruc-dni" type="text" className="form-control text-primary fw-bold text-center" value={padron.ruc || padron.dni || ''} readOnly />
                 </div>
               </div>
 
               <div className="row g-3 mb-3">
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small text-secondary">PISO:</label>
-                  <input type="text" className="form-control text-primary fw-bold" value={padron.piso || ''} readOnly />
+                  <label htmlFor="deuda-alquiler-piso" className="form-label fw-semibold small text-secondary">PISO:</label>
+                  <input id="deuda-alquiler-piso" type="text" className="form-control text-primary fw-bold" value={padron.piso || ''} readOnly />
                 </div>
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small text-secondary">METRAJE:</label>
-                  <input type="text" className="form-control text-primary fw-bold text-end" value={padron.metraje || '0.00'} readOnly />
+                  <label htmlFor="deuda-alquiler-metraje" className="form-label fw-semibold small text-secondary">METRAJE:</label>
+                  <input id="deuda-alquiler-metraje" type="text" className="form-control text-primary fw-bold text-end" value={padron.metraje || '0.00'} readOnly />
                 </div>
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small text-secondary">PAGO MENSUAL:</label>
-                  <input type="text" className="form-control text-primary fw-bold text-end" value={padron.pagoMensual ?? '0.00'} readOnly />
+                  <label htmlFor="deuda-alquiler-pago-mensual" className="form-label fw-semibold small text-secondary">PAGO MENSUAL:</label>
+                  <input id="deuda-alquiler-pago-mensual" type="text" className="form-control text-primary fw-bold text-end" value={padron.pagoMensual ?? '0.00'} readOnly />
                 </div>
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small text-secondary">MONEDA:</label>
-                  <input type="text" className="form-control text-primary fw-bold text-center" value={padron.moneda || 'SOLES'} readOnly />
+                  <label htmlFor="deuda-alquiler-moneda" className="form-label fw-semibold small text-secondary">MONEDA:</label>
+                  <input id="deuda-alquiler-moneda" type="text" className="form-control text-primary fw-bold text-center" value={padron.moneda || 'SOLES'} readOnly />
                 </div>
               </div>
 
               <div className="row g-3">
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small text-secondary">N° DE MESES:</label>
+                  <label htmlFor="deuda-alquiler-n-de-meses" className="form-label fw-semibold small text-secondary">N° DE MESES:</label>
                   <div className="input-group shadow-sm">
-                    <input
+                    <input id="deuda-alquiler-n-de-meses"
                       type="number"
                       className="form-control text-primary fw-bold text-center border-end-0"
                       value={meses}
@@ -390,7 +391,7 @@ function DeudaAlquilerView() {
                   <div className="form-text text-muted small">Desde define el inicio; Meses crea las líneas automáticas.</div>
                 </div>
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small text-secondary">DESDE:</label>
+                  <label htmlFor="deuda-desde-input" className="form-label fw-semibold small text-secondary">DESDE:</label>
                   <div
                     className="input-group shadow-sm"
                     onClick={() => document.getElementById('deuda-desde-input')?.showPicker()}
@@ -410,7 +411,7 @@ function DeudaAlquilerView() {
                   </div>
                 </div>
                 <div className="col-md-3">
-                  <label className="form-label fw-semibold small text-secondary">HASTA:</label>
+                  <label htmlFor="deuda-hasta-input" className="form-label fw-semibold small text-secondary">HASTA:</label>
                   <div
                     className="input-group shadow-sm"
                     onClick={() => document.getElementById('deuda-hasta-input')?.showPicker()}

@@ -40,7 +40,11 @@ export const formatNumber = (value, decimals = 2) => {
 export const formatDate = (date) => {
   if (!date) return '';
   
-  const dateObj = typeof date === 'string' ? new Date(date) : date;
+  // «2026-09-10» sola es medianoche UTC para Date: en Perú se mostraba el día anterior.
+  const soloFecha = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
+  const dateObj = soloFecha
+    ? new Date(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)))
+    : typeof date === 'string' ? new Date(date) : date;
   
   if (isNaN(dateObj.getTime())) return '';
   

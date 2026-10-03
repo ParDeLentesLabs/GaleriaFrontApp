@@ -59,6 +59,16 @@ export const esAdministrador = (user) => {
   return rol === 'SuperAdmin' || rol === 'AdminGaleria';
 };
 
+/**
+ * Rol de consulta (Lector): ve, imprime y exporta, pero no registra. La API lo frena igual
+ * (403 SOLO_LECTURA); en pantalla los botones que graban se apagan con este motivo al lado.
+ */
+export const esSoloConsulta = (user) => user?.soloLectura === true || resolveEffectiveRole(user) === 'Lector';
+export const MOTIVO_SOLO_CONSULTA = 'Tu rol es de consulta: puedes ver e imprimir, pero no registrar ni modificar.';
+
+/** Anular egresos y eliminar gastos: solo la administración (la API devuelve 403 SOLO_ADMINISTRACION). */
+export const MOTIVO_SOLO_ADMINISTRACION = 'Anular lo hace la administración: el administrador de la galería o el SuperAdmin.';
+
 /** Módulo «Tipo de Cambio» (dbo.Modulos 19): también maneja el de SUNAT de los impuestos. */
 const MODULO_TIPO_CAMBIO = 19;
 /** Cobranzas (30) y Egreso de Caja (31): quien trabaja en dólares ahí necesita el valor del día. */

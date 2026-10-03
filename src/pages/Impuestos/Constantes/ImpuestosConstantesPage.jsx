@@ -55,9 +55,9 @@ export default function ImpuestosConstantesPage() {
 
   const numField = (field, label, suffix, min, max, helper) => (
     <div className="col-12 col-sm-6">
-      <label className="form-label fw-semibold mb-1" style={{ fontSize: '.88rem' }}>{label}</label>
+      <label htmlFor="impuestos-constantes-campo" className="form-label fw-semibold mb-1" style={{ fontSize: '.88rem' }}>{label}</label>
       <div className="input-group input-group-sm">
-        <input
+        <input id="impuestos-constantes-campo"
           type="number" className="form-control"
           min={min} max={max} step={0.01}
           value={form[field] ?? ''}

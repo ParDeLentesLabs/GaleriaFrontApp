@@ -218,23 +218,24 @@ export default function DeudasVariasView({ onBack }) {
 
             {/* Código */}
             <div className="col-12 col-md-3">
-              <label className="form-label text-secondary" style={labelStyle}>Código</label>
-              <input className="form-control form-control-sm" value={concepto?.codigo ?? ''} readOnly />
+              <label htmlFor="deudas-varias-codigo" className="form-label text-secondary" style={labelStyle}>Código</label>
+              <input id="deudas-varias-codigo" className="form-control form-control-sm" value={concepto?.codigo ?? ''} readOnly />
             </div>
 
             {/* Grupo */}
             <div className="col-12 col-md-3">
-              <label className="form-label text-secondary" style={labelStyle}>Grupo</label>
-              <input className="form-control form-control-sm" value={concepto?.grupo ?? ''} readOnly />
+              <label htmlFor="deudas-varias-grupo" className="form-label text-secondary" style={labelStyle}>Grupo</label>
+              <input id="deudas-varias-grupo" className="form-control form-control-sm" value={concepto?.grupo ?? ''} readOnly />
             </div>
 
             {/* Fecha Emisión */}
             <div className="col-12 col-md-3">
-              <label className="form-label text-secondary" style={labelStyle}>Fecha Emisión</label>
+              <label htmlFor="deudas-varias-fecha-emision" className="form-label text-secondary" style={labelStyle}>Fecha Emisión</label>
               <div className="input-group input-group-sm">
-                <input type="date" className="form-control" value={fechaEm}
+                <input id="deudas-varias-fecha-emision" type="date" className="form-control" value={fechaEm}
                   onChange={e => cambiar(setFechaEm)(e.target.value)} ref={fechaEmRef} />
                 <button className="btn btn-outline-secondary bg-white" type="button"
+                  aria-label="Abrir calendario de la fecha de emisión" title="Abrir calendario"
                   onClick={() => fechaEmRef.current?.showPicker()}>
                   <i className="bi bi-calendar3 text-primary" />
                 </button>
@@ -243,8 +244,8 @@ export default function DeudasVariasView({ onBack }) {
 
             {/* Tienda De */}
             <div className="col-12 col-md-2">
-              <label className="form-label text-secondary" style={labelStyle}>Tienda De:</label>
-              <input className="form-control form-control-sm text-uppercase"
+              <label htmlFor="deudas-varias-tienda-de" className="form-label text-secondary" style={labelStyle}>Tienda De:</label>
+              <input id="deudas-varias-tienda-de" className="form-control form-control-sm text-uppercase"
                 value={tiendaDe}
                 onChange={e => cambiar(setTiendaDe)(e.target.value.toUpperCase())}
                 placeholder="0001" maxLength={20} />
@@ -252,8 +253,8 @@ export default function DeudasVariasView({ onBack }) {
 
             {/* Tienda A */}
             <div className="col-12 col-md-2">
-              <label className="form-label text-secondary" style={labelStyle}>Tienda A:</label>
-              <input className="form-control form-control-sm text-uppercase"
+              <label htmlFor="deudas-varias-tienda-a" className="form-label text-secondary" style={labelStyle}>Tienda A:</label>
+              <input id="deudas-varias-tienda-a" className="form-control form-control-sm text-uppercase"
                 value={tiendaA}
                 onChange={e => cambiar(setTiendaA)(e.target.value.toUpperCase())}
                 placeholder="ZZ99" maxLength={20} />
@@ -261,11 +262,12 @@ export default function DeudasVariasView({ onBack }) {
 
             {/* Fecha Venc. */}
             <div className="col-12 col-md-3">
-              <label className="form-label text-secondary" style={labelStyle}>Fecha Venc.</label>
+              <label htmlFor="deudas-varias-fecha-venc" className="form-label text-secondary" style={labelStyle}>Fecha Venc.</label>
               <div className="input-group input-group-sm">
-                <input type="date" className="form-control" value={fechaVen}
+                <input id="deudas-varias-fecha-venc" type="date" className="form-control" value={fechaVen}
                   onChange={e => cambiar(setFechaVen)(e.target.value)} ref={fechaVenRef} />
                 <button className="btn btn-outline-secondary bg-white" type="button"
+                  aria-label="Abrir calendario de la fecha de vencimiento" title="Abrir calendario"
                   onClick={() => fechaVenRef.current?.showPicker()}>
                   <i className="bi bi-calendar3 text-primary" />
                 </button>
@@ -274,8 +276,8 @@ export default function DeudasVariasView({ onBack }) {
 
             {/* Mes */}
             <div className="col-12 col-md-2">
-              <label className="form-label text-secondary" style={labelStyle}>Mes</label>
-              <select className="form-select form-select-sm" value={mes}
+              <label htmlFor="deudas-varias-mes" className="form-label text-secondary" style={labelStyle}>Mes</label>
+              <select id="deudas-varias-mes" className="form-select form-select-sm" value={mes}
                 onChange={e => cambiar(setMes)(e.target.value)}>
                 {MESES.map((m, i) => (
                   <option key={m} value={m}>{MES_NOMBRE[i]}</option>
@@ -285,16 +287,16 @@ export default function DeudasVariasView({ onBack }) {
 
             {/* Año */}
             <div className="col-12 col-md-2">
-              <label className="form-label text-secondary" style={labelStyle}>Año</label>
-              <input type="number" className="form-control form-control-sm text-center"
+              <label htmlFor="deudas-varias-ano" className="form-label text-secondary" style={labelStyle}>Año</label>
+              <input id="deudas-varias-ano" type="number" className="form-control form-control-sm text-center"
                 value={anno} onChange={e => cambiar(setAnno)(e.target.value)}
                 min={2000} max={2100} />
             </div>
 
             {/* Monto */}
             <div className="col-12 col-md-2">
-              <label className="form-label text-secondary" style={labelStyle}>Monto (S/)</label>
-              <input type="number" step="0.01" min="0.01"
+              <label htmlFor="deudas-varias-monto-s" className="form-label text-secondary" style={labelStyle}>Monto (S/)</label>
+              <input id="deudas-varias-monto-s" type="number" step="0.01" min="0.01"
                 className="form-control form-control-sm text-end"
                 value={monto} onChange={e => cambiar(setMonto)(e.target.value)}
                 placeholder="0.00" />
@@ -302,15 +304,15 @@ export default function DeudasVariasView({ onBack }) {
 
             {/* Moneda: se cobra con el mantenimiento, en soles. */}
             <div className="col-12 col-md-2">
-              <label className="form-label text-secondary" style={labelStyle}>Moneda</label>
-              <input className="form-control form-control-sm" value="SOLES" readOnly
+              <label htmlFor="deudas-varias-moneda" className="form-label text-secondary" style={labelStyle}>Moneda</label>
+              <input id="deudas-varias-moneda" className="form-control form-control-sm" value="SOLES" readOnly
                 title="Se cobra con el mantenimiento, que es en soles" />
             </div>
 
             {/* Observación */}
             <div className="col-12 col-md-4">
-              <label className="form-label text-secondary" style={labelStyle}>Observación</label>
-              <input className="form-control form-control-sm text-uppercase"
+              <label htmlFor="deudas-varias-observacion" className="form-label text-secondary" style={labelStyle}>Observación</label>
+              <input id="deudas-varias-observacion" className="form-control form-control-sm text-uppercase"
                 value={obs} onChange={e => cambiar(setObs)(e.target.value.toUpperCase())}
                 placeholder="Detalle de la deuda" maxLength={200} />
             </div>

@@ -82,20 +82,20 @@ export default function DetalleGastosView() {
       <div className="nm-filters mb-3">
         <div className="row g-2 align-items-end">
           <div className="col-6 col-sm-3 col-lg-2">
-            <label className="form-label form-label-sm fw-semibold mb-1">Desde</label>
-            <input type="date" className="form-control form-control-sm"
+            <label htmlFor="detalle-gastos-desde" className="form-label form-label-sm fw-semibold mb-1">Desde</label>
+            <input id="detalle-gastos-desde" type="date" className="form-control form-control-sm"
               value={filters.fechaDesde}
               onChange={e => setFilters(f => ({ ...f, fechaDesde: e.target.value }))} />
           </div>
           <div className="col-6 col-sm-3 col-lg-2">
-            <label className="form-label form-label-sm fw-semibold mb-1">Hasta</label>
-            <input type="date" className="form-control form-control-sm"
+            <label htmlFor="detalle-gastos-hasta" className="form-label form-label-sm fw-semibold mb-1">Hasta</label>
+            <input id="detalle-gastos-hasta" type="date" className="form-control form-control-sm"
               value={filters.fechaHasta}
               onChange={e => setFilters(f => ({ ...f, fechaHasta: e.target.value }))} />
           </div>
           <div className="col-12 col-sm-3 col-lg-3">
-            <label className="form-label form-label-sm fw-semibold mb-1">Concepto (opcional)</label>
-            <input type="text" className="form-control form-control-sm"
+            <label htmlFor="detalle-gastos-concepto-opcional" className="form-label form-label-sm fw-semibold mb-1">Concepto (opcional)</label>
+            <input id="detalle-gastos-concepto-opcional" type="text" className="form-control form-control-sm"
               placeholder="Ej: LUZ, AGUA..."
               value={filters.concepto}
               onChange={e => setFilters(f => ({ ...f, concepto: e.target.value.toUpperCase() }))} />
@@ -130,7 +130,7 @@ export default function DetalleGastosView() {
           </div>
           {totalDolares > 0 && (
             <div className="nm-stat">
-              <div className="nm-stat-value" style={{ fontSize: '1.05rem', color: '#6b7280' }}>$ {fmt(totalDolares)}</div>
+              <div className="nm-stat-value" style={{ fontSize: '1.05rem', color: '#6b7280' }}>US$ {fmt(totalDolares)}</div>
               <div className="nm-stat-label">Total Dólares</div>
             </div>
           )}

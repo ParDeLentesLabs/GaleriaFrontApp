@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { tipoCambioDiaService } from '../../../../api/services';
 import { toLocalISODate } from '../../../../utils/formatters';
 import { ButtonSpinner } from '../../../../components/Spinner';
+import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
 
 /**
  * El tipo de cambio del día: lo escribe la oficina y es el que usa Cobranza para convertir los
@@ -19,7 +20,8 @@ const fechaCorta = (iso) => {
   return y && m && d ? `${d}/${m}/${y}` : '';
 };
 
-export default function TipoCambioDiaCard() {
+/** soloConsulta: rol Lector; ve el valor del día pero no lo carga ni lo corrige. */
+export default function TipoCambioDiaCard({ soloConsulta = false }) {
   const hoy = toLocalISODate(new Date());
   const [vigente, setVigente] = useState(null);
   const [historial, setHistorial] = useState([]);
@@ -124,7 +126,7 @@ export default function TipoCambioDiaCard() {
                    className="form-control form-control-sm text-end"
                    placeholder="Ej. 3.7420" value={valor}
                    onChange={(e) => setValor(e.target.value)}
-                   onKeyDown={(e) => { if (e.key === 'Enter') guardar(); }} />
+                   onKeyDown={(e) => { if (e.key === 'Enter' && !soloConsulta) guardar(); }} />
           </div>
 
           <div className="col-12 col-md-3">
@@ -135,7 +137,8 @@ export default function TipoCambioDiaCard() {
           </div>
 
           <div className="col-12 col-md-auto">
-            <button className="btn btn-primary btn-sm w-100" type="button" onClick={guardar} disabled={guardando}>
+            <button className="btn btn-primary btn-sm w-100" type="button" onClick={guardar} disabled={guardando || soloConsulta}
+                    title={soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined}>
               {guardando ? <><ButtonSpinner />Guardando…</> : <><i className="bi bi-save me-1" />Guardar</>}
             </button>
           </div>

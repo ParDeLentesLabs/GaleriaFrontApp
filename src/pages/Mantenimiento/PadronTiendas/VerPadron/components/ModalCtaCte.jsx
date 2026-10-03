@@ -285,16 +285,16 @@ function ModalCtaCte({ show, onClose, tiendaData }) {
               <div className="col-lg-8">
                 <div className="border rounded-3 bg-white p-3 h-100 shadow-sm">
                   <div className="d-flex align-items-center mb-3 gap-2 flex-wrap">
-                    <label className="fw-bold mb-0" style={{ fontSize: '0.85rem', width: '70px' }}>Tienda :</label>
-                    <input
+                    <label htmlFor="modal-cta-cte-tienda" className="fw-bold mb-0" style={{ fontSize: '0.85rem', width: '70px' }}>Tienda :</label>
+                    <input id="modal-cta-cte-tienda"
                       type="text"
                       className="form-control form-control-sm text-center fw-bold bg-white text-dark"
                       style={{ width: '80px', border: '1px solid #9e9e9e' }}
                       value={tiendaData?.tienda || ''}
                       readOnly
                     />
-                    <label className="fw-bold mb-0" style={{ fontSize: '0.85rem', width: '78px' }}>Inquilino :</label>
-                    <input
+                    <label htmlFor="modal-cta-cte-inquilino" className="fw-bold mb-0" style={{ fontSize: '0.85rem', width: '78px' }}>Inquilino :</label>
+                    <input id="modal-cta-cte-inquilino"
                       type="text"
                       className="form-control form-control-sm fw-bold bg-white text-dark flex-grow-1"
                       style={{ border: '1px solid #9e9e9e' }}
