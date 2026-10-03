@@ -353,7 +353,10 @@ export function useAsignaciones() {
               : p));
           }
         })
-        .catch(() => {});
+        // Sin esta consulta no se sabe desde cuándo puede empezar el contrato nuevo: se avisa en vez de callar (M-12).
+        .catch(() => {
+          if (tiendaConsultada.current === id) setTiendaOcupada(p => (p ? { ...p, errorConsulta: true } : p));
+        });
     }
 
     // El contrato nuevo empieza hoy: no se copian las fechas ni los meses de la tienda.

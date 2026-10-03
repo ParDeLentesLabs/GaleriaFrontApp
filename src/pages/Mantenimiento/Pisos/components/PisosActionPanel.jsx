@@ -1,12 +1,15 @@
 import React from 'react';
+import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
 
 export default function PisosActionPanel({
   showCrearRango,
   setShowCrearRango,
   abrirModalAgregarPiso,
   cargarPisos,
-  loading
+  loading,
+  soloConsulta = false,
 }) {
+  const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
   return (
     <div className="card shadow-sm mb-4">
       <div className="card-body">
@@ -15,7 +18,8 @@ export default function PisosActionPanel({
             <button
               className="btn btn-primary"
               onClick={() => setShowCrearRango(!showCrearRango)}
-              disabled={loading}
+              disabled={loading || soloConsulta}
+              title={motivo}
             >
               <i className="bi bi-plus-circle me-2"></i>Crear Rango de Pisos
             </button>
@@ -24,7 +28,8 @@ export default function PisosActionPanel({
             <button
               className="btn btn-success"
               onClick={abrirModalAgregarPiso}
-              disabled={loading}
+              disabled={loading || soloConsulta}
+              title={motivo}
             >
               <i className="bi bi-plus me-2"></i>Agregar Piso Individual
             </button>

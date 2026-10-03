@@ -7,12 +7,17 @@ import TablaArbitrios from './components/TablaArbitrios';
 import ModalFactorArbitrio from './components/ModalFactorArbitrio';
 import ModalGuardarArbitrios from './components/ModalGuardarArbitrios';
 import ModalHistorialArbitrios from './components/ModalHistorialArbitrios';
+import useAuth from '../../../hooks/useAuth';
+import { esSoloConsulta, MOTIVO_SOLO_CONSULTA } from '../../../utils/roleUtils';
 import {
   useArbitrios, VISTAS, factorTexto, fechaHora, nombrePeriodo, plural, soles,
 } from './hooks/useArbitrios';
 
 export default function DeudaArbitriosView() {
   const ar = useArbitrios();
+  const { user } = useAuth();
+  // Consulta (Lector): ve, marca y prueba importes en pantalla; no cambia el factor ni guarda los arbitrios.
+  const soloConsulta = esSoloConsulta(user);
   const [verGuardar, setVerGuardar] = useState(false);
   const [verFactor, setVerFactor] = useState(false);
   const [verHistorial, setVerHistorial] = useState(false);
@@ -64,6 +69,7 @@ export default function DeudaArbitriosView() {
         loadingGrilla={ar.loadingGrilla}
         redondear={ar.redondear}
         onCambiarRedondeo={ar.cambiarRedondeo}
+        soloConsulta={soloConsulta}
       >
         <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setVerHistorial(true)}>
           <i className="bi bi-clock-history me-1" />Historial
@@ -250,8 +256,8 @@ export default function DeudaArbitriosView() {
           )}
         </div>
         <button type="button" className="btn btn-primary btn-sm px-3" style={{ height: 36 }}
-                disabled={!ar.puedeGuardar || ar.loadingGen || ar.loadingGrilla}
-                onClick={() => setVerGuardar(true)} title={motivoNoGuardar}>
+                disabled={!ar.puedeGuardar || ar.loadingGen || ar.loadingGrilla || soloConsulta}
+                onClick={() => setVerGuardar(true)} title={soloConsulta ? MOTIVO_SOLO_CONSULTA : motivoNoGuardar}>
           <i className="bi bi-shield-lock me-1" />Guardar arbitrios de {periodo}
         </button>
       </div>

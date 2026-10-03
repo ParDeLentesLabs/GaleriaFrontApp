@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
+import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
 import { ANNO_MAX, ANNO_MIN, MESES_NOMBRE, plural, soles } from '../hooks/useEnergia';
 
 function Campo({ etiqueta, htmlFor, children }) {
@@ -16,11 +17,15 @@ function Campo({ etiqueta, htmlFor, children }) {
  * pasos numerados para pasar las lecturas de un mes al siguiente. Compacto para que entre entero a la
  * vista: los botones de reportes y de marcas van de a dos y cada paso lleva su conteo en el botón.
  */
-export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImprimirLectura, onPaso2, onPaso3 }) {
+export default function PanelEnergia({
+  en, onGenerar, onLecturaMedidores, onImprimirLectura, onPaso2, onPaso3, soloConsulta = false,
+}) {
   // El año se escribe libre y solo cambia el período con cuatro cifras válidas.
   const [annoBorrador, setAnnoBorrador] = useState(null);
   const { resumen, procesando } = en;
   const ocupado = Boolean(procesando) || en.loadingGrilla;
+  // Consulta (Lector): el factor y el redondeo se guardan al cambiarlos; van apagados con Generar y los pasos.
+  const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
 
   const escribirAnno = (texto) => {
     const limpio = texto.replace(/\D/g, '').slice(0, 4);
@@ -41,14 +46,14 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
                    onChange={e => { const t = e.target.value.replace(',', '.'); if (/^\d{0,4}(\.\d{0,4})?$/.test(t)) en.setFactorBorrador(t); }}
                    onBlur={en.confirmarFactor}
                    onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                   disabled={ocupado} />
+                   disabled={ocupado || soloConsulta} title={motivo} />
             <span className="input-group-text">por kW</span>
           </div>
         </Campo>
         <div className="form-check form-switch energia-switch"
-             title="Activo: el consumo sube a soles enteros, como el sistema anterior. Inactivo: con céntimos.">
+             title={motivo ?? 'Activo: el consumo sube a soles enteros, como el sistema anterior. Inactivo: con céntimos.'}>
           <input className="form-check-input" type="checkbox" role="switch" id="energiaRedondear"
-                 checked={en.redondear} onChange={e => en.cambiarRedondeo(e.target.checked)} disabled={ocupado} />
+                 checked={en.redondear} onChange={e => en.cambiarRedondeo(e.target.checked)} disabled={ocupado || soloConsulta} />
           <label className="form-check-label" htmlFor="energiaRedondear">Redondear hacia arriba a soles enteros</label>
         </div>
 
@@ -95,8 +100,8 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
           )}
         </div>
         <button type="button" className="btn pantalla-btn pantalla-btn-principal" onClick={onGenerar}
-                disabled={ocupado || resumen.aGenerar === 0}
-                title={resumen.aGenerar === 0 ? 'Ninguna tienda marcada tiene consumo sin su deuda del mes' : undefined}>
+                disabled={ocupado || resumen.aGenerar === 0 || soloConsulta}
+                title={motivo ?? (resumen.aGenerar === 0 ? 'Ninguna tienda marcada tiene consumo sin su deuda del mes' : undefined)}>
           {procesando === 'generar' ? <ButtonSpinner /> : <i className="bi bi-gear-fill me-1" />}Generar Deuda
         </button>
         <div className="pantalla-fila-botones">
@@ -128,20 +133,20 @@ export default function PanelEnergia({ en, onGenerar, onLecturaMedidores, onImpr
         </li>
         <li>
           <button type="button" className="btn pantalla-btn energia-paso" onClick={onPaso2}
-                  disabled={ocupado || resumen.paso2 === 0}
-                  title={resumen.paso2 > 0
+                  disabled={ocupado || resumen.paso2 === 0 || soloConsulta}
+                  title={motivo ?? (resumen.paso2 > 0
                     ? `${plural(resumen.paso2, 'tienda tiene', 'tiendas tienen')} L. Actual`
-                    : 'Ya convertido: todas las tiendas tienen la L. Actual en cero'}>
+                    : 'Ya convertido: todas las tiendas tienen la L. Actual en cero')}>
             <span>{procesando === 'paso2' && <ButtonSpinner />}Convertir Lectura Actual en Lectura Anterior</span>
             <span className="energia-conteo">{resumen.paso2}</span>
           </button>
         </li>
         <li>
           <button type="button" className="btn pantalla-btn energia-paso" onClick={onPaso3}
-                  disabled={ocupado || resumen.paso3 === 0}
-                  title={resumen.paso3 > 0
+                  disabled={ocupado || resumen.paso3 === 0 || soloConsulta}
+                  title={motivo ?? (resumen.paso3 > 0
                     ? `${plural(resumen.paso3, 'lectura lista', 'lecturas listas')} para pasar`
-                    : 'Sin lecturas manuales para pasar'}>
+                    : 'Sin lecturas manuales para pasar')}>
             <span>{procesando === 'paso3' && <ButtonSpinner />}Convertir Lectura Manual en Lectura Actual</span>
             <span className="energia-conteo">{resumen.paso3}</span>
           </button>

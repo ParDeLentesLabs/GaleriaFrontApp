@@ -3,6 +3,8 @@ import Breadcrumb from '../../../components/Breadcrumb';
 import { useToast } from '../../../context/ToastContext';
 import contratoDocumentoService from '../../../api/services/contratoDocumentoService';
 import { ButtonSpinner } from '../../../components/Spinner';
+import useAuth from '../../../hooks/useAuth';
+import { esSoloConsulta, MOTIVO_SOLO_CONSULTA } from '../../../utils/roleUtils';
 
 const breadcrumb = [
   { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -58,6 +60,10 @@ const MARCADORES = [
 
 export default function PlantillaContratoPage() {
   const { notify } = useToast();
+  const { user } = useAuth();
+  // Consulta (Lector): lee la plantilla; no la guarda (la API lo frena igual).
+  const soloConsulta = esSoloConsulta(user);
+  const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
   const [clausulas, setClausulas] = useState([]);
   const [meta, setMeta]     = useState({ fechaModificacion: null, modificadoPor: null });
   const [loading, setLoading]   = useState(true);
@@ -107,7 +113,8 @@ export default function PlantillaContratoPage() {
         <button
           className="btn btn-primary btn-sm"
           onClick={handleSave}
-          disabled={saving || loading}
+          disabled={saving || loading || soloConsulta}
+          title={motivo}
         >
           {saving ? <ButtonSpinner /> : <i className="bi bi-save me-1" />}
           Guardar cambios
@@ -169,7 +176,8 @@ export default function PlantillaContratoPage() {
               <button
                 className="btn btn-primary"
                 onClick={handleSave}
-                disabled={saving || loading}
+                disabled={saving || loading || soloConsulta}
+                title={motivo}
               >
                 {saving ? <ButtonSpinner /> : <i className="bi bi-save me-1" />}
                 Guardar cambios

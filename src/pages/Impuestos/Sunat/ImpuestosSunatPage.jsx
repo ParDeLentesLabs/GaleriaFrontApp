@@ -5,6 +5,8 @@ import { formatNumber } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { ButtonSpinner } from '../../../components/Spinner';
+import useAuth from '../../../hooks/useAuth';
+import { esSoloConsulta, MOTIVO_SOLO_CONSULTA } from '../../../utils/roleUtils';
 import { importeManual, normalizarMoneda, recalcularDesdeMonto } from '../calculoFoxpro';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
@@ -43,6 +45,10 @@ const aFila = (d) => ({
  * pagado), corregir filas, agregar o quitar líneas. Se recalcula con las reglas de FoxPro.
  */
 export default function ImpuestosSunatPage() {
+  const { user } = useAuth();
+  // Consulta (Lector): ve y exporta la declaración; no graba, no agrega ni quita líneas (la API lo frena igual).
+  const soloConsulta = esSoloConsulta(user);
+  const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
   const [periodos, setPeriodos]     = useState([]);
   const [periodoId, setPeriodoId]   = useState('');
   const [resumen, setResumen]       = useState(null);
@@ -287,10 +293,11 @@ export default function ImpuestosSunatPage() {
                   <button className="btn btn-outline-primary btn-sm" onClick={ver} disabled={!periodoId || cargandoFilas}>
                     {cargandoFilas ? <><ButtonSpinner />Cargando...</> : <><i className="bi bi-eye me-1" />Ver</>}
                   </button>
-                  <button className="btn btn-success btn-sm" onClick={grabar} disabled={!editable || guardando || sucias.length === 0}>
+                  <button className="btn btn-success btn-sm" onClick={grabar} disabled={!editable || guardando || sucias.length === 0 || soloConsulta}
+                    title={motivo}>
                     {guardando ? <><ButtonSpinner />Grabando...</> : <><i className="bi bi-save me-1" />Grabar ({sucias.length})</>}
                   </button>
-                  <button className="btn btn-outline-secondary btn-sm" onClick={agregarLinea} disabled={!editable}>
+                  <button className="btn btn-outline-secondary btn-sm" onClick={agregarLinea} disabled={!editable || soloConsulta} title={motivo}>
                     <i className="bi bi-plus-lg me-1" />Agregar línea
                   </button>
                   <button className="btn btn-outline-success btn-sm" onClick={exportar} disabled={filas.length === 0}>
@@ -363,7 +370,8 @@ export default function ImpuestosSunatPage() {
                           <td>{celda(f, 'numeroOrden', { ancho: 100 })}</td>
                           <td>
                             {editable && (
-                              <button className="btn btn-outline-danger btn-sm py-0 px-1" title="Eliminar línea" onClick={() => quitarLinea(f)}>
+                              <button className="btn btn-outline-danger btn-sm py-0 px-1" title={motivo ?? 'Eliminar línea'}
+                                disabled={soloConsulta} onClick={() => quitarLinea(f)}>
                                 <i className="bi bi-trash" />
                               </button>
                             )}

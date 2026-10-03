@@ -4,6 +4,7 @@ import { AuthContext } from '../../../../context/AuthContext';
 import { pisosEdificioService, localesService } from '../../../../api/services';
 import { useToast } from '../../../../context/ToastContext';
 import { logError } from '../../../../utils/errorLog';
+import { esSoloConsulta } from '../../../../utils/roleUtils';
 
 export const MONEDAS = ['SOLES', 'DOLARES'];
 export const SITUACIONES = ['ACTUAL', 'VENCIDO'];
@@ -37,6 +38,8 @@ export const EMPTY_PROP_FORM = {
 
 export const useTiendas = () => {
   const authContext = useContext(AuthContext);
+  // Consulta (Lector): ve el catálogo; no crea, edita ni borra tiendas (la API lo frena igual).
+  const soloConsulta = esSoloConsulta(authContext?.user);
   let selectedGaleria = authContext?.selectedGaleria;
   if (!selectedGaleria) {
     try {
@@ -227,6 +230,8 @@ export const useTiendas = () => {
       return;
     }
     setBusqueda(local.codigo || '');
+    // Al rol de consulta solo se le muestra la tienda: no se le abre para editarla.
+    if (soloConsulta) return;
     handleOpenEdit(local);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locales, loading]);
@@ -489,6 +494,7 @@ export const useTiendas = () => {
 
   return {
     selectedGaleria,
+    soloConsulta,
     pisos, selectedPisoId, setSelectedPisoId,
     locales, filteredLocales, busqueda, setBusqueda,
     loading,

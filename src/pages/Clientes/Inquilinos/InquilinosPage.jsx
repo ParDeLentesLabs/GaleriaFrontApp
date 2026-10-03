@@ -3,6 +3,8 @@ import Breadcrumb from '../../../components/Breadcrumb';
 import { useInquilinos } from './hooks/useInquilinos';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
+import useAuth from '../../../hooks/useAuth';
+import { esSoloConsulta } from '../../../utils/roleUtils';
 
 import InquilinosToolbar from './components/InquilinosToolbar';
 import InquilinosTable from './components/InquilinosTable';
@@ -12,6 +14,9 @@ import ModalEliminarInquilino from './components/Modals/ModalEliminarInquilino';
 
 function InquilinosPage() {
   const [showAyuda, setShowAyuda] = useState(false);
+  const { user } = useAuth();
+  // Consulta (Lector): ve los inquilinos; no los crea, edita, borra ni sincroniza (la API lo frena igual).
+  const soloConsulta = esSoloConsulta(user);
   const {
     selectedGaleria,
     busqueda,
@@ -73,12 +78,14 @@ function InquilinosPage() {
         handleSyncFromPadron={handleSyncFromPadron}
         syncing={syncing}
         onAyuda={() => setShowAyuda(true)}
+        soloConsulta={soloConsulta}
       />
 
       <InquilinosTable
         pagedInquilinos={pagedInquilinos}
         handleOpenEdit={handleOpenEdit}
         handleDeleteClick={handleDeleteClick}
+        soloConsulta={soloConsulta}
       />
 
       <InquilinosPagination

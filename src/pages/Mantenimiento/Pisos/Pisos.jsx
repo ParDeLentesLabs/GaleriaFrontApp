@@ -9,10 +9,15 @@ import PisosTable from './components/PisosTable';
 import ModalAddPiso from './components/ModalAddPiso';
 import ModalDeletePiso from './components/ModalDeletePiso';
 import ModalViewPiso from './components/ModalViewPiso';
+import useAuth from '../../../hooks/useAuth';
+import { esSoloConsulta } from '../../../utils/roleUtils';
 import '../../../styles/pages/Pisos.css';
 
 function Pisos() {
   const hooks = usePisos();
+  const { user } = useAuth();
+  // Consulta (Lector): ve los pisos y su detalle; no los crea, edita ni borra (la API lo frena igual).
+  const soloConsulta = esSoloConsulta(user);
   const [showAyuda, setShowAyuda] = useState(false);
 
   const breadcrumbItems = [
@@ -62,7 +67,7 @@ function Pisos() {
         </div>
       </div>
 
-      <PisosActionPanel {...hooks} />
+      <PisosActionPanel {...hooks} soloConsulta={soloConsulta} />
 
       {hooks.showCrearRango && (
         <PanelRangoPisos {...hooks} />
@@ -76,7 +81,7 @@ function Pisos() {
           </h6>
         </div>
         <div className="card-body p-0">
-          <PisosTable {...hooks} />
+          <PisosTable {...hooks} soloConsulta={soloConsulta} />
         </div>
       </div>
 
