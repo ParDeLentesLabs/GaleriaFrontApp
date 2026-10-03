@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { mantenimientoService } from '../../api/services';
 import contratoDocumentoService, { descargarBlob } from '../../api/services/contratoDocumentoService';
 import { formatNumber, esDolares, sumarMeses, toLocalISODate } from '../../utils/formatters';
+import { ampliarPlazo, primerDiaLibre } from '../../utils/plazoContrato';
 import { ButtonSpinner } from '../Spinner';
 
 const fecha = (iso) => {
@@ -51,8 +52,8 @@ function BotonesDescarga({ descargar, nombreArchivo, compacto = false }) {
 
 /**
  * Ampliar o renovar un contrato. Antes de sumar meses se elige cómo:
- * - Ampliar este contrato con una adenda: mismo contrato y Reg; se suman meses desde su fin, se generan las
- *   cuotas de esos meses y se imprime la adenda de ampliación (aunque el contrato no haya terminado).
+ * - Ampliar este contrato con una adenda: mismo contrato y Reg; se suman meses desde su última cuota, se generan
+ *   las cuotas de esos meses y se imprime la adenda de ampliación (aunque el contrato no haya terminado).
  * - Contrato nuevo a continuación (FoxPro RENOVAR): otro contrato con su Reg y su documento, que empieza cuando
  *   termina este. Si empieza después de hoy queda A FUTURO y este sigue vigente hasta entonces; si ya empezó,
  *   este pasa a VENCIDO (sigue activo para cobrarle lo que deba).
@@ -76,7 +77,9 @@ export default function ModalRenovarContrato({ show, contrato, onClose, onRenova
 
   useEffect(() => {
     if (!show || !contrato) return undefined;
-    const fin = contrato.fechaFin ? toLocalISODate(contrato.fechaFin) : toLocalISODate();
+    // El contrato nuevo empieza por omisión el primer día libre de este: el día siguiente a su última cuota.
+    const libre = primerDiaLibre(contrato.fechaInicio, contrato.meses, contrato.fechaFin);
+    const fin = libre || (contrato.fechaFin ? toLocalISODate(contrato.fechaFin) : toLocalISODate());
     const pagoActual = contrato.pagoMensual ? String(Number(contrato.pagoMensual)) : '';
     setModo(null);
     setInicio(fin);
@@ -102,7 +105,8 @@ export default function ModalRenovarContrato({ show, contrato, onClose, onRenova
   const hoy = toLocalISODate();
   const situacion = String(contrato.situacion ?? '').toUpperCase();
   const ampliable = situacion === 'ACTUAL' || situacion === 'FUTURO';
-  const finActual = contrato.fechaFin ? toLocalISODate(contrato.fechaFin) : '';
+  // Primer día libre: con fin «último día» (31/12) es el 01/01; con fin «mismo día» (15/01), el mismo fin.
+  const libreDesde = primerDiaLibre(contrato.fechaInicio, contrato.meses, contrato.fechaFin);
   const simboloContrato = esDolares(contrato.moneda) ? 'US$' : 'S/';
 
   // Contrato nuevo a continuación
@@ -111,15 +115,19 @@ export default function ModalRenovarContrato({ show, contrato, onClose, onRenova
   const finNuevo = inicio && Number.isInteger(nMeses) && nMeses > 0 ? sumarMeses(inicio, nMeses) : '';
   const simbolo = moneda === 'Dólares' ? 'US$' : 'S/';
   const monedaCambio = esDolares(moneda) !== esDolares(contrato.moneda);
-  const antesDelFin = !!inicio && !!finActual && inicio < finActual;
+  const antesDelFin = !!inicio && !!libreDesde && inicio < libreDesde;
   const renovarValido = !!inicio && !antesDelFin && Number.isInteger(nMeses) && nMeses >= 1 && nMeses <= 120 && nPago > 0;
   const aFuturo = !!inicio && inicio > hoy;
 
   // Ampliación con adenda
   const nAgregar = Number(mesesAgregar);
   const nPagoAdenda = Number(pagoAdenda);
-  const finAmpliado = finActual && Number.isInteger(nAgregar) && nAgregar > 0 ? sumarMeses(finActual, nAgregar) : '';
-  const adendaValida = ampliable && !!finActual && Number.isInteger(nAgregar) && nAgregar >= 1 && nAgregar <= 120
+  // Como el servidor: las cuotas nuevas empiezan el primer día libre y el fin conserva cómo estaba escrito.
+  const plazoAdenda = Number.isInteger(nAgregar) && nAgregar > 0
+    ? ampliarPlazo(contrato.fechaInicio, contrato.fechaFin, contrato.meses, nAgregar)
+    : null;
+  const finAmpliado = plazoAdenda?.finNuevo ?? '';
+  const adendaValida = ampliable && !!libreDesde && Number.isInteger(nAgregar) && nAgregar >= 1 && nAgregar <= 120
     && nPagoAdenda > 0;
 
   const handleRenovar = async () => {
@@ -205,7 +213,7 @@ export default function ModalRenovarContrato({ show, contrato, onClose, onRenova
                           <i className="bi bi-file-earmark-plus me-2" />Ampliar este contrato (adenda)
                         </div>
                         <div className="small text-body-secondary">
-                          Mismo contrato y mismo Reg: se suman meses desde el {fecha(finActual)}, se generan sus cuotas y
+                          Mismo contrato y mismo Reg: se suman meses a partir del {fecha(libreDesde)}, se generan sus cuotas y
                           se imprime la adenda de ampliación para firmarla. Sirve aunque el contrato no haya terminado.
                         </div>
                         {!ampliable && (
@@ -278,14 +286,14 @@ export default function ModalRenovarContrato({ show, contrato, onClose, onRenova
                         </div>
                         <div className="mt-1">
                           Se generan {nAgregar} cuota(s) de <strong>{simboloContrato} {formatNumber(nPagoAdenda)}</strong>
-                          {' '}del {fecha(finActual)} al {fecha(finAmpliado)} (total {simboloContrato} {formatNumber(nAgregar * nPagoAdenda)})
+                          {' '}desde el {fecha(plazoAdenda?.inicioCuotas)} (total {simboloContrato} {formatNumber(nAgregar * nPagoAdenda)})
                           {' '}y queda la adenda Nº {adendas.length + 1} para imprimir.
                         </div>
                       </div>
                     )}
                     {!adendaValida && (
                       <div className="text-danger small mt-2">
-                        {finActual ? 'Indique de 1 a 120 meses y el pago mensual.' : 'El contrato no tiene fecha de fin: corríjala antes de ampliarlo.'}
+                        {libreDesde ? 'Indique de 1 a 120 meses y el pago mensual.' : 'El contrato no tiene fecha de fin: corríjala antes de ampliarlo.'}
                       </div>
                     )}
                   </>
@@ -297,7 +305,7 @@ export default function ModalRenovarContrato({ show, contrato, onClose, onRenova
                       <div className="col-6">
                         <label className="form-label small fw-semibold mb-1" htmlFor="ren-inicio">Inicio del contrato nuevo</label>
                         <input id="ren-inicio" type="date" className="form-control form-control-sm" value={inicio}
-                               min={finActual || undefined} onChange={(e) => setInicio(e.target.value)} />
+                               min={libreDesde || undefined} onChange={(e) => setInicio(e.target.value)} />
                       </div>
                       <div className="col-6">
                         <label className="form-label small fw-semibold mb-1" htmlFor="ren-meses">Plazo (meses)</label>
@@ -322,7 +330,7 @@ export default function ModalRenovarContrato({ show, contrato, onClose, onRenova
 
                     {antesDelFin && (
                       <div className="text-danger small mt-2">
-                        El contrato nuevo tiene que empezar el {fecha(finActual)} o después: hasta ese día rige este contrato.
+                        El contrato nuevo tiene que empezar el {fecha(libreDesde)} o después: hasta entonces rige este contrato.
                         Para sumar meses a este contrato use «Ampliar este contrato».
                       </div>
                     )}
@@ -336,8 +344,8 @@ export default function ModalRenovarContrato({ show, contrato, onClose, onRenova
                         <div className="mt-1">
                           {aFuturo ? (
                             <>
-                              Queda <strong>A FUTURO</strong>: el Reg {contrato.reg ?? 'actual'} sigue vigente hasta el
-                              {' '}{fecha(inicio)} y ese día el nuevo pasa solo a <strong>ACTUAL</strong>.
+                              Queda <strong>A FUTURO</strong>: empieza el {fecha(inicio)}; hasta entonces sigue vigente el
+                              {' '}Reg {contrato.reg ?? 'actual'} y ese día el nuevo pasa solo a <strong>ACTUAL</strong>.
                             </>
                           ) : (
                             <>

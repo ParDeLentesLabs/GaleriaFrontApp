@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../../../api/services';
+import { CLAVE_MOTIVO_FIN_SESION } from '../../../api/axios.config';
 
 // El backend responde 401 sin detalle a propósito (no dice si el usuario existe). Sin respuesta
 // es otra cosa: el servidor no está disponible.
@@ -12,6 +13,11 @@ const mensajeDeError = (error, credenciales) => {
   return 'Error al conectar con el servidor de autenticación.';
 };
 
+// El motivo por el que se cortó la sesión, si lo hay (se borra al mostrarlo).
+const leerMotivoFinSesion = () => {
+  try { return sessionStorage.getItem(CLAVE_MOTIVO_FIN_SESION) || ''; } catch { return ''; }
+};
+
 export const useLogin = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -19,8 +25,13 @@ export const useLogin = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  // Una cuenta desactivada (o una sesión vencida) vuelve aquí con el motivo a la vista (B-35).
+  const [errorMessage, setErrorMessage] = useState(leerMotivoFinSesion);
   const [googleReady, setGoogleReady] = useState(false);
+
+  useEffect(() => {
+    try { sessionStorage.removeItem(CLAVE_MOTIVO_FIN_SESION); } catch { /* nada que borrar */ }
+  }, []);
 
   const handleGoogleCredential = async (response) => {
     const credential = response?.credential;

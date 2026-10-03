@@ -93,6 +93,8 @@ function Tiendas() {
             >
               <option value="">Situación</option>
               <option value="ACTUAL">ACTUAL</option>
+              {/* Tiendas libres hoy con un contrato firmado que empieza más adelante. */}
+              <option value="FUTURO">A FUTURO</option>
               <option value="VENCIDO">VENCIDO</option>
               <option value="LIBRE">LIBRE</option>
             </select>

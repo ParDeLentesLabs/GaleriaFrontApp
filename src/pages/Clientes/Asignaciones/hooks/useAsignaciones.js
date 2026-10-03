@@ -6,7 +6,8 @@ import { localesService, mantenimientoService, pisosEdificioService } from '../.
 import { AuthContext } from '../../../../context/AuthContext';
 import { useToast } from '../../../../context/ToastContext';
 import { logError } from '../../../../utils/errorLog';
-import { toLocalISODate } from '../../../../utils/formatters';
+import { sumarMeses, toLocalISODate } from '../../../../utils/formatters';
+import { mesesEntre } from '../../../../utils/plazoContrato';
 import { LARGO_DOCUMENTO } from '../../../../utils/validators';
 
 const PAGE_SIZE = 20;
@@ -42,27 +43,13 @@ const EMPTY_FORM = {
   activo:             '',
 };
 
-// Parse YYYY-MM-DD as local date parts to avoid UTC-shift bugs
-const parseDateParts = (dateStr) => {
-  const p = (dateStr ?? '').split('-').map(Number);
-  return p.length === 3 && p[0] && p[1] && p[2] ? p : null;
-};
-
-const calcMeses = (inicio, fin) => {
-  const p1 = parseDateParts(inicio);
-  const p2 = parseDateParts(fin);
-  if (!p1 || !p2) return '';
-  const m = (p2[0] - p1[0]) * 12 + (p2[1] - p1[1]);
-  return String(Math.max(0, m));
-};
+// Un solo cálculo de plazos en Contratos y Ver Padrón, como el servidor: 01/01–31/12 son 12 meses (antes 11) y
+// 31/01 + 1 mes es 28/02 (con setMonth daba 03/03) (B-28).
+const calcMeses = (inicio, fin) => mesesEntre(inicio, fin);
 
 const addMonths = (dateStr, months) => {
-  const p = parseDateParts(dateStr);
-  if (!p || !months || Number(months) <= 0) return '';
-  // Work in local date space to avoid timezone offset shifting the day
-  const d = new Date(p[0], p[1] - 1, p[2]);
-  d.setMonth(d.getMonth() + Number(months));
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  if (!dateStr || !months || Number(months) <= 0) return '';
+  return sumarMeses(dateStr, Number(months));
 };
 
 const sanitizeField = (name, value) => {
@@ -128,6 +115,9 @@ export function useAsignaciones() {
   const [confirmaSiguiente,   setConfirmaSiguiente]   = useState(false);
 
   const searchTimer = useRef(null);
+  // La tienda cuya consulta de contrato vigente vale: si se cambia de tienda antes de que llegue la respuesta, la de
+  // la anterior se descarta (si no, quedaban su aviso de «tienda ocupada» y su fecha, B-29).
+  const tiendaConsultada = useRef(null);
   const fmtDate = (iso) => iso ? iso.split('T')[0] : '';
 
   // ── carga catálogos al abrir modal ───────────────────────────────────────────
@@ -205,6 +195,7 @@ export function useAsignaciones() {
 
   // ── modal: abrir / cerrar ────────────────────────────────────────────────────
   const openNuevo = () => {
+    tiendaConsultada.current = null;
     setEditRow(null);
     setForm({ ...EMPTY_FORM, fechaInicio: today() });
     setFormErr('');
@@ -216,6 +207,7 @@ export function useAsignaciones() {
   };
 
   const openEdit = (row) => {
+    tiendaConsultada.current = null;
     setEditRow(row);
     setForm({
       puesto:             row.puesto             ?? '',
@@ -329,6 +321,7 @@ export function useAsignaciones() {
   const handleTiendaSelect = (e) => {
     const id = e.target.value;
     const t = tiendas.find(x => String(x.tiendaId) === id);
+    tiendaConsultada.current = t ? id : null;
     setConfirmaSiguiente(false);
     if (!t) {
       setForm(p => ({ ...p, tiendaId: '', puesto: '' }));
@@ -344,17 +337,19 @@ export function useAsignaciones() {
       && t.tiendaLibre !== 'S';
     setTiendaOcupada(estaOcupada ? { nombre: t.nombre, situacion: t.situacion } : null);
 
-    // El contrato nuevo de una tienda ocupada es el siguiente: empieza el día en que termina el vigente
-    // (o el último firmado a futuro). Se trae ese contrato para proponer la fecha y avisar hasta cuándo va.
+    // El contrato nuevo de una tienda ocupada es el siguiente: empieza el primer día libre del vigente (o del último
+    // firmado a futuro), el día siguiente a su última cuota: con fin «último día» (31/12) es el 01/01. Se trae ese
+    // contrato para proponer la fecha y avisar hasta cuándo va.
     if (estaOcupada && t.codigo) {
       padronService.vigenteDeTienda(t.codigo)
         .then((c) => {
-          if (!c) return;
+          if (!c || tiendaConsultada.current !== id) return;
           const fin = c.fechaFin ? fmtDate(c.fechaFin) : '';
-          setTiendaOcupada({ nombre: c.nombre || t.nombre, situacion: c.situacion, reg: c.reg, fechaFin: fin });
-          if (fin) {
+          const libre = c.inicioSiguiente ? fmtDate(c.inicioSiguiente) : fin;
+          setTiendaOcupada({ nombre: c.nombre || t.nombre, situacion: c.situacion, reg: c.reg, fechaFin: fin, inicioSiguiente: libre });
+          if (libre) {
             setForm(p => (p.tiendaId === id
-              ? { ...p, fechaInicio: fin, fechaFin: p.numeroMeses ? addMonths(fin, p.numeroMeses) : p.fechaFin }
+              ? { ...p, fechaInicio: libre, fechaFin: p.numeroMeses ? addMonths(libre, p.numeroMeses) : p.fechaFin }
               : p));
           }
         })
@@ -448,10 +443,11 @@ export function useAsignaciones() {
     }
     if (!editRow && tiendaOcupada) {
       const finVigente = tiendaOcupada.fechaFin;
+      const desde = tiendaOcupada.inicioSiguiente || finVigente;
       if (!form.fechaInicio) { setFormErr('Indique desde qué fecha empieza el contrato nuevo.'); return; }
-      if (finVigente && form.fechaInicio < finVigente) {
-        const [a, m, d] = finVigente.split('-');
-        setFormErr(`La tienda tiene contrato vigente hasta el ${d}/${m}/${a}: el contrato nuevo tiene que empezar ese día o después. Para sumar meses al vigente use «Ampliar o renovar» en la lista.`);
+      if (desde && form.fechaInicio < desde) {
+        const corta = (f) => f.split('-').reverse().join('/');
+        setFormErr(`La tienda tiene contrato vigente hasta el ${corta(finVigente || desde)}: el contrato nuevo tiene que empezar el ${corta(desde)} o después. Para sumar meses al vigente use «Ampliar o renovar» en la lista.`);
         return;
       }
       if (!confirmaSiguiente) {

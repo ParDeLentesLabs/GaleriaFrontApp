@@ -62,11 +62,11 @@ export const AYUDA = {
       },
     ],
     tips: [
-      'Si la tienda está OCUPADA o A FUTURO, el contrato nuevo es el siguiente: empieza el día en que termina el vigente (la fecha se propone sola) y, si empieza después de hoy, queda A FUTURO y pasa solo a ACTUAL ese día. Antes de grabar hay que marcar la confirmación.',
+      'Si la tienda está OCUPADA o A FUTURO, el contrato nuevo es el siguiente: empieza el día siguiente a la última cuota del vigente (la fecha se propone sola; si el vigente termina el 31/12, el nuevo empieza el 01/01). Todo contrato que empieza después de hoy queda A FUTURO, también en una tienda libre, y pasa solo a ACTUAL ese día. Antes de grabar hay que marcar la confirmación.',
       'El metraje, piso y partida electrónica se cargan solos al seleccionar la tienda del catálogo.',
       'El carnet extra y datos de contacto se cargan al seleccionar el inquilino.',
       'Puedes buscar inquilinos por RUC o DNI usando el botón de búsqueda en el padrón.',
-      'Ampliar o renovar (botón verde con flechas): primero se elige cómo sumar meses. «Ampliar este contrato (adenda)»: el mismo contrato y Reg suma meses desde su fin, genera sus cuotas y deja la adenda de ampliación en Word y PDF para firmarla, aunque el contrato no haya terminado. «Contrato nuevo a continuación»: otro contrato con su propio Reg y su documento, que empieza cuando termina el actual; si empieza después de hoy queda A FUTURO y el actual sigue vigente hasta entonces, y si ya empezó el anterior queda VENCIDO (lo que deba se le sigue cobrando).',
+      'Ampliar o renovar (botón verde con flechas): primero se elige cómo sumar meses. «Ampliar este contrato (adenda)»: el mismo contrato y Reg suma meses a partir del mes siguiente a su última cuota (un contrato del 01/01 al 31/12 ampliado 6 meses termina el 30/06), genera sus cuotas y deja la adenda de ampliación en Word y PDF para firmarla, aunque el contrato no haya terminado. «Contrato nuevo a continuación»: otro contrato con su propio Reg y su documento, que empieza cuando termina el actual; si empieza después de hoy queda A FUTURO y el actual sigue vigente hasta entonces, y si ya empezó el anterior queda VENCIDO (lo que deba se le sigue cobrando).',
       'Cambiar a mano el N° de meses al editar no genera documento ni cuotas: al sumar meses la pantalla ofrece «Ampliar o renovar» para hacerlo con adenda o con un contrato nuevo.',
       'Solo se renueva el último contrato de la tienda, y una sola vez: si ya se renovó, el sistema dice cuál es el contrato nuevo.',
       'Historial (botón con reloj): todos los contratos del cliente (por DNI, RUC o ficha) y los de su tienda, con su saldo, de qué contrato viene cada renovación y los memorándums que se le enviaron.',

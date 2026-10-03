@@ -15,6 +15,7 @@ import ModalConfirmar from '../../../../components/ModalConfirmar';
 import { mantenimientoService } from '../../../../api/services';
 import Spinner from '../../../../components/Spinner';
 import { AuthContext } from '../../../../context/AuthContext';
+import { esSoloConsulta } from '../../../../utils/roleUtils';
 
 import { usePadron } from './hooks/usePadron';
 import VerPadronActions from './components/VerPadronActions';
@@ -61,6 +62,7 @@ function VerPadron() {
   const [showAyuda, setShowAyuda] = useState(false);
 
   const authCtx = useContext(AuthContext);
+  const soloConsulta = esSoloConsulta(authCtx?.user);
   const usuario = authCtx?.user?.nombre || authCtx?.user?.username || '';
   const galeria = authCtx?.selectedGaleria?.nombreComercial
     || authCtx?.selectedGaleria?.razonSocial || 'Galeria Exportadores';
@@ -252,6 +254,7 @@ function VerPadron() {
             selectedRow={selectedRow}
             onGestionar={() => setShowGestionarModal(true)}
             onAyuda={() => setShowAyuda(true)}
+            soloConsulta={soloConsulta}
           />
           <VerPadronFilters filtros={filtros} pisoTabs={pisoTabs} totalFiltered={totalCount} />
           {!selectedRow && (
@@ -277,6 +280,7 @@ function VerPadron() {
             setSelectedRow={setSelectedRow}
             handleModificarFila={handleModificarFila}
             handleEliminarFila={handleEliminarFila}
+            soloConsulta={soloConsulta}
           />
 
           <VerPadronPaginacion 
