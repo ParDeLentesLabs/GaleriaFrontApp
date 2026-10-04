@@ -2,16 +2,19 @@ import React, { useState, useEffect, useCallback, useMemo, useContext } from 're
 import { useNavigate } from 'react-router-dom';
 import gastosMantenimientoService from '../../../api/services/gastosMantenimientoService';
 import ModalGenerarDeudaServicio from './components/ModalGenerarDeudaServicio';
+import ModalHistorialFactor from './components/ModalHistorialFactor';
 import ModalImpresionGenerico from '../../../components/shared/ModalImpresionGenerico';
 import Spinner, { ButtonSpinner } from '../../../components/Spinner';
 import QuickReportLink from '../../../components/QuickReportLink';
-import { formatNumber } from '../../../utils/formatters';
+import { formatDateTime, formatNumber } from '../../../utils/formatters';
 import { AuthContext } from '../../../context/AuthContext';
 import { esSoloConsulta, MOTIVO_SOLO_CONSULTA, resolveEffectiveRole } from '../../../utils/roleUtils';
 import useMenusByRole from '../../../hooks/useMenusByRole';
 import { SERVICIOS, LISTA_SERVICIOS } from './servicios';
 
 const fmt2 = (n) => formatNumber(n, 2);
+// La API manda la hora de Lima sin zona («2026-10-04T14:08:39»): se muestra tal cual, sin segundos.
+const fechaHora = (valor) => (valor ? formatDateTime(valor).slice(0, 16) : '—');
 
 // Una lectura en blanco es "no la tomé"; una lectura en 0 sería un medidor
 // puesto a cero, y guardarla dejaría L.Actual = 0: el mes siguiente el consumo
@@ -38,7 +41,11 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
   const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
 
   const [rows,              setRows]              = useState([]);
-  const [factor,            setFactor]            = useState('1.00');
+  // Con historial (agua), el factor llega del servidor: el último guardado. Antes arrancaba siempre en 1.00 y,
+  // si nadie lo corregía a mano, las lecturas nuevas se cobraban a S/ 1.00 (B-51).
+  const [factor,            setFactor]            = useState(cfg.getFactor ? '' : '1.00');
+  const [factorInfo,        setFactorInfo]        = useState(null);
+  const [showHistorial,     setShowHistorial]     = useState(false);
   const [loading,           setLoading]           = useState(true);
   const [loadingGuardar,    setLoadingGuardar]    = useState(false);
   const [loadingGenerar,    setLoadingGenerar]    = useState(false);
@@ -49,6 +56,9 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
   const [loadError,         setLoadError]         = useState(null);
 
   const factorNum = Number(factor) || 0;
+  const factorValido = factorNum > 0;
+  const factorAnterior = factorInfo?.actual ? Number(factorInfo.actual.factor) : null;
+  const factorCambio = factorValido && factorAnterior !== null && Math.abs(factorNum - factorAnterior) > 0.00001;
 
   const showToast = (type, msg) => {
     setToast({ type, msg });
@@ -87,6 +97,22 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
   }, [cfg]);
 
   useEffect(() => { cargarPadron(); }, [cargarPadron]);
+
+  // El último factor guardado y su historial. Sin historial, el servidor lo deduce de las lecturas guardadas.
+  const cargarFactor = useCallback(async () => {
+    if (!cfg.getFactor) return;
+    try {
+      const data = await cfg.getFactor();
+      setFactorInfo(data ?? null);
+      if (data?.actual) setFactor(Number(data.actual.factor).toFixed(2));
+    } catch {
+      setFactorInfo(null);
+      setToast({ type: 'warning', msg: 'No se pudo leer el último factor guardado: escríbalo antes de guardar las lecturas.' });
+      setTimeout(() => setToast(null), 6000);
+    }
+  }, [cfg]);
+
+  useEffect(() => { cargarFactor(); }, [cargarFactor]);
 
   // Consumo estimado = Lect.Manual − L.Actual (la conversión a L.Anterior la hace
   // el backend al guardar). El importe es ese consumo por el factor del mes.
@@ -131,9 +157,35 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
       puesto:        r.puesto,
       lecturaActual: parseFloat(r.lecturaManualEdit) || 0,
     }));
-    await cfg.guardarLecturas({ factor: factorNum || 1, lineas });
+    await cfg.guardarLecturas({ factor: factorNum, lineas });
     return lineas.length;
   };
+
+  // Antes de guardar lecturas: el factor tiene que estar escrito (ya no se cambia en silencio por 1.00), y si
+  // no es el último guardado se pide confirmarlo, porque es el que se va a cobrar y queda en el historial.
+  const factorListoParaGuardar = () => {
+    if (!factorValido) {
+      showToast('warning', `Escriba el factor (S/ por ${cfg.unidad}) mayor a cero antes de guardar las lecturas.`);
+      return false;
+    }
+    if (factorCambio) {
+      return window.confirm(
+        `El factor cambia de S/ ${fmt2(factorAnterior)} a S/ ${fmt2(factorNum)} por ${cfg.unidad}.\n\n`
+        + `Las lecturas se guardarán con S/ ${fmt2(factorNum)} y el cambio quedará en el historial. ¿Continuar?`);
+    }
+    return true;
+  };
+
+  const textoFactor = (() => {
+    if (!factorValido) return 'Escriba el factor antes de guardar las lecturas.';
+    if (factorCambio) return `Distinto del último (S/ ${fmt2(factorAnterior)}): quedará en el historial al guardar.`;
+    const actual = factorInfo?.actual;
+    if (actual?.origen === 'HISTORIAL') {
+      return `Último guardado: ${fechaHora(actual.fechaRegistro)}${actual.usuario ? ` · ${actual.usuario}` : ''}`;
+    }
+    if (actual?.origen === 'LECTURAS') return 'Deducido de las lecturas ya guardadas (aún sin historial).';
+    return 'Sin factor guardado todavía.';
+  })();
 
   const avisoCeros = enCero.length > 0
     ? ` ${enCero.length} lectura(s) en 0 no se guardaron: deje la celda vacía si no tomó la lectura.`
@@ -144,11 +196,12 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
       showToast('warning', `Ingrese al menos una lectura manual mayor a 0 en una fila marcada.${avisoCeros}`);
       return;
     }
+    if (!factorListoParaGuardar()) return;
     setLoadingGuardar(true);
     try {
       const n = await guardarPendientes();
       showToast('success', `${n} lectura(s) guardadas con factor S/ ${fmt2(factorNum)} por ${cfg.unidad}. L.Anterior actualizada.${avisoCeros}`);
-      await cargarPadron();
+      await Promise.all([cargarPadron(), cargarFactor()]);
     } catch (err) {
       showToast('danger', err?.response?.data?.message ?? err?.message ?? 'Error al guardar lecturas.');
     } finally {
@@ -157,10 +210,14 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
   };
 
   const handleGenerarDeuda = async ({ mes, anno, fechaEmision, fechaVencimiento }) => {
+    // Si quedaron lecturas sin guardar, se guardan primero con el mismo factor: valen los mismos controles.
+    if (pendientes.length > 0 && !factorListoParaGuardar()) return;
     setLoadingGenerar(true);
     try {
-      // Si quedaron lecturas sin guardar, se guardan primero con el mismo factor.
-      if (pendientes.length > 0) await guardarPendientes();
+      if (pendientes.length > 0) {
+        await guardarPendientes();
+        await cargarFactor();
+      }
 
       // Recargar para leer los importes ya calculados por el backend.
       const padronActualizado = await cfg.getPadron();
@@ -267,10 +324,27 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
               <label className="form-label small text-secondary fw-semibold mb-1" htmlFor="inpFactor">
                 Factor (S/ por {cfg.unidad})
               </label>
-              <input id="inpFactor" type="number" step="0.01" min="0"
-                     className="form-control form-control-sm text-end fw-semibold"
-                     style={{ width: 120, height: 38 }}
-                     value={factor} onChange={(e) => setFactor(e.target.value)} />
+              <div className="d-flex align-items-center gap-2">
+                <input id="inpFactor" type="number" step="0.01" min="0"
+                       className={`form-control form-control-sm text-end fw-semibold ${factorCambio ? 'border-warning' : ''}`}
+                       style={{ width: 120, height: 38 }}
+                       aria-describedby={cfg.getFactor ? 'ayudaFactor' : undefined}
+                       value={factor} onChange={(e) => setFactor(e.target.value)} />
+                {cfg.getFactor && (
+                  <div className="small lh-sm" style={{ maxWidth: 320 }}>
+                    <div id="ayudaFactor" className={factorCambio || !factorValido ? 'text-warning-emphasis fw-semibold' : 'text-muted'}>
+                      {(factorCambio || !factorValido) && <i className="bi bi-exclamation-triangle-fill me-1" />}
+                      {textoFactor}
+                    </div>
+                    {factorInfo?.historial?.length > 0 && (
+                      <button type="button" className="btn btn-link btn-sm p-0 text-decoration-none"
+                              style={{ fontSize: '0.78rem' }} onClick={() => setShowHistorial(true)}>
+                        <i className="bi bi-clock-history me-1" />Ver historial ({factorInfo.historial.length})
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
             <div className="ms-auto">
               <QuickReportLink
@@ -447,6 +521,13 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
         factor={factor}
         onFactorChange={setFactor}
         pendientes={pendientes.length}
+      />
+
+      <ModalHistorialFactor
+        show={showHistorial}
+        onClose={() => setShowHistorial(false)}
+        servicio={cfg}
+        historial={factorInfo?.historial ?? []}
       />
 
       <ModalImpresionGenerico

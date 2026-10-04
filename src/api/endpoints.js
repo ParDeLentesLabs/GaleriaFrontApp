@@ -206,6 +206,8 @@ export const GASTOS_MANT_ENDPOINTS = {
   PUT_LECTURAS:      '/api/gastos-mantenimiento/lecturas',
   GET_PADRON_AGUA:   '/api/gastos-mantenimiento/padron-agua',
   PUT_LECTURAS_AGUA: '/api/gastos-mantenimiento/lecturas-agua',
+  // El factor del agua con que abre la pantalla (el último guardado) y su historial.
+  GET_FACTOR_AGUA:   '/api/gastos-mantenimiento/factor-agua',
 };
 
 // Endpoints de Descuentos

@@ -34,6 +34,9 @@ const gastosMantenimientoService = {
 
   actualizarLecturasAgua: (payload) =>
     mantenimientoApi.put(GASTOS_MANT_ENDPOINTS.PUT_LECTURAS_AGUA, payload).then(r => r.data),
+
+  getFactorAgua: () =>
+    mantenimientoApi.get(GASTOS_MANT_ENDPOINTS.GET_FACTOR_AGUA).then(r => r.data),
 };
 
 export default gastosMantenimientoService;

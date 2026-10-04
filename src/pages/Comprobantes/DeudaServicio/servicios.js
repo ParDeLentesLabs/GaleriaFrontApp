@@ -52,6 +52,8 @@ export const SERVICIOS = {
     },
     getPadron: () => gastosMantenimientoService.getPadronAgua(),
     guardarLecturas: (payload) => gastosMantenimientoService.actualizarLecturasAgua(payload),
+    // El factor con que abre la pantalla y su historial (la energía tiene el suyo en Constantes).
+    getFactor: () => gastosMantenimientoService.getFactorAgua(),
   },
 };
 
