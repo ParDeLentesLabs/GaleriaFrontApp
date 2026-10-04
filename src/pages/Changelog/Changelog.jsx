@@ -3,6 +3,34 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'factor-agua-historial-oct',
+    fecha: '4 Oct 2026',
+    titulo: 'El factor del agua ya no vuelve a 1.00',
+    subtitulo: 'La deuda de agua abre con el último factor guardado y cada cambio queda en un historial',
+    tags: ['Cobranza', 'Frontend', 'Backend'],
+    color: '#0a5c8c',
+    icon: 'bi-droplet-half',
+    items: [
+      { cat: 'Cobranza', icon: 'bi-droplet', text: 'La pantalla trae el último factor (S/ por m³) en vez de arrancar en 1.00: si nadie lo corregía, las lecturas nuevas se cobraban a S/ 1.00' },
+      { cat: 'Cobranza', icon: 'bi-clock-history', text: 'Cada factor distinto que se guarda con las lecturas queda en un historial con la fecha y quién lo guardó («Ver historial»)' },
+      { cat: 'UX', icon: 'bi-exclamation-triangle', text: 'Si el factor cambió, al guardar se pide confirmarlo; sin factor escrito no deja guardar las lecturas' },
+    ],
+  },
+  {
+    id: 'ayuda-fotos-ejemplo-oct',
+    fecha: '4 Oct 2026',
+    titulo: 'Las fotos del Centro de Ayuda vuelven, con datos de ejemplo',
+    subtitulo: 'Los 48 pasos que se habían quedado sin foto la tienen otra vez, sin datos de inquilinos',
+    tags: ['Ayuda'],
+    color: '#0d9488',
+    icon: 'bi-images',
+    items: [
+      { cat: 'Ayuda', icon: 'bi-image', text: 'Las fotos se rehicieron sobre una copia con nombres, documentos y teléfonos inventados; la del estado del servidor ya no muestra sus datos' },
+      { cat: 'Ayuda', icon: 'bi-123', text: 'Cada número de la foto coincide con su explicación: se corrigieron los pasos que marcaban otra cosa (contrato, búsqueda del padrón, deudores y control de cobranzas)' },
+      { cat: 'Ayuda', icon: 'bi-aspect-ratio', text: 'Las fotos que se veían chicas, con franjas a los lados, ahora ocupan todo su recuadro' },
+    ],
+  },
+  {
     id: 'revision-qa-4-oct',
     fecha: '3 Oct 2026',
     titulo: 'Montos en letras correctos y anulaciones a prueba de doble clic',

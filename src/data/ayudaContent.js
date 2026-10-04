@@ -16,6 +16,8 @@ export const AYUDA = {
       'Permite vincular un inquilino con una tienda, definir fechas, monto mensual y condiciones.',
     pasos: [
       { titulo: 'Nuevo Contrato', desc: 'Clic en "Nuevo Contrato". Usa el catálogo de tiendas para autocompletar datos.', icono: 'bi-plus-circle',
+        imagen: '/tutoriales/clientes/asignaciones-01.webp',
+        ratio: 1.799,
         senales: [
           'Busca por nombre, tienda, DNI o RUC.',
           'Filtra por piso.',
@@ -26,26 +28,33 @@ export const AYUDA = {
         ],
       },
       { titulo: 'Seleccionar Tienda', desc: 'Filtra por código, nombre o piso. Las tiendas con ● ya tienen contrato activo.', icono: 'bi-shop',
+        imagen: '/tutoriales/clientes/contratos-02.webp',
+        ratio: 1.321,
         senales: [
           'La tienda que se va a alquilar. Si ya tiene contrato vigente, el sistema avisa.',
           'El inquilino que la ocupa.',
         ],
       },
       { titulo: 'Seleccionar Inquilino', desc: 'Elige el inquilino del listado para autocompletar RUC, DNI y contacto.', icono: 'bi-person',
+        imagen: '/tutoriales/clientes/contratos-03.webp',
+        ratio: 1.321,
         senales: [
-          'Desde cuando corre el contrato.',
-          'Cuantos meses dura: la fecha de fin se calcula sola.',
-          'Y el importe del alquiler con su moneda.',
+          'El inquilino elegido de la lista: se busca por nombre, DNI o RUC.',
+          'Su RUC y su DNI se completan solos.',
         ],
       },
       { titulo: 'Definir Fechas', desc: 'Ingresa fecha inicio + meses → la fecha fin se calcula sola. O ingresa inicio + fin → se calculan los meses.', icono: 'bi-calendar-range',
+        imagen: '/tutoriales/clientes/contratos-04.webp',
+        ratio: 1.321,
         senales: [
-          'El dia de cada mes en que vence la cuota.',
-          'La garantia, si la hubo.',
-          'Y las observaciones que haya que dejar por escrito.',
+          'Desde cuándo corre el contrato.',
+          'Cuántos meses dura: la fecha de fin se calcula sola.',
+          'Y el importe del alquiler con su moneda.',
         ],
       },
       { titulo: 'Guardar', desc: 'Revisa los datos y guarda. El contrato queda en estado ACTUAL.', icono: 'bi-floppy',
+        imagen: '/tutoriales/clientes/contratos-05.webp',
+        ratio: 1.321,
         senales: [
           'Guardar crea el contrato. Despues hay que ir a Deuda de Alquiler para generar sus cuotas.',
         ],
@@ -87,6 +96,8 @@ export const AYUDA = {
     finalidad: 'Registrar y administrar contratos de arrendamiento vinculando inquilinos con tiendas.',
     pasos: [
       { titulo: 'Nuevo Contrato', desc: 'Clic en "Nuevo Contrato". Selecciona tienda e inquilino del catálogo.', icono: 'bi-plus-circle',
+        imagen: '/tutoriales/clientes/asignaciones-01.webp',
+        ratio: 1.799,
         senales: [
           'Busca por nombre, tienda, DNI o RUC.',
           'Filtra por piso.',
@@ -97,6 +108,8 @@ export const AYUDA = {
         ],
       },
       { titulo: 'Fechas y condiciones', desc: 'Ingresa fecha inicio y meses para calcular la fecha fin automáticamente.', icono: 'bi-calendar-range',
+        imagen: '/tutoriales/clientes/asignaciones-02.webp',
+        ratio: 1.321,
         senales: [
           'Desde cuando corre el contrato.',
           'Cuantos meses dura.',
@@ -104,6 +117,8 @@ export const AYUDA = {
         ],
       },
       { titulo: 'Guardar', desc: 'Revisa y guarda. El contrato queda en estado ACTUAL.', icono: 'bi-floppy',
+        imagen: '/tutoriales/clientes/asignaciones-03.webp',
+        ratio: 1.321,
         senales: [
           'Guardar deja la tienda asignada a ese inquilino y marcada como ocupada.',
         ],
@@ -138,7 +153,7 @@ export const AYUDA = {
       },
       { titulo: 'Revisar las cuotas ya generadas', desc: 'Aparecen con su estado: pendiente, pago a cuenta, con descuento o cobrada.', icono: 'bi-list-check',
         imagen: '/tutoriales/comprobantes/deuda-alquiler-02.webp',
-        ratio: 2.08,
+        ratio: 1.047,
         senales: [
           'Las cuotas que ya estan generadas para esa tienda.',
           'Con su mes y su importe, para ver hasta donde llego.',
@@ -146,14 +161,14 @@ export const AYUDA = {
       },
       { titulo: 'Corregir o eliminar pendientes', desc: 'En las pendientes se cambia el importe, la moneda o el vencimiento y se pulsa "Guardar cambios"; o se marcan y se pulsa "Eliminar".', icono: 'bi-pencil-square',
         imagen: '/tutoriales/comprobantes/deuda-alquiler-03.webp',
-        ratio: 2.08,
+        ratio: 1.047,
         senales: [
           'Desde las acciones se corrige o se elimina una cuota que siga pendiente. Las ya cobradas no se tocan aqui.',
         ],
       },
       { titulo: 'Generar meses que faltan', desc: 'Ajusta Desde y N° de meses, pulsa "Generar Deuda", revisa las líneas y "Guardar Deudas".', icono: 'bi-file-earmark-plus',
         imagen: '/tutoriales/comprobantes/deuda-alquiler-04.webp',
-        ratio: 2.08,
+        ratio: 1.091,
         senales: [
           'Generar crea las cuotas de los meses que faltan, hasta donde indique el contrato.',
         ],
@@ -193,6 +208,8 @@ export const AYUDA = {
       'La grilla dice, tienda por tienda, si ya tiene la deuda del mes, con su recibo y si se cobró.',
     pasos: [
       { titulo: 'Elegir concepto y período', desc: 'En el panel derecho: concepto (con su código), mes, año y las fechas de vencimiento, emisión y lectura hasta. La grilla se actualiza sola.', icono: 'bi-calendar-check',
+        imagen: '/tutoriales/comprobantes/gastos-mantenimiento-01.webp',
+        ratio: 1.842,
         senales: [
           'Busca una tienda concreta, o dejalo vacio para ver todas.',
           'El concepto que vas a generar: agua, energia o mantenimiento.',
@@ -204,12 +221,16 @@ export const AYUDA = {
         ],
       },
       { titulo: 'Poner los montos', desc: 'Escribir el monto en la columna celeste, o elegir "Por Monto" o "Por Metro Cuadrado", escribir el MONTO y pulsar "Calcular". "Cargar Datos del Mes Anterior" trae los montos con que se generó el mes pasado.', icono: 'bi-cash-stack',
+        imagen: '/tutoriales/comprobantes/gastos-mantenimiento-02.webp',
+        ratio: 1.891,
         senales: [
           'El importe que le toca a cada tienda segun su metraje.',
           'Y el total, para comprobarlo antes de generar.',
         ],
       },
       { titulo: 'Marcar y generar', desc: 'Se generan las tiendas marcadas (X) que tienen monto y todavía no tienen la deuda del mes. "Generar Deuda" muestra el resumen y pide escribir el período para confirmar.', icono: 'bi-gear',
+        imagen: '/tutoriales/comprobantes/gastos-mantenimiento-03.webp',
+        ratio: 1.891,
         senales: [
           'Marca las tiendas a las que se les genera.',
           'Y genera. A partir de ahi es deuda de mantenimiento y se cobra desde Cobranza.',
@@ -254,6 +275,8 @@ export const AYUDA = {
       'Es el módulo central del flujo de cobranza mensual — aquí se "cobra" lo que fue generado en Deudas.',
     pasos: [
       { titulo: 'Buscar tienda', desc: 'Ingresa el código de la tienda o búscala por nombre.', icono: 'bi-search',
+        imagen: '/tutoriales/comprobantes/cobranza-01.webp',
+        ratio: 1.995,
         senales: [
           'Si vas a reimprimir un recibo ya emitido, escribe su numero aqui.',
           'Para cobrar, filtra por codigo de tienda, nombre del inquilino, numero de registro o nivel.',
@@ -327,6 +350,8 @@ export const AYUDA = {
       'entre la L. Actual y la L. Anterior (kW) por el factor (S/ por kW), redondeada hacia arriba a soles enteros.',
     pasos: [
       { titulo: '1. Lectura manual', desc: 'Escribe la lectura de cada medidor en la columna Lect. Manual (o en Mantenimiento → Impresión de Lectura de Luz). Se guarda al salir de la casilla.', icono: 'bi-pencil',
+        imagen: '/tutoriales/comprobantes/deuda-energia-01.webp',
+        ratio: 1.842,
         senales: [
           'Busca una tienda concreta, o dejalo vacio para trabajar con todas.',
           'El factor de luz: cuantos soles vale cada kW. Sale de Constantes.',
@@ -338,16 +363,22 @@ export const AYUDA = {
         ],
       },
       { titulo: '2. Actual → Anterior', desc: 'Convertir Lectura Actual en Lectura Anterior: la L. Actual pasa a L. Anterior y queda en cero. Solo toca las tiendas que tienen L. Actual.', icono: 'bi-arrow-left',
+        imagen: '/tutoriales/comprobantes/deuda-energia-02.webp',
+        ratio: 1.891,
         senales: [
           'El paso 2 pasa la lectura actual a anterior, para dejar sitio a la nueva. Se hace una vez al mes, antes de anotar las lecturas nuevas.',
         ],
       },
       { titulo: '3. Manual → Actual', desc: 'Convertir Lectura Manual en Lectura Actual: la lectura manual pasa a L. Actual, se calcula el consumo y queda en el historial del mes.', icono: 'bi-arrow-right',
+        imagen: '/tutoriales/comprobantes/deuda-energia-03.webp',
+        ratio: 1.891,
         senales: [
           'El paso 3 pasa la lectura manual (la que anotaste en la hoja) a lectura actual. Con eso ya se puede calcular el consumo.',
         ],
       },
       { titulo: 'Generar Deuda', desc: 'Revisa factor, mes, año y fechas en el panel derecho y genera escribiendo el período. Solo tiendas marcadas, con consumo y no libres.', icono: 'bi-gear',
+        imagen: '/tutoriales/comprobantes/deuda-energia-04.webp',
+        ratio: 1.891,
         senales: [
           'Generar convierte el consumo en soles con el factor de luz y crea la deuda de cada tienda.',
         ],
@@ -388,10 +419,12 @@ export const AYUDA = {
       'Tomar la lectura del medidor de agua de cada tienda, calcular el consumo (m³) contra la lectura anterior ' +
       'y generar la deuda del mes multiplicando ese consumo por el factor (S/ por m³).',
     pasos: [
-      { titulo: 'Fijar el factor', desc: 'Escribe en el toolbar el precio en soles por m³. Es el mismo con el que se guardan las lecturas y con el que se calcula el recibo.', icono: 'bi-currency-dollar',
+      { titulo: 'Fijar el factor', desc: 'La pantalla trae el último factor guardado (soles por m³). Si el precio cambió, escribe el nuevo: es el mismo con el que se guardan las lecturas y con el que se calcula el recibo, y el cambio queda en el historial.', icono: 'bi-currency-dollar',
+        imagen: '/tutoriales/comprobantes/deuda-agua-01.webp',
+        ratio: 1.808,
         senales: [
           'Elige el servicio: aqui va Agua.',
-          'El factor con el que se convierte el consumo en soles.',
+          'El factor con el que se convierte el consumo en soles. Trae el último guardado, con la fecha y quién lo guardó; «Ver historial» muestra todos los cambios.',
           '«Generar Deuda» crea el cargo para las tiendas con lectura.',
           'La tienda.',
           'Su piso.',
@@ -399,6 +432,8 @@ export const AYUDA = {
         ],
       },
       { titulo: 'Ingresar lecturas', desc: 'Escribe la lectura del medidor en la columna Lect. Manual. La pantalla muestra el consumo y el importe estimado de cada tienda.', icono: 'bi-speedometer2',
+        imagen: '/tutoriales/comprobantes/deuda-agua-02.webp',
+        ratio: 1.873,
         senales: [
           'Aqui se escribe la lectura actual del medidor de agua de cada tienda.',
           'El consumo se calcula solo restando la anterior.',
@@ -406,14 +441,14 @@ export const AYUDA = {
       },
       { titulo: 'Guardar lecturas', desc: 'Al guardar, la L. Actual pasa a L. Anterior y la lectura nueva queda como L. Actual.', icono: 'bi-floppy',
         imagen: '/tutoriales/comprobantes/deuda-agua-03.webp',
-        ratio: 1.909,
+        ratio: 1.86,
         senales: [
           'Guardar deja las lecturas anotadas. Todavia no hay deuda: eso es el paso siguiente.',
         ],
       },
       { titulo: 'Generar deuda', desc: 'Elige mes, año y fechas, y genera el cargo para las tiendas marcadas con consumo.', icono: 'bi-file-earmark-plus',
         imagen: '/tutoriales/comprobantes/deuda-agua-04.webp',
-        ratio: 1.909,
+        ratio: 1.86,
         senales: [
           '«Generar Deuda» convierte el consumo en soles con el factor y crea el cargo de cada tienda.',
         ],
@@ -422,6 +457,7 @@ export const AYUDA = {
     tips: [
       'Solo se guardan y se cobran las tiendas marcadas; desmarca la que no quieras incluir.',
       'Deja la celda vacía si no tomaste la lectura: un 0 no se guarda, porque dejaría el medidor en cero.',
+      'Si cambias el factor, al guardar las lecturas el sistema pide confirmarlo y el cambio queda en el historial con la fecha y quién lo hizo. Sin factor escrito no deja guardar.',
       'El mismo combo de arriba cambia entre Agua y Energía Eléctrica: es la misma pantalla.',
     ],
     errores: [
@@ -464,14 +500,14 @@ export const AYUDA = {
       },
       { titulo: 'Elegir el tipo', desc: 'Alquiler, Mantenimiento o Ambos.', icono: 'bi-ui-radios',
         imagen: '/tutoriales/comprobantes/cta-cte-02.webp',
-        ratio: 2.08,
+        ratio: 1.941,
         senales: [
           'Elige si quieres ver el alquiler, el mantenimiento o las dos cosas juntas.',
         ],
       },
       { titulo: 'Ver Cta. Cte.', desc: 'Salen los movimientos por fecha, con el saldo acumulado de cada moneda.', icono: 'bi-list-ul',
         imagen: '/tutoriales/comprobantes/cta-cte-03.webp',
-        ratio: 2.08,
+        ratio: 1.941,
         senales: [
           'Cada fila es un cargo o un pago, con su fecha.',
           'Y el saldo que va quedando despues de cada movimiento.',
@@ -479,7 +515,7 @@ export const AYUDA = {
       },
       { titulo: 'Revisar los totales', desc: 'Al pie: cargos, pagos, descuentos y saldo, uno por moneda (soles y dólares no se suman).', icono: 'bi-calculator',
         imagen: '/tutoriales/comprobantes/cta-cte-04.webp',
-        ratio: 2.08,
+        ratio: 1.941,
         senales: [
           'El total de abajo es lo que ese inquilino debe hoy. Es el numero que se le dice cuando pregunta.',
         ],
@@ -518,14 +554,14 @@ export const AYUDA = {
       },
       { titulo: 'Verificar datos', desc: 'Confirma que es el recibo correcto antes de anular.', icono: 'bi-eye',
         imagen: '/tutoriales/comprobantes/anulacion-recibos-02.webp',
-        ratio: 2.08,
+        ratio: 1.941,
         senales: [
           'Antes de anular, revisa que sea el recibo correcto: la tienda, el inquilino, el importe y la fecha.',
         ],
       },
       { titulo: 'Anular', desc: 'Clic en "Anular". El sistema pedirá confirmación. La deuda vuelve a estado pendiente.', icono: 'bi-x-circle',
         imagen: '/tutoriales/comprobantes/anulacion-recibos-03.webp',
-        ratio: 2.08,
+        ratio: 1.941,
         senales: [
           'Anular deja el recibo sin efecto y devuelve la deuda al inquilino. El numero no se reutiliza: queda registrado como anulado.',
         ],
@@ -563,14 +599,14 @@ export const AYUDA = {
       },
       { titulo: 'Ingresar monto', desc: 'Escribe el monto y elige la moneda. Agrega una descripción si hace falta.', icono: 'bi-cash',
         imagen: '/tutoriales/comprobantes/egreso-caja-02.webp',
-        ratio: 2.08,
+        ratio: 1.941,
         senales: [
           'El importe que sale de caja. El monto en letras se arma solo debajo.',
         ],
       },
       { titulo: 'Guardar', desc: 'Clic en Guardar. El egreso queda registrado en el movimiento de caja del día.', icono: 'bi-floppy',
         imagen: '/tutoriales/comprobantes/egreso-caja-03.webp',
-        ratio: 2.08,
+        ratio: 1.941,
         senales: [
           'Grabar emite el egreso con su numero. A partir de ahi resta en el Movimiento de Caja.',
         ],
@@ -604,6 +640,8 @@ export const AYUDA = {
       'descuento como una línea aparte.',
     pasos: [
       { titulo: 'Elegir el mes', desc: 'Elige el mes y año en que empiezan los contratos. La lista se calcula sola.', icono: 'bi-calendar',
+        imagen: '/tutoriales/comprobantes/descuentos-01.webp',
+        ratio: 1.72,
         senales: [
           'El mes en el que se aplica el descuento.',
           'El ano.',
@@ -614,17 +652,23 @@ export const AYUDA = {
         ],
       },
       { titulo: 'Revisar cada contrato', desc: 'Mira el mantenimiento del mes, el descuento sugerido y la cuota a la que se aplicará. Puedes cambiar el importe.', icono: 'bi-search',
+        imagen: '/tutoriales/comprobantes/descuentos-02.webp',
+        ratio: 1.72,
         senales: [
           'El importe del descuento que le corresponde a cada tienda.',
           'Y sobre que cuota se aplica.',
         ],
       },
       { titulo: 'Marcar', desc: 'Quedan marcados los que están «Por aplicar», salvo las renovaciones (la tienda no estuvo libre).', icono: 'bi-check2-square',
+        imagen: '/tutoriales/comprobantes/descuentos-03.webp',
+        ratio: 1.783,
         senales: [
           'Marca las tiendas a las que se les va a aplicar.',
         ],
       },
       { titulo: 'Aplicar', desc: 'Pulsa Aplicar, revisa el resumen y confirma. Los contratos pasan a «Aplicado».', icono: 'bi-check2-circle',
+        imagen: '/tutoriales/comprobantes/descuentos-04.webp',
+        ratio: 1.783,
         senales: [
           'Aplicar rebaja la cuota de mantenimiento y el saldo de las marcadas. Mientras no se cobre, se puede quitar.',
         ],
@@ -667,7 +711,7 @@ export const AYUDA = {
       },
       { titulo: 'Rango, mes y monto', desc: 'Primera y última tienda del rango, mes y año del cargo, fechas y monto en soles.', icono: 'bi-pencil',
         imagen: '/tutoriales/comprobantes/deudas-varias-02.webp',
-        ratio: 1.933,
+        ratio: 1.941,
         senales: [
           'El importe por tienda.',
           'El mes al que se carga.',
@@ -676,7 +720,7 @@ export const AYUDA = {
       },
       { titulo: 'Ver tiendas', desc: 'Muestra las tiendas que recibirán el cargo y las que ya lo tienen ese mes (se omiten).', icono: 'bi-list-check',
         imagen: '/tutoriales/comprobantes/deudas-varias-03.webp',
-        ratio: 1.933,
+        ratio: 1.879,
         senales: [
           'La lista de tiendas a las que se les va a generar.',
           'Desmarca las que no correspondan antes de generar.',
@@ -684,7 +728,7 @@ export const AYUDA = {
       },
       { titulo: 'Generar', desc: 'Confirma y genera: cada tienda recibe su recibo y la deuda queda para cobrar.', icono: 'bi-file-earmark-plus',
         imagen: '/tutoriales/comprobantes/deudas-varias-04.webp',
-        ratio: 1.933,
+        ratio: 1.879,
         senales: [
           'Generar crea el cargo. A partir de ahi aparece como deuda del grupo y se cobra desde Cobranza.',
         ],
@@ -717,6 +761,8 @@ export const AYUDA = {
       'Muestra el estado actual de cada tienda: inquilino, fechas de contrato, situación y datos de contacto.',
     pasos: [
       { titulo: 'Consultar padrón', desc: 'La tabla muestra todas las tiendas con su estado actual. Filtra por piso o situación.', icono: 'bi-table',
+        imagen: '/tutoriales/mantenimiento/ver-padron-01.webp',
+        ratio: 2.167,
         senales: [
           'Busca por nombre, tienda, RUC o DNI.',
           'Cambia la vista: por tienda, por inquilino o por piso.',
@@ -729,13 +775,15 @@ export const AYUDA = {
         ],
       },
       { titulo: 'Buscar tienda', desc: 'Usa la barra de búsqueda para encontrar por código, nombre, DNI o RUC.', icono: 'bi-search',
+        imagen: '/tutoriales/mantenimiento/ver-padron-02.webp',
+        ratio: 2.59,
         senales: [
-          'Escribe parte del codigo o del nombre y la lista se filtra al momento.',
+          'Escribe parte del código o del nombre y pulsa Enter (o la lupa): la lista se filtra.',
         ],
       },
       { titulo: 'Agregar al padrón', desc: 'Clic en "Agregar" para registrar una nueva asignación de tienda.', icono: 'bi-plus-circle',
         imagen: '/tutoriales/mantenimiento/ver-padron-03.webp',
-        ratio: 0.8,
+        ratio: 1.017,
         senales: [
           'La tienda que se contrata.',
           'El inquilino que la ocupa.',
@@ -744,7 +792,7 @@ export const AYUDA = {
       },
       { titulo: 'Ampliar o renovar', desc: 'Selecciona el contrato y pulsa "Ampliar o renovar". Elige ampliar este contrato con una adenda (meses que se agregan y su pago; queda la adenda para firmar) o registrar el contrato nuevo a continuación (inicio, plazo y pago). Se informan las cuotas creadas; un contrato nuevo que empieza después de hoy queda A FUTURO y el actual sigue vigente hasta entonces.', icono: 'bi-arrow-repeat',
         imagen: '/tutoriales/mantenimiento/ver-padron-04.webp',
-        ratio: 0.8,
+        ratio: 0.957,
         senales: [
           'Al renovar, se elige desde cuando corre el contrato nuevo.',
           'Cuantos meses dura.',
@@ -754,12 +802,14 @@ export const AYUDA = {
       },
       { titulo: 'Historial del cliente', desc: 'Selecciona un contrato y pulsa "Historial": sus contratos, renovaciones, saldos y memorándums recibidos.', icono: 'bi-clock-history',
         imagen: '/tutoriales/mantenimiento/ver-padron-05.webp',
-        ratio: 1.5,
+        ratio: 2.672,
         senales: [
           'El historial muestra todos los contratos que tuvo esa tienda, con sus fechas e importes. Sirve para ver desde cuando esta el inquilino.',
         ],
       },
       { titulo: 'Imprimir', desc: 'Imprime exactamente lo que estás viendo (búsqueda, piso, orden y filtros), con tu usuario y la galería en la cabecera. Desde la vista previa también se descarga el PDF.', icono: 'bi-printer',
+        imagen: '/tutoriales/mantenimiento/ver-padron-06.webp',
+        ratio: 2.229,
         senales: [
           'Imprimir saca el padron tal como se ve, con los filtros que tengas puestos.',
         ],
@@ -812,7 +862,7 @@ export const AYUDA = {
       },
       { titulo: 'Datos físicos', desc: 'Registra la partida electrónica, UPE y metraje. Son datos permanentes de la tienda.', icono: 'bi-geo',
         imagen: '/tutoriales/mantenimiento/tiendas-02.webp',
-        ratio: 0.8,
+        ratio: 1.887,
         senales: [
           'El codigo de la tienda. Si ya existe, el sistema avisa al momento con el nombre de la que lo tiene.',
           'Su nombre.',
@@ -821,7 +871,7 @@ export const AYUDA = {
       },
       { titulo: 'Guardar', desc: 'La tienda queda disponible en el catálogo para asignarle contratos.', icono: 'bi-floppy',
         imagen: '/tutoriales/mantenimiento/tiendas-03.webp',
-        ratio: 0.8,
+        ratio: 1.887,
         senales: [
           'Guardar da de alta el local. La situacion (ocupada o libre) no se escribe aqui: la pone el contrato.',
         ],
@@ -846,7 +896,7 @@ export const AYUDA = {
     pasos: [
       { titulo: 'Agregar piso', desc: 'Clic en "Nuevo Piso". Ingresa el número y nombre descriptivo (ej: "Piso 1 - Principal").', icono: 'bi-plus',
         imagen: '/tutoriales/mantenimiento/pisos-01.webp',
-        ratio: 2.08,
+        ratio: 1.124,
         senales: [
           '«Crear Rango de Pisos» da de alta varios de una vez, por ejemplo del sotano 3 al piso 5.',
           '«Agregar Piso Individual» da de alta uno solo.',
@@ -856,7 +906,7 @@ export const AYUDA = {
       },
       { titulo: 'Ordenar', desc: 'El número de piso define el orden en los listados y filtros del sistema.', icono: 'bi-sort-numeric-up',
         imagen: '/tutoriales/mantenimiento/pisos-03.webp',
-        ratio: 2.08,
+        ratio: 1.669,
         senales: [
           'Los pisos salen en orden fisico: primero los sotanos, despues la planta baja y arriba el resto.',
           'Desde las acciones se corrige el nombre de un piso o se elimina si quedo de mas.',
@@ -983,6 +1033,8 @@ export const AYUDA = {
     finalidad: 'Imprimir la hoja con la última lectura de cada medidor y registrar las lecturas nuevas, que quedan como lectura manual hasta convertirlas en el Cálculo de Consumo de Energía Eléctrica.',
     pasos: [
       { titulo: 'Imprimir', desc: 'Imprime la hoja: trae la última lectura de cada tienda y deja la lectura actual en blanco para anotar.', icono: 'bi-printer',
+        imagen: '/tutoriales/mantenimiento/lectura-luz-01.webp',
+        ratio: 1.867,
         senales: [
           'La lectura anterior la trae el sistema del mes pasado: no se toca.',
           'Aqui se escribe la lectura actual de cada medidor, la que anotaste al recorrer las tiendas.',
@@ -992,12 +1044,16 @@ export const AYUDA = {
         ],
       },
       { titulo: 'Anotar lecturas', desc: 'Escribe la lectura actual de cada medidor; el consumo en kW se ve al momento.', icono: 'bi-input-cursor-text',
+        imagen: '/tutoriales/mantenimiento/lectura-luz-02.webp',
+        ratio: 1.933,
         senales: [
           'Aqui se escribe la lectura actual de cada medidor, la que anotaste al recorrer las tiendas.',
           'El consumo en kW se calcula solo, restando la lectura anterior.',
         ],
       },
       { titulo: 'Guardar', desc: 'Guarda las lecturas como lectura manual. Aquí no se mueven la L. Anterior ni la L. Actual.', icono: 'bi-floppy',
+        imagen: '/tutoriales/mantenimiento/lectura-luz-03.webp',
+        ratio: 1.933,
         senales: [
           '«Guardar Lecturas» las deja anotadas como lectura manual de la tienda. Todavia no genera deuda: eso se hace en Calculo de Consumo de Energia Electrica.',
         ],
@@ -1029,7 +1085,7 @@ export const AYUDA = {
       },
       { titulo: 'Actualizar valor', desc: 'Edita el valor y guarda. Afectará a todos los nuevos documentos generados desde ese momento.', icono: 'bi-pencil',
         imagen: '/tutoriales/mantenimiento/constantes-03.webp',
-        ratio: 1.5,
+        ratio: 1.523,
         senales: [
           'Cambia el valor de la constante.',
           'Y guarda. Afecta solo a lo que se genere de ahi en adelante, no a lo ya emitido.',
@@ -1109,7 +1165,7 @@ export const AYUDA = {
       },
       { titulo: 'Activar', desc: 'Asegúrate de que la cuenta quede activa para que aparezca en los módulos de comprobantes.', icono: 'bi-toggle-on',
         imagen: '/tutoriales/mantenimiento/plan-cuentas-03.webp',
-        ratio: 2.08,
+        ratio: 1.941,
         senales: [
           'La columna TC dice si el concepto es de ingreso o de egreso: de eso depende en que pantallas se ofrece.',
           'Desde las acciones de la fila se activa o se da de baja. Una cuenta inactiva deja de aparecer al registrar gastos y cobros.',
@@ -1158,21 +1214,21 @@ export const AYUDA = {
       },
       { titulo: 'Revisar la columna Cobranza', desc: '«Por cobrar» y «Solo cuenta corriente» se pueden borrar. «Cobrado», «Pago a cuenta» y «Con descuento» quedan bloqueados.', icono: 'bi-check-circle',
         imagen: '/tutoriales/mantenimiento/eliminar-recibos-02.webp',
-        ratio: 2.08,
+        ratio: 1.941,
         senales: [
           'La columna de cobranza dice si ese recibo ya se cobro. Un recibo cobrado NO se elimina desde aqui: se anula en Anulacion de Recibos.',
         ],
       },
       { titulo: 'Marcar', desc: 'Haz clic en las filas a borrar o usa la casilla del encabezado para marcar todas las que se pueden borrar.', icono: 'bi-check2-square',
         imagen: '/tutoriales/mantenimiento/eliminar-recibos-03.webp',
-        ratio: 2.08,
+        ratio: 1.941,
         senales: [
           'Marca los recibos que se generaron por error y siguen sin cobrar.',
         ],
       },
       { titulo: 'Eliminar', desc: 'Pulsa Eliminar seleccionados, revisa el resumen (recibos, importe y deudas de Cobranza) y confirma.', icono: 'bi-trash',
         imagen: '/tutoriales/mantenimiento/eliminar-recibos-04.webp',
-        ratio: 2.08,
+        ratio: 1.941,
         senales: [
           'Eliminar los borra definitivamente y libera su numeracion. No se puede deshacer.',
         ],
@@ -1251,6 +1307,8 @@ export const AYUDA = {
       'Registra sus datos personales, documentos de identidad y contacto.',
     pasos: [
       { titulo: 'Nuevo inquilino', desc: 'Clic en "Nuevo Inquilino". Ingresa nombre, DNI o RUC.', icono: 'bi-person-plus',
+        imagen: '/tutoriales/clientes/inquilinos-01.webp',
+        ratio: 2.421,
         senales: [
           'Busca por nombre, RUC, DNI o representante.',
           'Filtra por situacion del contrato.',
@@ -1263,7 +1321,7 @@ export const AYUDA = {
       },
       { titulo: 'Datos de contacto', desc: 'Agrega teléfono, celular, dirección y representante legal si aplica.', icono: 'bi-telephone',
         imagen: '/tutoriales/clientes/inquilinos-02.webp',
-        ratio: 0.8,
+        ratio: 1.066,
         senales: [
           'El nombre o razon social.',
           'Su RUC o DNI.',
@@ -1273,7 +1331,7 @@ export const AYUDA = {
       },
       { titulo: 'Guardar', desc: 'El inquilino queda registrado y disponible para asignar a tiendas en Contratos.', icono: 'bi-floppy',
         imagen: '/tutoriales/clientes/inquilinos-03.webp',
-        ratio: 0.8,
+        ratio: 1.066,
         senales: [
           'Guardar da de alta al inquilino. A partir de ahi ya se le puede armar un contrato.',
         ],
@@ -1300,6 +1358,8 @@ export const AYUDA = {
     finalidad: 'Administrar el directorio completo de clientes con funciones avanzadas de búsqueda y actualización masiva.',
     pasos: [
       { titulo: 'Buscar cliente', desc: 'Filtra por nombre, DNI, RUC o teléfono.', icono: 'bi-search',
+        imagen: '/tutoriales/mantenimiento/clientes-mantenimiento-01.webp',
+        ratio: 2.494,
         senales: [
           'Busca por nombre, tienda o RUC.',
           'Filtra por situacion del contrato.',
@@ -1313,7 +1373,7 @@ export const AYUDA = {
       },
       { titulo: 'Actualizar datos', desc: 'Edita los campos necesarios y guarda.', icono: 'bi-pencil',
         imagen: '/tutoriales/mantenimiento/clientes-mantenimiento-02.webp',
-        ratio: 0.8,
+        ratio: 0.927,
         senales: [
           'Corrige los datos que cambiaron.',
           'Y guarda. El cambio se ve en el padron y en los recibos que se emitan despues.',
@@ -1352,14 +1412,14 @@ export const AYUDA = {
       },
       { titulo: 'Asignar galería', desc: 'Vincula el usuario a la(s) galería(s) a las que tendrá acceso.', icono: 'bi-buildings',
         imagen: '/tutoriales/admin/accesos-02.webp',
-        ratio: 1.392,
+        ratio: 1.397,
         senales: [
           'La pestana de Roles: cada rol decide que pantallas ve quien lo tenga. Cobranzas es el operador, que cobra pero no anula.',
         ],
       },
       { titulo: 'Definir permisos', desc: 'Cada rol tiene permisos predefinidos. Puedes ajustarlos individualmente si es necesario.', icono: 'bi-key',
         imagen: '/tutoriales/admin/accesos-03.webp',
-        ratio: 1.392,
+        ratio: 1.492,
         senales: [
           'Al abrir un rol se ven sus modulos: marcados los que puede abrir, desmarcados los que no.',
         ],
@@ -1475,18 +1535,22 @@ export const AYUDA = {
     pasos: [
       { titulo: 'Elegir el grupo', desc: 'Alquiler, Mantenimiento o Todos.', icono: 'bi-funnel',
         imagen: '/tutoriales/reportes/deudores-01.webp',
-        ratio: 2.08,
+        ratio: 2.253,
         senales: [
-          'Escribe tienda, nombre o piso para buscar a alguien en concreto. Vacio, salen todos.',
-          '«Todos» alterna entre ver la lista completa y ver solo a los que deben.',
+          'El grupo: alquiler, mantenimiento o todos.',
+          'Escribe tienda, nombre o piso para buscar a alguien en concreto. Vacío, salen todos.',
         ],
       },
       { titulo: 'Deuda por vencer', desc: 'Marca "Incluir lo que aún no vence" para sumar también las cuotas del mes en curso y las siguientes.', icono: 'bi-calendar-plus',
+        imagen: '/tutoriales/reportes/deudores-02.webp',
+        ratio: 2.08,
         senales: [
-          'Este boton alterna entre ver a todos y ver solo a los que deben. Para reclamar, deja solo los deudores.',
+          'Marca la casilla para sumar también las cuotas del mes en curso y las siguientes. Sin marcarla, solo cuenta lo ya vencido.',
         ],
       },
       { titulo: 'Revisar lista', desc: 'Cada fila muestra la tienda, el inquilino y lo que debe en cada moneda.', icono: 'bi-list',
+        imagen: '/tutoriales/reportes/deudores-03.webp',
+        ratio: 2.3,
         senales: [
           'Lo que debe cada uno en soles.',
           'Y en dolares, que va aparte y no se suma con los soles.',
@@ -1530,6 +1594,8 @@ export const AYUDA = {
         ],
       },
       { titulo: 'Revisar movimientos', desc: 'Cada fila suma o resta a la caja de su moneda y muestra el saldo corrido.', icono: 'bi-list',
+        imagen: '/tutoriales/reportes/movimiento-caja-03.webp',
+        ratio: 1.607,
         senales: [
           'El ingreso: lo que entro a la caja con ese recibo.',
           'La salida: lo que se pago.',
@@ -1594,22 +1660,28 @@ export const AYUDA = {
     finalidad: 'Anticipar las renovaciones de contrato y saber cuánto alquiler vence en los próximos días, con su importe por moneda.',
     pasos: [
       { titulo: 'Elegir la vista', desc: '«Contratos» son los contratos que terminan; «Alquileres», las cuotas mensuales que vencen.', icono: 'bi-toggles',
+        imagen: '/tutoriales/reportes/fechas-vencimiento-01.webp',
+        ratio: 2.147,
         senales: [
           'Buscar por tienda o nombre, si vas a por uno en concreto.',
           'El horizonte: cuantos dias hacia adelante quieres mirar. Con 28 dias ves el mes que viene.',
           'Marca «solo vigentes» para dejar fuera los contratos ya vencidos.',
           'El boton alterna entre ver los contratos que vencen y ver las cuotas de alquiler que vencen.',
           'El Reg. es el numero de registro del contrato: sirve para ubicarlo en el Padron.',
-          'El piso y la tienda.',
+          'El piso.',
           'Y de quien es.',
         ],
       },
       { titulo: 'Elegir el horizonte', desc: 'Próximos 7, 14, 21, 28, 35, 42, 49, 60 o 90 días, como el combo de FoxPro.', icono: 'bi-calendar-range',
+        imagen: '/tutoriales/reportes/fechas-vencimiento-02.webp',
+        ratio: 2.273,
         senales: [
           'El horizonte: cuantos dias hacia adelante quieres mirar. Con 28 dias ves lo que vence el mes que viene.',
         ],
       },
       { titulo: 'Revisar la lista', desc: 'Contratos: tienda, Reg, piso, inquilino, inicio, vencimiento y meses. Alquileres: tienda, período, inquilino, vencimiento, soles, dólares y Reg, con el total al pie.', icono: 'bi-list',
+        imagen: '/tutoriales/reportes/fechas-vencimiento-03.webp',
+        ratio: 2.266,
         senales: [
           'La fecha en que vence cada contrato o cuota.',
           'Y cuantos dias faltan. Los que ya pasaron salen marcados.',
@@ -1649,17 +1721,23 @@ export const AYUDA = {
         ],
       },
       { titulo: 'Tipo de cambio', desc: 'Si hace falta, cámbialo y pulsa «Generar» para recalcular.', icono: 'bi-currency-exchange',
+        imagen: '/tutoriales/impuestos/generar-02.webp',
+        ratio: 5.951,
         senales: [
           'El tipo de cambio del periodo. Viene del periodo elegido y se puede ajustar antes de generar.',
         ],
       },
       { titulo: 'Marcar', desc: 'Desmarca lo que no se declara este mes.', icono: 'bi-check2-square',
+        imagen: '/tutoriales/impuestos/generar-03.webp',
+        ratio: 1.449,
         senales: [
           'Todas las tiendas salen marcadas. Desmarca las que no vayas a declarar este mes.',
           'El tributo calculado de cada una, que es lo que va a SUNAT.',
         ],
       },
       { titulo: 'Grabar', desc: 'Guarda los marcados como la declaración del período (reemplaza lo grabado antes).', icono: 'bi-save',
+        imagen: '/tutoriales/impuestos/generar-04.webp',
+        ratio: 1.578,
         senales: [
           'Grabar guarda solo las tiendas que quedaron marcadas, con el RUC o DNI de cada inquilino.',
         ],
@@ -1716,14 +1794,14 @@ export const AYUDA = {
         ],
       }, { titulo: 'Escribir', desc: 'Al cambiar el monto o el tipo de cambio se recalculan soles, tributo e importe (al sol entero); al corregir el tributo o el interés, el importe es la suma.', icono: 'bi-pencil-square',
         imagen: '/tutoriales/impuestos/sunat-02.webp',
-        ratio: 2.08,
+        ratio: 3.139,
         senales: [
           'El numero de orden que devolvio SUNAT al pagar.',
           'Y el importe que se pago. Si hubo interes moratorio, va en su columna.',
         ],
       }, { titulo: 'Grabar', desc: 'Guarda las filas cambiadas (en amarillo).', icono: 'bi-save',
         imagen: '/tutoriales/impuestos/sunat-03.webp',
-        ratio: 2.08,
+        ratio: 3.139,
         senales: [
           'Grabar guarda los datos del pago de todas las filas que completaste.',
         ],
@@ -1738,7 +1816,7 @@ export const AYUDA = {
         ],
       }, { titulo: 'Buscar', desc: 'Filtra por tienda, nombre o RUC.', icono: 'bi-search',
         imagen: '/tutoriales/impuestos/impuestos-por-periodo-02.webp',
-        ratio: 2.08,
+        ratio: 3.288,
         senales: [
           'Lo declarado de cada tienda en ese periodo.',
           'Y si ya se pago o sigue pendiente.',
@@ -1754,14 +1832,14 @@ export const AYUDA = {
         ],
       }, { titulo: 'Por tienda / Por mes', desc: 'Cambia la vista.', icono: 'bi-layout-split',
         imagen: '/tutoriales/impuestos/impuestos-reporte-02.webp',
-        ratio: 2.08,
+        ratio: 2.298,
         senales: [
           'La vista por tienda: el detalle de cada una con su tributo y su pago.',
           'Y la vista por mes: el resumen del ano, para ver que meses quedaron sin pagar.',
         ],
       }, { titulo: 'Excel', desc: 'Baja la vista actual.', icono: 'bi-download',
         imagen: '/tutoriales/impuestos/impuestos-reporte-03.webp',
-        ratio: 2.08,
+        ratio: 2.445,
         senales: [
           'Excel baja el reporte tal como se ve, con la vista y el ano que elegiste.',
         ],
@@ -1798,6 +1876,8 @@ export const AYUDA = {
           'Y de que tipo era: cobranza, mantenimiento o egreso.',
         ],
       }, { titulo: 'Revisar', desc: 'Cada fila muestra el recibo, su fecha, tienda, contrato, nombre, caja e importe en su moneda.', icono: 'bi-eye',
+        imagen: '/tutoriales/reportes/recibos-anulados-02.webp',
+        ratio: 2.03,
         senales: [
           'Quien anulo el recibo.',
           'Y cuando lo anulo. Sirve para saber si una anulacion fue del dia o vino despues.',
@@ -1822,14 +1902,14 @@ export const AYUDA = {
         ],
       }, { titulo: 'Mes a mes', desc: 'Cuadro por mes y caja (alquiler / mantenimiento), en soles y en dólares.', icono: 'bi-table',
         imagen: '/tutoriales/reportes/acumulado-egresos-02.webp',
-        ratio: 2.08,
+        ratio: 1.43,
         senales: [
           'Cada columna es un mes.',
           'Y la siguiente, el siguiente mes. El cuadro se lee de izquierda a derecha como el ano.',
         ],
       }, { titulo: 'Por concepto', desc: 'Debajo, cada concepto de egreso con cuántas salidas tuvo y su total; se exporta a Excel aparte.', icono: 'bi-tags',
         imagen: '/tutoriales/reportes/acumulado-egresos-03.webp',
-        ratio: 2.08,
+        ratio: 1.361,
         senales: [
           'Cada fila es un concepto de egreso: luz, agua, mantenimiento, sueldos. Asi se ve en que se va el dinero.',
         ],
@@ -1863,7 +1943,7 @@ export const AYUDA = {
         ],
       }, { titulo: 'Deuda por vencer', desc: 'Marca "Incluir lo que aún no vence" para sumar también lo generado que todavía no vence.', icono: 'bi-calendar-plus',
         imagen: '/tutoriales/reportes/deudas-mantenimiento-02.webp',
-        ratio: 2.08,
+        ratio: 1.897,
         senales: [
           'Marca «por vencer» para ver a quien se le vence pronto, antes de que entre en mora.',
         ],
@@ -1893,7 +1973,7 @@ export const AYUDA = {
         ],
       }, { titulo: 'Revisar', desc: 'Verás cada egreso con su concepto, monto y usuario que lo registró.', icono: 'bi-list',
         imagen: '/tutoriales/comprobantes/reporte-egreso-caja-02.webp',
-        ratio: 2.08,
+        ratio: 1.971,
         senales: [
           'El importe de cada egreso. La suma de la columna es lo que salio de caja en el periodo.',
         ],
@@ -1919,19 +1999,27 @@ export const AYUDA = {
         ],
       },
       { titulo: 'Buscar', desc: 'Arriba de la tabla verás cuántos recibos hay, el total cobrado en soles y en dólares y cuántos faltan revisar.', icono: 'bi-search',
+        imagen: '/tutoriales/comprobantes/consulta-cobranzas-02.webp',
+        ratio: 1.52,
         senales: [
           'El numero del recibo con el que se cobro.',
           'Y la fecha en que se cobro.',
         ],
       },
       { titulo: 'Marcar', desc: 'Marca las filas (o la casilla del encabezado para toda la página) y pulsa «Dar por revisados».', icono: 'bi-check2-all',
+        imagen: '/tutoriales/comprobantes/consulta-cobranzas-03.webp',
+        ratio: 1.569,
         senales: [
-          'Marca el cobro que quieras revisar en detalle.',
+          'Marca los cobros que ya controlaste (la casilla del encabezado marca toda la página).',
+          '«Dar por revisados» les pone la fecha y la hora del control.',
         ],
       },
       { titulo: 'Corregir', desc: 'Si marcaste uno por error, selecciónalo y pulsa «Quitar revisión».', icono: 'bi-arrow-counterclockwise',
+        imagen: '/tutoriales/comprobantes/consulta-cobranzas-04.webp',
+        ratio: 1.569,
         senales: [
-          'Desde las acciones se ve el recibo, se reimprime o se va a anularlo si estaba mal.',
+          'La revisión queda anotada con su fecha y su hora.',
+          'Si fue un error, marca la fila y pulsa «Quitar revisión».',
         ],
       },
     ],
@@ -1966,15 +2054,21 @@ export const AYUDA = {
           'Mostrar arma el cuadro de mantenimiento del mes, tienda por tienda.',
         ],
       }, { titulo: 'Revisar el cuadro', desc: 'Una columna por concepto del mes, total del mes, saldo anterior (cargos de meses anteriores), total, cobrado (con descuentos), S.A. real (lo que quedó sin pagar antes) y por cobrar.', icono: 'bi-table',
+        imagen: '/tutoriales/comprobantes/recibos-mantenimiento-02.webp',
+        ratio: 1.851,
         senales: [
           'Cada fila es una tienda con lo que debe de mantenimiento ese mes.',
           'Y el total del cuadro, que es lo que deberia entrar si todos pagan.',
         ],
       }, { titulo: 'Imprimir avisos', desc: 'Un aviso por tienda (o solo la tienda indicada) con sus conceptos, total del mes, saldo anterior, importe total a pagar, la nota, el último día de pago y el corte de luz.', icono: 'bi-receipt',
+        imagen: '/tutoriales/comprobantes/recibos-mantenimiento-03.webp',
+        ratio: 2.003,
         senales: [
           'Imprimir saca los avisos para repartir a las tiendas.',
         ],
       }, { titulo: 'MEMO', desc: 'Memorándum "DEUDA DE MANTENIMIENTO – PENDIENTE DE PAGO" para las tiendas que deben, con estado de cuenta opcional.', icono: 'bi-envelope-exclamation',
+        imagen: '/tutoriales/comprobantes/recibos-mantenimiento-04.webp',
+        ratio: 2.003,
         senales: [
           'MEMO emite el memorandum de cobranza a los que estan atrasados.',
         ],
@@ -2001,13 +2095,15 @@ export const AYUDA = {
         ],
       }, { titulo: 'Guardar', desc: '"Guardar arbitrios" muestra el resumen y pide escribir el período (por ejemplo SETIEMBRE 2026). Si el mes ya estaba guardado, lo reemplaza; el guardado anterior queda en el historial.', icono: 'bi-shield-lock',
         imagen: '/tutoriales/comprobantes/deuda-arbitrios-03.webp',
-        ratio: 1.841,
+        ratio: 1.941,
         senales: [
           'Guardar deja el calculo del mes. El arbitrio lo paga la administracion: no se le cobra al inquilino ni entra en su cuenta corriente.',
         ],
       }], tips: ['El factor se guarda hasta que alguien lo cambie; no hay que escribirlo cada mes.', '"Redondear" sube cada importe al sol entero siguiente (69.30 → 70), como el sistema anterior: se decide al guardar y el historial anota si el guardado fue redondeado.', 'El arbitrio no crea deudas ni aparece en Cobranzas: lo paga la administración.', 'El metraje viene del catálogo de tiendas y solo se cambia en Mantenimiento → Tiendas: pulsa los m² de una tienda para abrirla y después "Actualizar".', 'Marcar o desmarcar en bloque actúa solo sobre las tiendas visibles: filtra primero (por piso, por ejemplo).', '"Con cambios" muestra lo que tocaste y "Deshacer cambios" lo deja como estaba; "Volver al calculado" aplica el factor vigente.', '"Copiar del mes anterior" trae los importes y las tiendas desmarcadas del último guardado del mes anterior.', 'Las tiendas registradas como libres en el catálogo empiezan desmarcadas, como en el sistema anterior.'], errores: ['Sin factor configurado no se puede guardar.', 'Si el texto de confirmación no es el período, no se guarda.', 'Si no cambió nada respecto del último guardado, no se guarda otra vez.', 'Una tienda sin metraje sale con importe cero: corrige su metraje en Tiendas.'], queHacerDespues: ['Revisar "Historial" para ver lo guardado de cada tienda en cada guardado.'], reporte: 'Historial de guardados, dentro de la pantalla', pasoAPaso: ['Definir o revisar el factor por m².', 'Elegir el período.', 'Desmarcar las tiendas que no correspondan y corregir importes si hace falta.', 'Pulsar "Guardar arbitrios" y escribir el período para confirmar.'] },
 
   'cobranza2': { titulo: 'Cobranzas (Padrón)', icono: 'bi-cash-coin', color: 'success', resumen: 'Cobranza directa desde el padrón de tiendas.', finalidad: 'Registrar pagos directamente desde la vista del padrón de tiendas.', pasos: [{ titulo: 'Seleccionar tienda', desc: 'Desde el padrón, clic en el botón de cobranza de la tienda.', icono: 'bi-shop',
+        imagen: '/tutoriales/comprobantes/cobranza-01.webp',
+        ratio: 1.995,
         senales: [
           'Si vas a reimprimir un recibo ya emitido, escribe su numero aqui.',
           'Para cobrar, filtra por codigo de tienda, nombre del inquilino, numero de registro o nivel.',
@@ -2059,6 +2155,8 @@ export const AYUDA = {
         titulo: 'Leer el tablero',
         desc: 'Es la primera pantalla al entrar. Las cifras salen de los mismos reportes, asi que cuadran con ellos.',
         icono: 'bi-speedometer2',
+        imagen: '/tutoriales/admin/inicio-01.webp',
+        ratio: 1.573,
         senales: [
           'Las cifras del dia y del mes: lo cobrado, cuantos recibos y la deuda vencida. Los dolares van aparte de los soles.',
           'Los pendientes del mes: cuotas por generar, energia, mantenimiento, el tipo de cambio del dia y el impuesto del mes anterior. Cada uno lleva al sitio donde se resuelve.',
@@ -2090,6 +2188,8 @@ export const AYUDA = {
         titulo: 'Revisar la situacion de cada contrato',
         desc: 'Es la pantalla desde la que se decide a quien reclamar.',
         icono: 'bi-building-fill',
+        imagen: '/tutoriales/mantenimiento/padron-tiendas-01.webp',
+        ratio: 1.983,
         senales: [
           'Busca por tienda, inquilino, numero de registro o DNI.',
           'O filtra por una tienda concreta.',
@@ -2188,6 +2288,8 @@ export const AYUDA = {
         titulo: 'Revisar el estado',
         desc: 'Conviene mirarlo una vez al mes, o cuando el sistema vaya lento.',
         icono: 'bi-activity',
+        imagen: '/tutoriales/mantenimiento/salud-sistema-01.webp',
+        ratio: 2.25,
         senales: [
           'El modo de recuperacion de la base: dice como se estan guardando los cambios.',
           'El espacio que ocupan los datos.',
