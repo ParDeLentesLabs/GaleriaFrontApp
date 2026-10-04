@@ -44,16 +44,18 @@ export default function ReportePorConceptoView() {
     }
   }
 
-  // Agrupar por Grupo (concepto operativo)
+  // Agrupar por Grupo (concepto operativo). Soles y dólares son los que entraron a la caja, con la
+  // regla única de ingresos de la API (la de Movimiento de Caja): el recibo en dólares pagado en soles
+  // suma sus soles. Antes se contaba en dólares y «DÓLARES» con tilde caía en soles.
   const agrupado = datos.reduce((acc, mov) => {
     const key = mov.grupo?.toUpperCase() || 'SIN GRUPO';
     if (!acc[key]) acc[key] = { total: 0, soles: 0, dolares: 0, count: 0, movimientos: [] };
-    const monto = mov.monto ?? 0;
-    const esDolares = mov.moneda?.toUpperCase() === 'DOLARES';
-    acc[key].total  += monto;
-    acc[key].count  += 1;
-    if (esDolares)  acc[key].dolares += monto;
-    else            acc[key].soles   += monto;
+    const soles   = Number(mov.ingresoSoles) || 0;
+    const dolares = Number(mov.ingresoDolares) || 0;
+    acc[key].total   += soles + dolares;
+    acc[key].count   += 1;
+    acc[key].soles   += soles;
+    acc[key].dolares += dolares;
     acc[key].movimientos.push(mov);
     return acc;
   }, {});

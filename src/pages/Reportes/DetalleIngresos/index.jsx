@@ -4,7 +4,7 @@ import { cobranzasService } from '../../../api/services';
 import { resolveEffectiveRole } from '../../../utils/roleUtils';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import { ButtonSpinner } from '../../../components/Spinner';
-import { toLocalISODate, esDolares } from '../../../utils/formatters';
+import { toLocalISODate } from '../../../utils/formatters';
 
 /* ── helpers ────────────────────────────────────────────────────────────────── */
 const todayISO = () => toLocalISODate();
@@ -210,15 +210,16 @@ export default function DetalleIngresos({ onBack }) {
 
   /* ── totales (sobre filas filtradas) ─────────────────────────────── */
   // Como el resumen de FoxPro: los dólares que se pagaron en soles no entran como dólares
-  // en efectivo sino como «soles dolarizados».
-  const totSoles   = filteredRows.filter((r) => !esDolares(r.moneda))
-    .reduce((acc, r) => acc + (r.monto || 0), 0);
-  const totDolares = filteredRows.filter((r) => esDolares(r.moneda))
-    .reduce((acc, r) => acc + (r.monto || 0), 0);
-  const pagadosEnSoles = filteredRows.filter((r) => esDolares(r.moneda) && Number(r.soles) > 0);
-  const solesDolarizados = pagadosEnSoles.reduce((acc, r) => acc + (Number(r.soles) || 0), 0);
-  const dolaresEfectivo  = totDolares - pagadosEnSoles.reduce((acc, r) => acc + (r.monto || 0), 0);
-  const solesEfectivo    = totSoles + solesDolarizados;
+  // en efectivo sino como «soles dolarizados». Los importes de caja de cada recibo vienen de la
+  // API con la regla única de ingresos (la de Movimiento de Caja): aquí solo se suman.
+  const sumar = (campo, filtro = () => true) =>
+    filteredRows.filter(filtro).reduce((acc, r) => acc + (Number(r[campo]) || 0), 0);
+  const pagadoEnSoles    = (r) => Number(r.dolaresEnSoles) > 0;
+  const solesEfectivo    = sumar('ingresoSoles');
+  const dolaresEfectivo  = sumar('ingresoDolares');
+  const solesDolarizados = sumar('ingresoSoles', pagadoEnSoles);
+  const totSoles         = solesEfectivo - solesDolarizados;
+  const totDolares       = dolaresEfectivo + sumar('dolaresEnSoles');
 
   /* reset página al cambiar filtro o datos ─────────────────────────── */
   const handleTableFilter = (val) => { setTableFilter(val); setCurrentPage(1); };

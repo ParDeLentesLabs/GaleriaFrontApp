@@ -29,7 +29,7 @@ export default function AcumuladoIngresosView() {
   }, [anio]);
 
   // Pivot: { mes → { grupo → { soles, dolares } } }
-  const { grupos, pivot, totalesMes, totalesGrupoS, totalesGrupoD, granTotalS, granTotalD } = useMemo(() => {
+  const { grupos, pivot, totalesMes, totalesGrupoS, totalesGrupoD, granTotalS, granTotalD, dolaresEnSoles } = useMemo(() => {
     const gruposSet = new Set(items.map(i => i.grupo || ''));
     const grupos = [...gruposSet].sort();
     const pivot = {};
@@ -58,8 +58,10 @@ export default function AcumuladoIngresosView() {
 
     const granTotalS = Object.values(totalesGrupoS).reduce((a, b) => a + b, 0);
     const granTotalD = Object.values(totalesGrupoD).reduce((a, b) => a + b, 0);
+    // Dólares de recibos en dólares pagados en soles: ya están en los S/ (regla de Movimiento de Caja).
+    const dolaresEnSoles = items.reduce((a, row) => a + (row.dolaresEnSoles || 0), 0);
 
-    return { grupos, pivot, totalesMes, totalesGrupoS, totalesGrupoD, granTotalS, granTotalD };
+    return { grupos, pivot, totalesMes, totalesGrupoS, totalesGrupoD, granTotalS, granTotalD, dolaresEnSoles };
   }, [items]);
 
   const handleExport = useCallback(() => {
@@ -70,6 +72,7 @@ export default function AcumuladoIngresosView() {
       { label: 'Grupo',     value: r => r.grupo },
       { label: 'Total S/',  value: r => (r.totalSoles || 0).toFixed(2) },
       { label: 'Total $',   value: r => (r.totalDolares || 0).toFixed(2) },
+      { label: 'US$ cobrados en soles (ya en S/)', value: r => (r.dolaresEnSoles || 0).toFixed(2) },
     ], items, `ACUMULADO_INGRESOS_${anio}.csv`);
   }, [items, anio]);
 
@@ -179,6 +182,12 @@ export default function AcumuladoIngresosView() {
               </tr>
             </tfoot>
           </table>
+          <p className="small text-muted mt-2 mb-0">
+            <i className="bi bi-info-circle me-1" />
+            Cada recibo cuenta en la moneda en que entró a la caja, igual que en Movimiento de Caja: un recibo en dólares
+            pagado en soles suma sus soles.
+            {dolaresEnSoles > 0 && <> En {anio} fueron US$ {fmt(dolaresEnSoles)} cobrados en soles.</>}
+          </p>
         </div>
       )}
     </>
