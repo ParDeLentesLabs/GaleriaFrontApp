@@ -4,6 +4,8 @@ import deudasService from '../../../api/services/deudasService';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { SectionSpinner, ButtonSpinner } from '../../../components/Spinner';
 import { toLocalISODate, formatNumber } from '../../../utils/formatters';
+import useAuth from '../../../hooks/useAuth';
+import { esSoloConsulta, MOTIVO_SOLO_CONSULTA } from '../../../utils/roleUtils';
 
 const MESES = ['01','02','03','04','05','06','07','08','09','10','11','12'];
 const MES_NOMBRE = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
@@ -20,6 +22,9 @@ const mensajeError = (e, porDefecto) => e?.response?.data?.message ?? e?.message
  * lleva el grupo del concepto y se cobra con el mantenimiento en Cobranzas.
  */
 export default function DeudasVariasView({ onBack }) {
+  const { user } = useAuth();
+  // Consulta (Lector): puede ver la lista de tiendas del rango, pero no generar el cargo.
+  const soloConsulta = esSoloConsulta(user);
   const [conceptos,   setConceptos]   = useState([]);
   const [excluidos,   setExcluidos]   = useState([]);
   const [cargando,    setCargando]    = useState(true);
@@ -384,8 +389,8 @@ export default function DeudasVariasView({ onBack }) {
               <button
                 className="btn btn-primary w-100 px-4 fw-medium d-flex align-items-center justify-content-center"
                 onClick={() => setConfirmar(true)}
-                disabled={grabando || nuevas.length === 0}
-                title={tiendas ? '' : 'Primero revise la lista con «Ver tiendas»'}
+                disabled={grabando || nuevas.length === 0 || soloConsulta}
+                title={soloConsulta ? MOTIVO_SOLO_CONSULTA : tiendas ? '' : 'Primero revise la lista con «Ver tiendas»'}
               >
                 {grabando
                   ? <><ButtonSpinner />Generando…</>

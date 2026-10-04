@@ -15,6 +15,7 @@ import ModalConfirmar from '../../../../components/ModalConfirmar';
 import { mantenimientoService } from '../../../../api/services';
 import Spinner from '../../../../components/Spinner';
 import { AuthContext } from '../../../../context/AuthContext';
+import { esSoloConsulta } from '../../../../utils/roleUtils';
 
 import { usePadron } from './hooks/usePadron';
 import VerPadronActions from './components/VerPadronActions';
@@ -61,6 +62,7 @@ function VerPadron() {
   const [showAyuda, setShowAyuda] = useState(false);
 
   const authCtx = useContext(AuthContext);
+  const soloConsulta = esSoloConsulta(authCtx?.user);
   const usuario = authCtx?.user?.nombre || authCtx?.user?.username || '';
   const galeria = authCtx?.selectedGaleria?.nombreComercial
     || authCtx?.selectedGaleria?.razonSocial || 'Galeria Exportadores';
@@ -115,11 +117,11 @@ function VerPadron() {
     };
   };
 
-  // Renovar (FoxPro RENOVAR): contrato nuevo con su Reg y sus cuotas; el anterior queda VENCIDO.
-  // Antes se abría la generación de deuda sobre la fila seleccionada, que es el contrato anterior.
+  // Ampliar o renovar: sumar meses al mismo contrato con una adenda, o el contrato nuevo a continuación
+  // (FoxPro RENOVAR, con su Reg y sus cuotas). Antes se abría la generación de deuda sobre la fila seleccionada.
   const handleRenovar = () => {
     if (!selectedRow?.id) {
-      setAlertaConfig({ show: true, mensaje: 'Seleccione una tienda antes de renovar.' });
+      setAlertaConfig({ show: true, mensaje: 'Seleccione una tienda antes de ampliar o renovar su contrato.' });
       return;
     }
     setRenovando({
@@ -127,6 +129,7 @@ function VerPadron() {
       tienda: selectedRow.tienda,
       reg: selectedRow.reg,
       nombre: selectedRow.inquilino,
+      situacion: selectedRow.situacion,
       fechaInicio: selectedRow.fechaInicio,
       fechaFin: selectedRow.fechaFinal,
       meses: selectedRow.meses,
@@ -193,9 +196,12 @@ function VerPadron() {
       await reload();
       setShowModal(false);
       const createdId = created?.id;
-      const msg = createdId
-        ? `Tienda guardada correctamente (ID: ${createdId}). Si no la ve, revise los filtros.`
-        : 'Tienda guardada correctamente. Si no la ve, revise los filtros.';
+      // Contrato siguiente de una tienda ocupada: la API dice si quedó A FUTURO o si reemplazó al vigente.
+      const msg = created?.situacion === 'FUTURO' || created?.anteriorCerrado
+        ? created.message
+        : createdId
+          ? `Tienda guardada correctamente (ID: ${createdId}). Si no la ve, revise los filtros.`
+          : 'Tienda guardada correctamente. Si no la ve, revise los filtros.';
       setAlertaConfig({ show: true, mensaje: msg });
     } catch (error) {
       const apiMessage = error?.response?.data?.message;
@@ -248,6 +254,7 @@ function VerPadron() {
             selectedRow={selectedRow}
             onGestionar={() => setShowGestionarModal(true)}
             onAyuda={() => setShowAyuda(true)}
+            soloConsulta={soloConsulta}
           />
           <VerPadronFilters filtros={filtros} pisoTabs={pisoTabs} totalFiltered={totalCount} />
           {!selectedRow && (
@@ -273,6 +280,7 @@ function VerPadron() {
             setSelectedRow={setSelectedRow}
             handleModificarFila={handleModificarFila}
             handleEliminarFila={handleEliminarFila}
+            soloConsulta={soloConsulta}
           />
 
           <VerPadronPaginacion 

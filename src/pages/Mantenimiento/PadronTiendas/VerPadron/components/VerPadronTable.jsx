@@ -1,5 +1,6 @@
 import React from 'react';
 import { ButtonSpinner } from '../../../../../components/Spinner';
+import { MOTIVO_SOLO_CONSULTA } from '../../../../../utils/roleUtils';
 
 const hoy = () => new Date();
 
@@ -34,6 +35,7 @@ const VerPadronTable = ({
   setSelectedRow,
   handleModificarFila,
   handleEliminarFila,
+  soloConsulta = false,
 }) => {
   return (
     <div className="table-responsive">
@@ -133,8 +135,9 @@ const VerPadronTable = ({
                     <button
                       className="btn btn-sm btn-outline-primary me-1"
                       style={{ width: '28px', height: '28px', padding: '0.2rem' }}
-                      title="Modificar"
+                      title={soloConsulta ? MOTIVO_SOLO_CONSULTA : 'Modificar'}
                       aria-label="Modificar"
+                      disabled={soloConsulta}
                       onClick={(e) => { e.stopPropagation(); handleModificarFila(item); }}
                     >
                       <i className="bi bi-pencil-fill" style={{ fontSize: '0.8rem' }} />
@@ -142,8 +145,9 @@ const VerPadronTable = ({
                     <button
                       className="btn btn-sm btn-outline-danger"
                       style={{ width: '28px', height: '28px', padding: '0.2rem' }}
-                      title="Eliminar"
+                      title={soloConsulta ? MOTIVO_SOLO_CONSULTA : 'Eliminar'}
                       aria-label="Eliminar"
+                      disabled={soloConsulta}
                       onClick={(e) => { e.stopPropagation(); handleEliminarFila(item); }}
                     >
                       <i className="bi bi-trash-fill" style={{ fontSize: '0.8rem' }} />

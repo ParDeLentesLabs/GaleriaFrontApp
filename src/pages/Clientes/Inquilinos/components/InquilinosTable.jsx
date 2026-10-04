@@ -1,6 +1,7 @@
 import React from 'react';
+import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
 
-function InquilinosTable({ pagedInquilinos, handleOpenEdit, handleDeleteClick }) {
+function InquilinosTable({ pagedInquilinos, handleOpenEdit, handleDeleteClick, soloConsulta = false }) {
   return (
     <div className="table-responsive">
       <table className="table table-sm table-hover table-bordered align-middle">
@@ -60,16 +61,18 @@ function InquilinosTable({ pagedInquilinos, handleOpenEdit, handleDeleteClick })
                     <>
                       <button
                         className="btn btn-outline-primary btn-sm me-1"
-                        title="Editar"
+                        title={soloConsulta ? MOTIVO_SOLO_CONSULTA : 'Editar'}
                         aria-label="Editar"
+                        disabled={soloConsulta}
                         onClick={() => handleOpenEdit(c)}
                       >
                         <i className="bi bi-pencil"></i>
                       </button>
                       <button
                         className="btn btn-outline-danger btn-sm"
-                        title="Eliminar"
+                        title={soloConsulta ? MOTIVO_SOLO_CONSULTA : 'Eliminar'}
                         aria-label="Eliminar"
+                        disabled={soloConsulta}
                         onClick={() => handleDeleteClick(c)}
                       >
                         <i className="bi bi-trash"></i>

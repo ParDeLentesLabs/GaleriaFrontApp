@@ -7,6 +7,9 @@ const DEFAULT_API_BASE_URL = 'http://localhost:5094';
 // importa aquí para no crear una dependencia circular).
 const CLAVES_SESION = ['authToken', 'user', 'selectedGaleria', 'empresasDisponibles', 'preAuthEmail'];
 
+// Por qué se cortó la sesión (cuenta desactivada o vencida): lo muestra la pantalla de ingreso una vez (B-35).
+export const CLAVE_MOTIVO_FIN_SESION = 'motivoFinSesion';
+
 // En estos pedidos un 401 significa usuario o contraseña incorrectos: lo muestra el formulario.
 // Recargar la página, como con una sesión vencida, borraba el mensaje antes de que se viera.
 const RUTAS_DE_INGRESO = ['/api/auth/login', '/api/auth/google'];
@@ -60,6 +63,13 @@ const createApiInstance = (baseURL, timeout = 20000) => {
         switch (status) {
           case 401:
             if (esRutaDeIngreso(config?.url)) break;
+            if (localStorage.getItem('authToken')) {
+              try {
+                sessionStorage.setItem(CLAVE_MOTIVO_FIN_SESION, data?.codigo === 'USUARIO_INACTIVO' && data?.message
+                  ? data.message
+                  : 'La sesión terminó: vuelva a ingresar.');
+              } catch { /* sin sessionStorage el ingreso sale sin el motivo */ }
+            }
             CLAVES_SESION.forEach((clave) => localStorage.removeItem(clave));
             if (window.location.pathname !== '/') window.location.href = '/';
             break;

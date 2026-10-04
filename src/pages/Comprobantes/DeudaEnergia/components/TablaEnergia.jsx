@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import Spinner from '../../../../components/Spinner';
+import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
 import { lectura, soles } from '../hooks/useEnergia';
 
 const aTexto = (valor, enBlanco) =>
@@ -10,7 +11,7 @@ const aTexto = (valor, enBlanco) =>
  * se guarda al salir del campo, como en FoxPro. Enter y las flechas pasan a la misma columna de la
  * tienda siguiente o de la anterior; Escape deja lo que había.
  */
-function CeldaLectura({ fila, campo, valor, enBlanco = false, guardando, disabled, onGuardar, onMover, etiqueta }) {
+function CeldaLectura({ fila, campo, valor, enBlanco = false, guardando, disabled, motivo, onGuardar, onMover, etiqueta }) {
   const [borrador, setBorrador] = useState(null);
   const descartar = useRef(false);
   const texto = borrador ?? aTexto(valor, enBlanco);
@@ -34,6 +35,7 @@ function CeldaLectura({ fila, campo, valor, enBlanco = false, guardando, disable
       value={texto}
       placeholder={enBlanco ? '—' : '0.00'}
       disabled={disabled}
+      title={motivo}
       aria-label={`${etiqueta} de la tienda ${fila.puesto}`}
       onFocus={e => { setBorrador(aTexto(valor, enBlanco)); e.target.select(); }}
       onBlur={confirmar}
@@ -71,9 +73,11 @@ function Deuda({ fila }) {
  */
 export default function TablaEnergia({
   filas, total, nombreMes, loadingGrilla, bloqueada, guardandoCeldas, mensajeVacio,
-  onGuardarLectura, onCambiarMarca,
+  onGuardarLectura, onCambiarMarca, soloConsulta = false,
 }) {
   const cuerpo = useRef(null);
+  // Consulta (Lector): cada lectura se guarda al salir de la casilla, así que van apagadas; la marca no graba.
+  const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
 
   if (loadingGrilla && total === 0) {
     return (
@@ -116,7 +120,7 @@ export default function TablaEnergia({
             const guardando = (campo) => guardandoCeldas.has(`${fila.padronId}:${campo}`);
             const celda = (campo, valor, etiqueta, enBlanco = false) => (
               <CeldaLectura fila={fila} campo={campo} valor={valor} enBlanco={enBlanco} etiqueta={etiqueta}
-                            guardando={guardando(campo)} disabled={bloqueada}
+                            guardando={guardando(campo)} disabled={bloqueada || soloConsulta} motivo={motivo}
                             onGuardar={onGuardarLectura} onMover={moverFoco} />
             );
 

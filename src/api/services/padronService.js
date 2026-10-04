@@ -14,6 +14,14 @@ const padronService = {
   delete: (id) =>
     mantenimientoApi.delete(MANTENIMIENTO_ENDPOINTS.DELETE_PADRON(id)).then(r => r.data),
 
+  /**
+   * Contrato vigente (o a futuro) de la tienda que termina último: un contrato nuevo en esa tienda tiene que
+   * empezar el día en que este termina. null si la tienda está libre.
+   */
+  vigenteDeTienda: (puesto) =>
+    mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.VIGENTE_DE_TIENDA, { params: { puesto } })
+      .then(r => r.data?.contrato ?? null),
+
   /** Genera la deuda de alquiler del contrato: una cuota por mes del plazo. */
   generarCuotas: (id) =>
     mantenimientoApi.post(MANTENIMIENTO_ENDPOINTS.GENERAR_CUOTAS_PADRON(id)).then(r => r.data),

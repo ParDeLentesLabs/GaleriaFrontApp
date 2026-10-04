@@ -5,6 +5,17 @@ import InquilinoSelector from './InquilinoSelector';
 
 const MONEDAS = ['Soles', 'Dólares'];
 
+const fechaCorta = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ''));
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+};
+
+// Fecha de hoy 'AAAA-MM-DD' (local): un contrato siguiente que empieza después de hoy queda A FUTURO.
+const hoyIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 export default function ModalAsignacion({
   show, onHide, onSave,
   form, onChange, error, saving,
@@ -13,11 +24,22 @@ export default function ModalAsignacion({
   pisosOptions, onPisoChange,
   onBuscarPadron, searchingPadron,
   isInquilinoReadOnly, tiendaOcupada,
+  confirmaSiguiente, onConfirmaSiguiente, onAmpliar,
 }) {
   if (!show) return null;
 
   const titulo   = editRow ? `Editar Contrato — ${editRow.puesto}` : 'Nuevo Contrato';
   const desdeCat = !!form.tiendaId; // vino del catálogo
+  // Alta en tienda ocupada: el contrato nuevo es el siguiente. Todo contrato nuevo que empieza después de hoy queda
+  // A FUTURO, también en una tienda libre (así lo decide el servidor).
+  const siguiente = !editRow && !!tiendaOcupada;
+  const nuevoAFuturo = !editRow && !!form.fechaInicio && form.fechaInicio > hoyIso();
+  // Al editar, sumar meses a mano no deja documento ni cuotas: se ofrece la adenda o un contrato nuevo.
+  const sumaMeses = !!editRow && !!onAmpliar
+    && Number(form.numeroMeses) > Number(editRow.numeroMeses ?? 0)
+    && Number(editRow.numeroMeses ?? 0) > 0;
+  const situacionEditable = ['ACTUAL', 'VENCIDO', 'LIBRE'];
+  if (editRow && String(form.situacion ?? '').toUpperCase() === 'FUTURO') situacionEditable.unshift('FUTURO');
 
   return (
     <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.55)', fontSize: '0.83rem' }}>
@@ -41,14 +63,54 @@ export default function ModalAsignacion({
               </div>
             )}
 
-            {/* Alerta: tienda ya ocupada */}
-            {tiendaOcupada && !editRow && (
+            {/* Alerta: tienda ya ocupada → el contrato nuevo es el siguiente */}
+            {siguiente && (
               <div className="alert alert-warning py-2 mb-3 d-flex align-items-start gap-2">
                 <i className="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0 mt-1" />
                 <div>
-                  <strong>Tienda con contrato activo:</strong> actualmente asignada a{' '}
-                  <strong>{tiendaOcupada.nombre}</strong>. Puedes registrar un nuevo contrato
-                  de todas formas, pero verifica que el anterior haya finalizado.
+                  <div>
+                    <strong>La tienda ya tiene contrato</strong>
+                    {tiendaOcupada.situacion?.toUpperCase() === 'FUTURO' ? ' firmado a futuro' : ' vigente'} con{' '}
+                    <strong>{tiendaOcupada.nombre}</strong>
+                    {tiendaOcupada.reg ? ` (Reg ${tiendaOcupada.reg})` : ''}
+                    {tiendaOcupada.fechaFin ? <> hasta el <strong>{fechaCorta(tiendaOcupada.fechaFin)}</strong></> : ''}.
+                  </div>
+                  {tiendaOcupada.errorConsulta && (
+                    <div className="mt-1 text-danger">
+                      No se pudo consultar hasta cuándo va ese contrato: revise la fecha de inicio. Al guardar, el sistema
+                      vuelve a comprobar que no se cruce con él.
+                    </div>
+                  )}
+                  <div className="mt-1">
+                    Este es un contrato nuevo, aparte de ese: empieza
+                    {tiendaOcupada.inicioSiguiente ? <> el <strong>{fechaCorta(tiendaOcupada.inicioSiguiente)}</strong></> : ' el día en que aquel termina'} o
+                    después. Si empieza después de hoy queda <strong>A FUTURO</strong> y ese día pasa solo a ACTUAL. Para
+                    sumar meses al contrato vigente use <strong>«Ampliar o renovar»</strong> en la lista.
+                  </div>
+                  <div className="form-check mt-2 mb-0">
+                    <input className="form-check-input" type="checkbox" id="modal-asignacion-confirma-siguiente"
+                      checked={!!confirmaSiguiente} onChange={(e) => onConfirmaSiguiente?.(e.target.checked)} />
+                    <label className="form-check-label fw-semibold" htmlFor="modal-asignacion-confirma-siguiente">
+                      Entendido: registrar un contrato nuevo para esta tienda.
+                    </label>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Al editar: sumar meses a mano o con documento */}
+            {sumaMeses && (
+              <div className="alert alert-info py-2 mb-3 d-flex align-items-start gap-2">
+                <i className="bi bi-info-circle-fill fs-5 flex-shrink-0 mt-1" />
+                <div className="flex-grow-1">
+                  Está sumando meses al contrato a mano: no se genera documento ni las cuotas de esos meses.
+                  Para que quede una adenda de ampliación (o un contrato nuevo a continuación) con sus cuotas, use
+                  {' '}<strong>«Ampliar o renovar»</strong>.
+                  <div className="mt-2">
+                    <button type="button" className="btn btn-sm btn-outline-primary" onClick={onAmpliar}>
+                      <i className="bi bi-file-earmark-plus me-1" />Ampliar o renovar…
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -241,15 +303,19 @@ export default function ModalAsignacion({
                   <label htmlFor="modal-asignacion-situacion" className="form-label fw-semibold small mb-1">SITUACIÓN:</label>
                   {editRow ? (
                     <select id="modal-asignacion-situacion" name="situacion" className="form-select form-select-sm" value={form.situacion} onChange={onChange}>
-                      <option value="ACTUAL">ACTUAL</option>
-                      <option value="VENCIDO">VENCIDO</option>
-                      <option value="LIBRE">LIBRE</option>
+                      {situacionEditable.map(s => (
+                        <option key={s} value={s}>{s === 'FUTURO' ? 'A FUTURO' : s}</option>
+                      ))}
                     </select>
                   ) : (
                     <div className="form-control form-control-sm d-flex align-items-center"
                       style={{ backgroundColor: '#f8f9fa', cursor: 'default' }}>
-                      <span className="badge bg-success">ACTUAL</span>
-                      <small className="text-muted ms-2">nuevo contrato</small>
+                      {nuevoAFuturo
+                        ? <span className="badge bg-warning text-dark">A FUTURO</span>
+                        : <span className="badge bg-success">ACTUAL</span>}
+                      <small className="text-muted ms-2">
+                        {nuevoAFuturo ? `desde el ${fechaCorta(form.fechaInicio)}` : 'nuevo contrato'}
+                      </small>
                     </div>
                   )}
                 </div>
@@ -353,8 +419,10 @@ export default function ModalAsignacion({
                       )}
                       {tiendaOcupada && (
                         <small className="d-block text-muted mt-1">
-                          Contrato anterior con <strong>{tiendaOcupada.nombre}</strong>.
-                          Este nuevo contrato la marcará como ocupada.
+                          Contrato {tiendaOcupada.situacion?.toUpperCase() === 'FUTURO' ? 'a futuro' : 'vigente'} con
+                          {' '}<strong>{tiendaOcupada.nombre}</strong>
+                          {tiendaOcupada.fechaFin ? ` hasta el ${fechaCorta(tiendaOcupada.fechaFin)}` : ''}.
+                          Este contrato empieza {tiendaOcupada.inicioSiguiente ? `el ${fechaCorta(tiendaOcupada.inicioSiguiente)} o después` : 'cuando aquel termina'}.
                         </small>
                       )}
                     </div>
@@ -406,7 +474,9 @@ export default function ModalAsignacion({
             <button className="btn btn-outline-secondary btn-sm px-4" onClick={onHide} disabled={saving}>
               Cancelar
             </button>
-            <button className="btn btn-primary btn-sm px-5 fw-semibold" onClick={onSave} disabled={saving}>
+            <button className="btn btn-primary btn-sm px-5 fw-semibold" onClick={onSave}
+              disabled={saving || (siguiente && !confirmaSiguiente)}
+              title={siguiente && !confirmaSiguiente ? 'Marque la confirmación del contrato nuevo' : undefined}>
               {saving
                 ? <><ButtonSpinner />Guardando...</>
                 : <><i className="bi bi-save me-1" />Grabar</>}

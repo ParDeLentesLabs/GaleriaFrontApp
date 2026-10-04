@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
+import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
 import {
   ANNO_MAX, ANNO_MIN, MESES_NOMBRE, factorTexto, fechaCorta, metros, nombrePeriodo, plural, soles,
 } from '../hooks/useArbitrios';
@@ -24,6 +25,7 @@ function Dato({ etiqueta, valor, detalle, destacado = false }) {
 export default function ControlesArbitrios({
   factor, resumen, mes, anno, cambiarPeriodo,
   onCambiarFactor, redondear, onCambiarRedondeo, refrescar, loadingGrilla, children,
+  soloConsulta = false,
 }) {
   // El año se escribe libre y solo cambia el período con cuatro cifras válidas: con cada
   // tecla se pedirían los años 2, 20 y 202.
@@ -74,8 +76,10 @@ export default function ControlesArbitrios({
               ? `desde el ${fechaCorta(factor.vigenteDesde)}${factor.usuario ? ` · ${factor.usuario}` : ''}`
               : 'sin él no se puede calcular'}
           />
+          {/* El factor se graba: el rol de consulta lo ve apagado, con el motivo. */}
           <button type="button" className={`btn btn-sm ${factor ? 'btn-outline-primary' : 'btn-primary'}`}
-                  onClick={onCambiarFactor}>
+                  onClick={onCambiarFactor} disabled={soloConsulta}
+                  title={soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined}>
             <i className="bi bi-sliders me-1" />{factor ? 'Cambiar' : 'Definir factor'}
           </button>
           <button type="button" aria-pressed={redondear}

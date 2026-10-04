@@ -3,6 +3,92 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'revision-qa-4-oct',
+    fecha: '3 Oct 2026',
+    titulo: 'Montos en letras correctos y anulaciones a prueba de doble clic',
+    subtitulo: 'Arreglos de la cuarta revisión completa del sistema',
+    tags: ['Cobranza', 'Contratos', 'Seguridad', 'Frontend', 'Backend'],
+    color: '#7c3aed',
+    icon: 'bi-shield-check',
+    items: [
+      { cat: 'Cobranza', icon: 'bi-type', text: 'El monto en letras del recibo, del egreso y del contrato redondea al céntimo (10,995 ya no sale «Diez y 100/100»), escribe «Veintidós» y dice «Soles»' },
+      { cat: 'Cobranza', icon: 'bi-x-octagon', text: 'Si dos personas anulan el mismo recibo a la vez, la segunda recibe «ya se encuentra anulado» y la deuda del contrato no se devuelve dos veces; anular un cobro en soles repone también su saldo en soles' },
+      { cat: 'Contratos', icon: 'bi-calendar-check', text: 'El N° de meses es un número entero y tiene que calzar con las fechas (unos días de diferencia por el «último día» o un mes corto)' },
+      { cat: 'Contratos', icon: 'bi-file-earmark-text', text: 'La plantilla del contrato no se puede grabar vacía, y un memorándum no se emite sin elegir su tipo' },
+      { cat: 'Seguridad', icon: 'bi-shield-lock', text: 'Los errores ya no muestran nombres internos del sistema, la clave nueva tiene que ser distinta de la actual y al salir se borra el registro de errores de esa sesión' },
+      { cat: 'UX', icon: 'bi-chat-left-text', text: 'El rol de consulta ve «su rol es de consulta» antes que cualquier aviso de datos, y un reporte con una fecha mal escrita lo dice en vez de traer todo el historial' },
+    ],
+  },
+  {
+    id: 'revision-qa-3-oct',
+    fecha: '3 Oct 2026',
+    titulo: 'Cobros, plazos y botones del rol de consulta, revisados otra vez',
+    subtitulo: 'Arreglos de la tercera revisión completa del sistema',
+    tags: ['Cobranza', 'Contratos', 'Seguridad', 'UX', 'Frontend', 'Backend'],
+    color: '#15803d',
+    icon: 'bi-clipboard2-check',
+    items: [
+      { cat: 'Cobranza', icon: 'bi-cash-coin', text: 'Un cobro de mantenimiento ya no puede cancelar cuotas de alquiler (ni al revés), y un cobro repetido se rechaza también cuando no se eligieron importes por cuota' },
+      { cat: 'Cobranza', icon: 'bi-currency-exchange', text: 'Los soles de un cobro en dólares tienen que salir del tipo de cambio del día; si no, el sistema dice cuánto corresponde' },
+      { cat: 'Contratos', icon: 'bi-calendar-range', text: 'En Ver Padrón → Modificar, cambiar el N° de meses corrige la fecha final (y al revés), y un plazo que no calza con las fechas se avisa al guardar' },
+      { cat: 'Contratos', icon: 'bi-calendar-x', text: 'Fechas fuera de 1900–2100 se rechazan, y un contrato posterior que ya venció no traba la adenda del actual' },
+      { cat: 'Seguridad', icon: 'bi-eye', text: 'El rol de consulta ve apagados, con el motivo, los botones que graban en Tiendas, Inquilinos, Clientes, Pisos, deudas, impuestos, plantilla de contrato, Cobranza e Inicio' },
+      { cat: 'UX', icon: 'bi-chat-left-text', text: 'Un dato demasiado largo, un número enorme o una fecha imposible responden con un mensaje claro en español, que dice qué campo corregir' },
+      { cat: 'Frontend', icon: 'bi-tag', text: 'En el catálogo de tiendas, «A futuro» sale en amarillo, como en Contratos' },
+    ],
+  },
+  {
+    id: 'ayuda-sin-datos-reales-oct',
+    fecha: '3 Oct 2026',
+    titulo: 'El Centro de Ayuda ya no muestra datos de inquilinos',
+    subtitulo: 'Esos pasos siguen con su explicación mientras sus fotos se rehacen con datos de ejemplo',
+    tags: ['Seguridad', 'Ayuda'],
+    color: '#b91c1c',
+    icon: 'bi-shield-lock',
+    items: [
+      { cat: 'Seguridad', icon: 'bi-eye-slash', text: 'Se quitaron de la ayuda las fotos que mostraban nombres, documentos o deudas de inquilinos, y la del estado del servidor' },
+      { cat: 'Ayuda', icon: 'bi-journal-text', text: 'Los pasos de esas fotos siguen con su texto; las fotos vuelven con datos de ejemplo' },
+    ],
+  },
+  {
+    id: 'contratos-arreglos-qa-oct',
+    fecha: '3 Oct 2026',
+    titulo: 'Contratos con fin «último día» sin meses repetidos ni perdidos',
+    subtitulo: 'La adenda y el contrato siguiente empiezan el día después de la última cuota, y otros arreglos de la revisión',
+    tags: ['Contratos', 'Cobranza', 'Seguridad', 'Frontend', 'Backend'],
+    color: '#0369a1',
+    icon: 'bi-calendar-check',
+    items: [
+      { cat: 'Contratos', icon: 'bi-calendar-check', text: 'Un contrato del 01/01 al 31/12 ampliado 6 meses genera las cuotas de enero a junio y termina el 30/06, y el contrato siguiente se propone desde el 01/01 (antes repetía un mes o perdía el último)' },
+      { cat: 'Contratos', icon: 'bi-hourglass-split', text: 'Todo contrato que empieza después de hoy queda «A futuro», también en una tienda libre: así no se le cobra el mes antes de empezar' },
+      { cat: 'Contratos', icon: 'bi-calculator', text: 'Contratos y Ver Padrón cuentan igual los meses (del 01/01 al 31/12 son 12) y el 31/01 más un mes es el 28/02' },
+      { cat: 'Contratos', icon: 'bi-shield-check', text: 'El puesto tiene que ser el de la tienda elegida, un doble clic ya no deja dos adendas y el aviso de tienda ocupada ya no se queda con la tienda que se eligió antes' },
+      { cat: 'Cobranza', icon: 'bi-cash-coin', text: 'Una cuota no recibe más que su saldo y un cobro repetido de cuotas ya pagadas se rechaza, en lugar de grabar otro recibo que no paga nada' },
+      { cat: 'Seguridad', icon: 'bi-lock', text: 'Las adendas solo se ven con los módulos de contratos, Cobranzas baja el contrato que registra y el rol de consulta ve apagados los botones de Ver Padrón que modifican' },
+      { cat: 'UX', icon: 'bi-person-x', text: 'Si una cuenta se desactiva mientras está dentro, la pantalla de ingreso dice por qué se cerró la sesión' },
+      { cat: 'Frontend', icon: 'bi-funnel', text: 'El catálogo de tiendas y Clientes se pueden filtrar por «A futuro»' },
+    ],
+  },
+  {
+    id: 'contrato-futuro-adenda-oct',
+    fecha: '3 Oct 2026',
+    titulo: 'El contrato siguiente se firma por adelantado y los meses extra salen con adenda',
+    subtitulo: 'Antes de sumar meses se elige: adenda del mismo contrato o contrato nuevo a continuación',
+    tags: ['Contratos', 'Frontend', 'Backend', 'Seguridad'],
+    color: '#0d9488',
+    icon: 'bi-file-earmark-plus',
+    items: [
+      { cat: 'Contratos', icon: 'bi-calendar-plus', text: 'Una tienda con contrato vigente ya puede tener firmado el siguiente: empieza el día en que termina el vigente, queda «A futuro» y ese día pasa solo a ACTUAL' },
+      { cat: 'Contratos', icon: 'bi-file-earmark-plus', text: '«Ampliar o renovar»: se elige si los meses se suman al mismo contrato con una adenda (con sus cuotas y la adenda en Word y PDF para firmar) o con un contrato nuevo a continuación, aunque el vigente no haya terminado' },
+      { cat: 'Contratos', icon: 'bi-pencil-square', text: 'Si al editar un contrato se suben los meses a mano, la pantalla avisa que así no hay documento ni cuotas y lleva a «Ampliar o renovar»' },
+      { cat: 'Contratos', icon: 'bi-shield-check', text: 'Ya no se pueden tener dos contratos vigentes en la misma tienda ni contratos con fechas cruzadas: el sistema dice hasta cuándo va el vigente' },
+      { cat: 'Contratos', icon: 'bi-funnel', text: 'Contratos tiene la pestaña y el contador «A futuro», y Ver Padrón y Gestionar situación muestran esos contratos' },
+      { cat: 'Contratos', icon: 'bi-card-text', text: 'La partida electrónica, el carné y «tienda libre» del contrato se guardan (se perdían al grabar desde Contratos)' },
+      { cat: 'Seguridad', icon: 'bi-person-x', text: 'Una cuenta dada de baja deja de entrar al momento, y el aviso del ingreso lo menciona; Contabilidad abre sus reportes de ingresos' },
+      { cat: 'Frontend', icon: 'bi-printer', text: 'Si al contrato le falta el documento o el domicilio del inquilino, el contrato y la adenda impresos dejan la línea para completarlo a mano' },
+    ],
+  },
+  {
     id: 'seguridad-pantallas-oct',
     fecha: '2 Oct 2026',
     titulo: 'Anular es de la administración y las pantallas se ven bien en el celular',
@@ -680,6 +766,7 @@ const TAG_COLORS = {
   'Tests':        { bg: '#f3e8ff', color: '#6f42c1' },
   'Infra':        { bg: '#e2e3e5', color: '#495057' },
   'Seguridad':    { bg: '#fdecef', color: '#b02a37' },
+  'Contratos':    { bg: '#ccfbf1', color: '#0f766e' },
 };
 
 const CAT_COLORS = {
@@ -690,6 +777,7 @@ const CAT_COLORS = {
   'Tests':        '#6f42c1',
   'Infra':        '#6c757d',
   'Seguridad':    '#b02a37',
+  'Contratos':    '#0d9488',
 };
 
 function Changelog() {

@@ -8,9 +8,12 @@ import TiendasTable from './components/TiendasTable';
 import ModalCreateEditTienda from './components/Modals/ModalCreateEditTienda';
 import ModalDeleteTienda from './components/Modals/ModalDeleteTienda';
 import { exportXlsx } from '../../../utils/exportXlsx';
+import { MOTIVO_SOLO_CONSULTA } from '../../../utils/roleUtils';
 
 function Tiendas() {
   const hooks = useTiendas();
+  // Consulta (Lector): ve y exporta el catálogo; los botones que graban quedan apagados con el motivo.
+  const motivo = hooks.soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
   const [showAyuda, setShowAyuda] = useState(false);
   const location = useLocation();
 
@@ -63,7 +66,7 @@ function Tiendas() {
               <i className="bi bi-file-earmark-excel me-1" />Excel ({hooks.filteredLocales.length})
             </button>
           )}
-          <button className="btn btn-primary btn-sm" onClick={hooks.handleOpenCreate}>
+          <button className="btn btn-primary btn-sm" onClick={hooks.handleOpenCreate} disabled={hooks.soloConsulta} title={motivo}>
             <i className="bi bi-plus-lg me-1" /> Nuevo Local
           </button>
         </div>
@@ -93,6 +96,8 @@ function Tiendas() {
             >
               <option value="">Situación</option>
               <option value="ACTUAL">ACTUAL</option>
+              {/* Tiendas libres hoy con un contrato firmado que empieza más adelante. */}
+              <option value="FUTURO">A FUTURO</option>
               <option value="VENCIDO">VENCIDO</option>
               <option value="LIBRE">LIBRE</option>
             </select>
@@ -143,6 +148,7 @@ function Tiendas() {
         handleOpenEdit={hooks.handleOpenEdit}
         handleDeleteClick={hooks.handleDeleteClick}
         pisoNombre={hooks.pisoNombre}
+        soloConsulta={hooks.soloConsulta}
       />
 
       <ModalCreateEditTienda

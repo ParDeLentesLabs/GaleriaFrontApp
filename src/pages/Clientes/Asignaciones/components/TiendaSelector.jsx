@@ -4,6 +4,8 @@ function StatusBadge({ situacion }) {
   const s = (situacion ?? '').toUpperCase();
   if (s === 'ACTUAL')
     return <span className="badge" style={{ backgroundColor: '#dc3545', fontSize: '0.62rem' }}>OCUPADA</span>;
+  if (s === 'FUTURO')
+    return <span className="badge text-dark" style={{ backgroundColor: '#ffc107', fontSize: '0.62rem' }}>A FUTURO</span>;
   return <span className="badge" style={{ backgroundColor: '#198754', fontSize: '0.62rem' }}>LIBRE</span>;
 }
 
@@ -102,7 +104,8 @@ export default function TiendaSelector({
         ) : (
           <div className="row g-0 p-1">
             {lista.map(t => {
-              const ocupada = (t.situacion ?? '').toUpperCase() === 'ACTUAL'
+              const sit = (t.situacion ?? '').toUpperCase();
+              const ocupada = (sit === 'ACTUAL' || sit === 'FUTURO')
                 && (t.nombre ?? '').toUpperCase() !== 'LIBRE';
               return (
                 <div key={t.tiendaId} className="col-6 col-sm-4 col-lg-3 p-1">

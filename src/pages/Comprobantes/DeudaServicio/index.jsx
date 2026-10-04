@@ -7,7 +7,7 @@ import Spinner, { ButtonSpinner } from '../../../components/Spinner';
 import QuickReportLink from '../../../components/QuickReportLink';
 import { formatNumber } from '../../../utils/formatters';
 import { AuthContext } from '../../../context/AuthContext';
-import { resolveEffectiveRole } from '../../../utils/roleUtils';
+import { esSoloConsulta, MOTIVO_SOLO_CONSULTA, resolveEffectiveRole } from '../../../utils/roleUtils';
 import useMenusByRole from '../../../hooks/useMenusByRole';
 import { SERVICIOS, LISTA_SERVICIOS } from './servicios';
 
@@ -33,6 +33,9 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
   const authContext = useContext(AuthContext);
   const user = authContext?.user;
   const menus = useMenusByRole(resolveEffectiveRole(user), user?.menu || []);
+  // Consulta (Lector): ve, calcula e imprime la lectura; no guarda lecturas ni genera la deuda.
+  const soloConsulta = esSoloConsulta(user);
+  const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
 
   const [rows,              setRows]              = useState([]);
   const [factor,            setFactor]            = useState('1.00');
@@ -280,11 +283,11 @@ export default function DeudaServicioView({ servicio = 'luz' }) {
 
           <div className="d-flex flex-wrap gap-2 align-items-center">
             <button className="btn btn-primary btn-sm d-flex align-items-center fw-medium"
-                    onClick={() => setShowModalGenerar(true)} disabled={loadingGenerar}>
+                    onClick={() => setShowModalGenerar(true)} disabled={loadingGenerar || soloConsulta} title={motivo}>
               <i className="bi bi-gear-fill me-2 fs-6"></i>Generar Deuda
             </button>
             <button className="btn btn-success btn-sm d-flex align-items-center fw-medium"
-                    onClick={handleGuardarLecturas} disabled={loadingGuardar}>
+                    onClick={handleGuardarLecturas} disabled={loadingGuardar || soloConsulta} title={motivo}>
               {loadingGuardar
                 ? <ButtonSpinner />
                 : <i className="bi bi-floppy me-2 fs-6"></i>}

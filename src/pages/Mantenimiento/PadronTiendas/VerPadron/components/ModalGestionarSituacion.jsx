@@ -26,6 +26,7 @@ export default function ModalGestionarSituacion({ show, onClose }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState({});
+  const [errores, setErrores] = useState({});
   const [hasChanges, setHasChanges] = useState(false);
 
   const load = useCallback(async () => {
@@ -56,14 +57,19 @@ export default function ModalGestionarSituacion({ show, onClose }) {
 
   const handleSituacion = async (padronId, nuevaSituacion) => {
     setSaving(prev => ({ ...prev, [padronId]: true }));
+    setErrores(prev => ({ ...prev, [padronId]: '' }));
     try {
       await mantenimientoService.updatePadronSituacion(padronId, nuevaSituacion);
       setItems(prev =>
         prev.map(it => it.padronId === padronId ? { ...it, situacion: nuevaSituacion } : it)
       );
       setHasChanges(true);
-    } catch {
-      // el botón vuelve a su estado sin cambios visibles
+    } catch (e) {
+      // Antes no se veía nada: p. ej. dos contratos ACTUAL en la misma tienda, que la API no deja.
+      setErrores(prev => ({
+        ...prev,
+        [padronId]: e?.response?.data?.message || e?.message || 'No se pudo cambiar la situación.',
+      }));
     } finally {
       setSaving(prev => ({ ...prev, [padronId]: false }));
     }
@@ -101,6 +107,11 @@ export default function ModalGestionarSituacion({ show, onClose }) {
               <td className="align-middle">{item.nombre}</td>
               <td className="align-middle">
                 <div className="d-flex gap-1 flex-wrap">
+                  {item.situacion === 'FUTURO' && (
+                    <span className="badge bg-warning text-dark align-self-center" title="Firmado: empieza cuando termina el contrato vigente">
+                      A FUTURO
+                    </span>
+                  )}
                   {SITUACIONES.map(sit => (
                     <button
                       key={sit}
@@ -117,6 +128,9 @@ export default function ModalGestionarSituacion({ show, onClose }) {
                     </button>
                   ))}
                 </div>
+                {errores[item.padronId] && (
+                  <div className="text-danger mt-1" style={{ fontSize: '0.72rem' }}>{errores[item.padronId]}</div>
+                )}
               </td>
             </tr>
           ))}

@@ -1,10 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { SectionSpinner } from '../../../../components/Spinner';
+import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
 
 const PAGE_SIZE = 50;
 
+// A FUTURO en amarillo, como en Contratos: no es una tienda libre.
+const claseSituacion = (situacion) => (
+  situacion === 'ACTUAL' ? 'bg-success'
+    : situacion === 'FUTURO' ? 'bg-warning text-dark'
+      : 'bg-secondary'
+);
+
 export default function TiendasTable({
-  locales, loading, selectedPisoId, busqueda, handleOpenEdit, handleDeleteClick, pisoNombre
+  locales, loading, selectedPisoId, busqueda, handleOpenEdit, handleDeleteClick, pisoNombre,
+  soloConsulta = false,
 }) {
   const [page, setPage] = useState(1);
 
@@ -60,7 +69,7 @@ export default function TiendasTable({
                   <td>{local.pagoMensual != null ? local.pagoMensual.toLocaleString('es-PE', { minimumFractionDigits: 2 }) : '—'}</td>
                   <td>{local.moneda || '—'}</td>
                   <td>
-                    <span className={`badge ${local.situacion === 'ACTUAL' ? 'bg-success' : 'bg-secondary'}`}>
+                    <span className={`badge ${claseSituacion(local.situacion)}`}>
                       {local.situacion || '—'}
                     </span>
                   </td>
@@ -72,16 +81,18 @@ export default function TiendasTable({
                   <td>
                     <button
                       className="btn btn-outline-primary btn-sm me-1"
-                      title="Editar"
+                      title={soloConsulta ? MOTIVO_SOLO_CONSULTA : 'Editar'}
                       aria-label="Editar"
+                      disabled={soloConsulta}
                       onClick={() => handleOpenEdit(local)}
                     >
                       <i className="bi bi-pencil"></i>
                     </button>
                     <button
                       className="btn btn-outline-danger btn-sm"
-                      title="Eliminar"
+                      title={soloConsulta ? MOTIVO_SOLO_CONSULTA : 'Eliminar'}
                       aria-label="Eliminar"
+                      disabled={soloConsulta}
                       onClick={() => handleDeleteClick(local)}
                     >
                       <i className="bi bi-trash"></i>

@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../../../../context/AuthContext';
 import { localesService, pisosEdificioService, inquilinosService } from '../../../../../api/services';
 import { isValidDNI, LARGO_DOCUMENTO } from '../../../../../utils/validators';
+import { finParaPlazo, mesesEntre } from '../../../../../utils/plazoContrato';
 
 function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
   const authContext = useContext(AuthContext);
@@ -243,10 +244,22 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
     }));
   };
 
+  // Fechas y plazo se mueven juntos, como al registrar la tienda: cambiar el N° de meses sin tocar las fechas dejaba un
+  // plazo que no calzaba con ellas, meses sin cuota y el contrato siguiente corrido (B-37).
   const handleChange = (e) => {
     const { name, value } = e.target;
     const sanitized = sanitizeValueByField(name, value);
-    setForm((prev) => ({ ...prev, [name]: sanitized }));
+    setForm((prev) => {
+      const next = { ...prev, [name]: sanitized };
+      if (name === 'meses' && prev.fechaInicio) {
+        const fin = finParaPlazo(prev.fechaInicio, prev.fechaFinal, sanitized);
+        if (fin) next.fechaFinal = fin;
+      } else if ((name === 'fechaInicio' || name === 'fechaFinal') && next.fechaInicio && next.fechaFinal) {
+        const meses = mesesEntre(next.fechaInicio, next.fechaFinal);
+        if (meses) next.meses = meses;
+      }
+      return next;
+    });
   };
 
   useEffect(() => {
@@ -658,6 +671,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                   <select id="modal-modificar-tienda-situacion-de-contrato" className="form-select form-select-sm" name="situacion" value={form.situacion} onChange={handleChange}>
                     <option value="">N/A</option>
                     <option value="ACTUAL">ACTUAL</option>
+                    {/* Un contrato firmado que todavía no empieza: pasa solo a ACTUAL el día de su inicio. */}
+                    {String(form.situacion ?? '').toUpperCase() === 'FUTURO' && <option value="FUTURO">A FUTURO</option>}
                     <option value="VENCIDO">VENCIDO</option>
                   </select>
                   <small className="d-block mt-1 text-muted">

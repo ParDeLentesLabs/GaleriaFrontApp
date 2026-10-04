@@ -1,4 +1,5 @@
 import React from 'react';
+import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
 
 function ClientesToolbar({
   busqueda,
@@ -11,6 +12,7 @@ function ClientesToolbar({
   onAyuda,
   onExport,
   exportCount,
+  soloConsulta = false,
 }) {
   return (
     <>
@@ -30,7 +32,8 @@ function ClientesToolbar({
               <i className="bi bi-file-earmark-excel me-1" />Excel ({exportCount})
             </button>
           )}
-          <button className="btn btn-primary btn-sm" onClick={handleOpenCreate}>
+          <button className="btn btn-primary btn-sm" onClick={handleOpenCreate} disabled={soloConsulta}
+            title={soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined}>
             <i className="bi bi-plus-lg me-1"></i> Nuevo Cliente
           </button>
         </div>
@@ -54,6 +57,7 @@ function ClientesToolbar({
             >
               <option value="">— Todas las situaciones —</option>
               <option value="ACTUAL">ACTUAL</option>
+              <option value="FUTURO">A FUTURO</option>
               <option value="VENCIDO">VENCIDO</option>
             </select>
           </div>

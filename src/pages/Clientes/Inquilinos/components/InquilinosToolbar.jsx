@@ -1,5 +1,6 @@
 import React from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
+import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
 
 const SITUACIONES = ['ACTUAL', 'VENCIDO'];
 
@@ -14,7 +15,10 @@ function InquilinosToolbar({
   handleSyncFromPadron,
   syncing,
   onAyuda,
+  soloConsulta = false,
 }) {
+  // Consulta (Lector): Nuevo y Sincronizar (crea inquilinos desde el padrón) quedan apagados.
+  const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
   const hayFiltros = busqueda || filtroSituacion || filtroActivo !== 'activos';
 
   const limpiarFiltros = () => {
@@ -39,7 +43,8 @@ function InquilinosToolbar({
           <button
             className="btn btn-outline-secondary btn-sm"
             onClick={handleSyncFromPadron}
-            disabled={syncing}
+            disabled={syncing || soloConsulta}
+            title={motivo}
             type="button"
           >
             {syncing ? (
@@ -54,7 +59,7 @@ function InquilinosToolbar({
               </>
             )}
           </button>
-          <button className="btn btn-primary btn-sm" onClick={handleOpenCreate} type="button">
+          <button className="btn btn-primary btn-sm" onClick={handleOpenCreate} type="button" disabled={soloConsulta} title={motivo}>
             <i className="bi bi-plus-lg me-1"></i> Nuevo Inquilino
           </button>
         </div>

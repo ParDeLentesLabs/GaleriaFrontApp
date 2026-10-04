@@ -2,7 +2,9 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../../../../components/Breadcrumb';
 import { AuthContext } from '../../../../../context/AuthContext';
-import { esAdministrador, puedeCargarTipoCambioDia, puedeCorregirTipoCambioDia } from '../../../../../utils/roleUtils';
+import {
+  esAdministrador, esSoloConsulta, MOTIVO_SOLO_CONSULTA, puedeCargarTipoCambioDia, puedeCorregirTipoCambioDia,
+} from '../../../../../utils/roleUtils';
 import { toLocalISODate } from '../../../../../utils/formatters';
 import { useCobranzas } from '../../../../Comprobantes/Cobranzas/hooks/useCobranzas';
 import ModalAyuda from '../../../../../components/ModalAyuda';
@@ -54,6 +56,8 @@ function Cobranza2Page() {
   // mantenimiento, es de quien tiene el módulo Tipo de Cambio. Los avisos solo mandan a donde se puede.
   const puedeCargarTc = puedeCargarTipoCambioDia(authContext?.user);
   const puedeCorregirTc = puedeCorregirTipoCambioDia(authContext?.user);
+  // El rol de consulta ve la deuda y reimprime, pero no cobra: la API ya lo rechazaba con 403 (B-39 del CODIGO 123).
+  const soloConsulta = esSoloConsulta(authContext?.user);
   // Item seleccionado (ver-padron o búsqueda inline): trae flags CANCELADO/PENDIENTE del padrón
   const [tiendaSel, setTiendaSel] = useState(tiendaData ?? null);
 
@@ -512,7 +516,7 @@ function Cobranza2Page() {
                         <td className="d-none d-sm-table-cell text-center">{item.piso ?? '—'}</td>
                         <td className="d-none d-md-table-cell text-center">
                           {item.situacion
-                            ? <span className={`badge ${String(item.situacion).toUpperCase() === 'VENCIDO' ? 'bg-danger' : 'bg-success'}`}>{item.situacion}</span>
+                            ? <span className={`badge ${String(item.situacion).toUpperCase() === 'VENCIDO' ? 'bg-danger' : String(item.situacion).toUpperCase() === 'FUTURO' ? 'bg-warning text-dark' : 'bg-success'}`}>{String(item.situacion).toUpperCase() === 'FUTURO' ? 'A FUTURO' : item.situacion}</span>
                             : '—'}
                         </td>
                         <td className="d-none d-md-table-cell text-end">
@@ -739,7 +743,11 @@ function Cobranza2Page() {
 
                   {/* Por qué no se puede grabar. Un botón apagado sin explicación deja al usuario
                       pulsando y sin saber qué le falta; el motivo va pegado al botón, no arriba. */}
-                  {motivoSinGrabar && (
+                  {soloConsulta ? (
+                    <div className="alert alert-secondary py-2 px-3 mb-2" style={{ fontSize: '0.82rem' }}>
+                      <i className="bi bi-eye me-1" />{MOTIVO_SOLO_CONSULTA}
+                    </div>
+                  ) : motivoSinGrabar && (
                     <div className="alert alert-warning py-2 px-3 mb-2" style={{ fontSize: '0.82rem' }}>
                       <i className="bi bi-info-circle-fill me-1" />
                       <strong>No se puede grabar todavía:</strong> {motivoSinGrabar}
@@ -752,8 +760,8 @@ function Cobranza2Page() {
                       if (result?.cleared)
                         setClearedOnPay(`Pago de alquiler registrado. Tienda ${tienda}${reg ? ` — Reg. ${reg}` : ''} marcada como CANCELADA.`);
                     }}
-                    disabled={grabando || !hasSelection || (alqSinDeuda && !chkAceptar) || (esDolares && !tcDia)}
-                    title={motivoSinGrabar ? `No se puede grabar todavía: ${motivoSinGrabar}` : undefined}
+                    disabled={soloConsulta || grabando || !hasSelection || (alqSinDeuda && !chkAceptar) || (esDolares && !tcDia)}
+                    title={soloConsulta ? MOTIVO_SOLO_CONSULTA : motivoSinGrabar ? `No se puede grabar todavía: ${motivoSinGrabar}` : undefined}
                   >
                     {grabando
                       ? <><ButtonSpinner />Guardando...</>
@@ -853,8 +861,8 @@ function Cobranza2Page() {
                       if (result?.cleared)
                         setClearedOnPay(`Pago de mantenimiento registrado. Tienda ${tienda}${reg ? ` — Reg. ${reg}` : ''} marcada como CANCELADA.`);
                     }}
-                    disabled={grabando || !hasSelection || (mantSinDeuda && !chkAceptar)}
-                    title={mantSinDeuda && !chkAceptar ? 'La tienda no tiene deuda de mantenimiento pendiente' : undefined}
+                    disabled={soloConsulta || grabando || !hasSelection || (mantSinDeuda && !chkAceptar)}
+                    title={soloConsulta ? MOTIVO_SOLO_CONSULTA : mantSinDeuda && !chkAceptar ? 'La tienda no tiene deuda de mantenimiento pendiente' : undefined}
                   >
                     {grabando
                       ? <><ButtonSpinner />Guardando...</>
