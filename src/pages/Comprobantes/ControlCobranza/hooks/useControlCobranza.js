@@ -1,6 +1,5 @@
 import { useState, useCallback, useMemo, useRef } from 'react';
 import cobranzasService from '../../../../api/services/cobranzasService';
-import { esDolares } from '../../../../utils/formatters';
 
 const PAGE_SIZE = 50;
 
@@ -42,14 +41,18 @@ export const useControlCobranza = () => {
     [rows],
   );
 
-  /** Lo cobrado (sin anulados) por moneda, y cuánto falta revisar. */
+  /**
+   * Lo cobrado (sin anulados) por moneda, y cuánto falta revisar. Es lo que el cajero recibió: los
+   * importes de caja de la API (regla única de ingresos, la de Movimiento de Caja), así que un recibo
+   * en dólares pagado en soles suma sus soles.
+   */
   const resumen = useMemo(() => {
     const r = { soles: 0, dolares: 0, recibos: 0, anulados: 0, revisados: 0, sinRevisar: 0 };
     for (const x of rows) {
       if (!x.estado) { r.anulados += 1; continue; }
       r.recibos += 1;
-      if (esDolares(x.moneda)) r.dolares += Number(x.monto) || 0;
-      else r.soles += Number(x.monto) || 0;
+      r.soles += Number(x.ingresoSoles) || 0;
+      r.dolares += Number(x.ingresoDolares) || 0;
       if (estaRevisado(x)) r.revisados += 1; else r.sinRevisar += 1;
     }
     r.soles = Math.round(r.soles * 100) / 100;
