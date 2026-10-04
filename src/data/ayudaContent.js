@@ -419,12 +419,12 @@ export const AYUDA = {
       'Tomar la lectura del medidor de agua de cada tienda, calcular el consumo (m³) contra la lectura anterior ' +
       'y generar la deuda del mes multiplicando ese consumo por el factor (S/ por m³).',
     pasos: [
-      { titulo: 'Fijar el factor', desc: 'Escribe en el toolbar el precio en soles por m³. Es el mismo con el que se guardan las lecturas y con el que se calcula el recibo.', icono: 'bi-currency-dollar',
+      { titulo: 'Fijar el factor', desc: 'La pantalla trae el último factor guardado (soles por m³). Si el precio cambió, escribe el nuevo: es el mismo con el que se guardan las lecturas y con el que se calcula el recibo, y el cambio queda en el historial.', icono: 'bi-currency-dollar',
         imagen: '/tutoriales/comprobantes/deuda-agua-01.webp',
         ratio: 1.808,
         senales: [
           'Elige el servicio: aqui va Agua.',
-          'El factor con el que se convierte el consumo en soles.',
+          'El factor con el que se convierte el consumo en soles. Trae el último guardado, con la fecha y quién lo guardó; «Ver historial» muestra todos los cambios.',
           '«Generar Deuda» crea el cargo para las tiendas con lectura.',
           'La tienda.',
           'Su piso.',
@@ -441,14 +441,14 @@ export const AYUDA = {
       },
       { titulo: 'Guardar lecturas', desc: 'Al guardar, la L. Actual pasa a L. Anterior y la lectura nueva queda como L. Actual.', icono: 'bi-floppy',
         imagen: '/tutoriales/comprobantes/deuda-agua-03.webp',
-        ratio: 1.941,
+        ratio: 1.86,
         senales: [
           'Guardar deja las lecturas anotadas. Todavia no hay deuda: eso es el paso siguiente.',
         ],
       },
       { titulo: 'Generar deuda', desc: 'Elige mes, año y fechas, y genera el cargo para las tiendas marcadas con consumo.', icono: 'bi-file-earmark-plus',
         imagen: '/tutoriales/comprobantes/deuda-agua-04.webp',
-        ratio: 1.941,
+        ratio: 1.86,
         senales: [
           '«Generar Deuda» convierte el consumo en soles con el factor y crea el cargo de cada tienda.',
         ],
@@ -457,6 +457,7 @@ export const AYUDA = {
     tips: [
       'Solo se guardan y se cobran las tiendas marcadas; desmarca la que no quieras incluir.',
       'Deja la celda vacía si no tomaste la lectura: un 0 no se guarda, porque dejaría el medidor en cero.',
+      'Si cambias el factor, al guardar las lecturas el sistema pide confirmarlo y el cambio queda en el historial con la fecha y quién lo hizo. Sin factor escrito no deja guardar.',
       'El mismo combo de arriba cambia entre Agua y Energía Eléctrica: es la misma pantalla.',
     ],
     errores: [
