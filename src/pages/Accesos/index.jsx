@@ -3,27 +3,46 @@ import Breadcrumb from '../../components/Breadcrumb';
 import { useAccesos } from './hooks/useAccesos';
 import ModalAyuda from '../../components/ModalAyuda';
 import { AYUDA } from '../../data/ayudaContent';
-import { INITIAL_CREATE_USER_FORM, roleStyle } from './utils';
+import { INITIAL_CREATE_USER_FORM, roleStyle, formatDate } from './utils';
 import AccesosMetrics from './components/AccesosMetrics';
 import RolesTab from './components/RolesTab';
 import UsuariosTab from './components/UsuariosTab';
 import AuditoriaTab from './components/AuditoriaTab';
+import SesionesTab from './components/SesionesTab';
+import ModalConfirmar from '../../components/ModalConfirmar';
 import ModalCreateUsuario from './components/Modals/ModalCreateUsuario';
 import ModalModulosRol from './components/Modals/ModalModulosRol';
 import ModalGalerias from './components/Modals/ModalGalerias';
 import '../../styles/pages/Accesos.css';
 import { SectionSpinner } from '../../components/Spinner';
 
+// Un administrador de galería gestiona usuarios; roles, auditoría y sesiones son del SuperAdmin.
 const TABS = [
   { id: 'usuarios',  label: 'Usuarios',  icon: 'bi-people' },
-  { id: 'roles',     label: 'Roles',     icon: 'bi-shield-lock' },
-  { id: 'auditoria', label: 'Auditoría', icon: 'bi-journal-text' },
+  { id: 'roles',     label: 'Roles',     icon: 'bi-shield-lock', soloSuperAdmin: true },
+  { id: 'sesiones',  label: 'Sesiones',  icon: 'bi-person-badge', soloSuperAdmin: true },
+  { id: 'auditoria', label: 'Auditoría', icon: 'bi-journal-text', soloSuperAdmin: true },
 ];
+
+// El identificador de la sesión de este navegador (claim «sid» del token), para no ofrecer cerrarse a uno mismo.
+const sesionDeEsteNavegador = () => {
+  try {
+    const carga = (localStorage.getItem('authToken') || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(carga)).sid || null;
+  } catch {
+    return null;
+  }
+};
 
 const Accesos = () => {
   const hooks = useAccesos();
   const [showAyuda, setShowAyuda] = useState(false);
+  // { tipo: 'desbloquear' | 'cerrar-sesiones' | 'cerrar-sesion', usuario?, sesion? }
+  const [confirmando, setConfirmando] = useState(null);
+  const [trabajando, setTrabajando] = useState(false);
   const rolActual = roleStyle(hooks.currentRole);
+  const tabsVisibles = TABS.filter((tab) => !tab.soloSuperAdmin || hooks.esSuperAdmin);
+  const miSesion = sesionDeEsteNavegador();
 
   const breadcrumbItems = [
     { label: 'Mantenimiento', path: '/mantenimiento' },
@@ -33,6 +52,7 @@ const Accesos = () => {
   const counts = {
     usuarios: hooks.usuarios.length,
     roles: hooks.roles.length,
+    sesiones: hooks.sesiones.length,
     auditoria: hooks.auditoria.length,
   };
 
@@ -161,6 +181,64 @@ const Accesos = () => {
     }
   };
 
+  // ── Cuentas bloqueadas y sesiones ──────────────────────────────────────────
+  const confirmarAccion = async () => {
+    if (!confirmando) return;
+    setTrabajando(true);
+    try {
+      let respuesta;
+      if (confirmando.tipo === 'desbloquear') {
+        respuesta = await hooks.accesosService.desbloquearUsuario(confirmando.usuario.usuarioId);
+      } else if (confirmando.tipo === 'cerrar-sesiones') {
+        respuesta = await hooks.accesosService.cerrarSesionesUsuario(confirmando.usuario.usuarioId);
+      } else {
+        respuesta = await hooks.accesosService.cerrarSesion(confirmando.sesion.sesionId);
+      }
+      hooks.showSuccess(respuesta?.message || 'Listo');
+      setConfirmando(null);
+      window.dispatchEvent(new Event('galeia:avisos-actualizados'));
+      await hooks.loadData();
+    } catch (e) {
+      hooks.showError(e?.message ?? 'No se pudo completar la acción');
+    } finally {
+      setTrabajando(false);
+    }
+  };
+
+  const descartarAviso = async (aviso) => {
+    try {
+      await hooks.accesosService.atenderAviso(aviso.avisoSeguridadId);
+      window.dispatchEvent(new Event('galeia:avisos-actualizados'));
+      await hooks.loadData();
+    } catch (e) {
+      hooks.showError(e?.message ?? 'No se pudo marcar el aviso');
+    }
+  };
+
+  const textoConfirmacion = () => {
+    if (!confirmando) return { titulo: '', mensaje: '', etiqueta: 'Confirmar' };
+    const nombre = confirmando.usuario?.email || confirmando.sesion?.email || '';
+    if (confirmando.tipo === 'desbloquear') {
+      return {
+        titulo: 'Desbloquear la cuenta',
+        etiqueta: 'Desbloquear',
+        mensaje: `${nombre} podrá ingresar de nuevo con su clave. Antes de desbloquearla, confirme con la persona que fue ella quien se equivocó; si no, cambie también su clave desde «Editar datos».`,
+      };
+    }
+    if (confirmando.tipo === 'cerrar-sesiones') {
+      return {
+        titulo: 'Cerrar sesiones',
+        etiqueta: 'Cerrar sesiones',
+        mensaje: `Se cierran las sesiones abiertas de ${nombre}. Lo que tenga sin guardar se pierde y tendrá que volver a ingresar.`,
+      };
+    }
+    return {
+      titulo: 'Cerrar la sesión',
+      etiqueta: 'Cerrar sesión',
+      mensaje: `Se cierra la sesión de ${nombre}. Tendrá que volver a ingresar.`,
+    };
+  };
+
   const handleGuardarGalerias = async () => {
     try {
       await hooks.accesosService?.reemplazarGaleriasUsuario(hooks.currentUsuarioGalerias.usuarioId, hooks.selectedEmpresaIds);
@@ -179,7 +257,9 @@ const Accesos = () => {
       <header className="accesos-header">
         <div>
           <h1><i className="bi bi-shield-lock-fill" />Accesos y seguridad</h1>
-          <p>Usuarios del sistema, qué ve cada rol y registro de cambios.</p>
+          <p>{hooks.esSuperAdmin
+            ? 'Usuarios del sistema, qué ve cada rol, sesiones abiertas y registro de cambios.'
+            : 'Los usuarios de sus galerías: alta, rol, galerías, estado y clave.'}</p>
           <div className="accesos-rol-chip" title={rolActual.desc}>
             <i className={`bi ${rolActual.icon}`} style={{ color: rolActual.color }} />
             <span>Tu nivel: <strong>{rolActual.label}</strong></span>
@@ -206,10 +286,42 @@ const Accesos = () => {
         <SectionSpinner message="Cargando datos de accesos..." />
       ) : (
         <>
-          <AccesosMetrics metrics={hooks.metrics} activeTab={hooks.activeTab} roles={hooks.roles} matriz={hooks.matriz} />
+          {hooks.esSuperAdmin && hooks.avisos.length > 0 && (
+            <div className="alert alert-danger d-flex flex-column gap-2 mb-3" role="alert" id="avisos-seguridad">
+              <div className="fw-semibold">
+                <i className="bi bi-shield-exclamation me-2" />
+                {hooks.avisos.length === 1 ? 'Una cuenta quedó bloqueada' : `${hooks.avisos.length} cuentas quedaron bloqueadas`} por intentos fallidos
+              </div>
+              {hooks.avisos.map((aviso) => {
+                const usuario = hooks.usuarios.find((u) => u.usuarioId === aviso.usuarioId);
+                return (
+                  <div key={aviso.avisoSeguridadId} className="d-flex flex-wrap align-items-center justify-content-between gap-2 bg-white bg-opacity-50 rounded px-3 py-2">
+                    <div className="small">
+                      <strong>{aviso.titulo}</strong>
+                      <span className="text-muted"> · {formatDate(aviso.fechaUtc)}</span>
+                      <div>{aviso.detalle}</div>
+                    </div>
+                    <div className="d-flex gap-2">
+                      {usuario && (
+                        <button className="btn btn-danger btn-sm" onClick={() => setConfirmando({ tipo: 'desbloquear', usuario })}>
+                          <i className="bi bi-unlock me-1" />Desbloquear
+                        </button>
+                      )}
+                      <button className="btn btn-outline-secondary btn-sm" onClick={() => descartarAviso(aviso)}
+                              title="Quita el aviso sin desbloquear la cuenta">
+                        Ya lo revisé
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <AccesosMetrics metrics={hooks.metrics} activeTab={hooks.activeTab} roles={hooks.roles} matriz={hooks.matriz} esSuperAdmin={hooks.esSuperAdmin} />
 
           <ul className="nav accesos-tabs" role="tablist">
-            {TABS.map((tab) => (
+            {tabsVisibles.map((tab) => (
               <li className="nav-item" role="presentation" key={tab.id}>
                 <button
                   className={`nav-link ${hooks.activeTab === tab.id ? 'active' : ''}`}
@@ -270,6 +382,20 @@ const Accesos = () => {
                   canToggleEstadoUsuario={hooks.canToggleEstadoUsuario}
                   usuariosPage={hooks.usuariosPage}
                   usuariosTotalPages={hooks.usuariosTotalPages}
+                  esSuperAdmin={hooks.esSuperAdmin}
+                  esUnoMismo={hooks.esUnoMismo}
+                  handleDesbloquear={(usuario) => setConfirmando({ tipo: 'desbloquear', usuario })}
+                  handleCerrarSesiones={(usuario) => setConfirmando({ tipo: 'cerrar-sesiones', usuario })}
+                />
+              </div>
+            )}
+            {hooks.activeTab === 'sesiones' && hooks.esSuperAdmin && (
+              <div role="tabpanel" id="tab-panel-sesiones" aria-labelledby="tab-sesiones">
+                <SesionesTab
+                  sesiones={hooks.sesiones}
+                  loadData={hooks.loadData}
+                  miSesion={miSesion}
+                  onCerrar={(sesion) => setConfirmando({ tipo: 'cerrar-sesion', sesion })}
                 />
               </div>
             )}
@@ -335,6 +461,17 @@ const Accesos = () => {
         selectedEmpresaIds={hooks.selectedEmpresaIds}
         setSelectedEmpresaIds={hooks.setSelectedEmpresaIds}
         handleGuardarGalerias={handleGuardarGalerias}
+      />
+
+      <ModalConfirmar
+        show={Boolean(confirmando)}
+        titulo={textoConfirmacion().titulo}
+        mensaje={textoConfirmacion().mensaje}
+        confirmLabel={trabajando ? 'Un momento…' : textoConfirmacion().etiqueta}
+        disabled={trabajando}
+        danger={confirmando?.tipo !== 'desbloquear'}
+        onConfirm={confirmarAccion}
+        onCancel={() => { if (!trabajando) setConfirmando(null); }}
       />
 
       <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['accesos']} />

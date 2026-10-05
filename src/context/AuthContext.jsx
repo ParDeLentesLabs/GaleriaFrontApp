@@ -94,6 +94,7 @@ export const AuthProvider = ({ children }) => {
    */
   const logout = () => {
     try {
+      authService.cerrarSesionEnServidor();
       authService.clearAuthStorage();
     } catch (error) {
       console.error('Error al cerrar sesión:', error);

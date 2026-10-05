@@ -63,6 +63,19 @@ function Sidebar({ onNavigate }) {
 
         {ADMIN_ROLES.has(userRole) && (
           <div className="mt-auto pt-2" style={{ borderTop: '1px solid rgba(255,255,255,0.15)' }}>
+            {/* El SuperAdmin ya tiene «Claves de Acceso» en Mantenimiento; el administrador de galería gestiona
+                los usuarios de sus galerías desde aquí. */}
+            {userRole === 'AdminGaleria' && !user?.isSuperAdmin && (
+              <Link
+                to="/accesos"
+                className={`sidebar-link ${isActive('/accesos')}`}
+                title="Usuarios de sus galerías"
+                onClick={() => onNavigate && onNavigate()}
+              >
+                <i className="bi bi-people-fill" />
+                <span className="menu-label">Usuarios y accesos</span>
+              </Link>
+            )}
             <Link
               to="/mantenimiento/salud-sistema"
               className={`sidebar-link ${isActive('/mantenimiento/salud-sistema')}`}

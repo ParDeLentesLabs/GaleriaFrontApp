@@ -19,7 +19,7 @@ export default function ModalCreateUsuario({
     createUsuarioForm.nombre.trim() &&
     createUsuarioForm.apellido.trim() &&
     createUsuarioForm.email.trim() &&
-    createUsuarioForm.password.length >= 6 &&
+    createUsuarioForm.password.length >= 8 &&
     !passwordMismatch &&
     createUsuarioForm.rolId;
 
@@ -81,7 +81,7 @@ export default function ModalCreateUsuario({
                       <i className={`bi ${showPwd ? 'bi-eye-slash' : 'bi-eye'}`} />
                     </button>
                   </div>
-                  <div className="form-text">Mínimo 6 caracteres</div>
+                  <div className="form-text">Mínimo 8 caracteres. Se la entrega usted a la persona, en privado: ella no puede cambiarla por su cuenta.</div>
                 </div>
                 <div className="col-md-6">
                   <label htmlFor="modal-create-usuario-confirmar-contrasena" className="form-label">Confirmar contraseña <span className="text-danger">*</span></label>
