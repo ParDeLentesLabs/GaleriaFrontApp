@@ -1,0 +1,151 @@
+/* Historial de un cliente o de una tienda */
+
+.historial-pagina .min-w-0 {
+  min-width: 0;
+}
+
+/* Buscador y lista de resultados */
+.historial-buscador {
+  border-color: var(--app-border);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.historial-grupo {
+  padding: 0.5rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+  background: var(--app-bg);
+  border-top: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.historial-lista {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.historial-resultado {
+  padding: 0.6rem 1rem;
+}
+
+.historial-resultado-detalle {
+  margin-top: 0.1rem;
+  color: var(--app-muted);
+}
+
+.historial-resultado.active .historial-resultado-detalle {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Ficha */
+.historial-ficha {
+  border-color: var(--app-border);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.historial-icono {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: var(--app-primary);
+  background: rgba(13, 110, 253, 0.1);
+  border-radius: var(--app-radius);
+}
+
+.historial-dato {
+  padding: 0.6rem 0.8rem;
+  background: var(--app-bg);
+  border: 1px solid var(--app-border);
+  border-left-width: 4px;
+  border-radius: var(--app-radius);
+}
+
+.historial-dato-bueno { border-left-color: #198754; }
+.historial-dato-aviso { border-left-color: #fd7e14; }
+.historial-dato-malo  { border-left-color: #dc3545; background: #fff5f5; }
+
+.historial-dato-titulo {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+
+.historial-dato-valor {
+  margin-top: 0.15rem;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.historial-dato-malo .historial-dato-valor { color: #b02a37; }
+
+.historial-dato-pie {
+  margin-top: 0.1rem;
+  font-size: 0.75rem;
+  color: var(--app-muted);
+}
+
+.historial-pestanas .nav-link {
+  font-size: 0.85rem;
+  padding: 0.45rem 0.8rem;
+}
+
+/* Tablas */
+.historial-ficha table td,
+.historial-ficha table th {
+  font-variant-numeric: tabular-nums;
+}
+
+.historial-fila-baja > td {
+  color: var(--app-muted);
+  background: #f4f4f5;
+}
+
+.historial-fila-baja .badge {
+  opacity: 0.9;
+}
+
+.historial-enlace {
+  font-size: inherit;
+}
+
+.historial-barra {
+  height: 8px;
+  background: var(--app-bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.historial-barra > span {
+  display: block;
+  height: 100%;
+  background: #198754;
+  border-radius: 4px;
+}
+
+.historial-vacio {
+  border-style: dashed;
+  border-color: var(--app-border);
+  background: transparent;
+}
+
+@media (min-width: 1200px) {
+  /* En pantalla ancha el buscador se queda a la vista mientras se recorre la ficha. */
+  .historial-buscador {
+    position: sticky;
+    top: 0.75rem;
+  }
+
+  .historial-lista {
+    max-height: calc(100vh - 360px);
+    min-height: 120px;
+  }
+}

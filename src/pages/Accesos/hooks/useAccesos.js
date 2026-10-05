@@ -9,6 +9,7 @@ import {
   MODERATOR_ALLOWED_ROLE_NAMES,
   CANONICAL_ROLE_SET,
   INITIAL_CREATE_USER_FORM,
+  MAX_SUPERADMINS,
   isSuperAdminUser,
   normalizeUsuarioRoles
 } from '../utils';
@@ -16,6 +17,10 @@ import {
 export const useAccesos = () => {
   const authContext = useContext(AuthContext);
   const currentRole = resolveEffectiveRole(authContext?.user);
+  const currentUserId = authContext?.user?.usuarioId ?? null;
+  // Los SuperAdmin ven y cambian todo; los administradores de galería (AdminGaleria) solo gestionan a los usuarios de sus
+  // galerías: no ven roles, matriz, auditoría, sesiones ni cuentas bloqueadas (eso es del SuperAdmin).
+  const esSuperAdmin = currentRole === 'SuperAdmin' || Boolean(authContext?.user?.isSuperAdmin);
   const { notify } = useToast();
 
   // Usuarios es el caso de uso principal del módulo; Roles y Auditoría son secundarios
@@ -28,6 +33,8 @@ export const useAccesos = () => {
   const [roles, setRoles] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [auditoria, setAuditoria] = useState([]);
+  const [avisos, setAvisos] = useState([]);
+  const [sesiones, setSesiones] = useState([]);
   const [rolesPage, setRolesPage] = useState(1);
   const [usuariosPage, setUsuariosPage] = useState(1);
   const [auditoriaPage, setAuditoriaPage] = useState(1);
@@ -76,8 +83,9 @@ export const useAccesos = () => {
     if (rolePermissions.roleRestriction === 'moderador') {
       return roles.filter((role) => MODERATOR_ALLOWED_ROLE_NAMES.has(role.name));
     }
-    return roles;
-  }, [roles, rolePermissions]);
+    // Un administrador de galería no puede dar el rol SuperAdmin (el servidor tampoco se lo ofrece ni se lo acepta).
+    return esSuperAdmin ? roles : roles.filter((role) => role.name !== 'SuperAdmin');
+  }, [roles, rolePermissions, esSuperAdmin]);
 
   const selectedCreateRole = useMemo(() => {
     const roleId = Number(createUsuarioForm.rolId);
@@ -90,8 +98,10 @@ export const useAccesos = () => {
   const metrics = useMemo(() => {
     const totalUsuarios = usuarios.length;
     const activos = usuarios.filter((u) => u.estado === 'Activo').length;
-    const superAdmins = usuarios.filter((u) => isSuperAdminUser(u)).length;
-    return { totalUsuarios, activos, superAdmins };
+    // Los SuperAdmin eliminados no cuentan para el máximo de tres.
+    const superAdmins = usuarios.filter((u) => isSuperAdminUser(u) && u.estado !== 'Eliminado').length;
+    const bloqueadas = usuarios.filter((u) => u.bloqueada).length;
+    return { totalUsuarios, activos, superAdmins, bloqueadas, maxSuperAdmins: MAX_SUPERADMINS };
   }, [usuarios]);
 
   const nombresRoles = useMemo(() => roles.map((r) => r.name).sort((a, b) => a.localeCompare(b)), [roles]);
@@ -104,7 +114,8 @@ export const useAccesos = () => {
       const rolesUsuario = u.roles || [];
       const matchTexto = !text || email.includes(text) || nombreCompleto.includes(text);
       const matchRol = !filtroRol || rolesUsuario.includes(filtroRol);
-      const matchEstado = !filtroEstado || u.estado === filtroEstado;
+      const matchEstado = !filtroEstado
+        || (filtroEstado === 'Bloqueada' ? Boolean(u.bloqueada || u.bloqueadaHasta) : u.estado === filtroEstado);
       return matchTexto && matchRol && matchEstado;
     });
   }, [usuarios, filtroTexto, filtroRol, filtroEstado]);
@@ -129,8 +140,12 @@ export const useAccesos = () => {
   };
   const showSuccess = (message) => notify(message, 'success');
 
+  const esUnoMismo = (usuario) => currentUserId !== null && usuario?.usuarioId === currentUserId;
+
   const canAssignRoleToUser = (usuario) => {
     if (!rolePermissions.manageRoles) return false;
+    // Nadie cambia su propio rol: lo hace un SuperAdmin (el servidor también lo exige).
+    if (esUnoMismo(usuario)) return false;
     if (rolePermissions.roleRestriction === 'moderador') return !isSuperAdminUser(usuario) && !usuario?.isProtectedSystemUser;
     return true;
   };
@@ -143,6 +158,7 @@ export const useAccesos = () => {
 
   const canToggleEstadoUsuario = (usuario) => {
     if (!rolePermissions.manageEstado) return false;
+    if (esUnoMismo(usuario)) return false;
     if (rolePermissions.roleRestriction === 'moderador') return !isSuperAdminUser(usuario) && !usuario?.isProtectedSystemUser;
     return !usuario?.isProtectedSystemUser;
   };
@@ -153,9 +169,58 @@ export const useAccesos = () => {
     return !isSuperAdminUser(usuario);
   };
 
-  const canManageRoleModules = currentRole === 'SuperAdmin' || currentRole === 'AdminGaleria';
+  // La matriz de módulos de los roles es configuración del sistema: solo la cambia un SuperAdmin.
+  const canManageRoleModules = esSuperAdmin;
+
+  const normalizarRoles = (rolesData) => rolesData
+    .filter((role) => CANONICAL_ROLE_SET.has(role.name))
+    .sort((a, b) => CANONICAL_ROLES.indexOf(a.name) - CANONICAL_ROLES.indexOf(b.name));
+
+  const normalizarUsuarios = (usuariosData) => usuariosData.map((usuario) => ({
+    ...usuario,
+    roles: normalizeUsuarioRoles(usuario.roles),
+  }));
+
+  /** Aplica lo que devolvieron los pedidos. `vivo()` dice si la pantalla sigue montada. */
+  const aplicarResultados = (resultados, vivo = () => true) => {
+    const [rolesResult, usuariosResult, auditoriaResult, empresasResult, avisosResult, sesionesResult] = resultados;
+    if (!vivo()) return;
+    const valor = (r) => (r.status === 'fulfilled' ? r.value : []);
+
+    const failures = resultados.filter((r) => r.status === 'rejected');
+    if (failures.length > 0) showError(failures[0].reason?.message ?? 'Algunos datos no pudieron cargarse');
+
+    const rolesCanonicos = normalizarRoles(valor(rolesResult));
+    const usuariosNormalizados = normalizarUsuarios(valor(usuariosResult));
+    setRoles(rolesCanonicos);
+    setUsuarios(usuariosNormalizados);
+    setAuditoria(valor(auditoriaResult));
+    setAvisos(valor(avisosResult));
+    setSesiones(valor(sesionesResult));
+    // Precarga el catálogo de empresas para "Crear Usuario" y "Galerías"
+    const empresasData = valor(empresasResult);
+    setCatalogoGaleriasCrear(Array.isArray(empresasData) ? empresasData : []);
+    const nextSelection = {};
+    usuariosNormalizados.forEach((usuario) => {
+      const currentRoleName = usuario.roles?.[0];
+      const match = rolesCanonicos.find((r) => r.name === currentRoleName);
+      nextSelection[usuario.usuarioId] = match?.roleId || '';
+    });
+    setSelectedRoleByUser(nextSelection);
+  };
+
+  // Un administrador de galería solo pide lo suyo: la API le niega roles, auditoría, avisos y sesiones.
+  const pedirTodo = () => Promise.allSettled([
+    esSuperAdmin ? accesosService.getRoles() : accesosService.getRolesAsignables(),
+    accesosService.getUsuarios(),
+    esSuperAdmin ? accesosService.getAuditoria({ take: 100 }) : Promise.resolve([]),
+    accesosService.getEmpresasCatalogo(),
+    esSuperAdmin ? accesosService.getAvisos() : Promise.resolve([]),
+    esSuperAdmin ? accesosService.getSesiones() : Promise.resolve([]),
+  ]);
 
   const loadMatriz = async () => {
+    if (!esSuperAdmin) return;
     setLoadingMatriz(true);
     try {
       const [matrizData, catalogoData] = await Promise.all([
@@ -178,42 +243,7 @@ export const useAccesos = () => {
     try {
       clearAlerts();
       setRefrescando(true);
-      const [rolesResult, usuariosResult, auditoriaResult, empresasResult] = await Promise.allSettled([
-        accesosService.getRoles(),
-        accesosService.getUsuarios(),
-        accesosService.getAuditoria({ take: 100 }),
-        accesosService.getEmpresasCatalogo(),
-      ]);
-
-      const rolesData = rolesResult.status === 'fulfilled' ? rolesResult.value : [];
-      const usuariosData = usuariosResult.status === 'fulfilled' ? usuariosResult.value : [];
-      const auditoriaData = auditoriaResult.status === 'fulfilled' ? auditoriaResult.value : [];
-      const empresasData = empresasResult.status === 'fulfilled' ? empresasResult.value : [];
-
-      const failures = [rolesResult, usuariosResult, auditoriaResult, empresasResult]
-        .filter((r) => r.status === 'rejected');
-      if (failures.length > 0) {
-        showError(failures[0].reason?.message ?? 'Algunos datos no pudieron cargarse');
-      }
-
-      const rolesCanonicos = rolesData.filter((role) => CANONICAL_ROLE_SET.has(role.name))
-        .sort((a, b) => CANONICAL_ROLES.indexOf(a.name) - CANONICAL_ROLES.indexOf(b.name));
-      const usuariosNormalizados = usuariosData.map((usuario) => ({
-        ...usuario,
-        roles: normalizeUsuarioRoles(usuario.roles),
-      }));
-      setRoles(rolesCanonicos);
-      setUsuarios(usuariosNormalizados);
-      setAuditoria(auditoriaData);
-      // Precarga el catálogo de empresas para "Crear Usuario" y "Galerías"
-      setCatalogoGaleriasCrear(Array.isArray(empresasData) ? empresasData : []);
-      const nextSelection = {};
-      usuariosNormalizados.forEach((usuario) => {
-        const currentRoleName = usuario.roles?.[0];
-        const match = rolesCanonicos.find((r) => r.name === currentRoleName);
-        nextSelection[usuario.usuarioId] = match?.roleId || '';
-      });
-      setSelectedRoleByUser(nextSelection);
+      aplicarResultados(await pedirTodo());
     } catch (e) {
       showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo cargar el módulo de accesos');
     } finally {
@@ -227,33 +257,7 @@ export const useAccesos = () => {
       try {
         clearAlerts();
         setLoading(true);
-        const [rolesResult, usuariosResult, auditoriaResult, empresasResult] = await Promise.allSettled([
-          accesosService.getRoles(),
-          accesosService.getUsuarios(),
-          accesosService.getAuditoria({ take: 100 }),
-          accesosService.getEmpresasCatalogo(),
-        ]);
-        if (cancelled) return;
-        const rolesData = rolesResult.status === 'fulfilled' ? rolesResult.value : [];
-        const usuariosData = usuariosResult.status === 'fulfilled' ? usuariosResult.value : [];
-        const auditoriaData = auditoriaResult.status === 'fulfilled' ? auditoriaResult.value : [];
-        const empresasData = empresasResult.status === 'fulfilled' ? empresasResult.value : [];
-        const failures = [rolesResult, usuariosResult, auditoriaResult, empresasResult].filter((r) => r.status === 'rejected');
-        if (failures.length > 0) showError(failures[0].reason?.message ?? 'Algunos datos no pudieron cargarse');
-        const rolesCanonicos = rolesData.filter((role) => CANONICAL_ROLE_SET.has(role.name))
-        .sort((a, b) => CANONICAL_ROLES.indexOf(a.name) - CANONICAL_ROLES.indexOf(b.name));
-        const usuariosNormalizados = usuariosData.map((usuario) => ({ ...usuario, roles: normalizeUsuarioRoles(usuario.roles) }));
-        setRoles(rolesCanonicos);
-        setUsuarios(usuariosNormalizados);
-        setAuditoria(auditoriaData);
-        setCatalogoGaleriasCrear(Array.isArray(empresasData) ? empresasData : []);
-        const nextSelection = {};
-        usuariosNormalizados.forEach((usuario) => {
-          const currentRoleName = usuario.roles?.[0];
-          const match = rolesCanonicos.find((r) => r.name === currentRoleName);
-          nextSelection[usuario.usuarioId] = match?.roleId || '';
-        });
-        setSelectedRoleByUser(nextSelection);
+        aplicarResultados(await pedirTodo(), () => !cancelled);
       } catch (e) {
         if (!cancelled) showError(e?.response?.data?.message ?? e?.message ?? 'No se pudo cargar el módulo de accesos');
       } finally {
@@ -261,6 +265,7 @@ export const useAccesos = () => {
       }
     };
     const safeLoadMatriz = async () => {
+      if (!esSuperAdmin) return;
       setLoadingMatriz(true);
       try {
         const [matrizResult, catalogoResult] = await Promise.allSettled([
@@ -284,6 +289,7 @@ export const useAccesos = () => {
     safeLoadData();
     safeLoadMatriz();
     return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const refreshAuditoria = async () => {
@@ -298,7 +304,7 @@ export const useAccesos = () => {
 
   return {
     activeTab, setActiveTab, loading, refrescando,
-    roles, usuarios, auditoria, rolesPage, setRolesPage, usuariosPage, setUsuariosPage,
+    roles, usuarios, auditoria, avisos, sesiones, rolesPage, setRolesPage, usuariosPage, setUsuariosPage,
     auditoriaPage, setAuditoriaPage, selectedRoleByUser, setSelectedRoleByUser,
     filtroTexto, setFiltroTexto, filtroRol, setFiltroRol, filtroEstado, setFiltroEstado,
     showGaleriasModal, setShowGaleriasModal, loadingGaleriasModal, setLoadingGaleriasModal,
@@ -316,6 +322,6 @@ export const useAccesos = () => {
     clearAlerts, showError, showSuccess, canAssignRoleToUser, canRevocarRoleToUser,
     canToggleEstadoUsuario, canManageGaleriasUsuario, canManageRoleModules,
     loadData, loadMatriz, refreshAuditoria, accesosService, currentRole,
-    matriz, loadingMatriz,
+    matriz, loadingMatriz, esSuperAdmin, esUnoMismo,
   };
 };

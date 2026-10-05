@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import deudasService from '../../../../api/services/deudasService';
 import ModalConfirmar from '../../../../components/ModalConfirmar';
 import { formatNumber, esDolares, simboloMoneda } from '../../../../utils/formatters';
+import BotonQueGraba from '../../../../components/BotonQueGraba';
 
 /**
  * Cuotas de alquiler ya generadas del contrato elegido, como las cargaba la grilla de FoxPro
@@ -223,14 +224,14 @@ export default function CuotasGeneradas({ padron, cuotas, cargando, error, onCam
                 Deshacer cambios
               </button>
             )}
-            <button type="button" className="btn btn-sm btn-primary" disabled={procesando || modificadas.length === 0}
+            <BotonQueGraba className="btn btn-sm btn-primary" disabled={procesando || modificadas.length === 0}
               onClick={pedirGuardar}>
               <i className="bi bi-floppy me-1" />Guardar cambios{modificadas.length > 0 ? ` (${modificadas.length})` : ''}
-            </button>
-            <button type="button" className="btn btn-sm btn-outline-danger" disabled={procesando || aEliminar.length === 0}
+            </BotonQueGraba>
+            <BotonQueGraba className="btn btn-sm btn-outline-danger" disabled={procesando || aEliminar.length === 0}
               onClick={() => { setAviso(''); setConfirmar('eliminar'); }}>
               <i className="bi bi-trash3 me-1" />Eliminar{aEliminar.length > 0 ? ` (${aEliminar.length})` : ''}
-            </button>
+            </BotonQueGraba>
           </div>
         </>
       )}

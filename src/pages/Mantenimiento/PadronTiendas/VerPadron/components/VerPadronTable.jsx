@@ -1,6 +1,6 @@
 import React from 'react';
 import { ButtonSpinner } from '../../../../../components/Spinner';
-import { MOTIVO_SOLO_CONSULTA } from '../../../../../utils/roleUtils';
+import { MOTIVO_SOLO_CONSULTA, MOTIVO_SOLO_ADMINISTRACION } from '../../../../../utils/roleUtils';
 
 const hoy = () => new Date();
 
@@ -36,6 +36,7 @@ const VerPadronTable = ({
   handleModificarFila,
   handleEliminarFila,
   soloConsulta = false,
+  puedeAnular = false,
 }) => {
   return (
     <div className="table-responsive">
@@ -145,12 +146,12 @@ const VerPadronTable = ({
                     <button
                       className="btn btn-sm btn-outline-danger"
                       style={{ width: '28px', height: '28px', padding: '0.2rem' }}
-                      title={soloConsulta ? MOTIVO_SOLO_CONSULTA : 'Eliminar'}
-                      aria-label="Eliminar"
-                      disabled={soloConsulta}
+                      title={soloConsulta ? MOTIVO_SOLO_CONSULTA : puedeAnular ? 'Anular contrato' : MOTIVO_SOLO_ADMINISTRACION}
+                      aria-label="Anular contrato"
+                      disabled={soloConsulta || !puedeAnular}
                       onClick={(e) => { e.stopPropagation(); handleEliminarFila(item); }}
                     >
-                      <i className="bi bi-trash-fill" style={{ fontSize: '0.8rem' }} />
+                      <i className="bi bi-file-earmark-x" style={{ fontSize: '0.8rem' }} />
                     </button>
                   </td>
                 </tr>

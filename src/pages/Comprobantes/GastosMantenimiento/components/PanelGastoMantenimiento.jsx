@@ -4,6 +4,7 @@ import { ButtonSpinner } from '../../../../components/Spinner';
 import {
   ANNO_MAX, ANNO_MIN, MESES_NOMBRE, nombrePeriodo, plural, soles,
 } from '../hooks/useGastosMantenimiento';
+import BotonQueGraba from '../../../../components/BotonQueGraba';
 
 function Campo({ etiqueta, htmlFor, children }) {
   return (
@@ -133,11 +134,11 @@ export default function PanelGastoMantenimiento({ gm, onGenerar, onPedirPeriodo,
             </span>
           )}
         </div>
-        <button type="button" className="btn pantalla-btn pantalla-btn-principal" onClick={onGenerar}
+        <BotonQueGraba className="btn pantalla-btn pantalla-btn-principal" onClick={onGenerar}
                 disabled={ocupado || resumen.aGenerar === 0}
                 title={resumen.aGenerar === 0 ? 'Ninguna tienda marcada tiene monto sin su deuda del mes' : undefined}>
           {procesando === 'generar' ? <ButtonSpinner /> : <i className="bi bi-gear-fill me-1" />}Generar Deuda
-        </button>
+        </BotonQueGraba>
         <div className="pantalla-fila-botones">
           <button type="button" className="btn pantalla-btn" onClick={() => gm.marcarVisibles(false)} disabled={ocupado}>
             Desmarcar Todo

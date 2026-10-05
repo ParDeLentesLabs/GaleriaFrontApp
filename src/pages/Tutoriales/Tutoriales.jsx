@@ -8,6 +8,7 @@ const MODULOS = [
   // Flujo principal — primer contacto
   { key: 'contratos',          label: 'Contratos',              grupo: 'Clientes',       icono: 'bi-file-earmark-text',     color: 'primary' },
   { key: 'inquilinos',         label: 'Inquilinos',             grupo: 'Clientes',       icono: 'bi-people',                color: 'info'    },
+  { key: 'historial',          label: 'Historial',              grupo: 'Clientes',       icono: 'bi-clock-history',         color: 'info'    },
   // Comprobantes
   { key: 'deuda-alquiler',     label: 'Deuda de Alquiler',      grupo: 'Comprobantes',   icono: 'bi-house-door',            color: 'primary' },
   { key: 'gastos-mantenimiento',label: 'Gastos Mantenimiento',  grupo: 'Comprobantes',   icono: 'bi-tools',                 color: 'warning' },
@@ -49,6 +50,8 @@ const MODULOS = [
   { key: 'reporte',            label: 'Reporte de Impuestos',   grupo: 'Impuestos',      icono: 'bi-file-earmark-bar-graph',color: 'warning' },
   // Admin
   { key: 'accesos',            label: 'Accesos y Usuarios',     grupo: 'Administración', icono: 'bi-shield-lock',           color: 'danger'  },
+  { key: 'sesion-seguridad',   label: 'Ingreso y sesión',       grupo: 'Administración', icono: 'bi-shield-check',          color: 'info'    },
+  { key: 'permisos-roles',     label: 'Roles y permisos',       grupo: 'Administración', icono: 'bi-people-fill',           color: 'danger'  },
   // Las que faltaban: existian en la ayuda pero no tenian tarjeta, asi que solo se alcanzaban
   // desde el boton «Ayuda» de su propia pantalla.
   { key: 'cobranza2',          label: 'Cobranza (paso a paso)', grupo: 'Comprobantes',   icono: 'bi-cash-coin',             color: 'success' },

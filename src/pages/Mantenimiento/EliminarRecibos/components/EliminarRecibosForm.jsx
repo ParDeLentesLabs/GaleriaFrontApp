@@ -2,6 +2,7 @@ import React from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
 import { formatNumber, simboloMoneda } from '../../../../utils/formatters';
 import { ESTADOS_COBRO } from '../hooks/useEliminarRecibos';
+import BotonQueGraba from '../../../../components/BotonQueGraba';
 
 const soles = (n) => `S/ ${formatNumber(n, 2)}`;
 
@@ -105,7 +106,7 @@ export default function EliminarRecibosForm({
               {' '}— {seleccionados.size} seleccionado(s)
             </span>
             <div className="d-flex gap-2">
-              <button
+              <BotonQueGraba
                 className="btn btn-danger px-4"
                 onClick={handleEliminar}
                 disabled={eliminando || seleccionados.size === 0}
@@ -114,7 +115,7 @@ export default function EliminarRecibosForm({
                   ? <><ButtonSpinner />Eliminando...</>
                   : <><i className="bi bi-trash3 me-1" />Eliminar seleccionados ({seleccionados.size})</>
                 }
-              </button>
+              </BotonQueGraba>
               <button className="btn btn-outline-dark px-4" onClick={handleSalir}>
                 <i className="bi bi-box-arrow-left me-1" />Salir
               </button>
@@ -251,9 +252,9 @@ export default function EliminarRecibosForm({
                 <button className="btn btn-outline-secondary" onClick={handleCancelarConfirmar}>
                   No borrar
                 </button>
-                <button className="btn btn-danger" onClick={handleConfirmar}>
+                <BotonQueGraba className="btn btn-danger" onClick={handleConfirmar}>
                   Sí, eliminar {resumen.recibos}
-                </button>
+                </BotonQueGraba>
               </div>
             </div>
           </div>

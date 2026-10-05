@@ -5,6 +5,7 @@ import ModalBuscarTienda from '../DeudaAlquiler/components/ModalBuscarTienda';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import { formatNumber, simboloMoneda } from '../../../utils/formatters';
 import { ButtonSpinner } from '../../../components/Spinner';
+import useModulos from '../../../hooks/useModulos';
 import { TIPOS_LINEA, conSaldoCorrido, ordenarLineas, tipoLinea, totalesPorMoneda } from '../../../utils/estadoCuenta';
 
 const GRUPO_MAP = {
@@ -17,6 +18,9 @@ const fmtDate = (d) => d ? new Date(d).toLocaleDateString('es-PE', { day: '2-dig
 const fmtNum  = (v) => formatNumber(v, 2);
 
 function CuentaCorrienteView({ onBack }) {
+  // «Deudores» lee la lista del reporte de Deudores (módulo 4026): quien no lo tiene recibía 403 al pulsarlo.
+  const { tiene } = useModulos();
+
   /* ── selección de tienda ── */
   const [showBuscar, setShowBuscar] = useState(false);
   const [tienda,    setTienda]    = useState('');
@@ -196,16 +200,18 @@ function CuentaCorrienteView({ onBack }) {
                   : <><i className="bi bi-eye me-1" />Ver Cta. Cte.</>
                 }
               </button>
-              <button
-                className="btn btn-warning btn-sm"
-                onClick={handleDeudores}
-                disabled={cargandoDeu}
-              >
-                {cargandoDeu
-                  ? <><ButtonSpinner />Cargando…</>
-                  : <><i className="bi bi-exclamation-triangle me-1" />Deudores</>
-                }
-              </button>
+              {tiene(4026) && (
+                <button
+                  className="btn btn-warning btn-sm"
+                  onClick={handleDeudores}
+                  disabled={cargandoDeu}
+                >
+                  {cargandoDeu
+                    ? <><ButtonSpinner />Cargando…</>
+                    : <><i className="bi bi-exclamation-triangle me-1" />Deudores</>
+                  }
+                </button>
+              )}
               <button className="btn btn-outline-dark btn-sm" onClick={onBack}>
                 <i className="bi bi-box-arrow-left me-1" />Salir
               </button>

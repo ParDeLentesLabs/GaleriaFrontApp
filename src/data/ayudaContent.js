@@ -68,7 +68,8 @@ export const AYUDA = {
       'Ampliar o renovar (botón verde con flechas): primero se elige cómo sumar meses. «Ampliar este contrato (adenda)»: el mismo contrato y Reg suma meses a partir del mes siguiente a su última cuota (un contrato del 01/01 al 31/12 ampliado 6 meses termina el 30/06), genera sus cuotas y deja la adenda de ampliación en Word y PDF para firmarla, aunque el contrato no haya terminado. «Contrato nuevo a continuación»: otro contrato con su propio Reg y su documento, que empieza cuando termina el actual; si empieza después de hoy queda A FUTURO y el actual sigue vigente hasta entonces, y si ya empezó el anterior queda VENCIDO (lo que deba se le sigue cobrando).',
       'Cambiar a mano el N° de meses al editar no genera documento ni cuotas: al sumar meses la pantalla ofrece «Ampliar o renovar» para hacerlo con adenda o con un contrato nuevo.',
       'Solo se renueva el último contrato de la tienda, y una sola vez: si ya se renovó, el sistema dice cuál es el contrato nuevo.',
-      'Historial (botón con reloj): todos los contratos del cliente (por DNI, RUC o ficha) y los de su tienda, con su saldo, de qué contrato viene cada renovación y los memorándums que se le enviaron.',
+      'Anular un contrato (botón «Anular contrato» de la fila; solo la administración): antes de pedir nada, el sistema muestra qué va a pasar —las cuotas y cargos pendientes que se quitan, con sus totales, y qué queda de la tienda— y pide el motivo (al menos 10 letras) y marcar «Entiendo…». Queda registrado quién lo anuló, cuándo y por qué, y el contrato se sigue viendo en el Historial como ANULADO. Un contrato con recibos cobrados, pagos a cuenta o descuentos no se anula: el sistema dice cuáles son; primero se anulan esos recibos o se quitan esos descuentos.',
+      'El módulo «Historial» (menú lateral) junta todo lo de una persona o de una tienda: contratos —también los anulados—, recibos, cuotas, descuentos y memorándums.',
     ],
     errores: [
       'No dejes la situación en VENCIDO si el contrato sigue vigente — actualiza la fecha fin.',
@@ -124,7 +125,11 @@ export const AYUDA = {
         ],
       },
     ],
-    tips: ['Las tiendas con ● ya tienen contrato activo.', 'El sistema calcula los meses automáticamente.'],
+    tips: [
+      'Las tiendas con ● ya tienen contrato activo.',
+      'El sistema calcula los meses automáticamente.',
+      'Anular un contrato (botón «Anular contrato» de la fila; solo la administración): antes de pedir nada, el sistema muestra qué va a pasar —las cuotas y cargos pendientes que se quitan, con sus totales, y qué queda de la tienda— y pide el motivo (al menos 10 letras) y marcar «Entiendo…». Queda registrado quién lo anuló, cuándo y por qué, y el contrato se sigue viendo en el Historial como ANULADO. Un contrato con recibos cobrados, pagos a cuenta o descuentos no se anula: el sistema dice cuáles son; primero se anulan esos recibos o se quitan esos descuentos.',
+    ],
     errores: [],
     queHacerDespues: ['Ir a Deuda Alquiler para generar el primer recibo.'],
     reporte: 'Reportes → Ocupación',
@@ -821,6 +826,7 @@ export const AYUDA = {
       'El padrón es la fuente de verdad — si algo no cuadra, empieza verificando aquí.',
       'El documento del inquilino admite DNI (8 dígitos) y carné de extranjería (hasta 12), y también los documentos más cortos que vienen del sistema anterior.',
       'La columna «Memo» de Situación Actual muestra el último memorándum que recibió el contrato: si dice «sin cambios», lo vencido sigue siendo el mismo que se le reclamó y lo que corresponde es reimprimir esa carta, no emitir otra.',
+      'Anular un contrato (botón «Anular contrato» de la fila; solo la administración): antes de pedir nada, el sistema muestra qué va a pasar —las cuotas y cargos pendientes que se quitan, con sus totales, y qué queda de la tienda— y pide el motivo (al menos 10 letras) y marcar «Entiendo…». Queda registrado quién lo anuló, cuándo y por qué, y el contrato se sigue viendo en el Historial como ANULADO. Un contrato con recibos cobrados, pagos a cuenta o descuentos no se anula: el sistema dice cuáles son; primero se anulan esos recibos o se quitan esos descuentos.',
     ],
     errores: [
       'Una tienda VENCIDA no es lo mismo que LIBRE — actualiza el estado cuando el inquilino desocupe.',
@@ -1350,6 +1356,42 @@ export const AYUDA = {
     pasoAPaso: ['Clic en Nuevo Inquilino.', 'Ingresar nombre y documento de identidad.', 'Agregar datos de contacto.', 'Guardar.'],
   },
 
+  'historial': {
+    titulo: 'Historial',
+    icono: 'bi-clock-history',
+    color: 'info',
+    resumen: 'Busca a una persona o una tienda y muestra todo lo que pasó con ella: contratos, cobros, cuotas, descuentos y memorándums.',
+    finalidad:
+      'Tener en un solo lugar la historia completa de un cliente o de una tienda, sin ir de pantalla en pantalla. ' +
+      'Es solo de consulta: no cambia nada. Sirve para responder rápido «¿qué pasó con esta tienda?», «¿cuánto pagó este cliente?» o «¿por qué debe?».',
+    pasos: [
+      { titulo: 'Buscar', desc: 'Escribe parte del nombre, el DNI, el RUC, el carné o el código de la tienda (al menos 2 letras). No importan las mayúsculas, las tildes ni los guiones: «mu0116» encuentra la tienda MU-0116.', icono: 'bi-search' },
+      { titulo: 'Elegir', desc: 'Los resultados salen en dos listas: Personas y Tiendas. Cada persona dice cuántos contratos tiene y cuántos están vigentes; cada tienda, si está ocupada o libre y de quién es. Un clic abre su historial a la derecha.', icono: 'bi-hand-index' },
+      { titulo: 'Leer el resumen', desc: 'Arriba de la ficha: contratos vigentes, lo cobrado, lo que falta cobrar y lo vencido, en soles y en dólares. «Al día» significa que no hay nada vencido.', icono: 'bi-speedometer2' },
+      { titulo: 'Recorrer las pestañas', desc: 'Contratos (también los vencidos, anulados y dados de baja, con lo que cobró y debe cada uno), Cobros (cada recibo), Cuotas (pagadas, a cuenta, pendientes y vencidas), Descuentos, Memorándums y Por año.', icono: 'bi-layout-text-window' },
+      { titulo: 'Pasar de una ficha a otra', desc: 'En la ficha de una persona, la tienda de cada fila es un enlace a la ficha de esa tienda; en la de una tienda, el nombre de cada inquilino abre su ficha. El botón «atrás» del navegador vuelve a la ficha anterior y la dirección se puede copiar para mandarla.', icono: 'bi-arrow-left-right' },
+    ],
+    tips: [
+      'Una persona es la misma aunque tenga varios contratos: el sistema junta sus contratos por su ficha de inquilino, su DNI o carné y su RUC. Dos personas con el mismo nombre y distinto DNI son dos personas. Si un contrato no tiene documento ni ficha, se reconoce por el nombre.',
+      'Los inquilinos que todavía no tienen contrato también se buscan: su ficha sale sin contratos ni cobros.',
+      'Cobrado es lo que entró a la caja, con la misma regla de la Caja y de los reportes: un recibo anulado no cuenta, y uno en dólares que el inquilino pagó en soles entró en soles (la fila lo dice: «pagó S/ …»).',
+      'Contratos anulados: la fila dice quién lo anuló, cuándo y por qué. «Dado de baja» es un contrato que se borró antes de que existiera la anulación con registro: no dice quién ni por qué.',
+      'Cuotas: «A cuenta» es lo ya pagado de una cuota que aún no se cancela; el saldo es el importe menos lo pagado a cuenta y los descuentos.',
+      'Un aviso amarillo, «Sin contrato vigente», marca cuotas por cobrar de contratos que ya no existen, o que están anulados o dados de baja. Siguen sumando como deuda: conviene revisarlas con la administración.',
+      'La lista de recibos y de cuotas muestra 50 filas y un botón «Ver más». Se puede filtrar por año, por estado y por concepto.',
+    ],
+    errores: [
+      'Si no encuentras a alguien, prueba con otra parte del nombre o con su documento: la búsqueda necesita al menos 2 letras o números.',
+      'Si la persona sale dos veces con el mismo nombre, es porque en uno de sus contratos falta el DNI o la ficha de inquilino: corrígelo en Inquilinos o en el contrato para que el sistema los junte.',
+    ],
+    queHacerDespues: [
+      'Para cobrar una deuda ir a Comprobantes → Cobranzas.',
+      'Para anular un contrato ir a Contratos (solo la administración puede).',
+    ],
+    reporte: 'No imprime nada: es solo para consultar en pantalla.',
+    pasoAPaso: ['Escribir el nombre, documento o código.', 'Elegir el resultado.', 'Leer el resumen y recorrer las pestañas.'],
+  },
+
   'clientes-mantenimiento': {
     titulo: 'Mantenimiento de Clientes',
     icono: 'bi-people-fill',
@@ -1390,41 +1432,43 @@ export const AYUDA = {
   // ─── ACCESOS ─────────────────────────────────────────────────────────────────
 
   'accesos': {
-    titulo: 'Gestión de Accesos',
+    titulo: 'Usuarios y Accesos',
     icono: 'bi-shield-lock',
     color: 'danger',
-    resumen: 'Administra los usuarios del sistema y sus permisos de acceso a cada módulo.',
+    resumen: 'Quién entra al sistema, con qué rol y a qué galerías; contraseñas, cuentas bloqueadas y sesiones abiertas.',
     finalidad:
-      'Crear y gestionar usuarios del sistema, asignar roles y controlar qué módulos puede ver y usar cada persona.',
+      'Dar de alta a las personas que usan el sistema, asignarles un rol y sus galerías, restablecerles la contraseña, ' +
+      'desbloquear cuentas y cerrar sesiones. El SuperAdmin además decide qué módulos ve cada rol y mira las sesiones abiertas y ' +
+      'la auditoría; el administrador de galería gestiona solo a las personas de sus galerías.',
     pasos: [
-      { titulo: 'Nuevo usuario', desc: 'Ingresa email, nombre y asigna un rol (Administrador, Cajero, Solo lectura, etc.).', icono: 'bi-person-plus',
+      { titulo: 'Nuevo usuario', desc: 'Pulsa «Nuevo usuario»: correo, nombre, rol y la contraseña inicial. La contraseña la pone y la cambia solo la administración: se la entregas a la persona en privado, no por el sistema.', icono: 'bi-person-plus',
         imagen: '/tutoriales/admin/accesos-01.webp',
         ratio: 1.392,
         senales: [
           'Busca al usuario por nombre o correo.',
           'Filtra por rol.',
           'O por estado: activo, inactivo o eliminado.',
-          '«Nuevo usuario» da de alta a alguien y le genera su clave temporal.',
+          '«Nuevo usuario» da de alta a alguien: la contraseña inicial la pone la administración.',
           'El rol de cada usuario, que es lo que decide que pantallas ve.',
           'Su estado.',
           'Y las acciones: corregir sus datos, cambiar su rol o darle una clave nueva.',
         ],
       },
-      { titulo: 'Asignar galería', desc: 'Vincula el usuario a la(s) galería(s) a las que tendrá acceso.', icono: 'bi-buildings',
+      { titulo: 'Asignar galería', desc: 'Vincula el usuario a la(s) galería(s) a las que tendrá acceso: solo verá los datos de esas galerías.', icono: 'bi-buildings',
         imagen: '/tutoriales/admin/accesos-02.webp',
         ratio: 1.397,
         senales: [
           'La pestana de Roles: cada rol decide que pantallas ve quien lo tenga. Cobranzas es el operador, que cobra pero no anula.',
         ],
       },
-      { titulo: 'Definir permisos', desc: 'Cada rol tiene permisos predefinidos. Puedes ajustarlos individualmente si es necesario.', icono: 'bi-key',
+      { titulo: 'Definir permisos', desc: 'Cada rol trae sus módulos. El SuperAdmin puede ajustarlos desde la pestaña Roles; los usuarios de ese rol tienen que volver a ingresar para ver el cambio.', icono: 'bi-key',
         imagen: '/tutoriales/admin/accesos-03.webp',
         ratio: 1.492,
         senales: [
           'Al abrir un rol se ven sus modulos: marcados los que puede abrir, desmarcados los que no.',
         ],
       },
-      { titulo: 'Activar usuario', desc: 'El usuario recibe sus credenciales por email y puede iniciar sesión.', icono: 'bi-person-check',
+      { titulo: 'Activar o desactivar', desc: 'El usuario puede ingresar apenas queda activo. Desactívalo (no lo elimines) cuando deje de trabajar: sus sesiones se cierran en el acto.', icono: 'bi-person-check',
         imagen: '/tutoriales/admin/accesos-04.webp',
         ratio: 1.392,
         senales: [
@@ -1432,28 +1476,101 @@ export const AYUDA = {
           'Y sus acciones: corregir datos, cambiar el rol o generarle una clave temporal nueva.',
         ],
       },
+      { titulo: 'Contraseña nueva u olvidada', desc: 'Nadie cambia su propia contraseña. En «Editar datos» del usuario pulsa «Restablecer contraseña»: sale una contraseña temporal que debes anotar en ese momento (no se vuelve a mostrar) y entregar en privado. Al restablecerla se cierran las sesiones de esa persona.', icono: 'bi-key-fill' },
+      { titulo: 'Cuenta bloqueada', desc: 'Cinco contraseñas incorrectas seguidas bloquean la cuenta cinco minutos (la lista dice hasta qué hora). Si al volver a intentarlo fallan otras cinco, la cuenta queda bloqueada y los SuperAdmin reciben el aviso en la campana roja de la cabecera. Solo un SuperAdmin la desbloquea: en Usuarios, acciones → «Desbloquear cuenta».', icono: 'bi-shield-exclamation' },
+      { titulo: 'Sesiones abiertas (SuperAdmin)', desc: 'La pestaña Sesiones lista quién está conectado, desde cuándo, su última actividad y desde qué navegador, y permite cerrar una sesión. Para cerrar todas las de una persona: Usuarios → acciones → «Cerrar sesiones»; tendrá que volver a ingresar.', icono: 'bi-person-badge' },
     ],
     tips: [
-      'El rol Administrador tiene acceso total — úsalo solo para el personal de confianza.',
-      'El rol Solo Lectura es ideal para auditores o propietarios que solo consultan.',
-      'Desactiva (no elimines) usuarios que ya no trabajan en la galería.',
+      'Hay como máximo 3 SuperAdmin. Solo ellos configuran el sistema, ven los roles, las sesiones y la auditoría, y desbloquean cuentas. Un administrador de galería no puede crear a un SuperAdmin ni serlo.',
+      'El administrador de galería ve solo la pestaña Usuarios y solo a las personas de sus galerías: puede crearlas, corregir sus datos, restablecer su contraseña, cambiar su rol (menos SuperAdmin), asignar galerías y activar o desactivar. No toca su propia cuenta ni la de un SuperAdmin.',
+      'La sesión se cierra sola tras 30 minutos sin usar el sistema (con un aviso dos minutos antes) y, en todo caso, a las 12 horas de haber ingresado.',
+      'Cambiar el rol, el estado o las galerías de alguien, o restablecer su contraseña, cierra sus sesiones: tendrá que volver a ingresar. Lo mismo pasa con los usuarios de un rol cuando se cambian sus módulos.',
+      'Los roles y lo que ve cada uno están en «Roles y permisos» de este Centro de Ayuda.',
+      'Desactiva (no elimines) usuarios que ya no trabajan en la galería: así queda su historial.',
     ],
     errores: [
       'No compartas credenciales entre usuarios — cada persona debe tener su propio acceso.',
+      'No entregues la contraseña temporal por un chat de grupo ni por un correo con varios destinatarios: va en privado, a la persona.',
       'Revisa los permisos periódicamente cuando haya cambios de personal.',
     ],
-    queHacerDespues: ['Informar al nuevo usuario sus credenciales de acceso.'],
-    reporte: 'Ninguno — los accesos son datos de configuración del sistema.',
+    queHacerDespues: [
+      'Entregar en privado la contraseña inicial a la persona.',
+      'Comprobar que ingresa y que ve las pantallas que corresponden a su rol.',
+    ],
+    reporte: 'Ninguno — los accesos son datos de configuración del sistema. La pestaña Auditoría deja la huella de cada cambio.',
     pasoAPaso: [
-      'Ir a Accesos → Gestión de Usuarios.',
-      'Clic en Nuevo Usuario.',
-      'Ingresar email y nombre.',
-      'Asignar rol y galería.',
-      'Guardar — el usuario puede iniciar sesión.',
+      'Ir a Usuarios y accesos.',
+      'Clic en Nuevo usuario.',
+      'Ingresar correo, nombre, rol y contraseña inicial.',
+      'Asignar la galería.',
+      'Guardar y entregar la contraseña en privado.',
     ],
   },
 
-  // ─── REPORTES ────────────────────────────────────────────────────────────────
+  'sesion-seguridad': {
+    titulo: 'Ingreso, bloqueo y cierre de sesión',
+    icono: 'bi-shield-check',
+    color: 'info',
+    resumen: 'Cómo se entra, qué pasa si falla la contraseña y cuándo se cierra la sesión sola.',
+    finalidad:
+      'Que cualquiera sepa qué esperar al ingresar: cuántos intentos tiene, por qué una cuenta se bloquea, por qué la sesión ' +
+      'se cierra y a quién pedirle ayuda. Son reglas de seguridad del sistema, iguales para todos los roles.',
+    pasos: [
+      { titulo: 'Ingresar', desc: 'Correo y contraseña, y luego elegir la galería. Si tienes varias puedes cambiar de galería sin volver a escribir la contraseña: la sesión sigue y su tiempo máximo no se renueva.', icono: 'bi-box-arrow-in-right' },
+      { titulo: 'Si la contraseña falla', desc: 'Tienes cinco intentos. Al quinto fallo la cuenta se bloquea cinco minutos (el mensaje dice hasta qué hora; durante ese tiempo ni la contraseña correcta entra). Si al volver a intentarlo fallas otras cinco veces, la cuenta queda bloqueada y se avisa a los SuperAdmin, que son quienes la desbloquean. Al ingresar bien, la cuenta de intentos vuelve a cero.', icono: 'bi-shield-exclamation' },
+      { titulo: 'Contraseña olvidada', desc: 'Nadie cambia su propia contraseña: se pide a la administración (un SuperAdmin o el administrador de tu galería), que te da una temporal y te la entrega en privado.', icono: 'bi-key' },
+      { titulo: 'Mientras trabajas', desc: 'La sesión se cierra sola tras 30 minutos sin usar el sistema. Dos minutos antes sale un aviso con «Seguir trabajando». Lo que el sistema hace por su cuenta (por ejemplo, refrescar el tipo de cambio) no cuenta como actividad. Y ninguna sesión pasa de 12 horas.', icono: 'bi-clock' },
+      { titulo: 'Salir', desc: 'Pulsa «Salir» al terminar, sobre todo en un equipo compartido: cierra la sesión también en el servidor, no solo en tu pantalla. Si tienes otras pestañas abiertas, se cierran en cuanto hagan algo.', icono: 'bi-box-arrow-left' },
+      { titulo: 'Si te cierran la sesión', desc: 'La administración puede cerrarla: cuenta desactivada, cambio de tu rol o de tus galerías, contraseña restablecida o cambio de los módulos de tu rol. Al volver a la pantalla de ingreso, un mensaje dice el motivo.', icono: 'bi-person-x' },
+    ],
+    tips: [
+      'Si te equivocas dos o tres veces, el mensaje te va avisando cuántos intentos te quedan: mejor parar y pedir ayuda que agotarlos.',
+      'Un bloqueo de cinco minutos se levanta solo; el definitivo (segunda vuelta de cinco fallos) solo lo levanta un SuperAdmin.',
+      'Para descansar sin perder el trabajo, guarda antes: lo que no esté guardado se pierde si la sesión se cierra.',
+    ],
+    errores: [
+      'No pruebes contraseñas «a ver si es esa»: cada cinco fallos seguidos bloquean la cuenta.',
+      'No dejes la sesión abierta en un equipo que usan otras personas.',
+    ],
+    queHacerDespues: [
+      'Si la cuenta quedó bloqueada, avisar a un SuperAdmin: recibe el aviso en la campana de la cabecera.',
+      'Si olvidaste la contraseña, pedirla a la administración.',
+    ],
+    reporte: 'Ninguno — los SuperAdmin ven las sesiones abiertas en Usuarios y accesos → Sesiones.',
+    pasoAPaso: ['Ingresar con correo y contraseña.', 'Elegir la galería.', 'Trabajar y guardar.', 'Pulsar Salir al terminar.'],
+  },
+
+  'permisos-roles': {
+    titulo: 'Roles y permisos',
+    icono: 'bi-people-fill',
+    color: 'danger',
+    resumen: 'Qué puede hacer cada rol y por qué una persona ve unas pantallas y otras no.',
+    finalidad:
+      'Cada persona tiene un rol y cada rol, una lista de módulos. Una pantalla solo se abre con su módulo, los datos que la ' +
+      'pantalla lee piden ese mismo módulo y lo que el rol no puede hacer no se ofrece. Así lo que se ve en pantalla es lo que ' +
+      'el sistema aceptará.',
+    pasos: [
+      { titulo: 'SuperAdmin (hasta 3)', desc: 'Todo, incluida la configuración del sistema: constantes, series, plan de cuentas, plantilla de contrato, estado del sistema, los roles y sus módulos, las sesiones y la auditoría. Es el único que desbloquea cuentas.', icono: 'bi-shield-lock' },
+      { titulo: 'Administrador de galería', desc: 'Todo lo funcional de sus galerías (contratos, cobros, deudas, reportes, impuestos…) y, además, los usuarios de esas galerías. Anula recibos, egresos, gastos y contratos. No ve la configuración del sistema ni puede crear a un SuperAdmin.', icono: 'bi-person-gear' },
+      { titulo: 'Cobranzas (el operador)', desc: 'Como el nivel 2 del sistema anterior: padrón de tiendas, lectura manual de luz, cobros, egreso de caja, gastos, cuenta corriente, recibos de mantenimiento, detalle de ingresos y fechas de vencimiento, más el Historial. No anula recibos, egresos ni contratos.', icono: 'bi-cash-coin' },
+      { titulo: 'Contabilidad', desc: 'Impuestos, gastos de mantenimiento, egreso de caja y todos los reportes, con el tipo de cambio. No tiene las pantallas de Inquilinos, Contratos ni Tiendas.', icono: 'bi-calculator' },
+      { titulo: 'Lector (consulta)', desc: 'Ve, imprime y exporta lo mismo que el administrador de galería, salvo la configuración del sistema. No registra ni modifica nada: sus botones de grabar, anular o eliminar salen apagados con el motivo al lado, y el servidor también los rechaza.', icono: 'bi-eye' },
+      { titulo: 'Cuando falta un permiso', desc: 'Si una persona escribe en la barra una dirección que su rol no tiene, ve «Acceso no autorizado» con el botón para volver. Si necesita esa pantalla, un SuperAdmin le agrega el módulo en Usuarios y accesos → Roles.', icono: 'bi-lock' },
+    ],
+    tips: [
+      'Los módulos de cada rol se pueden ajustar: lo de arriba es lo que trae cada rol de fábrica.',
+      'Los datos personales (documentos, teléfonos, propietarios y documentos de las tiendas) solo los ven los roles que tienen las pantallas que los usan: por eso un rol sin Tiendas no ve los propietarios de una tienda aunque conozca la dirección.',
+      'Anular lo hacen siempre la administración (administrador de galería y SuperAdmin): recibos, egresos, gastos y contratos.',
+      'Un cambio en los módulos de un rol obliga a sus usuarios a volver a ingresar.',
+    ],
+    errores: [
+      'No des el rol de SuperAdmin por comodidad: hay un tope de 3 y es quien puede cambiarlo todo.',
+      'No uses una cuenta de Lector para trabajar: no podrá registrar nada; pide el rol que corresponde.',
+    ],
+    queHacerDespues: ['Revisar en Usuarios y accesos que cada persona tenga el rol que le corresponde.'],
+    reporte: 'Usuarios y accesos → Auditoría deja la huella de cada cambio de rol, módulos o usuarios.',
+    pasoAPaso: ['Abrir Usuarios y accesos.', 'Ver el rol de cada persona.', 'Si falta una pantalla, agregar el módulo al rol (SuperAdmin).'],
+  },
 
   'ventas': {
     titulo: 'Reporte de Ventas',
@@ -2372,6 +2489,19 @@ export const FLUJOS = [
       { modulo: 'Recibos de Mantenimiento', accion: 'Para la deuda de mantenimiento, emitir su memorándum desde el botón MEMO', icono: 'bi-file-earmark-check', ruta: '/comprobantes/recibos-mantenimiento' },
       { modulo: 'Cta. Cte.', accion: 'Adjuntar el estado de cuenta del contrato si el inquilino lo pide', icono: 'bi-journal-text', ruta: '/comprobantes/cta-cte' },
       { modulo: 'Cobranzas', accion: 'Cobrar lo reclamado y reimprimir el recibo si hace falta', icono: 'bi-cash-coin', ruta: null },
+    ],
+  },
+  {
+    id: 'anular-contrato',
+    titulo: 'Anular un Contrato',
+    descripcion: 'Cómo dar de baja un contrato que no corresponde: revisar qué tiene cobrado, anular lo que haga falta y dejar registro.',
+    color: 'danger',
+    icono: 'bi-file-earmark-x',
+    pasos: [
+      { modulo: 'Historial', accion: 'Buscar al inquilino o la tienda y revisar sus recibos y cuotas del contrato', icono: 'bi-clock-history', ruta: '/historial' },
+      { modulo: 'Anulación de Recibos', accion: 'Si el contrato tiene recibos cobrados, anularlos primero (con descuentos o pagos a cuenta, quitarlos antes)', icono: 'bi-x-circle', ruta: '/comprobantes/anulacion-recibos' },
+      { modulo: 'Contratos', accion: 'Pulsar «Anular contrato» en la fila, leer qué se quita, escribir el motivo y confirmar', icono: 'bi-file-earmark-x', ruta: '/contratos' },
+      { modulo: 'Historial', accion: 'Comprobar que el contrato quedó ANULADO con su motivo y que la tienda quedó libre', icono: 'bi-clock-history', ruta: '/historial' },
     ],
   },
   {

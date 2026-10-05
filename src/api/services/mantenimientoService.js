@@ -90,14 +90,6 @@ const mantenimientoService = {
    * @param {number} id - ID del registro
    * @returns {Promise} Confirmación de eliminación
    */
-  deletePadron: async (id) => {
-    try {
-      const response = await mantenimientoApi.delete(MANTENIMIENTO_ENDPOINTS.DELETE_PADRON(id));
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  },
 
   /**
    * Renovar contrato de una tienda en el padrón

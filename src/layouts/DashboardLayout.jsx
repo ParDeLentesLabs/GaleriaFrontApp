@@ -1,4 +1,4 @@
-import { useContext, useState, useEffect, useRef } from 'react';
+import { useCallback, useContext, useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import { AuthContext } from '../context/AuthContext';
@@ -8,6 +8,11 @@ import useExchangeRate from '../hooks/useExchangeRate';
 import ToastContainer from '../components/ToastContainer';
 import ErrorLogModal from '../components/ErrorLogModal';
 import TipoCambioDiaBarra from '../components/TipoCambioDiaBarra';
+import AvisosSeguridadCampana from '../components/AvisosSeguridadCampana';
+import ModalInactividad from '../components/ModalInactividad';
+import useSesionInactividad from '../hooks/useSesionInactividad';
+import { CLAVE_MOTIVO_FIN_SESION } from '../api/axios.config';
+import { leerInfoDeSesion } from '../utils/sesionActividad';
 import { getErrorLog } from '../utils/errorLog';
 
 function DashboardLayout() {
@@ -47,6 +52,22 @@ function DashboardLayout() {
     authContext?.logout();
     navigate('/', { replace: true });
   };
+
+  // Cierre por inactividad (S-11): el servidor cierra la sesión a los 30 minutos sin uso; aquí se avisa 2 minutos antes, se
+  // dice «sigo aquí» si la persona trabaja sin hacer pedidos y se vuelve al ingreso con el motivo a la vista.
+  // `logout` cambia en cada render: se guarda en una referencia para que el cierre sea una función estable.
+  const logoutRef = useRef(null);
+  useEffect(() => { logoutRef.current = authContext?.logout; }, [authContext]);
+  const cerrarPorInactividad = useCallback(() => {
+    const minutos = Number(leerInfoDeSesion()?.inactividadMinutos) || 30;
+    try {
+      sessionStorage.setItem(CLAVE_MOTIVO_FIN_SESION,
+        `Su sesión se cerró por inactividad (${minutos} minutos sin usar el sistema). Vuelva a ingresar.`);
+    } catch { /* sin sessionStorage el ingreso sale sin el motivo */ }
+    logoutRef.current?.();
+    navigate('/', { replace: true });
+  }, [navigate]);
+  const { aviso: avisoInactividad, seguirTrabajando } = useSesionInactividad(cerrarPorInactividad);
 
   const userEmail = user?.email || user?.nombreUsuario || 'Usuario';
   const galeriaNombre = selectedGaleria?.nombre || 'Sin galeria seleccionada';
@@ -137,6 +158,8 @@ function DashboardLayout() {
                 )}
               </div>
 
+              <AvisosSeguridadCampana />
+
               {errorCount > 0 && (
                 <button
                   type="button"
@@ -213,6 +236,7 @@ function DashboardLayout() {
       </div>
 
       <ToastContainer />
+      <ModalInactividad aviso={avisoInactividad} onSeguir={seguirTrabajando} onSalir={handleLogout} />
       <ErrorLogModal
         show={showErrorLog}
         onClose={() => { setShowErrorLog(false); setErrorCount(getErrorLog().length); }}

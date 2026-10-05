@@ -536,20 +536,12 @@ export function useAsignaciones() {
   // ── eliminar ─────────────────────────────────────────────────────────────────
   const openDel = (row) => { setDelTarget(row); setShowDel(true); };
 
-  const handleDelConfirm = async () => {
-    if (!delTarget) return;
-    try {
-      await padronService.delete(delTarget.id);
-      notify('Contrato eliminado.', 'success');
-      setShowDel(false);
-      setDelTarget(null);
-      cargar();
-    } catch (e) {
-      const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar el contrato.';
-      notify(msg, 'danger');
-      logError({ module: 'Contratos', message: msg, error: e });
-      setShowDel(false);
-    }
+  // La anulación la hace ModalAnularContrato (muestra qué pasará y pide el motivo); aquí solo se refresca la lista.
+  const handleAnulado = (respuesta) => {
+    notify(respuesta?.message || 'Contrato anulado.', 'success');
+    setShowDel(false);
+    setDelTarget(null);
+    cargar();
   };
 
   // ── KPIs — from backend conteosSituacion (global, not page-limited) ──────────
@@ -582,7 +574,7 @@ export function useAsignaciones() {
     // handlers modal
     openNuevo, openEdit, handleFormChange, handleSave,
     handleTiendaSelect, handleBuscarPadron, handlePisoChange,
-    openDel, handleDelConfirm,
+    openDel, handleAnulado,
     // kpis
     kpi, conteosSituacion,
     // recarga (tras renovar)

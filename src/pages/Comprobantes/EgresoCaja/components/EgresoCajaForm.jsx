@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../../../../hooks/useAuth';
+import useModulos from '../../../../hooks/useModulos';
 import {
   esAdministrador, esSoloConsulta, MOTIVO_SOLO_ADMINISTRACION, MOTIVO_SOLO_CONSULTA,
 } from '../../../../utils/roleUtils';
@@ -34,6 +35,8 @@ export default function EgresoCajaForm({
 }) {
   const navigate = useNavigate();
   const { user } = useAuth();
+  // Los conceptos de egreso se mantienen en el Plan de Cuentas (módulo 14, SuperAdmin): sin él la API respondía 403 al guardar.
+  const { tiene } = useModulos();
   // Consulta (Lector): ve e imprime, no graba. Anular: solo la administración (la API lo exige igual).
   const soloConsulta = esSoloConsulta(user);
   const puedeAnular = esAdministrador(user) && !soloConsulta;
@@ -148,16 +151,18 @@ export default function EgresoCajaForm({
                   <option key={c.id ?? c.codigo} value={c.cuenta}>{c.cuenta}{c.descripcion ? ` - ${c.descripcion}` : ''}</option>
                 ))}
               </select>
-              <button
-                type="button"
-                className="btn btn-outline-secondary"
-                style={{ height: '40px' }}
-                title="Mantenimiento de conceptos"
-                aria-label="Mantenimiento de conceptos"
-                onClick={onOpenMantenimientoConcepto}
-              >
-                <i className="bi bi-gear" />
-              </button>
+              {tiene(14) && (
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  style={{ height: '40px' }}
+                  title="Mantenimiento de conceptos"
+                  aria-label="Mantenimiento de conceptos"
+                  onClick={onOpenMantenimientoConcepto}
+                >
+                  <i className="bi bi-gear" />
+                </button>
+              )}
             </div>
           </div>
 

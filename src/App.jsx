@@ -29,13 +29,14 @@ import MantenimientoClientes from './pages/Mantenimiento/Clientes';
 import ClientesIndex from './pages/Clientes';
 import Inquilinos from './pages/Clientes/Inquilinos';
 import Contratos from './pages/Clientes/Asignaciones';
+import Historial from './pages/Historial';
 import Cobranza2Page from './pages/Mantenimiento/PadronTiendas/VerPadron/Cobranza2/Cobranza2Page';
 import ReporteEgresoCajaView from './pages/Reportes/EgresoCaja';
 import Changelog from './pages/Changelog/Changelog';
 import Tutoriales from './pages/Tutoriales/Tutoriales';
 import SaludSistemaPage from './pages/Mantenimiento/SaludSistema/SaludSistemaPage';
 import PlantillaContratoPage from './pages/Mantenimiento/PlantillaContrato/PlantillaContratoPage';
-import { RequireSelectedGaleria, RequireToken } from './components/RouteGuards';
+import { RequireModulo, RequireSelectedGaleria, RequireToken } from './components/RouteGuards';
 
 function App() {
   return (
@@ -52,40 +53,100 @@ function App() {
         {/* Layout con sidebar para TODOS los módulos incluyendo Home */}
         <Route element={<RequireSelectedGaleria />}>
           <Route element={<DashboardLayout />}>
+            {/* Abiertas a toda sesión: el tablero, lo nuevo y la ayuda. */}
             <Route path="/inicio" element={<Home />} />
-            <Route path="/mantenimiento" element={<Mantenimiento />} />
-            <Route path="/mantenimiento/padron-tiendas" element={<PadronTiendas />} />
-            <Route path="/mantenimiento/padron-tiendas/ver-padron" element={<VerPadron />} />
-            <Route path="/mantenimiento/padron-tiendas/ver-padron/cobranza" element={<Cobranza2Page />} />
-            <Route path="/mantenimiento/pisos" element={<Pisos />} />
-            <Route path="/accesos" element={<Accesos />} />
-            <Route path="/comprobantes" element={<Comprobantes />} />
-            <Route path="/comprobantes/egreso-caja/reporte" element={<ReporteEgresoCajaView />} />
-            <Route path="/comprobantes/:submoduloId" element={<SubmoduloComprobante />} />
-            <Route path="/reportes" element={<Reportes />} />
-            <Route path="/reportes/:submoduloId" element={<SubmoduloReporte />} />
-            <Route path="/impuestos" element={<Impuestos />} />
-            <Route path="/impuestos/:submoduloId" element={<SubmoduloImpuesto />} />
-            <Route path="/formato" element={<Formato />} />
-            <Route path="/formato/:submoduloId" element={<SubmoduloFormato />} />
-            <Route path="/mantenimiento/plan-cuentas" element={<PlanCuentas />} />
-            <Route path="/mantenimiento/eliminar-recibos" element={<EliminarRecibos />} />
-            <Route path="/mantenimiento/lectura-luz" element={<LecturaLuz />} />
-            <Route path="/mantenimiento/tiendas" element={<Tiendas />} />
-            <Route path="/mantenimiento/tipo-cambio" element={<TipoCambioPage />} />
-            <Route path="/mantenimiento/constantes" element={<ConstantesPage />} />
-            <Route path="/mantenimiento/series" element={<SeriesPage />} />
-            <Route path="/mantenimiento/configuracion-galeria" element={<ConfiguracionGaleriaPage />} />
-            <Route path="/mantenimiento/clientes" element={<MantenimientoClientes />} />
-            <Route path="/clientes" element={<ClientesIndex />} />
-            <Route path="/clientes/inquilinos" element={<Inquilinos />} />
-            <Route path="/clientes/asignaciones" element={<Contratos />} />
-            <Route path="/contratos" element={<Contratos />} />
-            <Route path="/tiendas" element={<Tiendas />} />
             <Route path="/changelog" element={<Changelog />} />
             <Route path="/tutoriales" element={<Tutoriales />} />
-            <Route path="/mantenimiento/salud-sistema" element={<SaludSistemaPage />} />
-            <Route path="/mantenimiento/plantilla-contrato" element={<PlantillaContratoPage />} />
+
+            {/* Cada pantalla se abre con alguno de los módulos que la API le pide a sus datos (S-18 del 369): antes cargaba
+                vacía y cada llamada respondía 403. Los despachadores de Comprobantes, Reportes, Impuestos y Formato comprueban
+                además el módulo de cada submódulo. El SuperAdmin entra a todo. */}
+            <Route element={<RequireModulo ids={[5]} modulo="Mantenimiento" />}>
+              <Route path="/mantenimiento" element={<Mantenimiento />} />
+            </Route>
+            <Route element={<RequireModulo ids={[13]} modulo="el Padrón de Tiendas" />}>
+              <Route path="/mantenimiento/padron-tiendas" element={<PadronTiendas />} />
+              <Route path="/mantenimiento/padron-tiendas/ver-padron" element={<VerPadron />} />
+            </Route>
+            <Route element={<RequireModulo ids={[13, 30]} modulo="Cobranzas" />}>
+              <Route path="/mantenimiento/padron-tiendas/ver-padron/cobranza" element={<Cobranza2Page />} />
+            </Route>
+            <Route element={<RequireModulo ids={[20]} modulo="Pisos" />}>
+              <Route path="/mantenimiento/pisos" element={<Pisos />} />
+            </Route>
+            <Route element={<RequireModulo soloAdministracion modulo="Usuarios y accesos" />}>
+              <Route path="/accesos" element={<Accesos />} />
+            </Route>
+
+            <Route element={<RequireModulo ids={[24]} modulo="Comprobantes" />}>
+              <Route path="/comprobantes" element={<Comprobantes />} />
+            </Route>
+            <Route element={<RequireModulo ids={[31, 38]} modulo="el reporte de Egreso de Caja" />}>
+              <Route path="/comprobantes/egreso-caja/reporte" element={<ReporteEgresoCajaView />} />
+            </Route>
+            <Route path="/comprobantes/:submoduloId" element={<SubmoduloComprobante />} />
+            <Route element={<RequireModulo ids={[38]} modulo="Reportes" />}>
+              <Route path="/reportes" element={<Reportes />} />
+            </Route>
+            <Route path="/reportes/:submoduloId" element={<SubmoduloReporte />} />
+            <Route element={<RequireModulo ids={[42]} modulo="Impuestos" />}>
+              <Route path="/impuestos" element={<Impuestos />} />
+            </Route>
+            <Route path="/impuestos/:submoduloId" element={<SubmoduloImpuesto />} />
+            <Route element={<RequireModulo ids={[45]} modulo="Formato" />}>
+              <Route path="/formato" element={<Formato />} />
+            </Route>
+            <Route path="/formato/:submoduloId" element={<SubmoduloFormato />} />
+
+            <Route element={<RequireModulo ids={[14]} modulo="el Plan de Cuentas" />}>
+              <Route path="/mantenimiento/plan-cuentas" element={<PlanCuentas />} />
+            </Route>
+            <Route element={<RequireModulo ids={[17]} modulo="la Eliminación de Recibos Generados" />}>
+              <Route path="/mantenimiento/eliminar-recibos" element={<EliminarRecibos />} />
+            </Route>
+            <Route element={<RequireModulo ids={[18]} modulo="la Lectura de Luz" />}>
+              <Route path="/mantenimiento/lectura-luz" element={<LecturaLuz />} />
+            </Route>
+            {/* Deuda de Arbitrios (28) abre la ficha de la tienda desde su «editar». */}
+            <Route element={<RequireModulo ids={[5013, 28]} modulo="Tiendas" />}>
+              <Route path="/mantenimiento/tiendas" element={<Tiendas />} />
+            </Route>
+            <Route element={<RequireModulo ids={[19]} modulo="el Tipo de Cambio" />}>
+              <Route path="/mantenimiento/tipo-cambio" element={<TipoCambioPage />} />
+            </Route>
+            <Route element={<RequireModulo ids={[16]} modulo="las Constantes del sistema" />}>
+              <Route path="/mantenimiento/constantes" element={<ConstantesPage />} />
+              <Route path="/mantenimiento/configuracion-galeria" element={<ConfiguracionGaleriaPage />} />
+            </Route>
+            <Route element={<RequireModulo ids={[21]} modulo="las Series" />}>
+              <Route path="/mantenimiento/series" element={<SeriesPage />} />
+            </Route>
+            <Route element={<RequireModulo ids={[1014]} modulo="Clientes" />}>
+              <Route path="/mantenimiento/clientes" element={<MantenimientoClientes />} />
+            </Route>
+            <Route element={<RequireModulo ids={[11]} modulo="el Estado del Sistema" />}>
+              <Route path="/mantenimiento/salud-sistema" element={<SaludSistemaPage />} />
+            </Route>
+            <Route element={<RequireModulo soloSuperAdmin modulo="la Plantilla del contrato" />}>
+              <Route path="/mantenimiento/plantilla-contrato" element={<PlantillaContratoPage />} />
+            </Route>
+
+            <Route element={<RequireModulo ids={[1015]} modulo="Clientes" />}>
+              <Route path="/clientes" element={<ClientesIndex />} />
+            </Route>
+            <Route element={<RequireModulo ids={[1016]} modulo="Inquilinos" />}>
+              <Route path="/clientes/inquilinos" element={<Inquilinos />} />
+            </Route>
+            <Route element={<RequireModulo ids={[5014]} modulo="Contratos" />}>
+              <Route path="/clientes/asignaciones" element={<Contratos />} />
+              <Route path="/contratos" element={<Contratos />} />
+            </Route>
+            <Route element={<RequireModulo ids={[5013]} modulo="Tiendas" />}>
+              <Route path="/tiendas" element={<Tiendas />} />
+            </Route>
+            <Route element={<RequireModulo ids={[5016]} modulo="el Historial" />}>
+              <Route path="/historial" element={<Historial />} />
+            </Route>
           </Route>
         </Route>
 
