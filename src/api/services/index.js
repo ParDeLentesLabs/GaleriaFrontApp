@@ -7,6 +7,7 @@ export { default as mantenimientoService } from './mantenimientoService';
 export { default as deudasService } from './deudasService';
 export { default as coreService } from './coreService';
 export { default as inquilinosService } from './inquilinosService';
+export { default as historialService } from './historialService';
 export { default as cobranzasService } from './cobranzasService';
 export { default as tipoCambioService } from './tipoCambioService';
 export { default as tipoCambioDiaService } from './tipoCambioDiaService';

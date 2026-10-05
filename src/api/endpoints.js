@@ -400,6 +400,13 @@ export const TIPO_CAMBIO_DIA_ENDPOINTS = {
   GUARDAR: '/api/tipo-cambio-dia',
 };
 
+// Historial de un cliente o de una tienda: solo consulta
+export const HISTORIAL_ENDPOINTS = {
+  BUSCAR: '/api/historial/buscar',
+  PERSONA: '/api/historial/persona',
+  TIENDA: '/api/historial/tienda',
+};
+
 // Endpoints de la API de Accesos (RBAC)
 export const ACCESOS_ENDPOINTS = {
   // Roles

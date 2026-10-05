@@ -29,6 +29,7 @@ import MantenimientoClientes from './pages/Mantenimiento/Clientes';
 import ClientesIndex from './pages/Clientes';
 import Inquilinos from './pages/Clientes/Inquilinos';
 import Contratos from './pages/Clientes/Asignaciones';
+import Historial from './pages/Historial';
 import Cobranza2Page from './pages/Mantenimiento/PadronTiendas/VerPadron/Cobranza2/Cobranza2Page';
 import ReporteEgresoCajaView from './pages/Reportes/EgresoCaja';
 import Changelog from './pages/Changelog/Changelog';
@@ -82,6 +83,7 @@ function App() {
             <Route path="/clientes/asignaciones" element={<Contratos />} />
             <Route path="/contratos" element={<Contratos />} />
             <Route path="/tiendas" element={<Tiendas />} />
+            <Route path="/historial" element={<Historial />} />
             <Route path="/changelog" element={<Changelog />} />
             <Route path="/tutoriales" element={<Tutoriales />} />
             <Route path="/mantenimiento/salud-sistema" element={<SaludSistemaPage />} />

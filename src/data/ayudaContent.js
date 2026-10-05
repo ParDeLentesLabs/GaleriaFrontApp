@@ -1350,6 +1350,42 @@ export const AYUDA = {
     pasoAPaso: ['Clic en Nuevo Inquilino.', 'Ingresar nombre y documento de identidad.', 'Agregar datos de contacto.', 'Guardar.'],
   },
 
+  'historial': {
+    titulo: 'Historial',
+    icono: 'bi-clock-history',
+    color: 'info',
+    resumen: 'Busca a una persona o una tienda y muestra todo lo que pasó con ella: contratos, cobros, cuotas, descuentos y memorándums.',
+    finalidad:
+      'Tener en un solo lugar la historia completa de un cliente o de una tienda, sin ir de pantalla en pantalla. ' +
+      'Es solo de consulta: no cambia nada. Sirve para responder rápido «¿qué pasó con esta tienda?», «¿cuánto pagó este cliente?» o «¿por qué debe?».',
+    pasos: [
+      { titulo: 'Buscar', desc: 'Escribe parte del nombre, el DNI, el RUC, el carné o el código de la tienda (al menos 2 letras). No importan las mayúsculas, las tildes ni los guiones: «mu0116» encuentra la tienda MU-0116.', icono: 'bi-search' },
+      { titulo: 'Elegir', desc: 'Los resultados salen en dos listas: Personas y Tiendas. Cada persona dice cuántos contratos tiene y cuántos están vigentes; cada tienda, si está ocupada o libre y de quién es. Un clic abre su historial a la derecha.', icono: 'bi-hand-index' },
+      { titulo: 'Leer el resumen', desc: 'Arriba de la ficha: contratos vigentes, lo cobrado, lo que falta cobrar y lo vencido, en soles y en dólares. «Al día» significa que no hay nada vencido.', icono: 'bi-speedometer2' },
+      { titulo: 'Recorrer las pestañas', desc: 'Contratos (también los vencidos, anulados y dados de baja, con lo que cobró y debe cada uno), Cobros (cada recibo), Cuotas (pagadas, a cuenta, pendientes y vencidas), Descuentos, Memorándums y Por año.', icono: 'bi-layout-text-window' },
+      { titulo: 'Pasar de una ficha a otra', desc: 'En la ficha de una persona, la tienda de cada fila es un enlace a la ficha de esa tienda; en la de una tienda, el nombre de cada inquilino abre su ficha. El botón «atrás» del navegador vuelve a la ficha anterior y la dirección se puede copiar para mandarla.', icono: 'bi-arrow-left-right' },
+    ],
+    tips: [
+      'Una persona es la misma aunque tenga varios contratos: el sistema junta sus contratos por su ficha de inquilino, su DNI o carné y su RUC. Dos personas con el mismo nombre y distinto DNI son dos personas. Si un contrato no tiene documento ni ficha, se reconoce por el nombre.',
+      'Los inquilinos que todavía no tienen contrato también se buscan: su ficha sale sin contratos ni cobros.',
+      'Cobrado es lo que entró a la caja, con la misma regla de la Caja y de los reportes: un recibo anulado no cuenta, y uno en dólares que el inquilino pagó en soles entró en soles (la fila lo dice: «pagó S/ …»).',
+      'Contratos anulados: la fila dice quién lo anuló, cuándo y por qué. «Dado de baja» es un contrato que se borró antes de que existiera la anulación con registro: no dice quién ni por qué.',
+      'Cuotas: «A cuenta» es lo ya pagado de una cuota que aún no se cancela; el saldo es el importe menos lo pagado a cuenta y los descuentos.',
+      'Un aviso amarillo, «Sin contrato vigente», marca cuotas por cobrar de contratos que ya no existen, o que están anulados o dados de baja. Siguen sumando como deuda: conviene revisarlas con la administración.',
+      'La lista de recibos y de cuotas muestra 50 filas y un botón «Ver más». Se puede filtrar por año, por estado y por concepto.',
+    ],
+    errores: [
+      'Si no encuentras a alguien, prueba con otra parte del nombre o con su documento: la búsqueda necesita al menos 2 letras o números.',
+      'Si la persona sale dos veces con el mismo nombre, es porque en uno de sus contratos falta el DNI o la ficha de inquilino: corrígelo en Inquilinos o en el contrato para que el sistema los junte.',
+    ],
+    queHacerDespues: [
+      'Para cobrar una deuda ir a Comprobantes → Cobranzas.',
+      'Para anular un contrato ir a Contratos (solo la administración puede).',
+    ],
+    reporte: 'No imprime nada: es solo para consultar en pantalla.',
+    pasoAPaso: ['Escribir el nombre, documento o código.', 'Elegir el resultado.', 'Leer el resumen y recorrer las pestañas.'],
+  },
+
   'clientes-mantenimiento': {
     titulo: 'Mantenimiento de Clientes',
     icono: 'bi-people-fill',
