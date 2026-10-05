@@ -6,19 +6,21 @@ import { AYUDA } from '../../../data/ayudaContent';
 import { SectionSpinner } from '../../../components/Spinner';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import useAuth from '../../../hooks/useAuth';
-import { esSoloConsulta } from '../../../utils/roleUtils';
+import { esAdministrador, esSoloConsulta } from '../../../utils/roleUtils';
 
 import ClientesToolbar from './components/ClientesToolbar';
 import ClientesTable from './components/ClientesTable';
 import ClientesPagination from './components/ClientesPagination';
 import ModalClienteForm from './components/Modals/ModalClienteForm';
-import ModalEliminarCliente from './components/Modals/ModalEliminarCliente';
+import ModalAnularContrato from '../../../components/contratos/ModalAnularContrato';
 
 function ClientesPage() {
   const [showAyuda, setShowAyuda] = useState(false);
   const { user } = useAuth();
   // Consulta (Lector): ve y exporta los clientes; no los crea, edita ni borra (la API lo frena igual).
   const soloConsulta = esSoloConsulta(user);
+  // Anular un contrato lo hace la administración (la API también lo exige).
+  const puedeAnular = esAdministrador(user);
   const {
     selectedGaleria,
     loading,
@@ -50,7 +52,7 @@ function ClientesPage() {
     handleChange,
     handleSave,
     handleDeleteClick,
-    handleDeleteConfirm,
+    handleAnulado,
   } = useClientes();
 
   const breadcrumbItems = [
@@ -105,6 +107,7 @@ function ClientesPage() {
             handleOpenEdit={handleOpenEdit}
             handleDeleteClick={handleDeleteClick}
             soloConsulta={soloConsulta}
+            puedeAnular={puedeAnular}
           />
 
           <ClientesPagination 
@@ -129,11 +132,11 @@ function ClientesPage() {
         onSave={handleSave}
       />
 
-      <ModalEliminarCliente 
-        show={showDeleteModal}
-        deleteTarget={deleteTarget}
+      <ModalAnularContrato
+        show={showDeleteModal && Boolean(deleteTarget)}
+        contrato={deleteTarget}
         onClose={() => setShowDeleteModal(false)}
-        onConfirm={handleDeleteConfirm}
+        onAnulado={handleAnulado}
       />
 
       <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['clientes-mantenimiento']} />

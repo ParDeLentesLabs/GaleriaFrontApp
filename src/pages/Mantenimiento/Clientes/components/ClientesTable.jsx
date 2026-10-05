@@ -1,5 +1,5 @@
 import React from 'react';
-import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
+import { MOTIVO_SOLO_CONSULTA, MOTIVO_SOLO_ADMINISTRACION } from '../../../../utils/roleUtils';
 
 /** «2026-09-10T00:00:00» → «10/09/2026», sin pasar por Date (que la correría un día por la zona horaria). */
 const fechaCorta = (iso) => {
@@ -13,6 +13,7 @@ function ClientesTable({
   handleOpenEdit,
   handleDeleteClick,
   soloConsulta = false,
+  puedeAnular = false,
 }) {
   const pisoNombre = (pisoId) => {
     const p = pisos.find((x) => (x.pisoId ?? x.id) === pisoId);
@@ -80,12 +81,12 @@ function ClientesTable({
                   </button>
                   <button
                     className="btn btn-outline-danger btn-sm"
-                    title={soloConsulta ? MOTIVO_SOLO_CONSULTA : 'Eliminar'}
-                    aria-label="Eliminar"
-                    disabled={soloConsulta}
+                    title={soloConsulta ? MOTIVO_SOLO_CONSULTA : puedeAnular ? 'Anular contrato' : MOTIVO_SOLO_ADMINISTRACION}
+                    aria-label="Anular contrato"
+                    disabled={soloConsulta || !puedeAnular}
                     onClick={() => handleDeleteClick(c)}
                   >
-                    <i className="bi bi-trash"></i>
+                    <i className="bi bi-file-earmark-x"></i>
                   </button>
                 </td>
               </tr>

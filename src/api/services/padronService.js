@@ -11,8 +11,13 @@ const padronService = {
   create: (dto) =>
     mantenimientoApi.post(MANTENIMIENTO_ENDPOINTS.CREATE_PADRON, dto).then(r => r.data),
 
-  delete: (id) =>
-    mantenimientoApi.delete(MANTENIMIENTO_ENDPOINTS.DELETE_PADRON(id)).then(r => r.data),
+  /** Qué pasaría al anular el contrato: lo que se quita, lo que lo impide y qué queda de la tienda. */
+  anulacion: (id) =>
+    mantenimientoApi.get(MANTENIMIENTO_ENDPOINTS.ANULACION_PADRON(id)).then(r => r.data),
+
+  /** Anula el contrato con su motivo (solo la administración). Un contrato con cobros no se anula (409). */
+  anular: (id, motivo) =>
+    mantenimientoApi.post(MANTENIMIENTO_ENDPOINTS.ANULAR_PADRON(id), { motivo }).then(r => r.data),
 
   /**
    * Contrato vigente (o a futuro) de la tienda que termina último: un contrato nuevo en esa tienda tiene que

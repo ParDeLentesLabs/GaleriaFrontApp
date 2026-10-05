@@ -49,7 +49,9 @@ export const MANTENIMIENTO_ENDPOINTS = {
   CREATE_PADRON: '/api/padron',
   GENERAR_CUOTAS_PADRON: (id) => `/api/padron/${id}/generar-cuotas`,
   UPDATE_PADRON: (id) => `/api/padron/${id}`,
-  DELETE_PADRON: (id) => `/api/padron/${id}`,
+  // El borrado directo ya no existe (la API responde 410): un contrato se anula con su motivo (N-01).
+  ANULACION_PADRON: (id) => `/api/padron/${id}/anulacion`,
+  ANULAR_PADRON: (id) => `/api/padron/${id}/anular`,
   RENOVAR_PADRON: (id) => `/api/padron/${id}/renovar`,
   // Ampliación de plazo con adenda (mismo contrato) y las adendas ya hechas.
   AMPLIAR_PADRON: (id) => `/api/padron/${id}/ampliar`,
