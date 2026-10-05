@@ -12,7 +12,7 @@ const Stat = ({ icon, label, value, tone = '#0d6efd', bg = '#e8f1ff', hint }) =>
   </div>
 );
 
-export default function AccesosMetrics({ metrics, activeTab, roles, matriz }) {
+export default function AccesosMetrics({ metrics, activeTab, roles, matriz, esSuperAdmin = false }) {
   const rolMetrics = useMemo(() => {
     if (!roles?.length || !matriz?.length) return null;
     const nonSuperAdmin = roles.filter((r) => r.name !== 'SuperAdmin');
@@ -38,13 +38,19 @@ export default function AccesosMetrics({ metrics, activeTab, roles, matriz }) {
     );
   }
 
-  if (activeTab === 'auditoria') return null;
+  if (activeTab === 'auditoria' || activeTab === 'sesiones') return null;
 
   return (
     <div className="accesos-stats">
       <Stat icon="bi-people-fill" label="Usuarios" value={metrics.totalUsuarios} />
       <Stat icon="bi-person-check-fill" label="Activos" value={metrics.activos} tone="#15803d" bg="#dcfce7" />
-      <Stat icon="bi-shield-fill-check" label="Super administradores" value={metrics.superAdmins} tone="#991b1b" bg="#fee2e2" />
+      {/* Los SuperAdmin los ve y los cuenta solo un SuperAdmin: el administrador de galería ni los ve en la lista. */}
+      {esSuperAdmin && (
+        <Stat icon="bi-shield-fill-check" label="Super administradores" value={`${metrics.superAdmins} de ${metrics.maxSuperAdmins}`} tone="#991b1b" bg="#fee2e2" hint="máximo permitido" />
+      )}
+      {esSuperAdmin && metrics.bloqueadas > 0 && (
+        <Stat icon="bi-lock-fill" label="Cuentas bloqueadas" value={metrics.bloqueadas} tone="#b91c1c" bg="#fee2e2" hint="por intentos fallidos" />
+      )}
     </div>
   );
 }

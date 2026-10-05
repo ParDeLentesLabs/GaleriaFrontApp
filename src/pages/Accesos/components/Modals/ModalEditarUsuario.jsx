@@ -133,8 +133,9 @@ export default function ModalEditarUsuario({ usuario, onClose, onGuardado }) {
               <div>
                 <div className="fw-semibold small">Contraseña</div>
                 <div className="text-muted" style={{ fontSize: '.82rem' }}>
-                  Se genera una temporal que solo se muestra una vez. La persona podrá
-                  cambiarla después desde su perfil.
+                  Se genera una temporal que solo se muestra una vez: entréguesela a la persona en privado. La
+                  clave la pone y la cambia solo la administración; la persona no puede cambiarla por su cuenta, así que
+                  si la olvida se restablece aquí. Al restablecerla se cierran sus sesiones abiertas.
                 </div>
               </div>
               {!confirmarReset ? (

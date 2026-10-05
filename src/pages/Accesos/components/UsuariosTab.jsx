@@ -122,6 +122,9 @@ function RowActions({ items }) {
 const estadoClase = (estado) =>
   estado === 'Activo' ? 'accesos-estado-activo' : estado === 'Inactivo' ? 'accesos-estado-inactivo' : 'accesos-estado-eliminado';
 
+const horaCorta = (valor) => new Date(valor).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+const bloqueadaPorTiempo = (usuario) => Boolean(usuario.bloqueadaHasta) && new Date(usuario.bloqueadaHasta) > new Date();
+
 export default function UsuariosTab({
   rolePermissions, openCreateUsuarioModal, loadData,
   filtroTexto, setFiltroTexto, setUsuariosPage,
@@ -132,6 +135,7 @@ export default function UsuariosTab({
   assignableRoles, handleReemplazarRol,
   openGaleriasModal, handleToggleEstado, canToggleEstadoUsuario,
   usuariosPage, usuariosTotalPages,
+  esSuperAdmin, esUnoMismo, handleDesbloquear, handleCerrarSesiones,
 }) {
   const [cambiarRolUsuario, setCambiarRolUsuario] = useState(null);
   const [savingRol, setSavingRol] = useState(false);
@@ -201,6 +205,7 @@ export default function UsuariosTab({
           <option value="Activo">Activo</option>
           <option value="Inactivo">Inactivo</option>
           <option value="Eliminado">Eliminado</option>
+          {esSuperAdmin && <option value="Bloqueada">Bloqueada por intentos</option>}
         </select>
         <div className="accesos-toolbar-meta">
           <span><strong>{usuariosFiltrados.length}</strong> usuario{usuariosFiltrados.length !== 1 ? 's' : ''}</span>
@@ -219,6 +224,7 @@ export default function UsuariosTab({
               <th style={{ width: '38%' }}>Usuario</th>
               <th>Rol</th>
               <th>Estado</th>
+              <th className="d-none d-lg-table-cell">Último ingreso</th>
               <th className="text-end" style={{ width: 140 }}>Acciones</th>
             </tr>
           </thead>
@@ -231,6 +237,9 @@ export default function UsuariosTab({
               const puedeEstado = canToggleEstadoUsuario(usuario);
               const activo = usuario.estado === 'Activo';
               const rolesExtra = (usuario.roles || []).slice(1);
+              const bloqueada = Boolean(usuario.bloqueada);
+              const bloqueoTemporal = !bloqueada && bloqueadaPorTiempo(usuario);
+              const soyYo = esUnoMismo?.(usuario);
 
               return (
                 <tr key={usuario.usuarioId}>
@@ -245,6 +254,7 @@ export default function UsuariosTab({
                           {usuario.isProtectedSystemUser && (
                             <i className="bi bi-lock-fill ms-2 text-muted" style={{ fontSize: '0.75rem' }} title="Usuario protegido del sistema" />
                           )}
+                          {soyYo && <span className="badge text-bg-light border ms-2" style={{ fontSize: '0.65rem' }}>Usted</span>}
                         </div>
                         <div className="accesos-user-email" title={usuario.email}>{usuario.email}</div>
                       </div>
@@ -281,6 +291,23 @@ export default function UsuariosTab({
                   </td>
                   <td>
                     <span className={`accesos-estado ${estadoClase(usuario.estado)}`}>{usuario.estado}</span>
+                    {bloqueada && (
+                      <div className="mt-1">
+                        <span className="badge text-bg-danger" title="Cinco claves incorrectas, dos veces seguidas. Solo un SuperAdmin la desbloquea.">
+                          <i className="bi bi-lock-fill me-1" />Bloqueada
+                        </span>
+                      </div>
+                    )}
+                    {bloqueoTemporal && (
+                      <div className="mt-1">
+                        <span className="badge text-bg-warning" title="Cinco claves incorrectas seguidas: se desbloquea sola a la hora indicada.">
+                          <i className="bi bi-clock me-1" />Bloqueada hasta las {horaCorta(usuario.bloqueadaHasta)}
+                        </span>
+                      </div>
+                    )}
+                  </td>
+                  <td className="d-none d-lg-table-cell small text-muted">
+                    {usuario.ultimoIngresoUtc ? new Date(usuario.ultimoIngresoUtc).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : 'Nunca'}
                   </td>
                   <td className="text-end">
                     <RowActions
@@ -302,6 +329,19 @@ export default function UsuariosTab({
                           onClick: () => openGaleriasModal(usuario),
                         },
                         {
+                          label: 'Desbloquear cuenta',
+                          icon: 'bi-unlock',
+                          hidden: !esSuperAdmin || !(bloqueada || bloqueoTemporal),
+                          onClick: () => handleDesbloquear(usuario),
+                        },
+                        {
+                          label: 'Cerrar sesiones',
+                          icon: 'bi-box-arrow-right',
+                          hidden: soyYo && !esSuperAdmin,
+                          title: 'La persona tiene que volver a ingresar',
+                          onClick: () => handleCerrarSesiones(usuario),
+                        },
+                        {
                           label: activo ? 'Desactivar usuario' : 'Activar usuario',
                           icon: activo ? 'bi-person-dash' : 'bi-person-check',
                           className: activo ? 'accesos-menu-danger' : 'accesos-menu-success',
@@ -318,7 +358,7 @@ export default function UsuariosTab({
             })}
             {usuariosPaginados.length === 0 && (
               <tr>
-                <td colSpan={4}>
+                <td colSpan={5}>
                   <div className="accesos-empty">
                     <i className="bi bi-people" />
                     {hasActiveFilters ? 'Ningún usuario coincide con los filtros.' : 'Todavía no hay usuarios registrados.'}

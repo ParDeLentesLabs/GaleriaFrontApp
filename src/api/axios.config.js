@@ -1,11 +1,18 @@
 import axios from 'axios';
+import { CLAVES_DE_SESION_EXTRA, registrarContacto } from '../utils/sesionActividad';
 
 // Default backend for local frontend development when no .env variables are provided.
 const DEFAULT_API_BASE_URL = 'http://localhost:5094';
 
 // Lo que se borra cuando la sesión vence (lo mismo que authService.clearAuthStorage, que no se
 // importa aquí para no crear una dependencia circular).
-const CLAVES_SESION = ['authToken', 'user', 'selectedGaleria', 'empresasDisponibles', 'preAuthEmail'];
+const CLAVES_SESION = ['authToken', 'user', 'selectedGaleria', 'empresasDisponibles', 'preAuthEmail', ...CLAVES_DE_SESION_EXTRA];
+
+// El servidor cierra la sesión por inactividad, al llegar a su límite, al salir o cuando la administración cambia algo de
+// la persona: cada caso trae su `codigo` y su `message`, que el ingreso muestra tal cual (S-11).
+const CODIGOS_CON_MOTIVO = ['USUARIO_INACTIVO', 'CUENTA_BLOQUEADA'];
+const traeMotivoDeCierre = (data) => Boolean(data?.message)
+  && (String(data?.codigo || '').startsWith('SESION_') || CODIGOS_CON_MOTIVO.includes(data?.codigo));
 
 // Por qué se cortó la sesión (cuenta desactivada o vencida): lo muestra la pantalla de ingreso una vez (B-35).
 export const CLAVE_MOTIVO_FIN_SESION = 'motivoFinSesion';
@@ -32,6 +39,8 @@ const createApiInstance = (baseURL, timeout = 20000) => {
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
+      // Cada pedido ya cuenta como uso de la sesión para el servidor (salvo los de segundo plano).
+      registrarContacto();
       return config;
     },
     (error) => {
@@ -65,7 +74,7 @@ const createApiInstance = (baseURL, timeout = 20000) => {
             if (esRutaDeIngreso(config?.url)) break;
             if (localStorage.getItem('authToken')) {
               try {
-                sessionStorage.setItem(CLAVE_MOTIVO_FIN_SESION, data?.codigo === 'USUARIO_INACTIVO' && data?.message
+                sessionStorage.setItem(CLAVE_MOTIVO_FIN_SESION, traeMotivoDeCierre(data)
                   ? data.message
                   : 'La sesión terminó: vuelva a ingresar.');
               } catch { /* sin sessionStorage el ingreso sale sin el motivo */ }

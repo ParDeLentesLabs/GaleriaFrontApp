@@ -7,6 +7,7 @@ import useDescuentos, { ESTADOS, MESES, fechaCorta, periodoCorto, soles } from '
 import TablaDescuentos from './components/TablaDescuentos';
 import ModalAplicarDescuentos from './components/ModalAplicarDescuentos';
 import '../../../styles/pages/Descuentos.css';
+import BotonQueGraba from '../../../components/BotonQueGraba';
 
 const FILTROS = [
   { id: 'todos',      texto: 'Todos',       cuenta: r => r.contratos },
@@ -79,11 +80,11 @@ export default function DescuentosView() {
                     disabled={d.visibles.length === 0}>
               <i className="bi bi-file-earmark-excel me-1" />Excel
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => setConfirmarAplicar(true)}
+            <BotonQueGraba className="btn btn-primary" onClick={() => setConfirmarAplicar(true)}
                     disabled={!d.seleccionValida || d.cargando || quitando}>
               <i className="bi bi-check2-circle me-1" />
               Aplicar {d.seleccion.length > 0 ? `${d.seleccion.length} · S/ ${soles(resumen.totalSeleccion)}` : 'descuentos'}
-            </button>
+            </BotonQueGraba>
           </div>
         </div>
 

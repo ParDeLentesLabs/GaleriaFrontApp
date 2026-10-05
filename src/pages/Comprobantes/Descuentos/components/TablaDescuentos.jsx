@@ -1,5 +1,6 @@
 import React from 'react';
 import { ESTADOS, fechaCorta, fechaLocal, periodoCorto, soles } from '../hooks/useDescuentos';
+import BotonQueGraba from '../../../../components/BotonQueGraba';
 
 function Estado({ fila }) {
   const e = ESTADOS[fila.estado] ?? ESTADOS.SIN_MANTENIMIENTO;
@@ -139,10 +140,10 @@ export default function TablaDescuentos({ d, onQuitar, deshabilitado }) {
                 </td>
                 <td className="text-end" onClick={e => e.stopPropagation()}>
                   {aplicado && f.descuentoId && (
-                    <button type="button" className="btn btn-outline-danger btn-sm text-nowrap"
+                    <BotonQueGraba className="btn btn-outline-danger btn-sm text-nowrap"
                             onClick={() => onQuitar(f)} disabled={deshabilitado}>
                       <i className="bi bi-arrow-counterclockwise me-1" />Quitar
-                    </button>
+                    </BotonQueGraba>
                   )}
                 </td>
               </tr>

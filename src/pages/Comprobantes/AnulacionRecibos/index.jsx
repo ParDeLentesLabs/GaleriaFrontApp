@@ -6,6 +6,7 @@ import ModalSeleccionPiso from './ModalSeleccionPiso';
 import { formatNumber, esDolares } from '../../../utils/formatters';
 import { ButtonSpinner } from '../../../components/Spinner';
 import { useReimpresionRecibo } from '../../../components/recibos/useReimpresionRecibo';
+import BotonQueGraba from '../../../components/BotonQueGraba';
 
 const fmt = (v) => formatNumber(v, 2);
 // La API manda la fecha sin hora: new Date('AAAA-MM-DD') es medianoche UTC y en Lima
@@ -277,14 +278,14 @@ function AnulacionRecibosView({ onBack }) {
                           >
                             <i className="bi bi-printer" />
                           </button>
-                          <button
+                          <BotonQueGraba
                             className="btn btn-sm btn-outline-danger"
                             onClick={() => handleSeleccionar(row)}
                             disabled={anulado}
                             title={anulado ? 'Ya anulado' : 'Anular recibo'}
                           >
                             <i className="bi bi-trash3" />
-                          </button>
+                          </BotonQueGraba>
                         </td>
                       </tr>
                     );
@@ -381,11 +382,11 @@ function AnulacionRecibosView({ onBack }) {
                 <button className="btn btn-outline-secondary" onClick={handleCerrarModal} disabled={anulando}>
                   Cancelar
                 </button>
-                <button className="btn btn-danger" onClick={handleConfirmar} disabled={anulando}>
+                <BotonQueGraba className="btn btn-danger" onClick={handleConfirmar} disabled={anulando}>
                   {anulando
                     ? <><ButtonSpinner />Anulando…</>
                     : <><i className="bi bi-trash3 me-1" />Confirmar Anulación</>}
-                </button>
+                </BotonQueGraba>
               </div>
             </div>
           </div>

@@ -8,6 +8,7 @@ import Spinner, { ButtonSpinner } from '../../../components/Spinner';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
 import '../../../styles/pages/LecturaLuz.css';
+import BotonQueGraba from '../../../components/BotonQueGraba';
 
 function LecturaLuz() {
   const hooks = useLecturaLuz();
@@ -50,7 +51,7 @@ function LecturaLuz() {
               <i className="bi bi-question-circle me-1" />Ayuda
             </button>
             {/* Sin cambios va de contorno: deshabilitado y azul lleno parecía activo. */}
-            <button
+            <BotonQueGraba
               className={`btn ${hooks.pendientes > 0 ? 'btn-primary' : 'btn-outline-secondary'}`}
               onClick={hooks.handleGuardar}
               disabled={hooks.saving || hooks.loading || hooks.pendientes === 0}
@@ -58,7 +59,7 @@ function LecturaLuz() {
               {hooks.saving
                 ? <><ButtonSpinner />Guardando...</>
                 : <><i className="bi bi-check2-circle me-1" />Guardar Lecturas{hooks.pendientes > 0 ? ` (${hooks.pendientes})` : ''}</>}
-            </button>
+            </BotonQueGraba>
             <button
               className="btn btn-outline-secondary"
               onClick={hooks.handleImprimir}

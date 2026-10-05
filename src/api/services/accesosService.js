@@ -177,6 +177,72 @@ const accesosService = {
     }
   },
 
+  /** Los roles que se pueden dar. Un administrador de galería no recibe el de SuperAdmin. */
+  getRolesAsignables: async () => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_ROLES_ASIGNABLES);
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  /** Deja la cuenta sin fallos ni bloqueos (solo SuperAdmin). */
+  desbloquearUsuario: async (usuarioId) => {
+    try {
+      const response = await accesosApi.post(ACCESOS_ENDPOINTS.DESBLOQUEAR_USUARIO(usuarioId));
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  /** La persona tiene que volver a ingresar. */
+  cerrarSesionesUsuario: async (usuarioId) => {
+    try {
+      const response = await accesosApi.post(ACCESOS_ENDPOINTS.CERRAR_SESIONES_USUARIO(usuarioId));
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  getAvisos: async () => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_AVISOS);
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  atenderAviso: async (avisoId) => {
+    try {
+      const response = await accesosApi.post(ACCESOS_ENDPOINTS.ATENDER_AVISO(avisoId));
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  getSesiones: async () => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_SESIONES);
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  cerrarSesion: async (sesionId) => {
+    try {
+      const response = await accesosApi.post(ACCESOS_ENDPOINTS.CERRAR_SESION(sesionId));
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
   getAuditoria: async (filters = {}) => {
     try {
       const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_AUDITORIA, { params: filters });

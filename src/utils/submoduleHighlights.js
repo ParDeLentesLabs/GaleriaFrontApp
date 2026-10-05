@@ -55,6 +55,7 @@ const HIGHLIGHTED_PATHS = new Map([
   // ── Módulos raíz (top-level) ──────────────────────────────────────────────
   ['/contratos',                            { tone: 'success', label: 'Contratos' }],
   ['/tiendas',                              { tone: 'neutral', label: 'Catálogo' }],
+  ['/historial',                            { tone: 'info',    label: 'Todo del cliente' }],
 
   // ── Accesos ───────────────────────────────────────────────────────────────
   ['/accesos',                              { tone: 'warning', label: 'Solo admins' }],

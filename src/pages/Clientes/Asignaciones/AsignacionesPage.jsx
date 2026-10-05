@@ -11,7 +11,8 @@ import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
 import { ButtonSpinner } from '../../../components/Spinner';
 import useAuth from '../../../hooks/useAuth';
-import { esSoloConsulta, MOTIVO_SOLO_CONSULTA } from '../../../utils/roleUtils';
+import { esAdministrador, esSoloConsulta, MOTIVO_SOLO_ADMINISTRACION, MOTIVO_SOLO_CONSULTA } from '../../../utils/roleUtils';
+import ModalAnularContrato from '../../../components/contratos/ModalAnularContrato';
 
 const SIT_OPTS = [
   { value: '',        label: 'Todas' },
@@ -63,6 +64,8 @@ export default function AsignacionesPage() {
   const { user } = useAuth();
   // Consulta (Lector): ve, descarga e imprime los contratos; no los crea, edita, renueva ni borra.
   const soloConsulta = esSoloConsulta(user);
+  // Anular un contrato lo hace la administración (la API también lo exige).
+  const puedeAnular = esAdministrador(user);
   const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
   const [showAyuda, setShowAyuda] = useState(false);
   const [descargaTitulo, setDescargaTitulo] = useState(undefined);
@@ -267,11 +270,12 @@ export default function AsignacionesPage() {
                         )}
                         <button
                           className="btn btn-sm btn-outline-danger py-0 px-1"
-                          title={motivo || 'Eliminar'}
-                          disabled={soloConsulta}
+                          title={motivo || (puedeAnular ? 'Anular contrato' : MOTIVO_SOLO_ADMINISTRACION)}
+                          aria-label="Anular contrato"
+                          disabled={soloConsulta || !puedeAnular}
                           onClick={() => h.openDel(row)}
                         >
-                          <i className="bi bi-trash" />
+                          <i className="bi bi-file-earmark-x" />
                         </button>
                       </td>
                     </tr>
@@ -342,29 +346,13 @@ export default function AsignacionesPage() {
         } : undefined}
       />
 
-      {/* ── Modal confirmar eliminar ── */}
-      {h.showDel && h.delTarget && (
-        <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-              <div className="modal-header bg-danger text-white py-2">
-                <h6 className="modal-title">Confirmar eliminación</h6>
-                <button className="btn-close btn-close-white" onClick={() => h.setShowDel(false)} />
-              </div>
-              <div className="modal-body">
-                <p className="mb-1">¿Eliminar el contrato de la tienda <strong>{h.delTarget.puesto}</strong>?</p>
-                <p className="text-muted small mb-0">{h.delTarget.nombre}</p>
-              </div>
-              <div className="modal-footer py-2">
-                <button className="btn btn-secondary btn-sm" onClick={() => h.setShowDel(false)}>Cancelar</button>
-                <button className="btn btn-danger btn-sm" onClick={h.handleDelConfirm}>
-                  <i className="bi bi-trash me-1" />Eliminar
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ── Anular contrato: dice qué pasará, pide el motivo y lo registra ── */}
+      <ModalAnularContrato
+        show={h.showDel && Boolean(h.delTarget)}
+        contrato={h.delTarget}
+        onClose={() => h.setShowDel(false)}
+        onAnulado={h.handleAnulado}
+      />
 
       <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['contratos'] ?? AYUDA['asignaciones']} />
 

@@ -6,6 +6,9 @@ export const AUTH_ENDPOINTS = {
   CONFIRMAR_EMPRESA: '/api/auth/confirmar-empresa',
   PROFILE: '/api/auth/profile',
   VERIFY: '/api/auth/verify',
+  // Cierra la sesión en el servidor (el token deja de servir) y «sigo aquí» contra el cierre por inactividad.
+  SALIR: '/api/auth/salir',
+  LATIDO: '/api/auth/latido',
 };
 
 // Endpoints de la API de Pisos de Edificio
@@ -46,7 +49,9 @@ export const MANTENIMIENTO_ENDPOINTS = {
   CREATE_PADRON: '/api/padron',
   GENERAR_CUOTAS_PADRON: (id) => `/api/padron/${id}/generar-cuotas`,
   UPDATE_PADRON: (id) => `/api/padron/${id}`,
-  DELETE_PADRON: (id) => `/api/padron/${id}`,
+  // El borrado directo ya no existe (la API responde 410): un contrato se anula con su motivo (N-01).
+  ANULACION_PADRON: (id) => `/api/padron/${id}/anulacion`,
+  ANULAR_PADRON: (id) => `/api/padron/${id}/anular`,
   RENOVAR_PADRON: (id) => `/api/padron/${id}/renovar`,
   // Ampliación de plazo con adenda (mismo contrato) y las adendas ya hechas.
   AMPLIAR_PADRON: (id) => `/api/padron/${id}/ampliar`,
@@ -55,7 +60,6 @@ export const MANTENIMIENTO_ENDPOINTS = {
   VIGENTE_DE_TIENDA: '/api/padron/vigente-de-tienda',
   PADRON_PARA_GESTIONAR: '/api/padron/para-gestionar',
   PATCH_PADRON_SITUACION: (id) => `/api/padron/${id}/situacion`,
-  PATCH_PADRON_PAGO_MENSUAL: (id) => `/api/padron/${id}/pago-mensual`,
 
   // Situación actual
   GET_SITUACION_ACTUAL: '/api/situacion-actual',
@@ -395,6 +399,13 @@ export const TIPO_CAMBIO_DIA_ENDPOINTS = {
   GUARDAR: '/api/tipo-cambio-dia',
 };
 
+// Historial de un cliente o de una tienda: solo consulta
+export const HISTORIAL_ENDPOINTS = {
+  BUSCAR: '/api/historial/buscar',
+  PERSONA: '/api/historial/persona',
+  TIENDA: '/api/historial/tienda',
+};
+
 // Endpoints de la API de Accesos (RBAC)
 export const ACCESOS_ENDPOINTS = {
   // Roles
@@ -403,13 +414,17 @@ export const ACCESOS_ENDPOINTS = {
   GET_MODULOS_ROL: (rolId) => `/api/accesos/roles/${rolId}/modulos`,
   REEMPLAZAR_MODULOS_ROL: (rolId) => `/api/accesos/roles/${rolId}/modulos`,
   GET_MATRIZ_MODULOS: '/api/accesos/roles/modulos/matriz',
-  
+  // Los roles que quien pide puede dar (un administrador de galería no ve el de SuperAdmin).
+  GET_ROLES_ASIGNABLES: '/api/accesos/roles-asignables',
+
   // Usuarios
   GET_USUARIOS: '/api/accesos/usuarios',
   CREATE_USUARIO: '/api/accesos/usuarios',
   ACTUALIZAR_ESTADO_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/estado`,
   ACTUALIZAR_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}`,
   RESTABLECER_PASSWORD: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/password`,
+  DESBLOQUEAR_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/desbloquear`,
+  CERRAR_SESIONES_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/cerrar-sesiones`,
 
   // Asignaciones
   ASIGNAR_ROL_USUARIO: (usuarioId, roleId) => `/api/accesos/usuarios/${usuarioId}/roles/${roleId}`,
@@ -424,4 +439,10 @@ export const ACCESOS_ENDPOINTS = {
 
   // Auditoría
   GET_AUDITORIA: '/api/accesos/auditoria',
+
+  // Cuentas bloqueadas (avisos al SuperAdmin) y sesiones abiertas
+  GET_AVISOS: '/api/accesos/avisos',
+  ATENDER_AVISO: (avisoId) => `/api/accesos/avisos/${avisoId}/atender`,
+  GET_SESIONES: '/api/accesos/sesiones',
+  CERRAR_SESION: (sesionId) => `/api/accesos/sesiones/${sesionId}/cerrar`,
 };

@@ -1,5 +1,6 @@
 import { authApi } from '../axios.config';
 import { AUTH_ENDPOINTS } from '../endpoints';
+import { CLAVES_DE_SESION_EXTRA, guardarInfoDeSesion, reiniciarActividad } from '../../utils/sesionActividad';
 
 /**
  * Servicio de Autenticación
@@ -18,6 +19,8 @@ const authService = {
     localStorage.removeItem('selectedGaleria');
     localStorage.removeItem('empresasDisponibles');
     localStorage.removeItem('preAuthEmail');
+    CLAVES_DE_SESION_EXTRA.forEach((clave) => localStorage.removeItem(clave));
+    reiniciarActividad();
     // Los errores anotados por la sesión que se cierra no quedan para quien entra después en esa PC (F-08).
     localStorage.removeItem('galeia_error_log');
   },
@@ -96,6 +99,11 @@ const authService = {
 
       if (response.data?.success && response.data?.token) {
         authService.setToken(response.data.token);
+        // Hasta cuándo dura la sesión y cuántos minutos sin usar el sistema la cierran: lo usa el aviso de inactividad.
+        guardarInfoDeSesion({
+          expiraEn: response.data.sesionExpiraEn ?? null,
+          inactividadMinutos: response.data.inactividadMinutos ?? null,
+        });
       }
 
       return response.data;
@@ -105,9 +113,36 @@ const authService = {
   },
 
   /**
+   * Avisa al servidor que esta sesión terminó, para que el token deje de servir aunque alguien lo haya copiado. Se manda
+   * con fetch y `keepalive` (sale aunque la página cambie de ruta) y no pasa por los interceptores: se llama justo antes de
+   * borrar el token y una respuesta 401 no debe redirigir a nadie.
+   */
+  cerrarSesionEnServidor: () => {
+    const token = localStorage.getItem('authToken');
+    if (!token) return;
+    try {
+      fetch(`${authApi.defaults.baseURL}${AUTH_ENDPOINTS.SALIR}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        keepalive: true,
+      }).catch(() => { /* si no llega, la sesión se cierra sola por inactividad */ });
+    } catch { /* idem */ }
+  },
+
+  /** «Sigo aquí»: cuenta como uso de la sesión y devuelve cuánto le queda. */
+  latido: async () => {
+    const response = await authApi.post(AUTH_ENDPOINTS.LATIDO);
+    if (response.data) {
+      guardarInfoDeSesion({ expiraEn: response.data.expiraEn ?? null, inactividadMinutos: response.data.inactividadMinutos ?? null });
+    }
+    return response.data;
+  },
+
+  /**
    * Cerrar sesión
    */
   logout: async () => {
+    authService.cerrarSesionEnServidor();
     authService.clearAuthStorage();
   },
 

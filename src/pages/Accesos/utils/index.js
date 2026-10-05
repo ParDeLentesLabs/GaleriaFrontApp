@@ -1,5 +1,8 @@
 export const PAGE_SIZE = 10;
 
+// F-03: como máximo tres cuentas SuperAdmin (el servidor también lo exige).
+export const MAX_SUPERADMINS = 3;
+
 export const mapEstadoBadge = (estado) => {
   if (estado === 'Activo') return 'success';
   if (estado === 'Inactivo') return 'warning';

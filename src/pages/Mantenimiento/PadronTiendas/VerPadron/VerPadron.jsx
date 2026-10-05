@@ -11,11 +11,11 @@ import ModalImpresionGenerico from '../../../../components/shared/ModalImpresion
 import ModalCtaCte from './components/ModalCtaCte';
 import ModalGestionarSituacion from './components/ModalGestionarSituacion';
 import ModalAlerta from '../../../../components/ModalAlerta';
-import ModalConfirmar from '../../../../components/ModalConfirmar';
+import ModalAnularContrato from '../../../../components/contratos/ModalAnularContrato';
 import { mantenimientoService } from '../../../../api/services';
 import Spinner from '../../../../components/Spinner';
 import { AuthContext } from '../../../../context/AuthContext';
-import { esSoloConsulta } from '../../../../utils/roleUtils';
+import { esAdministrador, esSoloConsulta } from '../../../../utils/roleUtils';
 
 import { usePadron } from './hooks/usePadron';
 import VerPadronActions from './components/VerPadronActions';
@@ -63,6 +63,8 @@ function VerPadron() {
 
   const authCtx = useContext(AuthContext);
   const soloConsulta = esSoloConsulta(authCtx?.user);
+  // Anular un contrato lo hace la administración (la API también lo exige).
+  const puedeAnular = esAdministrador(authCtx?.user);
   const usuario = authCtx?.user?.nombre || authCtx?.user?.username || '';
   const galeria = authCtx?.selectedGaleria?.nombreComercial
     || authCtx?.selectedGaleria?.razonSocial || 'Galeria Exportadores';
@@ -174,20 +176,16 @@ function VerPadron() {
     setConfirmarEliminar({ show: true, item });
   };
 
-  const handleEliminarConfirmado = async () => {
+  // La anulación la hace ModalAnularContrato (muestra qué pasará y pide el motivo); aquí solo se refresca la lista.
+  const handleAnulado = async (respuesta) => {
     const item = confirmarEliminar.item;
     setConfirmarEliminar({ show: false, item: null });
-    if (!item?.id) return;
-    try {
-      await mantenimientoService.deletePadron(item.id);
-      await reload();
-      if (selectedRow?.id === item.id) {
-        setSelectedRow(null);
-        setShowModificarModal(false);
-      }
-    } catch {
-      setAlertaConfig({ show: true, mensaje: 'No se pudo eliminar el registro.' });
+    await reload();
+    if (item?.id && selectedRow?.id === item.id) {
+      setSelectedRow(null);
+      setShowModificarModal(false);
     }
+    setAlertaConfig({ show: true, mensaje: respuesta?.message || 'Contrato anulado.' });
   };
 
   const handleAgregarTienda = async (formData) => {
@@ -281,6 +279,7 @@ function VerPadron() {
             handleModificarFila={handleModificarFila}
             handleEliminarFila={handleEliminarFila}
             soloConsulta={soloConsulta}
+            puedeAnular={puedeAnular}
           />
 
           <VerPadronPaginacion 
@@ -387,13 +386,11 @@ function VerPadron() {
         onClose={() => setAlertaConfig({ ...alertaConfig, show: false })}
       />
 
-      <ModalConfirmar
+      <ModalAnularContrato
         show={confirmarEliminar.show}
-        titulo="Confirmar eliminación"
-        mensaje={`¿Seguro que deseas eliminar la tienda ${confirmarEliminar.item?.tienda ?? ''}?`}
-        onConfirm={handleEliminarConfirmado}
-        onCancel={() => setConfirmarEliminar({ show: false, item: null })}
-        danger
+        contrato={confirmarEliminar.item}
+        onClose={() => setConfirmarEliminar({ show: false, item: null })}
+        onAnulado={handleAnulado}
       />
 
       <ModalAyuda

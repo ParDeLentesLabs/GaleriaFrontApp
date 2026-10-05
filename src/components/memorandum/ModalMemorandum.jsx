@@ -6,6 +6,7 @@ import { ButtonSpinner } from '../Spinner';
 import VisorImpresion from '../impresion/VisorImpresion';
 import { fechaCorta } from '../impresion/hoja';
 import { memorandum } from '../impresion/reportes/memorandum';
+import BotonQueGraba from '../BotonQueGraba';
 
 const fmt = (v) => formatNumber(v, 2);
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -443,9 +444,9 @@ export default function ModalMemorandum({ show, onClose, tipo = 'ALQUILER', peri
               Si el inquilino solo perdió el papel, reimprime el anterior desde «Emitidos»; si de verdad quieres
               reclamarle otra vez, emite uno nuevo.
               <div className="mt-2 d-flex gap-2">
-                <button type="button" className="btn btn-sm btn-warning" onClick={handleEmitir}>
+                <BotonQueGraba className="btn btn-sm btn-warning" onClick={handleEmitir}>
                   Emitir uno nuevo igual
-                </button>
+                </BotonQueGraba>
                 <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setConfirmarRepetidas(null)}>
                   Cancelar
                 </button>
@@ -463,10 +464,10 @@ export default function ModalMemorandum({ show, onClose, tipo = 'ALQUILER', peri
                         disabled={!preview || cartasElegidas.length === 0}>
                   <i className="bi bi-eye me-1" />Ver cartas
                 </button>
-                <button type="button" className="btn btn-sm btn-success" onClick={handleEmitir}
+                <BotonQueGraba className="btn btn-sm btn-success" onClick={handleEmitir}
                         disabled={!preview || cartasElegidas.length === 0 || emitiendo}>
                   {emitiendo ? <><ButtonSpinner />Emitiendo…</> : <><i className="bi bi-printer me-1" />Emitir e imprimir</>}
-                </button>
+                </BotonQueGraba>
               </>
             )}
             <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onClose}>Cerrar</button>

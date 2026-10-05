@@ -238,20 +238,12 @@ export const useClientes = () => {
     setShowDeleteModal(true);
   };
 
-  const handleDeleteConfirm = async () => {
-    if (!deleteTarget) return;
-    try {
-      await mantenimientoService.deletePadron(deleteTarget.id);
-      setShowDeleteModal(false);
-      setDeleteTarget(null);
-      notify('Cliente eliminado.', 'success');
-      await loadClientes();
-    } catch (e) {
-      setShowDeleteModal(false);
-      const msg = e?.response?.data?.message ?? e?.message ?? 'No se pudo eliminar el cliente.';
-      notify(msg, 'danger');
-      logError({ module: 'Clientes', message: msg, error: e });
-    }
+  // La anulación la hace ModalAnularContrato (muestra qué pasará y pide el motivo); aquí solo se refresca la lista.
+  const handleAnulado = async (respuesta) => {
+    setShowDeleteModal(false);
+    setDeleteTarget(null);
+    notify(respuesta?.message || 'Contrato anulado.', 'success');
+    await loadClientes();
   };
 
   return {
@@ -286,6 +278,6 @@ export const useClientes = () => {
     handleChange,
     handleSave,
     handleDeleteClick,
-    handleDeleteConfirm,
+    handleAnulado,
   };
 };
