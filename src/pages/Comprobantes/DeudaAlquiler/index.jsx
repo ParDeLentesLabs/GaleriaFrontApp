@@ -5,6 +5,7 @@ import CuotasGeneradas from './components/CuotasGeneradas';
 import QuickReportLink from '../../../components/QuickReportLink';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { toLocalISODate, sumarMeses } from '../../../utils/formatters';
+import BotonQueGraba from '../../../components/BotonQueGraba';
 
 const getCurrentMonthStart = () => {
   const d = new Date();
@@ -529,14 +530,14 @@ function DeudaAlquilerView() {
                     <i className="bi bi-file-earmark-x text-danger" />
                     <span>Eliminar Linea</span>
                   </button>
-                  <button
+                  <BotonQueGraba
                     className="btn btn-side-action"
                     onClick={() => setShowConfirmGuardar(true)}
                     disabled={saving || lineas.length === 0}
                   >
                     <i className={`bi ${saving ? 'bi-hourglass-split text-secondary' : 'bi-floppy-fill text-primary'}`} />
                     <span>{saving ? 'Guardando...' : 'Guardar Deudas'}</span>
-                  </button>
+                  </BotonQueGraba>
                 </div>
               </div>
             </div>

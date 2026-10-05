@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import useMenusByRole from '../hooks/useMenusByRole';
+import useModulos from '../hooks/useModulos';
 import { resolveEffectiveRole } from '../utils/roleUtils';
 import '../styles/components/Sidebar.css';
 
@@ -16,6 +17,7 @@ function Sidebar({ onNavigate }) {
 
   const galeria = JSON.parse(localStorage.getItem('selectedGaleria') || 'null');
   const menus = useMenusByRole(userRole, user?.menu || []);
+  const { tiene } = useModulos();
 
   const handleLogout = () => {
     authContext?.logout();
@@ -76,15 +78,18 @@ function Sidebar({ onNavigate }) {
                 <span className="menu-label">Usuarios y accesos</span>
               </Link>
             )}
-            <Link
-              to="/mantenimiento/salud-sistema"
-              className={`sidebar-link ${isActive('/mantenimiento/salud-sistema')}`}
-              title="Estado del sistema"
-              onClick={() => onNavigate && onNavigate()}
-            >
-              <i className="bi bi-hdd-rack-fill" />
-              <span className="menu-label">Estado del Sistema</span>
-            </Link>
+            {/* Estado del Sistema es del SuperAdmin (módulo 11): al administrador de galería la API le respondía 403. */}
+            {tiene(11) && (
+              <Link
+                to="/mantenimiento/salud-sistema"
+                className={`sidebar-link ${isActive('/mantenimiento/salud-sistema')}`}
+                title="Estado del sistema"
+                onClick={() => onNavigate && onNavigate()}
+              >
+                <i className="bi bi-hdd-rack-fill" />
+                <span className="menu-label">Estado del Sistema</span>
+              </Link>
+            )}
           </div>
         )}
 

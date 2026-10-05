@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
 import { MESES, periodoCorto, soles } from '../hooks/useDescuentos';
+import BotonQueGraba from '../../../../components/BotonQueGraba';
 
 /**
  * Confirma los descuentos marcados antes de rebajar las cuotas. Se monta al abrirse.
@@ -97,10 +98,10 @@ export default function ModalAplicarDescuentos({ d, onClose, onAplicado }) {
 
           <div className="modal-footer">
             <button type="button" className="btn btn-secondary" onClick={onClose} disabled={aplicando}>Cancelar</button>
-            <button type="button" className="btn btn-primary" onClick={aplicar} disabled={aplicando}>
+            <BotonQueGraba className="btn btn-primary" onClick={aplicar} disabled={aplicando}>
               {aplicando ? <ButtonSpinner /> : <i className="bi bi-check2-circle me-1" />}
               Aplicar {seleccion.length} descuento(s)
-            </button>
+            </BotonQueGraba>
           </div>
         </div>
       </div>

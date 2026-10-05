@@ -6,6 +6,7 @@ import '../../../styles/pages/NuevosModulos.css';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { ButtonSpinner } from '../../../components/Spinner';
 import QuickReportLink from '../../../components/QuickReportLink';
+import BotonQueGraba from '../../../components/BotonQueGraba';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
 
@@ -223,10 +224,10 @@ export default function ImpuestosGenerarPage() {
                   <button className="btn btn-primary btn-sm flex-grow-1" onClick={() => generar(tc)} disabled={!periodoId || calculando}>
                     {calculando ? <><ButtonSpinner />Calculando...</> : <><i className="bi bi-calculator me-1" />Generar</>}
                   </button>
-                  <button className="btn btn-success btn-sm flex-grow-1" onClick={grabar}
+                  <BotonQueGraba className="btn btn-success btn-sm flex-grow-1" onClick={grabar}
                     disabled={!propuesta || grabando || marcadas.length === 0 || propuesta.filasPagadas > 0}>
                     {grabando ? <><ButtonSpinner />Grabando...</> : <><i className="bi bi-save me-1" />Grabar ({marcadas.length})</>}
-                  </button>
+                  </BotonQueGraba>
                   <button className="btn btn-outline-secondary btn-sm" onClick={verGrabado} disabled={!periodoId}>
                     <i className="bi bi-eye me-1" />Ver grabado
                   </button>

@@ -60,7 +60,6 @@ export const MANTENIMIENTO_ENDPOINTS = {
   VIGENTE_DE_TIENDA: '/api/padron/vigente-de-tienda',
   PADRON_PARA_GESTIONAR: '/api/padron/para-gestionar',
   PATCH_PADRON_SITUACION: (id) => `/api/padron/${id}/situacion`,
-  PATCH_PADRON_PAGO_MENSUAL: (id) => `/api/padron/${id}/pago-mensual`,
 
   // Situación actual
   GET_SITUACION_ACTUAL: '/api/situacion-actual',

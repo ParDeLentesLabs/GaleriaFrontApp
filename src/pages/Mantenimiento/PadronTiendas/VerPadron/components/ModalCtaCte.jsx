@@ -3,6 +3,7 @@ import { ButtonSpinner } from '../../../../../components/Spinner';
 import ModalImpresionGenerico from '../../../../../components/shared/ModalImpresionGenerico';
 import cobranzasService from '../../../../../api/services/cobranzasService';
 import { simboloMoneda } from '../../../../../utils/formatters';
+import useModulos from '../../../../../hooks/useModulos';
 import { TIPOS_LINEA, ordenarLineas, tipoLinea, totalesPorMoneda } from '../../../../../utils/estadoCuenta';
 
 const GRUPO_POR_CONCEPTO = {
@@ -21,6 +22,8 @@ function fmtDate(d) {
 }
 
 function ModalCtaCte({ show, onClose, tiendaData }) {
+  // DEUDORES imprime la lista del reporte de Deudores (módulo 4026): sin él la API respondía 403.
+  const { tiene } = useModulos();
   const [concepto, setConcepto] = useState('Alquileres');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -349,15 +352,17 @@ function ModalCtaCte({ show, onClose, tiendaData }) {
                       {loading ? <ButtonSpinner /> : <i className="bi bi-printer mb-1" style={{ fontSize: '1.2rem' }} />}
                       IMPRIMIR
                     </button>
-                    <button
-                      className="btn btn-outline-danger bg-white text-danger fw-bold d-flex flex-column align-items-center justify-content-center py-2 shadow-sm"
-                      style={{ fontSize: '0.76rem', minHeight: '72px', border: '1px solid #dc3545' }}
-                      onClick={handleGenerarDeudores}
-                      disabled={loading}
-                    >
-                      {loading ? <ButtonSpinner /> : <i className="bi bi-printer-fill mb-1" style={{ fontSize: '1.2rem' }} />}
-                      DEUDORES
-                    </button>
+                    {tiene(4026) && (
+                      <button
+                        className="btn btn-outline-danger bg-white text-danger fw-bold d-flex flex-column align-items-center justify-content-center py-2 shadow-sm"
+                        style={{ fontSize: '0.76rem', minHeight: '72px', border: '1px solid #dc3545' }}
+                        onClick={handleGenerarDeudores}
+                        disabled={loading}
+                      >
+                        {loading ? <ButtonSpinner /> : <i className="bi bi-printer-fill mb-1" style={{ fontSize: '1.2rem' }} />}
+                        DEUDORES
+                      </button>
+                    )}
                     <button
                       className="btn btn-outline-success bg-white text-success fw-bold d-flex flex-column align-items-center justify-content-center py-2 shadow-sm"
                       style={{ fontSize: '0.76rem', minHeight: '72px', border: '1px solid #198754' }}
