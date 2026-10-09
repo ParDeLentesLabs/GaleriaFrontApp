@@ -9,6 +9,7 @@ import ToastContainer from '../components/ToastContainer';
 import ErrorLogModal from '../components/ErrorLogModal';
 import TipoCambioDiaBarra from '../components/TipoCambioDiaBarra';
 import AvisosSeguridadCampana from '../components/AvisosSeguridadCampana';
+import AvisoSinConexion from '../components/AvisoSinConexion';
 import ModalInactividad from '../components/ModalInactividad';
 import useSesionInactividad from '../hooks/useSesionInactividad';
 import { CLAVE_MOTIVO_FIN_SESION } from '../api/axios.config';
@@ -229,6 +230,8 @@ function DashboardLayout() {
             </div>
           </div>
         </nav>
+
+        <AvisoSinConexion />
 
         <div className="dashboard-content">
           <Outlet />
