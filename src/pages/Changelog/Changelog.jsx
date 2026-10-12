@@ -3,6 +3,21 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'correcciones-qa-oct',
+    fecha: '9 Oct 2026',
+    titulo: 'Correcciones del control de calidad de octubre',
+    subtitulo: 'Un aviso claro cuando el servidor no responde, la cuenta de emergencia bien protegida y cobros solo sobre contratos que existen',
+    tags: ['Calidad', 'Seguridad', 'Cobranza', 'Frontend', 'Backend'],
+    color: '#0f766e',
+    icon: 'bi-wrench-adjustable',
+    items: [
+      { cat: 'UX', icon: 'bi-wifi-off', text: 'Si el servidor no responde (un reinicio, un corte), una franja amarilla lo dice —«Sin conexión con el servidor»— en vez de dejar listas y formularios vacíos como si no hubiera datos. Vuelve a probar sola y avisa cuando regresa la conexión' },
+      { cat: 'UX', icon: 'bi-arrow-clockwise', text: 'Recargar la página mientras el servidor no responde ya no saca del sistema: se queda en la misma pantalla y sigue cuando vuelve la conexión. La sesión solo se cierra si el servidor la rechaza' },
+      { cat: 'Seguridad', icon: 'bi-shield-lock', text: 'La cuenta protegida de emergencia vuelve a estar protegida: no se le puede quitar el rol SuperAdmin, darle otros roles ni cambiarle las galerías, y un administrador de galería no puede restablecerle la clave. Si se intenta desactivarla, el mensaje explica el motivo' },
+      { cat: 'Cobranza', icon: 'bi-cash-coin', text: 'Un cobro «a cuenta» o adelanto solo se registra sobre un contrato que existe: ya no se acepta para una tienda inexistente, para el contrato de otra tienda ni para un contrato anulado' },
+    ],
+  },
+  {
     id: 'permisos-coherentes-oct',
     fecha: '5 Oct 2026',
     titulo: 'Cada pantalla pide su permiso',

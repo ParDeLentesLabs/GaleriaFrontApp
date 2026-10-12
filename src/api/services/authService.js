@@ -162,14 +162,17 @@ const authService = {
   },
 
   /**
-   * Validar token actual
+   * Validar token actual. Devuelve true (vigente), false (el servidor lo rechazó) o null (no se pudo saber: red caída, API
+   * reiniciándose, 502, tiempo agotado o un error del servidor). Un corte no es una sesión vencida y no debe sacar a la persona
+   * del sistema ni borrar su token (B-59 del CODIGO 123); un 401 sí, y además lo trata el interceptor de axios.
    */
   validateToken: async () => {
     try {
       const response = await authApi.get(AUTH_ENDPOINTS.VERIFY);
       return Boolean(response.data?.authenticated);
     } catch (error) {
-      return false;
+      const estado = error?.response?.status;
+      return estado === 401 || estado === 403 ? false : null;
     }
   },
 

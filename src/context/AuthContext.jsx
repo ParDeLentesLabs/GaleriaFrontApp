@@ -30,8 +30,16 @@ export const AuthProvider = ({ children }) => {
       if (token && storedUser) {
         // Validar el token con el backend
         const isValid = await authService.validateToken();
-        
-        if (isValid) {
+
+        if (isValid === null) {
+          // B-59: el servidor no respondió (corte, reinicio, despliegue). No es una sesión vencida: se conserva lo guardado y la
+          // franja de «sin conexión» avisa. Si el token ya no sirviera, el primer pedido que llegue al servidor lo dirá con un 401.
+          setUser(storedUser);
+          setIsAuthenticated(true);
+          if (storedGaleria) {
+            setSelectedGaleria(JSON.parse(storedGaleria));
+          }
+        } else if (isValid) {
           // Refrescar perfil desde el servidor para obtener menú actualizado
           try {
             const profileResponse = await authService.getCurrentUser();
