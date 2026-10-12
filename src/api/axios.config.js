@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { CLAVES_DE_SESION_EXTRA, registrarContacto } from '../utils/sesionActividad';
+import { esRespuestaDeServidorCaido, hayConexion, seQuedoSinRespuesta } from '../utils/estadoConexion';
 
 // Default backend for local frontend development when no .env variables are provided.
 const DEFAULT_API_BASE_URL = 'http://localhost:5094';
@@ -51,9 +52,17 @@ const createApiInstance = (baseURL, timeout = 20000) => {
   // Interceptor para manejar respuestas y errores
   instance.interceptors.response.use(
     (response) => {
+      hayConexion();
       return response;
     },
     (error) => {
+      // ¿El servidor contestó? Con un 4xx o un 500 sí. Sin respuesta (red caída, servidor apagado, tiempo agotado) o con el
+      // 502/503/504 del proxy cuando la API no está (despliegue, reinicio), no: la franja común de aviso lo dice (B-22).
+      if (!axios.isCancel(error)) {
+        if (!error.response || esRespuestaDeServidorCaido(error.response.status)) seQuedoSinRespuesta();
+        else hayConexion();
+      }
+
       if (error.response) {
         const { status, data, config } = error.response;
 
