@@ -4,6 +4,9 @@ import { AuthContext } from '../../../../context/AuthContext';
 import energiaService from '../../../../api/services/energiaService';
 import { useToast } from '../../../../context/ToastContext';
 import { logError } from '../../../../utils/errorLog';
+import { exportXlsx } from '../../../../utils/exportXlsx';
+import { toLocalISODate } from '../../../../utils/formatters';
+import { lecturaLuz } from '../../../../components/impresion/reportes/lecturaLuz';
 
 /** La última lectura del medidor: la L. Actual o, si ya pasó a L. Anterior (paso 2), esa. */
 const ultimaLectura = (f) => (Number(f.lecturaActual) > 0 ? Number(f.lecturaActual) : Number(f.lecturaAnterior) || 0);
@@ -30,6 +33,7 @@ export const useLecturaLuz = () => {
   const [error,    setError]    = useState(null);
   const [lecturas, setLecturas] = useState({});
   const [saving,   setSaving]   = useState(false);
+  const [visor,    setVisor]    = useState(null);
 
   const cargarDatos = useCallback(async () => {
     const calculo = await energiaService.getCalculo(now.getMonth() + 1, now.getFullYear());
@@ -94,14 +98,38 @@ export const useLecturaLuz = () => {
     }
   };
 
-  const handleImprimir = () => window.print();
-  const handleSalir    = () => navigate('/mantenimiento');
+  const nombreGaleria = selectedGaleria?.nombreComercial || selectedGaleria?.nombre || selectedGaleria?.name
+    || selectedGaleria?.razonSocial || '';
+  const nombreUsuario = user?.nombre || user?.name || user?.username || user?.email || 'Operador';
+
+  // La hoja sale del visor (vista previa, imprimir y PDF), no de window.print(): imprimir la pantalla llevaba el menú y el
+  // encabezado de la aplicación y cortaba la tabla.
+  const handleImprimir = () => setVisor(lecturaLuz(rows, { galeria: nombreGaleria, usuario: nombreUsuario }));
+  const handleCerrarVisor = () => setVisor(null);
+
+  const handleExcel = () => {
+    const ahora = new Date();
+    exportXlsx([
+      { label: 'Puesto', value: (r) => r.puesto },
+      { label: 'Nombre y Apellido', value: (r) => r.socio },
+      { label: 'Lectura Anterior', value: (r) => r.anterior },
+      // Sin lectura anotada las dos quedan en blanco, como en la hoja impresa.
+      { label: 'Lectura Actual', value: (r) => (String(r.texto ?? '').trim() === '' ? '' : Number(r.texto)) },
+      { label: 'Consumo (kW)', value: (r) => (String(r.texto ?? '').trim() === '' ? '' : r.consumoPreview) },
+    ], rows, `Lectura_de_Luz_${toLocalISODate(ahora)}.xlsx`, {
+      title: `Lectura de Luz — ${nombreGaleria} — ${ahora.toLocaleDateString('es-PE')} ${ahora.toLocaleTimeString('es-PE', { hour12: false })}`,
+      sheetName: 'Lectura de Luz',
+      textColumns: [0],
+    });
+  };
+
+  const handleSalir = () => navigate('/mantenimiento');
 
   return {
     user, selectedGaleria, fecha, hora,
     data, rows, loading, error, pendientes,
     lecturas, handleLecturaChange,
     saving, handleGuardar,
-    handleImprimir, handleSalir,
+    visor, handleImprimir, handleCerrarVisor, handleExcel, handleSalir,
   };
 };

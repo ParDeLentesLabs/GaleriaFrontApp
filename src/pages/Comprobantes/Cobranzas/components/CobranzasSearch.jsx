@@ -43,7 +43,7 @@ function CobranzasSearch({
           >1</span>
           <h6 className="fw-bold text-primary mb-0">Identificar Tienda</h6>
           <span className="text-muted small ms-1 d-none d-sm-inline">
-            — busque por código, por búsqueda o por Reg
+            — busque por número de tienda, por búsqueda o por Reg
           </span>
         </div>
 
@@ -84,7 +84,7 @@ function CobranzasSearch({
                 onChange={e => setTienda(e.target.value)}
                 onKeyDown={handleTiendaKeyDown}
                 disabled={buscando}
-                placeholder="Código de tienda…"
+                placeholder="Número de tienda…"
               />
               <button
                 type="button"

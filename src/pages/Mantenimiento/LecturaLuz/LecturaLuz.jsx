@@ -6,6 +6,7 @@ import LecturaLuzHeader from './components/LecturaLuzHeader';
 import LecturaLuzTable from './components/LecturaLuzTable';
 import Spinner, { ButtonSpinner } from '../../../components/Spinner';
 import ModalAyuda from '../../../components/ModalAyuda';
+import VisorImpresion from '../../../components/impresion/VisorImpresion';
 import { AYUDA } from '../../../data/ayudaContent';
 import '../../../styles/pages/LecturaLuz.css';
 import BotonQueGraba from '../../../components/BotonQueGraba';
@@ -67,6 +68,14 @@ function LecturaLuz() {
             >
               <i className="bi bi-printer me-1" />Imprimir
             </button>
+            <button
+              className="btn btn-outline-success"
+              onClick={hooks.handleExcel}
+              disabled={hooks.loading || hooks.rows.length === 0}
+              title="Descarga la hoja en Excel: puesto, nombre, lectura anterior, actual y consumo"
+            >
+              <i className="bi bi-file-earmark-excel me-1" />Excel
+            </button>
             <button className="btn btn-outline-dark" onClick={hooks.handleSalir}>
               <i className="bi bi-box-arrow-left me-1" />Salir
             </button>
@@ -84,6 +93,14 @@ function LecturaLuz() {
           )}
         </div>
       </div>
+
+      {hooks.visor && (
+        <VisorImpresion
+          documento={hooks.visor}
+          onCerrar={hooks.handleCerrarVisor}
+          subtitulo="Hoja para salir a leer los medidores: la lectura actual se anota a mano"
+        />
+      )}
 
       <ModalAyuda
         show={showAyuda}

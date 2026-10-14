@@ -31,7 +31,7 @@ export default function ControlCobranzaForm({
           <input id="control-cobranza-tienda"
             type="text"
             className="form-control"
-            placeholder="Código tienda"
+            placeholder="Número de tienda"
             value={tienda}
             onChange={(e) => setTienda(e.target.value.toUpperCase())}
             style={{ height: '38px' }}

@@ -86,7 +86,7 @@ export default function ModalCreateEditTienda({
               </h6>
               <div className="row g-2 mb-3">
                 <div className="col-md-4">
-                  <label htmlFor="modal-create-edit-tienda-codigo" className="form-label form-label-sm">Código <span className="text-danger">*</span></label>
+                  <label htmlFor="modal-create-edit-tienda-codigo" className="form-label form-label-sm">Número de tienda <span className="text-danger">*</span></label>
                   <input id="modal-create-edit-tienda-codigo"
                     className={`form-control form-control-sm ${codigoConflict ? 'border-danger' : ''}`}
                     name="codigo"
@@ -104,7 +104,7 @@ export default function ModalCreateEditTienda({
                     <div className="mt-1">
                       <span className="badge bg-danger me-1" style={{ fontSize: '0.72rem' }}>
                         <i className="bi bi-exclamation-triangle-fill me-1" />
-                        Código ya en uso
+                        Número de tienda ya en uso
                       </span>
                       <span className="text-muted" style={{ fontSize: '0.72rem' }}>
                         → {codigoConflict.nombre || codigoConflict.codigo}
@@ -131,6 +131,7 @@ export default function ModalCreateEditTienda({
                 <div className="col-md-12">
                   <label htmlFor="modal-create-edit-tienda-nombre-del-local" className="form-label form-label-sm">Nombre del local</label>
                   <input id="modal-create-edit-tienda-nombre-del-local" className="form-control form-control-sm" name="nombre" value={form.nombre} onChange={handleChange} maxLength={200} />
+                  <small className="text-muted">Opcional: el nombre con que se conoce el local. No es la razón social del inquilino ni se copia al contrato.</small>
                 </div>
               </div>
 
@@ -197,7 +198,7 @@ export default function ModalCreateEditTienda({
                           <div className="fw-semibold mb-1 text-warning-emphasis">
                             <i className="bi bi-shop me-1" />Tienda con UPE {form.upe.trim()}
                           </div>
-                          <div><span className="text-muted">Código:</span> <strong>{upeConflict.codigo}</strong></div>
+                          <div><span className="text-muted">Número de tienda:</span> <strong>{upeConflict.codigo}</strong></div>
                           {upeConflict.nombre    && <div><span className="text-muted">Nombre:</span> {upeConflict.nombre}</div>}
                           {upeConflict.pisoTexto && <div><span className="text-muted">Piso:</span> {upeConflict.pisoTexto}</div>}
                           {upeConflict.reg       && <div><span className="text-muted">Reg:</span> {upeConflict.reg}</div>}
