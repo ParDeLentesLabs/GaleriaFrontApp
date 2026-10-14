@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useContext } from 'react';
 import padronService from '../../../../api/services/padronService';
 import inquilinosService from '../../../../api/services/inquilinosService';
-import { claveInquilino } from '../utils/inquilinos';
+import { claveInquilino, nombreAlElegirInquilino, nombreDelContrato } from '../utils/inquilinos';
 import { localesService, mantenimientoService, pisosEdificioService } from '../../../../api/services';
 import { AuthContext } from '../../../../context/AuthContext';
 import { useToast } from '../../../../context/ToastContext';
@@ -256,7 +256,8 @@ export function useAsignaciones() {
       // Los datos de identidad siguen al inquilino elegido, no se rellenan solo si
       // estaban vacíos: al cambiar de persona quedaban pegados el DNI, el teléfono y
       // la dirección de la anterior, y el contrato salía con el documento de otro.
-      // El nombre no se toca: es el del local en el padrón, no el del cliente.
+      // El nombre del contrato es la razón social de quien alquila: sigue al inquilino elegido y se va con él. El nombre del
+      // local es otro dato (opcional, de la tienda) y no se mezcla aquí.
       const datosDeIdentidad = (fuente) => ({
         ruc:                fuente?.ruc                ?? '',
         dni:                fuente?.dni                ?? '',
@@ -274,6 +275,7 @@ export function useAsignaciones() {
         // Padron comparten id 0 y con el id el selector no sabía a cuál de ellos
         // mostrar como elegido. Al grabar, esa clave se convierte en id o en null.
         inquilinoId:        sanitized,
+        nombre:             nombreAlElegirInquilino(p, inq, inquilinos),
         // Al quitar el inquilino los datos se van con él: si no, el siguiente contrato
         // se grababa con el documento del anterior.
         ...datosDeIdentidad(inq),
@@ -366,7 +368,7 @@ export function useAsignaciones() {
       ...p,
       tiendaId:           id,
       puesto:             t.codigo          || p.puesto,
-      nombre:             estaOcupada ? p.nombre : (t.nombre || p.nombre),
+      // El nombre del local no es la razón social de quien alquila: no se copia al contrato.
       ruc:                t.ruc             || p.ruc,
       dni:                t.dni             || p.dni,
       pisoId:             t.pisoId          ? String(t.pisoId) : p.pisoId,
@@ -391,7 +393,6 @@ export function useAsignaciones() {
       fechaFin:           '',
       numeroMeses:        '',
     }));
-    setIsInquilinoReadOnly(Boolean(t.nombre) && !estaOcupada);
   };
 
   // Buscar por RUC o DNI en el padrón
@@ -439,8 +440,10 @@ export function useAsignaciones() {
 
   // ── guardar ──────────────────────────────────────────────────────────────────
   const handleSave = async () => {
-    if (!form.puesto.trim()) { setFormErr('El código de tienda es obligatorio.'); return; }
-    if (!form.nombre.trim()) { setFormErr('El nombre es obligatorio.'); return; }
+    if (!form.puesto.trim()) { setFormErr('El número de tienda es obligatorio.'); return; }
+    // El nombre del contrato es el de quien alquila: sale del inquilino elegido o se escribe; el nombre del local no cuenta.
+    const { nombre: nombreContrato, inquilino: inquilinoElegido, error: errorNombre } = nombreDelContrato(form, inquilinos);
+    if (errorNombre) { setFormErr(errorNombre); return; }
     if (form.fechaInicio && form.fechaFin && new Date(form.fechaInicio) > new Date(form.fechaFin)) {
       setFormErr('La fecha inicio no puede ser mayor que la fecha fin.'); return;
     }
@@ -464,7 +467,7 @@ export function useAsignaciones() {
     try {
       const payload = {
         puesto:             form.puesto.trim().toUpperCase(),
-        nombre:             form.nombre.trim().toUpperCase(),
+        nombre:             nombreContrato,
         situacion:          form.situacion          || null,
         tiendaId:           form.tiendaId           ? Number(form.tiendaId) : null,
         inquilinoId:        Number(form.inquilinoId) > 0 ? Number(form.inquilinoId) : null,
@@ -512,7 +515,7 @@ export function useAsignaciones() {
           setContratoNuevo({
             padronId:    newId,
             puesto:      payload.puesto,
-            nombre:      payload.nombre,
+            nombre:      inquilinoElegido?.nombre || payload.nombre,
             pagoMensual: payload.pagoMensual,
             moneda:      payload.moneda,
             numeroMeses: payload.numeroMeses,
@@ -520,7 +523,7 @@ export function useAsignaciones() {
             fechaFin:    payload.fechaFin,
           });
           setDescargaPadronId(newId);
-          setDescargaNombre(payload.nombre);
+          setDescargaNombre(inquilinoElegido?.nombre || payload.nombre);
         } else {
           notify('Contrato creado correctamente.', 'success');
         }

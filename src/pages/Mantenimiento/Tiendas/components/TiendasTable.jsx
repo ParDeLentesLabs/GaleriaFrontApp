@@ -37,7 +37,7 @@ export default function TiendasTable({
         <table className="table table-sm table-hover table-bordered align-middle">
           <thead className="table-dark">
             <tr>
-              <th>Código</th>
+              <th>Número de tienda</th>
               <th>Nombre</th>
               <th>Piso</th>
               <th>Metraje</th>

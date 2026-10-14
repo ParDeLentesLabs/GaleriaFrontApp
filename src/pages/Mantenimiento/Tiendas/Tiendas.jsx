@@ -49,7 +49,7 @@ function Tiendas() {
               className="btn btn-outline-success btn-sm"
               title="Exportar a Excel"
               onClick={() => exportXlsx([
-                { label: 'Código',      value: r => r.codigo ?? '' },
+                { label: 'Número de tienda', value: r => r.codigo ?? '' },
                 { label: 'Reg',         value: r => r.reg ?? '' },
                 { label: 'Nombre',      value: r => r.nombre ?? '' },
                 { label: 'Piso',        value: r => r.pisoTexto ?? '' },
@@ -117,7 +117,7 @@ function Tiendas() {
             <input
               type="text"
               className="form-control form-control-sm"
-              placeholder="Buscar por código, nombre, piso o UPE..."
+              placeholder="Buscar por número de tienda, nombre, piso o UPE..."
               value={hooks.busqueda}
               onChange={(e) => hooks.setBusqueda(e.target.value)}
             />

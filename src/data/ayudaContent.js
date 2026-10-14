@@ -27,7 +27,7 @@ export const AYUDA = {
           'Y el metraje del local.',
         ],
       },
-      { titulo: 'Seleccionar Tienda', desc: 'Filtra por código, nombre o piso. Las tiendas con ● ya tienen contrato activo.', icono: 'bi-shop',
+      { titulo: 'Seleccionar Tienda', desc: 'Filtra por número de tienda, nombre o piso. Las tiendas con ● ya tienen contrato activo.', icono: 'bi-shop',
         imagen: '/tutoriales/clientes/contratos-02.webp',
         ratio: 1.321,
         senales: [
@@ -279,12 +279,12 @@ export const AYUDA = {
       'Registrar el pago de deudas pendientes de una tienda. ' +
       'Es el módulo central del flujo de cobranza mensual — aquí se "cobra" lo que fue generado en Deudas.',
     pasos: [
-      { titulo: 'Buscar tienda', desc: 'Ingresa el código de la tienda o búscala por nombre.', icono: 'bi-search',
+      { titulo: 'Buscar tienda', desc: 'Ingresa el número de la tienda o búscala por nombre.', icono: 'bi-search',
         imagen: '/tutoriales/comprobantes/cobranza-01.webp',
         ratio: 1.995,
         senales: [
           'Si vas a reimprimir un recibo ya emitido, escribe su numero aqui.',
-          'Para cobrar, filtra por codigo de tienda, nombre del inquilino, numero de registro o nivel.',
+          'Para cobrar, filtra por numero de tienda, nombre del inquilino, numero de registro o nivel.',
           'Reimprimir saca otra copia del recibo que pusiste arriba.',
           'El Reg. es el numero del contrato.',
           'El inquilino al que vas a cobrar.',
@@ -338,7 +338,7 @@ export const AYUDA = {
     ],
     reporte: 'Reportes → Movimiento de Caja | Reportes → Detalle de Ingresos | Reportes → Recibos',
     pasoAPaso: [
-      'Buscar la tienda por código o nombre.',
+      'Buscar la tienda por número de tienda o nombre.',
       'Seleccionar las deudas a cobrar en esta visita.',
       'Ingresar el monto recibido.',
       'Guardar y emitir el recibo.',
@@ -552,7 +552,7 @@ export const AYUDA = {
         ratio: 2.08,
         senales: [
           'Si tienes el numero del recibo, escribelo aqui: vale el corto (68) o el largo (CO-00068).',
-          'Tambien puedes llegar por codigo de tienda.',
+          'Tambien puedes llegar por numero de tienda.',
           'O por piso.',
           'Buscar trae el recibo para revisarlo antes de anularlo.',
         ],
@@ -779,11 +779,11 @@ export const AYUDA = {
           'Y el inquilino que la ocupa.',
         ],
       },
-      { titulo: 'Buscar tienda', desc: 'Usa la barra de búsqueda para encontrar por código, nombre, DNI o RUC.', icono: 'bi-search',
+      { titulo: 'Buscar tienda', desc: 'Usa la barra de búsqueda para encontrar por número de tienda, nombre, DNI o RUC.', icono: 'bi-search',
         imagen: '/tutoriales/mantenimiento/ver-padron-02.webp',
         ratio: 2.59,
         senales: [
-          'Escribe parte del código o del nombre y pulsa Enter (o la lupa): la lista se filtra.',
+          'Escribe parte del número de tienda o del nombre y pulsa Enter (o la lupa): la lista se filtra.',
         ],
       },
       { titulo: 'Agregar al padrón', desc: 'Clic en "Agregar" para registrar una nueva asignación de tienda.', icono: 'bi-plus-circle',
@@ -850,9 +850,9 @@ export const AYUDA = {
     resumen: 'Administra el catálogo maestro de todas las tiendas físicas de la galería.',
     finalidad:
       'Gestionar el catálogo de tiendas (locales comerciales). ' +
-      'Aquí se configuran los datos físicos de cada tienda: código, piso, metraje y partida electrónica.',
+      'Aquí se configuran los datos físicos de cada tienda: número de tienda, piso, metraje y partida electrónica.',
     pasos: [
-      { titulo: 'Nueva tienda', desc: 'Clic en "Nueva Tienda". Ingresa el código, piso y metraje.', icono: 'bi-plus-circle',
+      { titulo: 'Nueva tienda', desc: 'Clic en "Nueva Tienda". Ingresa el número de tienda, piso y metraje.', icono: 'bi-plus-circle',
         imagen: '/tutoriales/mantenimiento/tiendas-01.webp',
         ratio: 2.08,
         senales: [
@@ -861,7 +861,7 @@ export const AYUDA = {
           'O por activa o inactiva.',
           'Excel baja el padron de locales tal como se ve.',
           '«Nuevo Local» da de alta una tienda.',
-          'El nombre del local.',
+          'El nombre del local (opcional): cómo se conoce la tienda. No es la razón social del inquilino ni se copia al contrato.',
           'Su piso.',
           'Y su metraje, que es lo que se usa para repartir arbitrios y mantenimiento.',
         ],
@@ -870,7 +870,7 @@ export const AYUDA = {
         imagen: '/tutoriales/mantenimiento/tiendas-02.webp',
         ratio: 1.887,
         senales: [
-          'El codigo de la tienda. Si ya existe, el sistema avisa al momento con el nombre de la que lo tiene.',
+          'El numero de tienda. Si ya existe, el sistema avisa al momento con el nombre de la que lo tiene.',
           'Su nombre.',
           'Y el piso donde esta.',
         ],
@@ -884,13 +884,13 @@ export const AYUDA = {
       },
     ],
     tips: [
-      'El código de tienda es único y no debe repetirse — generalmente es el número del local.',
+      'El número de tienda es único y no debe repetirse.',
       'El metraje y la partida electrónica son datos físicos permanentes, no cambian con el inquilino.',
     ],
     errores: ['No elimines tiendas que tienen contratos históricos — márcalas como inactivas.'],
     queHacerDespues: ['Ir a Contratos para asignar un inquilino a la tienda nueva.'],
     reporte: 'Reportes → Ocupación',
-    pasoAPaso: ['Clic en Nueva Tienda.', 'Ingresar código, piso y metraje.', 'Agregar partida electrónica.', 'Guardar.'],
+    pasoAPaso: ['Clic en Nueva Tienda.', 'Ingresar número de tienda, piso y metraje.', 'Agregar partida electrónica.', 'Guardar.'],
   },
 
   'pisos': {
@@ -1038,7 +1038,7 @@ export const AYUDA = {
     resumen: 'La hoja para leer los medidores y anotar lo leído como lectura manual de cada tienda.',
     finalidad: 'Imprimir la hoja con la última lectura de cada medidor y registrar las lecturas nuevas, que quedan como lectura manual hasta convertirlas en el Cálculo de Consumo de Energía Eléctrica.',
     pasos: [
-      { titulo: 'Imprimir', desc: 'Imprime la hoja: trae la última lectura de cada tienda y deja la lectura actual en blanco para anotar.', icono: 'bi-printer',
+      { titulo: 'Imprimir', desc: 'Abre la hoja lista para imprimir (o bajar en PDF): trae la última lectura de cada tienda y deja la lectura actual en blanco para anotar. El botón «Excel» baja la misma lista.', icono: 'bi-printer',
         imagen: '/tutoriales/mantenimiento/lectura-luz-01.webp',
         ratio: 1.867,
         senales: [
@@ -1065,11 +1065,11 @@ export const AYUDA = {
         ],
       },
     ],
-    tips: ['Registra las lecturas el mismo día para todas las tiendas.', 'Deja en blanco la tienda que no pudiste leer.'],
+    tips: ['Registra las lecturas el mismo día para todas las tiendas.', 'Deja en blanco la tienda que no pudiste leer.', 'La hoja sale con las lecturas que ya anotaste en pantalla; si no hay ninguna, la lectura actual y el consumo quedan en blanco.'],
     errores: ['Una lectura menor a la anterior indica error de lectura o cambio de medidor: revísala antes de convertir.'],
     queHacerDespues: ['Ir a Comprobantes → Cálculo de Consumo de Energía Eléctrica y hacer los pasos 2 y 3.'],
     reporte: 'Comprobantes → Cálculo de Consumo de Energía Eléctrica → Lectura de Medidores',
-    pasoAPaso: ['Imprimir la hoja.', 'Leer los medidores.', 'Anotar la lectura actual de cada tienda.', 'Guardar.'],
+    pasoAPaso: ['Imprimir la hoja (o bajarla en Excel).', 'Leer los medidores.', 'Anotar la lectura actual de cada tienda.', 'Guardar.'],
   },
 
   'constantes-sistema': {
@@ -1365,7 +1365,7 @@ export const AYUDA = {
       'Tener en un solo lugar la historia completa de un cliente o de una tienda, sin ir de pantalla en pantalla. ' +
       'Es solo de consulta: no cambia nada. Sirve para responder rápido «¿qué pasó con esta tienda?», «¿cuánto pagó este cliente?» o «¿por qué debe?».',
     pasos: [
-      { titulo: 'Buscar', desc: 'Escribe parte del nombre, el DNI, el RUC, el carné o el código de la tienda (al menos 2 letras). No importan las mayúsculas, las tildes ni los guiones: «mu0116» encuentra la tienda MU-0116.', icono: 'bi-search' },
+      { titulo: 'Buscar', desc: 'Escribe parte del nombre, el DNI, el RUC, el carné o el número de la tienda (al menos 2 letras). No importan las mayúsculas, las tildes ni los guiones: «mu0116» encuentra la tienda MU-0116.', icono: 'bi-search' },
       { titulo: 'Elegir', desc: 'Los resultados salen en dos listas: Personas y Tiendas. Cada persona dice cuántos contratos tiene y cuántos están vigentes; cada tienda, si está ocupada o libre y de quién es. Un clic abre su historial a la derecha.', icono: 'bi-hand-index' },
       { titulo: 'Leer el resumen', desc: 'Arriba de la ficha: contratos vigentes, lo cobrado, lo que falta cobrar y lo vencido, en soles y en dólares. «Al día» significa que no hay nada vencido.', icono: 'bi-speedometer2' },
       { titulo: 'Recorrer las pestañas', desc: 'Contratos (también los vencidos, anulados y dados de baja, con lo que cobró y debe cada uno), Cobros (cada recibo), Cuotas (pagadas, a cuenta, pendientes y vencidas), Descuentos, Memorándums y Por año.', icono: 'bi-layout-text-window' },
@@ -1389,7 +1389,7 @@ export const AYUDA = {
       'Para anular un contrato ir a Contratos (solo la administración puede).',
     ],
     reporte: 'No imprime nada: es solo para consultar en pantalla.',
-    pasoAPaso: ['Escribir el nombre, documento o código.', 'Elegir el resultado.', 'Leer el resumen y recorrer las pestañas.'],
+    pasoAPaso: ['Escribir el nombre, documento o número de tienda.', 'Elegir el resultado.', 'Leer el resumen y recorrer las pestañas.'],
   },
 
   'clientes-mantenimiento': {
@@ -2109,7 +2109,7 @@ export const AYUDA = {
         imagen: '/tutoriales/comprobantes/consulta-cobranzas-01.webp',
         ratio: 2.08,
         senales: [
-          'Busca por codigo de tienda si ya sabes cual es.',
+          'Busca por numero de tienda si ya sabes cual es.',
           'O filtra por piso para ver todo un nivel.',
           'Tambien vale el nombre del inquilino o su DNI.',
           'Buscar trae los cobros que coinciden, con su recibo y su fecha.',
@@ -2223,7 +2223,7 @@ export const AYUDA = {
         ratio: 1.995,
         senales: [
           'Si vas a reimprimir un recibo ya emitido, escribe su numero aqui.',
-          'Para cobrar, filtra por codigo de tienda, nombre del inquilino, numero de registro o nivel.',
+          'Para cobrar, filtra por numero de tienda, nombre del inquilino, numero de registro o nivel.',
           'Reimprimir saca otra copia del recibo que pusiste arriba.',
           'El Reg. es el numero del contrato.',
           'El inquilino al que vas a cobrar.',

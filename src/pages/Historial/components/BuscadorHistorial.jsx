@@ -88,7 +88,7 @@ export default function BuscadorHistorial({
             id="historial-texto"
             type="text"
             className="form-control"
-            placeholder="Nombre, DNI, RUC o código de tienda"
+            placeholder="Nombre, DNI, RUC o número de tienda"
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             autoComplete="off"

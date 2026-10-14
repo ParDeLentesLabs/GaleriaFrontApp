@@ -396,7 +396,7 @@ export const useTiendas = () => {
 
   const handleSave = async () => {
     if (!form.codigo.trim()) {
-      setFormError('El código del local es obligatorio.');
+      setFormError('El número de tienda es obligatorio.');
       return;
     }
     if (showPropForm) {

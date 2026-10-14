@@ -241,7 +241,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
       ...p,
       tiendaId:           id,
       tienda:             t.codigo          || p.tienda,
-      inquilino:          estaOcupada ? p.inquilino : (t.nombre || p.inquilino),
+      // El nombre del local no es el inquilino: no se copia (el inquilino se elige o se escribe).
       ruc:                t.ruc             || p.ruc,
       dni:                t.dni             || p.dni,
       metraje:            t.metraje != null ? String(t.metraje) : p.metraje,
@@ -266,7 +266,6 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
       fechaFinal:         '',
       meses:              '',
     }));
-    setIsInquilinoReadOnly(Boolean(t.nombre) && !estaOcupada);
   };
 
   // Inquilino desde select
@@ -409,7 +408,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                   <div className="col-12 col-md-6">
                     <label htmlFor="modal-agregar-tienda-seleccionar-tienda-del-catal" className="form-label fw-semibold small">SELECCIONAR TIENDA DEL CATÁLOGO:</label>
                     <input id="modal-agregar-tienda-seleccionar-tienda-del-catal" type="search" className="form-control form-control-sm mb-1"
-                      placeholder="Filtrar por código, nombre, RUC, DNI o piso..."
+                      placeholder="Filtrar por número de tienda, nombre, RUC, DNI o piso..."
                       value={tiendaFilter} onChange={e => setTiendaFilter(e.target.value)} />
                     <select className="form-select form-select-sm" value={form.tiendaId} onChange={handleTiendaSelect}>
                       <option value="">— Seleccionar tienda (autocompleta campos) —</option>
@@ -463,7 +462,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                     </div>
                   </div>
 
-                  {/* Código tienda */}
+                  {/* Número de tienda */}
                   <div className="col-md-2">
                     <label htmlFor="modal-agregar-tienda-tienda" className="form-label fw-semibold small">TIENDA: <span className="text-danger">*</span></label>
                     <input id="modal-agregar-tienda-tienda" name="tienda" type="text" className="form-control form-control-sm fw-semibold"

@@ -3,6 +3,22 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'lectura-luz-nombre-local-oct',
+    fecha: '14 Oct 2026',
+    titulo: 'La hoja de lectura de luz sale derecha y se baja en Excel; el nombre del local ya no hace de razón social; «Número de tienda»',
+    subtitulo: 'Imprimir abre la hoja lista para papel (o PDF), nueva descarga a Excel, la razón social del contrato sale del inquilino y no del nombre del local, y el identificador de la tienda se llama «Número de tienda»',
+    tags: ['Mantenimiento', 'Contratos', 'Frontend', 'Backend'],
+    color: '#a16207',
+    icon: 'bi-lightning-charge',
+    items: [
+      { cat: 'UX', icon: 'bi-printer', text: 'Impresión de Lectura de Luz: «Imprimir» abre la hoja lista para papel A4 —galería, usuario, fecha, hora y página, con las columnas completas— y también se puede bajar en PDF; antes se imprimía la pantalla con el menú y la tabla salía cortada y chueca' },
+      { cat: 'Frontend', icon: 'bi-file-earmark-excel', text: 'Lectura de Luz: botón «Excel» que baja la misma lista (puesto, nombre, lectura anterior, lectura actual y consumo); los puestos como «003» se quedan como texto' },
+      { cat: 'Contratos', icon: 'bi-pencil-square', text: 'El nombre del local ya no hace de razón social del contrato: al elegir una tienda no se copia su nombre y «Nombre / razón social» se llena solo con el inquilino elegido; antes, con una tienda sin nombre de local y un inquilino elegido, la casilla quedaba vacía y bloqueada y el contrato no se podía grabar. En Mantenimiento → Tiendas el «Nombre del local» sigue siendo opcional y ahora lo dice' },
+      { cat: 'Backend', icon: 'bi-shield-check', text: 'La API aplica la misma regla al guardar un contrato: sin nombre escrito toma el del inquilino elegido; sin nombre y sin inquilino lo rechaza con un mensaje claro' },
+      { cat: 'UX', icon: 'bi-shop', text: 'Lo que antes decía «Código» de la tienda ahora dice «Número de tienda»: en Mantenimiento → Tiendas (formulario, grilla, buscador y Excel), en el alta de contrato y en los buscadores de tienda de Cobranza, Anulación de Recibos, Control de Cobranza, Deuda de Alquiler, Padrón e Historial; solo cambió la etiqueta, también en los avisos y en la Ayuda' },
+    ],
+  },
+  {
     id: 'correcciones-qa-oct',
     fecha: '9 Oct 2026',
     titulo: 'Correcciones del control de calidad de octubre',

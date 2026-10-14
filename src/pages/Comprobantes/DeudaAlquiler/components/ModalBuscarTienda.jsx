@@ -104,7 +104,7 @@ function ModalBuscarTienda({ show, onClose, onSelect }) {
                 <label htmlFor="modal-buscar-tienda-tienda" className="form-label text-secondary" style={LBL}>Tienda</label>
                 <input id="modal-buscar-tienda-tienda"
                   className="form-control form-control-sm"
-                  placeholder="Código tienda…"
+                  placeholder="Número de tienda…"
                   value={filtroTienda}
                   onChange={e => setFiltroTienda(e.target.value)}
                 />

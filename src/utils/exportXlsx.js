@@ -52,12 +52,13 @@ function enc(r, c) {
  *   title       — merged title row above headers (string)
  *   sheetName   — worksheet tab name (default 'Datos')
  *   totalsLastRow — make the last data row bold + gray (default false)
+ *   textColumns — índices de columnas que van siempre como texto (códigos como «003» o «1101» no deben salir como número)
  */
 export function exportXlsx(columns, rows, filename, opts = {}) {
-  const { title, sheetName = 'Datos', totalsLastRow = false } = opts;
+  const { title, sheetName = 'Datos', totalsLastRow = false, textColumns = [] } = opts;
   const nc      = columns.length;
   const numCols = new Set(
-    columns.map((c, i) => isNumericCol(c, rows) ? i : -1).filter(i => i >= 0)
+    columns.map((c, i) => (!textColumns.includes(i) && isNumericCol(c, rows)) ? i : -1).filter(i => i >= 0)
   );
   const ws     = {};
   const merges = [];

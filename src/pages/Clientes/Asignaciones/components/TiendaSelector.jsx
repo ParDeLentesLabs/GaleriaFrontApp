@@ -74,7 +74,7 @@ export default function TiendaSelector({
           ref={inputRef}
           type="search"
           className="form-control"
-          placeholder="Buscar por código, piso, nombre, DNI o RUC..."
+          placeholder="Buscar por número de tienda, piso, nombre, DNI o RUC..."
           value={filter}
           onChange={onFilterChange}
           autoComplete="off"
