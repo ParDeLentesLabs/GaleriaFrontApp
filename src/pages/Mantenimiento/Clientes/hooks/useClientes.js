@@ -209,7 +209,7 @@ export const useClientes = () => {
       return;
     }
     if (!form.puesto.trim()) {
-      setFormError('El código de tienda (puesto) es obligatorio.');
+      setFormError('El número de tienda (puesto) es obligatorio.');
       return;
     }
     setSaving(true);

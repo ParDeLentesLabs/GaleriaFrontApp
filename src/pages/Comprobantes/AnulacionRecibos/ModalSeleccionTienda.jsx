@@ -59,7 +59,7 @@ function ModalSeleccionTienda({ open, onClose, onSelect }) {
                 ref={filtroRef}
                 type="text"
                 className="form-control"
-                placeholder="Filtrar por código, nombre o piso…"
+                placeholder="Filtrar por número de tienda, nombre o piso…"
                 value={filtro}
                 onChange={(e) => setFiltro(e.target.value)}
               />

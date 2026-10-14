@@ -151,7 +151,7 @@ function AnulacionRecibosView({ onBack }) {
             <div className="col-md-2">
               <label htmlFor="anulacion-recibos-tienda" className="form-label fw-semibold small mb-1">Tienda</label>
               <div className="input-group input-group-sm">
-                <input id="anulacion-recibos-tienda" className="form-control form-control-sm" placeholder="Código tienda"
+                <input id="anulacion-recibos-tienda" className="form-control form-control-sm" placeholder="Número de tienda"
                   value={filtros.tienda}
                   onChange={(e) => setFiltros((p) => ({ ...p, tienda: e.target.value.toUpperCase() }))}
                   onKeyDown={onKeyDown} />

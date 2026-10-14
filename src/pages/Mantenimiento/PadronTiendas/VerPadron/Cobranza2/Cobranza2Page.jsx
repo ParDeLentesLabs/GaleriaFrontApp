@@ -316,7 +316,7 @@ function Cobranza2Page() {
           ) : (
             <div>
               <div className="fw-bold">Selecciona una tienda</div>
-              <div className="small opacity-75">Busca por código, nombre o N° de registro en la tabla de abajo</div>
+              <div className="small opacity-75">Busca por número de tienda, nombre o N° de registro en la tabla de abajo</div>
             </div>
           )}
         </div>
@@ -462,7 +462,7 @@ function Cobranza2Page() {
                 ref={busquedaRef}
                 type="text"
                 className="form-control"
-                placeholder="Filtrar por código de tienda, nombre de inquilino, N° registro o nivel…"
+                placeholder="Filtrar por número de tienda, nombre de inquilino, N° registro o nivel…"
                 value={busquedaQ}
                 onChange={e => setBusquedaQ(e.target.value)}
               />

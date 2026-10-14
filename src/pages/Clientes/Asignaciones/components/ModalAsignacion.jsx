@@ -30,6 +30,7 @@ export default function ModalAsignacion({
 
   const titulo   = editRow ? `Editar Contrato — ${editRow.puesto}` : 'Nuevo Contrato';
   const desdeCat = !!form.tiendaId; // vino del catálogo
+  const conInquilino = String(form.inquilinoId ?? '').trim() !== ''; // ya se eligió a quién va el contrato
   // Alta en tienda ocupada: el contrato nuevo es el siguiente. Todo contrato nuevo que empieza después de hoy queda
   // A FUTURO, también en una tienda libre (así lo decide el servidor).
   const siguiente = !editRow && !!tiendaOcupada;
@@ -157,10 +158,10 @@ export default function ModalAsignacion({
                   />
                 </div>
 
-                {/* Código tienda */}
+                {/* Número de tienda (el puesto) */}
                 <div className="col-md-2">
                   <label htmlFor="modal-asignacion-codigo" className="form-label fw-semibold small mb-1">
-                    CÓDIGO <span className="text-danger">*</span>
+                    NÚMERO DE TIENDA <span className="text-danger">*</span>
                   </label>
                   <input id="modal-asignacion-codigo"
                     name="puesto"
@@ -207,7 +208,7 @@ export default function ModalAsignacion({
                   </div>
                 </div>
 
-                {/* Nombre */}
+                {/* Nombre / razón social de quien alquila: sale del inquilino elegido; el nombre del local no se usa aquí */}
                 <div className="col-md-10">
                   <label htmlFor="modal-asignacion-nombre-razon-social" className="form-label fw-semibold small mb-1">
                     NOMBRE / RAZÓN SOCIAL <span className="text-danger">*</span>
@@ -216,9 +217,14 @@ export default function ModalAsignacion({
                     name="nombre"
                     className="form-control form-control-sm text-uppercase"
                     value={form.nombre} onChange={onChange}
-                    readOnly={isInquilinoReadOnly && !editRow}
+                    readOnly={isInquilinoReadOnly && !editRow && !!form.nombre}
                     maxLength={100}
                   />
+                  <small className="text-muted">
+                    {conInquilino
+                      ? 'Es el nombre del inquilino elegido.'
+                      : 'Elija un inquilino arriba o escriba aquí el nombre o la razón social de quien alquila (no el nombre del local).'}
+                  </small>
                 </div>
               </div>
             </div>
