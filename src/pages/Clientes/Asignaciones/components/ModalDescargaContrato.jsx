@@ -52,7 +52,7 @@ export default function ModalDescargaContrato({ padronId, nombre, onClose, titul
 
             {nombre && (
               <p className="text-muted small mb-3">
-                Tienda: <strong>{nombre}</strong>
+                A nombre de: <strong>{nombre}</strong>
               </p>
             )}
 

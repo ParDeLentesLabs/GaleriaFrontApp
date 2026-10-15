@@ -16,6 +16,7 @@ const RELEASES = [
       { cat: 'Contratos', icon: 'bi-pencil-square', text: 'El nombre del local ya no hace de razón social del contrato: al elegir una tienda no se copia su nombre y «Nombre / razón social» se llena solo con el inquilino elegido; antes, con una tienda sin nombre de local y un inquilino elegido, la casilla quedaba vacía y bloqueada y el contrato no se podía grabar. En Mantenimiento → Tiendas el «Nombre del local» sigue siendo opcional y ahora lo dice' },
       { cat: 'Backend', icon: 'bi-shield-check', text: 'La API aplica la misma regla al guardar un contrato: sin nombre escrito toma el del inquilino elegido; sin nombre y sin inquilino lo rechaza con un mensaje claro' },
       { cat: 'UX', icon: 'bi-shop', text: 'Lo que antes decía «Código» de la tienda ahora dice «Número de tienda»: en Mantenimiento → Tiendas (formulario, grilla, buscador y Excel), en el alta de contrato y en los buscadores de tienda de Cobranza, Anulación de Recibos, Control de Cobranza, Deuda de Alquiler, Padrón e Historial; solo cambió la etiqueta, también en los avisos y en la Ayuda' },
+      { cat: 'UX', icon: 'bi-person-check', text: 'Al grabar un contrato, el aviso con los botones de Word y PDF dice «A nombre de:» y el nombre de quien alquila, en vez de «Tienda:»' },
     ],
   },
   {
