@@ -14,6 +14,7 @@ import ReporteGananciasView from './Ganancias';
 import DetalleIngresosView from './DetalleIngresos';
 import MovimientoCajaView from './MovimientoCaja';
 import RecibosAnuladosView from './RecibosAnulados';
+import CobrosAnulacionesView from './CobrosAnulaciones';
 import FechasVencimientoView from './FechasVencimiento';
 import DetalleGastosView from './DetalleGastos';
 import DeudasMantenimientoView from './DeudasMantenimiento';
@@ -29,6 +30,7 @@ const SUBMODULE_COMPONENTS = {
   'detalle-ingresos':      DetalleIngresosView,
   'movimiento-caja':       MovimientoCajaView,
   'recibos-anulados':      RecibosAnuladosView,
+  'cobros-anulaciones':    CobrosAnulacionesView,
   'fechas-vencimiento':    FechasVencimientoView,
   'detalle-gastos':        DetalleGastosView,
   'deudas-mantenimiento':  DeudasMantenimientoView,

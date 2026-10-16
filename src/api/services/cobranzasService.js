@@ -155,14 +155,37 @@ const cobranzasService = {
   },
 
   /**
-   * Anula un recibo: Estado=0 y revierte SituacionActual.
+   * Anula un recibo: Estado=0, deshace sus pagos a cuota, revierte SituacionActual y deja quién, cuándo y por qué.
    * @param {string} recibo - número de recibo a anular
-   * @returns {Promise<{recibo, tienda, grupo, monto, moneda, mensaje}>}
+   * @param {string} [motivo] - por qué se anula (la pantalla lo exige; el API lo acepta vacío)
+   * @returns {Promise<{recibo, tienda, grupo, monto, moneda, mensaje, cuotasReabiertas, motivo}>}
    */
-  anularRecibo: async (recibo) => {
+  anularRecibo: async (recibo, motivo = '') => {
     const response = await mantenimientoApi.delete(
-      COBRANZAS_ENDPOINTS.ANULAR_RECIBO(recibo)
+      COBRANZAS_ENDPOINTS.ANULAR_RECIBO(recibo, String(motivo ?? '').trim())
     );
+    return response.data;
+  },
+
+  /**
+   * Qué pasaría al anular el recibo, ya en palabras para quien opera.
+   * @param {string} recibo
+   * @returns {Promise<{recibo, op, tienda, reg, grupo, inquilino, fecha, monto, moneda, cajero, otroDia,
+   *                    puedeAnular, impedimentos: string[], efectos: string[], cuotas: Array}>}
+   */
+  getResumenAnulacion: async (recibo) => {
+    const response = await mantenimientoApi.get(COBRANZAS_ENDPOINTS.GET_RESUMEN_ANULACION(recibo));
+    return response.data;
+  },
+
+  /**
+   * Los recibos de cobro anulados de un contrato (alquiler y mantenimiento), con quién, cuándo y por qué.
+   * @param {string} tienda
+   * @param {number|null} reg
+   * @returns {Promise<Array>} vacía si el contrato no tuvo anulados
+   */
+  getAnuladosContrato: async (tienda, reg = null) => {
+    const response = await mantenimientoApi.get(COBRANZAS_ENDPOINTS.GET_ANULADOS_CONTRATO(tienda, reg));
     return response.data;
   },
 };

@@ -32,6 +32,7 @@ const HIGHLIGHTED_PATHS = new Map([
   ['/reportes/detalle-ingresos',            { tone: 'info',    label: 'Ingresos detalle' }],
   ['/reportes/movimiento-caja',             { tone: 'info',    label: 'Flujo de caja' }],
   ['/reportes/recibos-anulados',            { tone: 'info',    label: 'Anulaciones' }],
+  ['/reportes/cobros-anulaciones',          { tone: 'warning', label: 'Cobro vs anulado' }],
   ['/reportes/fechas-vencimiento',          { tone: 'warning', label: 'Por vencer' }],
   ['/reportes/detalle-gastos',              { tone: 'info',    label: 'Egresos detalle' }],
   ['/reportes/deudas-mantenimiento',        { tone: 'danger',  label: 'Saldos pendientes' }],

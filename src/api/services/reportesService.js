@@ -27,6 +27,14 @@ const reportesService = {
     } catch (e) { throw new Error(parseError(e)); }
   },
 
+  /** Cobros contra anulados del período: { emitidos, vigentes, anulados, porcentajeAnulado, sinVolverACobrar, porDia[], porConcepto[], porCajero[], recibosAnulados[] }. */
+  cobrosAnulaciones: async (params = {}) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.COBROS_ANULACIONES(params));
+      return res.data?.data ?? res.data ?? null;
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
   fechasVencimiento: async (params = {}) => {
     try {
       const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.FECHAS_VENCIMIENTO(params));

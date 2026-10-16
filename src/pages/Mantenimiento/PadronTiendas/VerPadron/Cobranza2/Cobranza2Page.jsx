@@ -7,9 +7,11 @@ import {
 } from '../../../../../utils/roleUtils';
 import { toLocalISODate } from '../../../../../utils/formatters';
 import { useCobranzas } from '../../../../Comprobantes/Cobranzas/hooks/useCobranzas';
+import { useAnuladosContrato } from '../../../../Comprobantes/Cobranzas/hooks/useAnuladosContrato';
 import ModalAyuda from '../../../../../components/ModalAyuda';
 import { AYUDA } from '../../../../../data/ayudaContent';
 import ModalReciboCobranza from '../../../../Comprobantes/Cobranzas/components/Modals/ModalReciboCobranza';
+import ModalAnuladosContrato from '../../../../Comprobantes/Cobranzas/components/Modals/ModalAnuladosContrato';
 import CobranzasDeudasList from '../../../../Comprobantes/Cobranzas/components/CobranzasDeudasList';
 import { mantenimientoService, tipoCambioDiaService } from '../../../../../api/services';
 import { saldoCuota } from '../../../../Comprobantes/Cobranzas/utils/cuotas';
@@ -111,6 +113,10 @@ function Cobranza2Page() {
   const hasPagoMensual = parseNumber(pagoMensual) > 0;
   const hasSelection = Boolean(tienda?.trim() || tiendaData);
   const sinDatos     = hasSelection && !buscando && !hasSaldo && !hasPagoMensual;
+
+  // «Ver anulados»: los recibos anulados de ESTE contrato (tienda + Reg). El botón solo aparece si hay alguno.
+  const { anulados } = useAnuladosContrato(hasSelection ? tienda : '', reg);
+  const [showAnulados, setShowAnulados] = useState(false);
 
   // Flags del padrón — solo si el item seleccionado coincide con la tienda activa
   const selMatches = Boolean(tiendaSel)
@@ -344,6 +350,17 @@ function Cobranza2Page() {
           <button className="btn btn-sm btn-outline-light fw-medium" onClick={() => navigate('/mantenimiento/padron-tiendas/ver-padron')}>
             <i className="bi bi-arrow-left-circle me-1" />Cambiar tienda
           </button>
+          {hasSelection && anulados.length > 0 && (
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-light fw-medium"
+              onClick={() => setShowAnulados(true)}
+              title="Recibos de este contrato que se anularon (alquiler y mantenimiento)"
+            >
+              <i className="bi bi-slash-circle me-1" />Ver anulados
+              <span className="badge text-bg-light text-dark ms-1">{anulados.length}</span>
+            </button>
+          )}
           <button className="btn btn-sm btn-outline-light" onClick={() => setShowAyuda(true)}>
             <i className="bi bi-question-circle me-1" /><span className="d-none d-sm-inline">Ayuda</span>
           </button>
@@ -899,6 +916,17 @@ function Cobranza2Page() {
       </div>}
 
       <ModalAyuda show={showAyuda} onClose={() => setShowAyuda(false)} content={AYUDA['cobranza2']} />
+
+      {/* Antes de la reimpresión: si se reimprime un anulado desde aquí, el recibo se abre por encima de esta lista. */}
+      <ModalAnuladosContrato
+        show={showAnulados && anulados.length > 0}
+        onClose={() => setShowAnulados(false)}
+        anulados={anulados}
+        tienda={tienda}
+        reg={reg}
+        inquilino={inquilino}
+        onReimprimir={(recibo) => reimpresion.reimprimir(recibo)}
+      />
 
       {reimpresion.modales}
 
