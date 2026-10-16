@@ -3,6 +3,37 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'gastos-mantenimiento-ver-recibo-oct',
+    fecha: '16 Oct 2026',
+    titulo: 'Gastos de Mantenimiento: el número de recibo abre el recibo de la tienda',
+    subtitulo: 'Un clic en «Recibo …» de la columna Deuda muestra el aviso de mantenimiento de esa tienda y ese mes, para verlo, imprimirlo o bajarlo en PDF',
+    tags: ['Mantenimiento', 'Frontend'],
+    color: '#a16207',
+    icon: 'bi-receipt',
+    items: [
+      { cat: 'UX', icon: 'bi-receipt', text: 'Gastos de Mantenimiento: en la columna «Deuda», el número de recibo de una tienda que ya tiene la deuda del mes es un enlace; abre el recibo de esa tienda (el mismo aviso de mantenimiento de «Recibos de Mantenimiento», con todos sus conceptos) en el visor, para verlo, imprimirlo o bajarlo en PDF. Quien no tiene el módulo Recibos de Mantenimiento (Contabilidad) ve el número sin enlace' },
+      { cat: 'Ayuda', icon: 'bi-journal-text', text: 'La ayuda de la pantalla explica por qué todas las tiendas dicen «Sin monto» y «Generar Deuda» está apagado (falta el monto), y que la energía eléctrica se genera normalmente en Deuda de Energía' },
+    ],
+  },
+  {
+    id: 'ayuda-anulaciones-oct',
+    fecha: '16 Oct 2026',
+    titulo: 'El Centro de Ayuda explica con fotos cómo anular un cobro y volver a cobrar',
+    subtitulo: 'Fotos y pasos nuevos de las anulaciones, un flujo «Corregir un Cobro Mal Hecho» y los flujos de cobranza, cierre y contratos al día',
+    tags: ['Ayuda', 'Frontend'],
+    color: '#0d9488',
+    icon: 'bi-images',
+    items: [
+      { cat: 'Ayuda', icon: 'bi-x-circle', text: 'Anulación de Recibos: 5 pasos con foto (buscar, elegir el recibo, «Qué pasará al anular», motivo y confirmación, y cómo queda). Las fotos anteriores de los pasos 2 y 3 mostraban un aviso de error y se rehicieron' },
+      { cat: 'Ayuda', icon: 'bi-slash-circle', text: 'Cobranza del contrato: fotos del botón «Ver anulados» y del cuadro con los recibos anulados del contrato, quién los anuló y por qué' },
+      { cat: 'Ayuda', icon: 'bi-arrow-left-right', text: 'Reportes: guía nueva con 6 fotos de «Cobros y Anulaciones» y fotos de «Recibos Anulados» con las columnas nuevas (quién anuló, a qué hora, por qué y qué meses pagaba)' },
+      { cat: 'Ayuda', icon: 'bi-clock-history', text: 'Historial: foto de la pestaña Cobros, donde cada recibo anulado dice quién lo anuló y por qué' },
+      { cat: 'Ayuda', icon: 'bi-diagram-3', text: 'Flujos de trabajo: nuevo «Corregir un Cobro Mal Hecho» (anular el recibo, cobrar de nuevo y comprobar lo anulado); Cobranza Mensual, Cierre Mensual y Anular un Contrato ahora nombran las anulaciones' },
+      { cat: 'Ayuda', icon: 'bi-image', text: 'Las fotos salen de una copia con nombres y documentos inventados, como las anteriores' },
+      { cat: 'UX', icon: 'bi-x-square', text: 'Recibos Anulados: el número del recibo ya no se parte en dos líneas («CO-» y «00082») cuando la tabla se estrecha' },
+    ],
+  },
+  {
     id: 'anulacion-pagos-oct',
     fecha: '16 Oct 2026',
     titulo: 'Anulaciones de pagos: «Ver anulados», quién, cuándo y por qué, y dos reportes nuevos',

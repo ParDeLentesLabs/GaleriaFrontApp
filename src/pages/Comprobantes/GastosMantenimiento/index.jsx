@@ -1,9 +1,14 @@
-import React, { useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import Spinner, { ButtonSpinner } from '../../../components/Spinner';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import useAltoDeVentana from '../../../hooks/useAltoDeVentana';
+import { AuthContext } from '../../../context/AuthContext';
+import { tieneModulo } from '../../../utils/modulos';
+import mantenimientoService from '../../../api/services/mantenimientoService';
+import VisorImpresion from '../../../components/impresion/VisorImpresion';
+import { avisosMantenimiento } from '../../../components/impresion/reportes/avisoMantenimiento';
 import TablaGastoMantenimiento from './components/TablaGastoMantenimiento';
 import PanelGastoMantenimiento from './components/PanelGastoMantenimiento';
 import ModalGenerarGastoMantenimiento from './components/ModalGenerarGastoMantenimiento';
@@ -34,6 +39,18 @@ export default function GastosMantenimientoView({ titulo, onAyuda, onBack }) {
   const layoutRef = useRef(null);
   useAltoDeVentana(layoutRef, !gm.loading);
 
+  // El recibo de una tienda con la deuda del mes: su aviso de mantenimiento, en el visor de impresión.
+  const authCtx = useContext(AuthContext);
+  const galeria = authCtx?.selectedGaleria?.nombreComercial || authCtx?.selectedGaleria?.razonSocial || 'Galería Exportadores';
+  // El cuadro del mes es del módulo 35 (Recibos de Mantenimiento): quien no lo tiene ve el número, sin enlace.
+  const puedeVerRecibo = tieneModulo(authCtx?.user, 35);
+  const [visor, setVisor] = useState(null);
+  const [reciboLeyendo, setReciboLeyendo] = useState(null);
+  // El cuadro del mes (trae todas las tiendas): se lee una vez y sirve a los clics siguientes, mientras no cambie
+  // la grilla (al generar la deuda se vuelve a leer) y por un minuto como mucho.
+  const cuadroMes = useRef(null);
+  useEffect(() => { cuadroMes.current = null; }, [gm.filas]);
+
   if (gm.loading) return <div className="p-4"><Spinner /></div>;
 
   const periodo = nombrePeriodo(gm.mes, gm.anno);
@@ -62,6 +79,31 @@ export default function GastosMantenimientoView({ titulo, onAyuda, onBack }) {
     if (pedido.cconcepto) gm.cambiarConcepto(pedido.cconcepto);
     else gm.cambiarPeriodo(pedido.mes, pedido.anno);
     setPedido(null);
+  };
+
+  const verRecibo = async (fila) => {
+    setReciboLeyendo(fila.puesto);
+    try {
+      const clave = `${gm.anno}-${gm.mes}`;
+      const guardado = cuadroMes.current;
+      if (!guardado || guardado.clave !== clave || Date.now() - guardado.leidoEn > 60000) {
+        cuadroMes.current = { clave, leidoEn: Date.now(), cuadro: await mantenimientoService.getRecibosMantenimiento(gm.mes, gm.anno) };
+      }
+      const { cuadro } = cuadroMes.current;
+      const delMes = (cuadro?.filas ?? []).find(r => String(r.tienda ?? '').trim().toLowerCase() === fila.puesto.toLowerCase());
+      if (!delMes) {
+        gm.avisar('warning', `La tienda ${fila.puesto} no figura en el cuadro de ${periodo}. Pruebe con Actualizar.`);
+        return;
+      }
+      setVisor({
+        documento: avisosMantenimiento(cuadro, [delMes], { galeria }),
+        subtitulo: `Recibo ${fila.reciboMes} · ${gm.concepto} (${gm.cconcepto}) · tienda ${fila.puesto}`,
+      });
+    } catch (e) {
+      gm.avisar('danger', e?.response?.data?.message ?? e?.message ?? 'No se pudo leer el recibo de la tienda.');
+    } finally {
+      setReciboLeyendo(null);
+    }
   };
 
   let destino = '';
@@ -153,6 +195,8 @@ export default function GastosMantenimientoView({ titulo, onAyuda, onBack }) {
             mensajeVacio={mensajeVacio}
             onCambiarMonto={gm.cambiarMonto}
             onCambiarMarca={gm.cambiarMarca}
+            onVerRecibo={puedeVerRecibo ? verRecibo : null}
+            reciboLeyendo={reciboLeyendo}
           />
 
           <div className="small d-flex flex-wrap column-gap-3 row-gap-1 px-1" style={{ fontVariantNumeric: 'tabular-nums' }}>
@@ -185,6 +229,8 @@ export default function GastosMantenimientoView({ titulo, onAyuda, onBack }) {
       </div>
 
       {verGenerar && <ModalGenerarGastoMantenimiento gm={gm} onClose={() => setVerGenerar(false)} />}
+
+      {visor && <VisorImpresion documento={visor.documento} subtitulo={visor.subtitulo} onCerrar={() => setVisor(null)} />}
 
       <ModalConfirmar
         show={Boolean(pedido)}

@@ -397,7 +397,7 @@ export function useGastosMantenimiento() {
     // estados
     loading, loadingGrilla, procesando, toast,
     // acciones
-    setFiltro, setVista, setToast, setPorMetro, setMontoBase,
+    setFiltro, setVista, setToast, avisar: showToast, setPorMetro, setMontoBase,
     setFechaEmision, setFechaVencimiento, setLecturaHasta,
     cambiarConcepto, cambiarPeriodo, refrescar,
     cambiarMarca, marcarVisibles, cambiarMonto, calcular, cargarMesAnterior, deshacerCambios, generar,
