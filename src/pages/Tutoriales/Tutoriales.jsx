@@ -41,6 +41,7 @@ const MODULOS = [
   { key: 'detalle-ingresos',   label: 'Detalle de Ingresos',    grupo: 'Reportes',       icono: 'bi-list-columns',          color: 'success' },
   { key: 'detalle-gastos',     label: 'Detalle de Gastos',      grupo: 'Reportes',       icono: 'bi-receipt-cutoff',        color: 'warning' },
   { key: 'recibos-anulados',   label: 'Recibos Anulados',       grupo: 'Reportes',       icono: 'bi-x-square',              color: 'danger'  },
+  { key: 'cobros-anulaciones', label: 'Cobros y Anulaciones',   grupo: 'Reportes',       icono: 'bi-arrow-left-right',      color: 'warning' },
   // Impuestos
   { key: 'generar',            label: 'Generar Impuestos',      grupo: 'Impuestos',      icono: 'bi-file-earmark-ruled',    color: 'warning' },
   { key: 'sunat',              label: 'Declaración SUNAT',      grupo: 'Impuestos',      icono: 'bi-bank',                  color: 'danger'  },

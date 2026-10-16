@@ -190,7 +190,14 @@ export const COBRANZAS_ENDPOINTS = {
   },
   // Control de Cobranza: marca (o desmarca) recibos como revisados
   MARCAR_CONTROL: '/api/cobranzas/control',
-  ANULAR_RECIBO: (recibo) => `/api/cobranzas/recibo/${encodeURIComponent(recibo)}`,
+  // El motivo va en la dirección (es opcional para el API: una pantalla anterior no lo mandaba).
+  ANULAR_RECIBO: (recibo, motivo) =>
+    `/api/cobranzas/recibo/${encodeURIComponent(recibo)}${motivo ? `?motivo=${encodeURIComponent(motivo)}` : ''}`,
+  // Qué pasaría al anular un recibo: cuotas que vuelven a deberse y caja del día.
+  GET_RESUMEN_ANULACION: (recibo) => `/api/cobranzas/recibo/${encodeURIComponent(recibo)}/anulacion`,
+  // Los recibos de cobro anulados de un contrato (tienda y Reg): «Ver anulados» en la Cobranza.
+  GET_ANULADOS_CONTRATO: (tienda, reg) =>
+    `/api/cobranzas/anulados?tienda=${encodeURIComponent(tienda)}${reg ? `&reg=${reg}` : ''}`,
   GET_DEUDAS_PENDIENTES: (tienda, reg, grupo = 'ALQUILER') =>
     `/api/cobranzas/deudas-pendientes?tienda=${encodeURIComponent(tienda)}${reg != null ? `&reg=${reg}` : ''}&grupo=${encodeURIComponent(grupo)}`,
 };
@@ -300,6 +307,16 @@ export const REPORTES_ENDPOINTS = {
     if (params.fechaDesde) q.set('fechaDesde', params.fechaDesde);
     if (params.fechaHasta) q.set('fechaHasta', params.fechaHasta);
     return `/api/reportes/recibos-anulados?${q.toString()}`;
+  },
+  // Cobros contra anulados: lo cobrado en el período, lo anulado y qué anulados volvieron a cobrarse.
+  COBROS_ANULACIONES: (params = {}) => {
+    const q = new URLSearchParams();
+    if (params.fechaDesde) q.set('fechaDesde', params.fechaDesde);
+    if (params.fechaHasta) q.set('fechaHasta', params.fechaHasta);
+    if (params.grupo)      q.set('grupo',      params.grupo);
+    if (params.usuario)    q.set('usuario',    params.usuario);
+    if (params.tienda)     q.set('tienda',     params.tienda);
+    return `/api/reportes/cobros-anulaciones?${q.toString()}`;
   },
   FECHAS_VENCIMIENTO: (params = {}) => {
     const q = new URLSearchParams();

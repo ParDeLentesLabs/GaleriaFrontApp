@@ -3,6 +3,26 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'anulacion-pagos-oct',
+    fecha: '16 Oct 2026',
+    titulo: 'Anulaciones de pagos: «Ver anulados», quién, cuándo y por qué, y dos reportes nuevos',
+    subtitulo: 'Cada contrato muestra los recibos que se le anularon, toda anulación queda registrada con su motivo y se puede cruzar lo anulado con lo cobrado',
+    tags: ['Cobranza', 'Reportes', 'Frontend', 'Backend'],
+    color: '#b91c1c',
+    icon: 'bi-x-circle',
+    items: [
+      { cat: 'Cobranza', icon: 'bi-slash-circle', text: 'Cobranza del contrato: botón «Ver anulados», solo si el contrato tuvo recibos anulados (de alquiler o de mantenimiento). Muestra el importe, los meses que pagaba, quién lo anuló, cuándo y por qué, y permite reimprimirlo' },
+      { cat: 'Cobranza', icon: 'bi-journal-check', text: 'Anulación de Recibos: antes de anular dice qué pasará (cuántas cuotas vuelven a quedar pendientes, cuáles conservan pagos de otros recibos, cómo cambia la caja de hoy y si el recibo es de otro día) y pide el motivo, que queda registrado con el nombre de quien anula y la hora de Lima; vale igual para los egresos de caja' },
+      { cat: 'Backend', icon: 'bi-database-check', text: 'Cada anulación deja un registro (recibo, contrato, importe, cuotas reabiertas, pagos anulados, quién, cuándo y por qué). Los anulados de antes del registro siguen apareciendo, sin esos datos' },
+      { cat: 'Cobranza', icon: 'bi-check2-circle', text: 'Corrección: al anular el recibo que había cancelado un contrato, la marca «CANCELADO» del padrón volvía a quedar puesta aunque la deuda ya estuviera pendiente; ahora vuelve a «PENDIENTE»' },
+      { cat: 'Clientes', icon: 'bi-clock-history', text: 'Historial: en la lista de cobros de una tienda o de una persona, cada recibo anulado dice quién lo anuló, cuándo y por qué (con el motivo completo al pasar el mouse)' },
+      { cat: 'Reportes', icon: 'bi-x-square', text: 'Recibos Anulados: ahora trae la hora, quién anuló, el motivo, los meses que pagaba el recibo y las cuotas reabiertas; permite quedarse solo con cobros o con egresos y buscar por texto. La Excel lleva los mismos datos' },
+      { cat: 'Reportes', icon: 'bi-arrow-left-right', text: 'Reporte nuevo «Cobros y Anulaciones»: de lo cobrado en un período, cuánto se anuló (cantidad, importe y porcentaje), por día, concepto y cajero, y qué anulados volvieron a cobrarse del todo, en parte o nada. Excel con una hoja por vista' },
+      { cat: 'Seguridad', icon: 'bi-shield-lock', text: 'Los dos reportes de anulaciones piden su propio módulo en Accesos (Recibos Anulados y Cobros y Anulaciones): antes, cualquier rol con Reportes podía pedir el listado de anulados a la API aunque no lo viera en el menú' },
+      { cat: 'Frontend', icon: 'bi-file-earmark-excel', text: 'Todas las descargas a Excel: las columnas de fechas y de horas salían como un número (el día o la hora: «02/09/2026» como 2) y las cifras con comas de miles como 1; ahora las fechas y horas salen como texto y los números con comas se leen bien' },
+    ],
+  },
+  {
     id: 'lectura-luz-nombre-local-oct',
     fecha: '14 Oct 2026',
     titulo: 'La hoja de lectura de luz sale derecha y se baja en Excel; el nombre del local ya no hace de razón social; «Número de tienda»',
