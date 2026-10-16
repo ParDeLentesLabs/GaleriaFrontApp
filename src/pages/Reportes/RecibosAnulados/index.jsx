@@ -242,7 +242,7 @@ export default function RecibosAnuladosView() {
                   </td>
                   <td><small>{r.anuladoPor || <span className="text-muted">sin registro</span>}</small></td>
                   <td>
-                    <code style={{ color: '#dc3545', textDecoration: 'line-through', fontSize: '.78rem' }}>{r.recibo}</code>
+                    <code style={{ color: '#dc3545', textDecoration: 'line-through', fontSize: '.78rem', whiteSpace: 'nowrap' }}>{r.recibo}</code>
                   </td>
                   <td className="text-nowrap" style={{ fontSize: '.82rem' }}>{fechaCorta(r.fecha)}</td>
                   <td><small>{tipo(r)}</small></td>
