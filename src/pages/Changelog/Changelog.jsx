@@ -3,6 +3,24 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'ayuda-anulaciones-oct',
+    fecha: '16 Oct 2026',
+    titulo: 'El Centro de Ayuda explica con fotos cómo anular un cobro y volver a cobrar',
+    subtitulo: 'Fotos y pasos nuevos de las anulaciones, un flujo «Corregir un Cobro Mal Hecho» y los flujos de cobranza, cierre y contratos al día',
+    tags: ['Ayuda', 'Frontend'],
+    color: '#0d9488',
+    icon: 'bi-images',
+    items: [
+      { cat: 'Ayuda', icon: 'bi-x-circle', text: 'Anulación de Recibos: 5 pasos con foto (buscar, elegir el recibo, «Qué pasará al anular», motivo y confirmación, y cómo queda). Las fotos anteriores de los pasos 2 y 3 mostraban un aviso de error y se rehicieron' },
+      { cat: 'Ayuda', icon: 'bi-slash-circle', text: 'Cobranza del contrato: fotos del botón «Ver anulados» y del cuadro con los recibos anulados del contrato, quién los anuló y por qué' },
+      { cat: 'Ayuda', icon: 'bi-arrow-left-right', text: 'Reportes: guía nueva con 6 fotos de «Cobros y Anulaciones» y fotos de «Recibos Anulados» con las columnas nuevas (quién anuló, a qué hora, por qué y qué meses pagaba)' },
+      { cat: 'Ayuda', icon: 'bi-clock-history', text: 'Historial: foto de la pestaña Cobros, donde cada recibo anulado dice quién lo anuló y por qué' },
+      { cat: 'Ayuda', icon: 'bi-diagram-3', text: 'Flujos de trabajo: nuevo «Corregir un Cobro Mal Hecho» (anular el recibo, cobrar de nuevo y comprobar lo anulado); Cobranza Mensual, Cierre Mensual y Anular un Contrato ahora nombran las anulaciones' },
+      { cat: 'Ayuda', icon: 'bi-image', text: 'Las fotos salen de una copia con nombres y documentos inventados, como las anteriores' },
+      { cat: 'UX', icon: 'bi-x-square', text: 'Recibos Anulados: el número del recibo ya no se parte en dos líneas («CO-» y «00082») cuando la tabla se estrecha' },
+    ],
+  },
+  {
     id: 'anulacion-pagos-oct',
     fecha: '16 Oct 2026',
     titulo: 'Anulaciones de pagos: «Ver anulados», quién, cuándo y por qué, y dos reportes nuevos',
