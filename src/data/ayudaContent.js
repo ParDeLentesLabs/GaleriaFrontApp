@@ -233,7 +233,7 @@ export const AYUDA = {
           'Y el total, para comprobarlo antes de generar.',
         ],
       },
-      { titulo: 'Marcar y generar', desc: 'Se generan las tiendas marcadas (X) que tienen monto y todavía no tienen la deuda del mes. "Generar Deuda" muestra el resumen y pide escribir el período para confirmar.', icono: 'bi-gear',
+      { titulo: 'Marcar y generar', desc: 'Se generan las tiendas marcadas (X) que tienen monto y todavía no tienen la deuda del mes. "Generar Deuda" muestra el resumen y pide escribir el período para confirmar. Al terminar, la columna «Deuda» muestra el número de recibo de cada tienda: un clic en él abre su recibo para verlo, imprimirlo o bajarlo en PDF.', icono: 'bi-gear',
         imagen: '/tutoriales/comprobantes/gastos-mantenimiento-03.webp',
         ratio: 1.891,
         senales: [
@@ -250,6 +250,9 @@ export const AYUDA = {
       'Las tiendas libres en el padrón no generan deuda.',
       'Solo aparecen conceptos de cobro del grupo MANTENIMIENTO; el mantenimiento se genera con E006, como el sistema anterior. Un mes generado antes con VA002 cuenta como generado y no se cobra dos veces.',
       'El selector de concepto muestra el código porque hay conceptos con el mismo nombre, y el control de duplicados va por código.',
+      'Si todas las tiendas dicen «Sin monto» y «Generar Deuda» está apagado, falta el monto: escríbalo en el panel y pulse «Calcular», o escríbalo tienda por tienda. El recibo de cada tienda aparece después de generar, no antes.',
+      'En la columna «Deuda», el número de recibo de una tienda que ya tiene la deuda del mes es un enlace (para quien tiene también Recibos de Mantenimiento): abre el recibo de esa tienda (el aviso de mantenimiento del mes, con todos sus conceptos) para verlo, imprimirlo o bajarlo en PDF.',
+      'Energía eléctrica (E004): el consumo cambia de una tienda a otra y sale de las lecturas, así que lo normal es generarla en Comprobantes → Deuda de Energía. Aquí hay que escribir el monto (el mismo para todas, por metro cuadrado o tienda por tienda). Lo generado en una pantalla cuenta como generado en la otra.',
     ],
     errores: [
       'Una tienda que ya tiene la deuda del concepto en ese mes se omite: el aviso dice cuántas se generaron y cuántas se omitieron.',

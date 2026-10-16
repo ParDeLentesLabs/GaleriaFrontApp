@@ -3,6 +3,19 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'gastos-mantenimiento-ver-recibo-oct',
+    fecha: '16 Oct 2026',
+    titulo: 'Gastos de Mantenimiento: el número de recibo abre el recibo de la tienda',
+    subtitulo: 'Un clic en «Recibo …» de la columna Deuda muestra el aviso de mantenimiento de esa tienda y ese mes, para verlo, imprimirlo o bajarlo en PDF',
+    tags: ['Mantenimiento', 'Frontend'],
+    color: '#a16207',
+    icon: 'bi-receipt',
+    items: [
+      { cat: 'UX', icon: 'bi-receipt', text: 'Gastos de Mantenimiento: en la columna «Deuda», el número de recibo de una tienda que ya tiene la deuda del mes es un enlace; abre el recibo de esa tienda (el mismo aviso de mantenimiento de «Recibos de Mantenimiento», con todos sus conceptos) en el visor, para verlo, imprimirlo o bajarlo en PDF. Quien no tiene el módulo Recibos de Mantenimiento (Contabilidad) ve el número sin enlace' },
+      { cat: 'Ayuda', icon: 'bi-journal-text', text: 'La ayuda de la pantalla explica por qué todas las tiendas dicen «Sin monto» y «Generar Deuda» está apagado (falta el monto), y que la energía eléctrica se genera normalmente en Deuda de Energía' },
+    ],
+  },
+  {
     id: 'ayuda-anulaciones-oct',
     fecha: '16 Oct 2026',
     titulo: 'El Centro de Ayuda explica con fotos cómo anular un cobro y volver a cobrar',

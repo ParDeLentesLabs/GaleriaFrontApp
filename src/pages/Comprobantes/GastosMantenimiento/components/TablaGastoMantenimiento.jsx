@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import Spinner from '../../../../components/Spinner';
+import Spinner, { ButtonSpinner } from '../../../../components/Spinner';
 import { estadoFila, metros, soles } from '../hooks/useGastosMantenimiento';
 
 const aTexto = (v) => (Number(v) > 0 ? Number(v).toFixed(2) : '');
@@ -57,7 +57,12 @@ function CeldaMonto({ fila, disabled, onCambiar, onMover }) {
   );
 }
 
-function Deuda({ fila }) {
+/**
+ * La deuda del mes de la tienda. El número de recibo es un enlace: abre el recibo de esa tienda (el aviso de
+ * mantenimiento del mes, el mismo de «Recibos de Mantenimiento») para verlo, imprimirlo o bajarlo en PDF.
+ * Sin `onVerRecibo` (el usuario no tiene Recibos de Mantenimiento) es solo texto: la API le negaría el cuadro.
+ */
+function Deuda({ fila, leyendo, bloqueada, onVerRecibo }) {
   const estado = estadoFila(fila);
   if (!fila.yaGenerada) {
     const cfg = PENDIENTES[estado];
@@ -65,7 +70,15 @@ function Deuda({ fila }) {
   }
   return (
     <span className="text-nowrap">
-      <i className="bi bi-check2-circle text-success me-1" />Recibo {fila.reciboMes || '—'}
+      <i className="bi bi-check2-circle text-success me-1" />
+      {fila.reciboMes && onVerRecibo ? (
+        <button type="button" className="btn btn-link p-0 border-0 gman-recibo" onClick={() => onVerRecibo(fila)}
+                disabled={leyendo || bloqueada}
+                title="Ver el recibo de esta tienda (el aviso de mantenimiento del mes) para imprimirlo o bajarlo en PDF"
+                aria-label={`Ver el recibo ${fila.reciboMes} de la tienda ${fila.puesto}`}>
+          {leyendo && <ButtonSpinner />}Recibo {fila.reciboMes}
+        </button>
+      ) : `Recibo ${fila.reciboMes || '—'}`}
       {estado === 'COBRADA' && <span className="badge text-bg-success ms-1">cobrada</span>}
       {estado === 'A_CUENTA' && (
         <span className="badge text-bg-info ms-1" title={`Cobrado a cuenta: S/ ${soles(fila.pagadoMes)}`}>a cuenta</span>
@@ -81,6 +94,7 @@ function Deuda({ fila }) {
  */
 export default function TablaGastoMantenimiento({
   filas, total, nombreMes, loadingGrilla, bloqueada, mensajeVacio, onCambiarMonto, onCambiarMarca,
+  onVerRecibo, reciboLeyendo,
 }) {
   const cuerpo = useRef(null);
 
@@ -159,7 +173,9 @@ export default function TablaGastoMantenimiento({
                   </button>
                 )}
               </td>
-              <td className="small"><Deuda fila={fila} /></td>
+              <td className="small">
+                <Deuda fila={fila} leyendo={reciboLeyendo === fila.puesto} bloqueada={bloqueada} onVerRecibo={onVerRecibo} />
+              </td>
             </tr>
           ))}
         </tbody>
