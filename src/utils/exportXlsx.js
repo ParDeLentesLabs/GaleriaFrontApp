@@ -28,11 +28,16 @@ function mkCell(v, { bold = false, bg = C.evenBg, fg = '374151', align = 'left',
   };
 }
 
+// Solo es número lo que es un número: entero o decimal, con o sin comas de miles. Con parseFloat «02/09/2026» salía como 2 y «05:23» como 5,
+// y toda columna de fechas u horas se exportaba como el número del día o de la hora.
+const NUMERO = /^-?\d+(\.\d+)?$/;
+const NUMERO_CON_MILES = /^-?\d{1,3}(,\d{3})+(\.\d+)?$/;
+
 function parseNum(v) {
   const s = String(v ?? '').trim();
-  if (!s || /[a-zA-Z]/.test(s)) return null;
-  const n = parseFloat(s);
-  return isFinite(n) ? n : null;
+  if (NUMERO.test(s)) return parseFloat(s);
+  if (NUMERO_CON_MILES.test(s)) return parseFloat(s.replace(/,/g, ''));
+  return null;
 }
 
 function isNumericCol(col, rows) {
@@ -44,18 +49,9 @@ function enc(r, c) {
   return XLSX.utils.encode_cell({ r, c });
 }
 
-/**
- * Drop-in replacement for exportCsv.
- * Accepts the same { label, value } columns array and outputs a styled .xlsx.
- *
- * opts:
- *   title       — merged title row above headers (string)
- *   sheetName   — worksheet tab name (default 'Datos')
- *   totalsLastRow — make the last data row bold + gray (default false)
- *   textColumns — índices de columnas que van siempre como texto (códigos como «003» o «1101» no deben salir como número)
- */
-export function exportXlsx(columns, rows, filename, opts = {}) {
-  const { title, sheetName = 'Datos', totalsLastRow = false, textColumns = [] } = opts;
+/** Arma una hoja con estilo (título opcional, encabezado oscuro, filas alternadas y columnas numéricas a la derecha). */
+function construirHoja(columns, rows, opts = {}) {
+  const { title, totalsLastRow = false, textColumns = [], integerColumns = [] } = opts;
   const nc      = columns.length;
   const numCols = new Set(
     columns.map((c, i) => (!textColumns.includes(i) && isNumericCol(c, rows)) ? i : -1).filter(i => i >= 0)
@@ -95,7 +91,7 @@ export function exportXlsx(columns, rows, filename, opts = {}) {
         bg,
         fg:     isTot ? C.totFg : '374151',
         align:  parsed !== null ? 'right' : 'left',
-        numFmt: parsed !== null ? '#,##0.00' : null,
+        numFmt: parsed !== null ? (integerColumns.includes(ci) ? '#,##0' : '#,##0.00') : null,
       });
     });
     rIdx++;
@@ -113,7 +109,48 @@ export function exportXlsx(columns, rows, filename, opts = {}) {
     return { wch: Math.min(Math.max(maxLen + 2, 10), 50) };
   });
 
+  return ws;
+}
+
+/**
+ * Drop-in replacement for exportCsv.
+ * Accepts the same { label, value } columns array and outputs a styled .xlsx.
+ *
+ * opts:
+ *   title       — merged title row above headers (string)
+ *   sheetName   — worksheet tab name (default 'Datos')
+ *   totalsLastRow — make the last data row bold + gray (default false)
+ *   textColumns — índices de columnas que van siempre como texto (códigos como «003» o «1101» no deben salir como número)
+ *   integerColumns — índices de columnas numéricas que se muestran sin decimales (cantidades de recibos, de cuotas…)
+ */
+export function exportXlsx(columns, rows, filename, opts = {}) {
+  const { sheetName = 'Datos' } = opts;
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  XLSX.utils.book_append_sheet(wb, construirHoja(columns, rows, opts), sheetName);
+  XLSX.writeFile(wb, filename.replace(/\.csv$/i, '.xlsx'));
+}
+
+// Excel no admite en el nombre de una hoja \ / ? * [ ] : ni más de 31 caracteres.
+const nombreDeHoja = (nombre, usados) => {
+  const base = String(nombre || 'Hoja').replace(/[\\/?*[\]:]/g, ' ').trim().slice(0, 31) || 'Hoja';
+  let candidato = base;
+  for (let i = 2; usados.has(candidato.toLowerCase()); i += 1) {
+    candidato = `${base.slice(0, 31 - String(i).length - 1)} ${i}`;
+  }
+  usados.add(candidato.toLowerCase());
+  return candidato;
+};
+
+/**
+ * Un libro con varias hojas. hojas = [{ nombre, columns, rows, title?, totalsLastRow?, textColumns?, integerColumns? }]; cada hoja se arma
+ * igual que en exportXlsx. Las hojas sin filas se omiten (Excel las deja vacías y confunde).
+ */
+export function exportXlsxHojas(hojas, filename) {
+  const wb = XLSX.utils.book_new();
+  const usados = new Set();
+  hojas.filter((h) => Array.isArray(h.rows) && h.rows.length > 0).forEach((h) => {
+    XLSX.utils.book_append_sheet(wb, construirHoja(h.columns, h.rows, h), nombreDeHoja(h.nombre, usados));
+  });
+  if (!wb.SheetNames.length) return;
   XLSX.writeFile(wb, filename.replace(/\.csv$/i, '.xlsx'));
 }

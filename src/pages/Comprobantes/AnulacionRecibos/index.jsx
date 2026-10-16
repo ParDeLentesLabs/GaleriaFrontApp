@@ -9,6 +9,9 @@ import { useReimpresionRecibo } from '../../../components/recibos/useReimpresion
 import BotonQueGraba from '../../../components/BotonQueGraba';
 
 const fmt = (v) => formatNumber(v, 2);
+// El motivo queda registrado con quién anula y la hora: se exige uno con algo de contenido (el API acepta hasta 400).
+const MOTIVO_MINIMO = 5;
+const MOTIVO_MAXIMO = 400;
 // La API manda la fecha sin hora: new Date('AAAA-MM-DD') es medianoche UTC y en Lima
 // mostraba el día anterior.
 const fmtFecha = (f) => {
@@ -38,6 +41,9 @@ function AnulacionRecibosView({ onBack }) {
   const [anulando, setAnulando]         = useState(false);
   const [errorModal, setErrorModal]     = useState(null);
   const [successMsg, setSuccessMsg]     = useState(null);
+  const [resumen, setResumen]           = useState(null);   // qué pasaría al anular (cuotas, caja), del API
+  const [cargandoResumen, setCargandoResumen] = useState(false);
+  const [motivo, setMotivo]             = useState('');
 
   // ── Buscar ─────────────────────────────────────────────────────────────────
   const handleBuscar = useCallback(async () => {
@@ -96,6 +102,14 @@ function AnulacionRecibosView({ onBack }) {
   // ── Seleccionar recibo para anular ────────────────────────────────────────
   const handleSeleccionar = useCallback(async (row) => {
     setErrorModal(null);
+    setMotivo('');
+    setResumen(null);
+    // Lo que pasará al anular (cuotas que vuelven a deberse, caja del día): si no llega, se anula igual como antes.
+    setCargandoResumen(true);
+    cobranzasService.getResumenAnulacion(row.recibo)
+      .then(setResumen)
+      .catch(() => setResumen(null))
+      .finally(() => setCargandoResumen(false));
     if (row._raw) {
       setMovDetail(row._raw); setConfirmRow(row); return;
     }
@@ -110,23 +124,31 @@ function AnulacionRecibosView({ onBack }) {
   // ── Confirmar anulación ───────────────────────────────────────────────────
   const handleConfirmar = useCallback(async () => {
     if (!confirmRow) return;
+    if (motivo.trim().length < MOTIVO_MINIMO) {
+      setErrorModal(`Escriba el motivo de la anulación (al menos ${MOTIVO_MINIMO} letras): queda registrado con su nombre y la hora.`);
+      return;
+    }
     setAnulando(true); setErrorModal(null);
     try {
-      const result = await cobranzasService.anularRecibo(confirmRow.recibo);
+      const result = await cobranzasService.anularRecibo(confirmRow.recibo, motivo.trim());
       setSuccessMsg(result.mensaje);
       setRows((prev) => prev.map((r) =>
         r.recibo === confirmRow.recibo ? { ...r, estado: false } : r
       ));
-      setConfirmRow(null); setMovDetail(null);
+      setConfirmRow(null); setMovDetail(null); setResumen(null); setMotivo('');
     } catch (err) {
       const msg = err?.response?.data?.message ?? err?.response?.data ?? 'Error al anular el recibo.';
       setErrorModal(msg);
     } finally {
       setAnulando(false);
     }
-  }, [confirmRow]);
+  }, [confirmRow, motivo]);
 
-  const handleCerrarModal = () => { setConfirmRow(null); setMovDetail(null); setErrorModal(null); };
+  const handleCerrarModal = () => { setConfirmRow(null); setMovDetail(null); setErrorModal(null); setResumen(null); setMotivo(''); };
+
+  const esEgreso = resumen?.op === 'EC';
+  const motivoListo = motivo.trim().length >= MOTIVO_MINIMO;
+  const puedeAnular = resumen ? resumen.puedeAnular : true;
 
   const onKeyDown = (e) => { if (e.key === 'Enter') handleBuscar(); };
 
@@ -368,6 +390,43 @@ function AnulacionRecibosView({ onBack }) {
                     </tbody>
                   </table>
                 )}
+                {cargandoResumen && (
+                  <div className="small text-muted mt-3"><ButtonSpinner />Calculando qué pasará…</div>
+                )}
+                {resumen && !resumen.puedeAnular && (
+                  <div className="alert alert-danger mt-3 py-2 mb-0" role="alert">
+                    <i className="bi bi-x-octagon me-1" />{(resumen.impedimentos ?? []).join(' ')}
+                  </div>
+                )}
+                {resumen && resumen.puedeAnular && (resumen.efectos ?? []).length > 0 && (
+                  <div className="border rounded p-2 mt-3 small bg-light" data-testid="anulacion-efectos">
+                    <div className="fw-semibold mb-1"><i className="bi bi-list-check me-1" />Qué pasará al anular</div>
+                    <ul className="mb-0 ps-3">
+                      {resumen.efectos.map((e) => (
+                        <li key={e} className={/otro día/.test(e) ? 'text-danger fw-semibold' : undefined}>{e}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <div className="mt-3">
+                  <label htmlFor="anulacion-motivo" className="form-label small fw-semibold mb-1">
+                    Motivo de la anulación <span className="text-danger">*</span>
+                  </label>
+                  <textarea
+                    id="anulacion-motivo"
+                    className="form-control form-control-sm"
+                    rows={2}
+                    maxLength={MOTIVO_MAXIMO}
+                    value={motivo}
+                    onChange={(e) => setMotivo(e.target.value)}
+                    placeholder="Ej.: cobro duplicado, monto mal digitado, se cobró a otra tienda…"
+                    disabled={anulando || !puedeAnular}
+                  />
+                  <div className="d-flex justify-content-between form-text">
+                    <span>Queda registrado con su nombre y la hora.</span>
+                    <span>{motivo.trim().length}/{MOTIVO_MAXIMO}</span>
+                  </div>
+                </div>
                 {errorModal && (
                   <div className="alert alert-danger mt-3 py-2 mb-0">
                     <i className="bi bi-exclamation-circle me-1" />{errorModal}
@@ -375,14 +434,21 @@ function AnulacionRecibosView({ onBack }) {
                 )}
                 <div className="alert alert-warning mt-3 py-2 mb-0">
                   <i className="bi bi-info-circle me-1" />
-                  Esta acción devuelve la deuda que el recibo pagó y <strong>no se puede deshacer</strong>.
+                  {esEgreso
+                    ? <>Esta acción deja el egreso sin efecto en la caja y <strong>no se puede deshacer</strong>.</>
+                    : <>Esta acción devuelve la deuda que el recibo pagó y <strong>no se puede deshacer</strong>.</>}
                 </div>
               </div>
               <div className="modal-footer">
                 <button className="btn btn-outline-secondary" onClick={handleCerrarModal} disabled={anulando}>
                   Cancelar
                 </button>
-                <BotonQueGraba className="btn btn-danger" onClick={handleConfirmar} disabled={anulando}>
+                <BotonQueGraba
+                  className="btn btn-danger"
+                  onClick={handleConfirmar}
+                  disabled={anulando || !motivoListo || !puedeAnular}
+                  title={!puedeAnular ? 'Este recibo ya no se puede anular' : !motivoListo ? 'Escriba primero el motivo de la anulación' : undefined}
+                >
                   {anulando
                     ? <><ButtonSpinner />Anulando…</>
                     : <><i className="bi bi-trash3 me-1" />Confirmar Anulación</>}

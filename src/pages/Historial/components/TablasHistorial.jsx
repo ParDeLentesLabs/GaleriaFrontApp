@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { esDolares, formatDate, formatNumber } from '../../../utils/formatters';
+import { fechaHora } from '../../../utils/anulaciones';
 import {
   annosDe,
   grupoLegible,
@@ -165,7 +166,16 @@ export function TablaCobros({ recibos, contratos, vista, onAbrirTienda }) {
                   <td>{r.cajero || <span className="text-muted">—</span>}</td>
                   <td>
                     {r.anulado
-                      ? <span className="badge text-bg-danger" title={r.fechaAnulacion ? `Anulado el ${formatDate(r.fechaAnulacion)}` : undefined}>Anulado</span>
+                      ? (
+                        <>
+                          <span className="badge text-bg-danger" title={`Anulado el ${fechaHora(r.anuladoEl) || formatDate(r.fechaAnulacion)}`}>Anulado</span>
+                          {(r.anuladoPor || r.motivoAnulacion) && (
+                            <span className="d-block text-muted small" title={r.motivoAnulacion ? `Motivo: ${r.motivoAnulacion}` : undefined}>
+                              {[r.anuladoPor ? `por ${r.anuladoPor}` : null, r.motivoAnulacion ? `«${r.motivoAnulacion.length > 40 ? `${r.motivoAnulacion.slice(0, 40)}…` : r.motivoAnulacion}»` : null].filter(Boolean).join(' · ')}
+                            </span>
+                          )}
+                        </>
+                      )
                       : <span className="badge text-bg-success">Vigente</span>}
                   </td>
                 </tr>
