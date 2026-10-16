@@ -3,6 +3,19 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'sin-traduccion-automatica-oct',
+    fecha: '16 Oct 2026',
+    titulo: 'La pantalla ya no se queda en blanco si el navegador traduce la página',
+    subtitulo: 'El sistema se declaraba en inglés y algunos navegadores lo traducían: «SOLES» salía como «SUELAS» y, al guardar un inquilino o una tienda, la pantalla quedaba en blanco',
+    tags: ['Frontend', 'Ayuda'],
+    color: '#0369a1',
+    icon: 'bi-translate',
+    items: [
+      { cat: 'Frontend', icon: 'bi-translate', text: 'La página se declara en español y pide al navegador que no la traduzca. Antes decía «inglés»: Chrome y Edge, con la traducción automática activa, cambiaban los textos («SOLES» → «SUELAS») y movían los elementos por debajo del sistema, que se rompía y dejaba la pantalla en blanco al registrar un inquilino o una tienda. Solo le pasaba a quien tenía activada la traducción' },
+      { cat: 'Ayuda', icon: 'bi-journal-text', text: 'La ayuda de «Ingreso, bloqueo y cierre de sesión» explica qué hacer si la pantalla queda en blanco o aparecen palabras cambiadas: desactivar la traducción del navegador y recargar con Ctrl + F5' },
+    ],
+  },
+  {
     id: 'gastos-mantenimiento-ver-recibo-oct',
     fecha: '16 Oct 2026',
     titulo: 'Gastos de Mantenimiento: el número de recibo abre el recibo de la tienda',

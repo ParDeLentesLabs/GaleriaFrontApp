@@ -1589,6 +1589,7 @@ export const AYUDA = {
     errores: [
       'No pruebes contraseñas «a ver si es esa»: cada cinco fallos seguidos bloquean la cuenta.',
       'No dejes la sesión abierta en un equipo que usan otras personas.',
+      'Si la pantalla se queda en blanco al guardar, o ves palabras cambiadas (por ejemplo «SUELAS» en vez de «SOLES»), el navegador está traduciendo la página y la rompe. En la barra de direcciones pulsa el icono de traducir y elige «Mostrar original» y «Nunca traducir este sitio»; después recarga la página con Ctrl + F5.',
     ],
     queHacerDespues: [
       'Si la cuenta quedó bloqueada, avisar a un SuperAdmin: recibe el aviso en la campana de la cabecera.',
