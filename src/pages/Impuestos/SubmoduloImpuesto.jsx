@@ -76,7 +76,7 @@ function SubmoduloImpuesto() {
             </div>
             <div className="d-flex gap-2">
               {AYUDA[submoduloId] && (
-                <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
+                <button className="btn btn-outline-info" onClick={() => setShowAyuda(true)} title="Manual del módulo">
                   <i className="bi bi-question-circle me-1" />Ayuda
                 </button>
               )}

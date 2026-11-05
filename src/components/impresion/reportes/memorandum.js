@@ -20,6 +20,16 @@ const BANDA_PIE = { alquiler: 6.552, mantenimiento: 6.573 };
 /** Las celdas no se salen de su columna, como los campos del .frx. */
 const RECORTE = 'overflow:hidden';
 
+/**
+ * Cuerpo de letra para que un texto entre en su ancho (pulgadas): los .frx se diseñaron para tiendas
+ * de 3 o 4 cifras y códigos como «TDA-320» o «MU-0116» salían cortados («TDA-32»). Nunca baja de «min».
+ * «ancho por punto» es lo que mide en promedio un carácter de esa fuente por cada punto de cuerpo.
+ */
+const cuerpoQueEntra = (texto, ancho, max, min, anchoPorPunto) => {
+  const n = String(texto ?? '').length;
+  return n ? Math.max(min, Math.min(max, Math.floor((ancho / (n * anchoPorPunto)) * 2) / 2)) : max;
+};
+
 const marca = (galeria) => {
   const palabras = String(galeria || 'GALERIA EXPORTADORES').toUpperCase().split(/\s+/).filter(Boolean);
   return { primera: palabras[0] ?? '', resto: palabras.slice(1).join(' ') };
@@ -44,7 +54,7 @@ function cabecera(doc, carta, ctx, esMant) {
   p.push(cuadro({ v: 1.719, h: 5.396, an: 2.125, al: 0.344 }));
   p.push(linea({ v: 1.729, h: 6.302, an: 0.010, al: 0.323 }));
   p.push(campo('TIENDA:', { v: 1.771, h: 5.458, an: 0.729, al: 0.198, f: 'tahoma', t: 12, n: 1 }));
-  p.push(campo(esc(carta.tiendas), { v: 1.760, h: 6.365, an: 1.104, al: 0.219, f: 'tahoma', t: 11, n: 1, extra: RECORTE }));
+  p.push(campo(esc(carta.tiendas), { v: 1.760, h: 6.365, an: 1.104, al: 0.219, f: 'tahoma', t: cuerpoQueEntra(carta.tiendas, 1.06, 11, 7, 0.0082), n: 1, extra: RECORTE }));
   p.push(campo('Estimado inquilino:', { v: 2.281, h: 0.542, an: 1.219, al: 0.188, f: 'tahoma', t: 11 }));
   p.push(campo('Sr.(a)(es)  :', { v: 2.531, h: 0.542, an: 0.833, al: 0.188, f: 'tahoma', t: 11 }));
   p.push(campo(esc(carta.nombre), { v: 2.531, h: 1.458, an: 6.031, al: 0.208, f: 'tahoma', t: 11 }));
@@ -90,7 +100,7 @@ function tablaAlquiler(carta) {
     const celda = (texto, h, an, x = 'i') => p.push(campo(texto,
       { v: v + 0.021, h, an, al: 0.229, f: 'narrow', t: 11, n: 1, x, extra: RECORTE }));
     // La tienda puede tener código largo (MU-0005): se usa toda la columna y un cuerpo menor.
-    p.push(campo(esc(l.tienda), { v: v + 0.021, h: 0.560, an: 0.400, al: 0.229, f: 'narrow', t: 10, n: 1, extra: RECORTE }));
+    p.push(campo(esc(l.tienda), { v: v + 0.021, h: 0.560, an: 0.400, al: 0.229, f: 'narrow', t: cuerpoQueEntra(l.tienda, 0.39, 10, 6.5, 0.0072), n: 1, extra: RECORTE }));
     celda(esc(fechaCorta(l.fechaInicio)), 1.010, 0.708);
     celda(esc(fechaCorta(l.fechaFin)), 1.865, 0.771);
     celda(esDolares(l.moneda) ? 'DOLARES' : 'SOLES', 2.781, 0.750);
@@ -138,7 +148,7 @@ function tablaMantenimiento(doc, carta) {
     verticales.forEach((h) => p.push(linea({ v, h, an: 0.010, al: 0.333 })));
     const celda = (texto, h, an, x = 'i') => p.push(campo(texto,
       { v: v + 0.042, h, an, al: 0.229, f: 'narrow', t: 11, n: 1, x, extra: RECORTE }));
-    p.push(campo(esc(l.tienda), { v: v + 0.042, h: 0.560, an: 0.400, al: 0.229, f: 'narrow', t: 10, n: 1, extra: RECORTE }));
+    p.push(campo(esc(l.tienda), { v: v + 0.042, h: 0.560, an: 0.400, al: 0.229, f: 'narrow', t: cuerpoQueEntra(l.tienda, 0.39, 10, 6.5, 0.0072), n: 1, extra: RECORTE }));
     celda('SOLES', 1.135, 0.771);
     celda(esc(fechaCorta(l.lecturaHasta ?? doc.lecturaHasta)), 2.125, 0.771);
     p.push(campo(esc(l.periodo ?? doc.periodo ?? ''),

@@ -51,7 +51,7 @@ export default function DeudasMantenimientoView() {
       { label: 'Saldo $',      value: r => (r.saldoDolares || 0).toFixed(2) },
       { label: 'Estado Mant.', value: r => r.concepto },
       { label: 'Estado',       value: r => (r.saldoSoles || 0) > 0 ? 'Debe' : 'Al día' },
-    ], filtrados, 'DEUDAS_MANTENIMIENTO.csv');
+    ], filtrados, 'DEUDAS_MANTENIMIENTO.csv', { textColumns: [0] });
   }, [filtrados]);
 
   return (

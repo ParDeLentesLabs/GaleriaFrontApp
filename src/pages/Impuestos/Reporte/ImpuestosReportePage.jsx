@@ -1,14 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import impuestosService from '../../../api/services/impuestosService';
 import { exportXlsx } from '../../../utils/exportXlsx';
-import { formatNumber } from '../../../utils/formatters';
+import { formatNumber, formatDate } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
 import { ButtonSpinner } from '../../../components/Spinner';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
 
 const fmt2 = (n) => formatNumber(n, 2);
-const fmtF = (d) => (d ? new Date(String(d).slice(0, 10) + 'T00:00:00').toLocaleDateString('es-PE') : '');
+// dd/mm/aaaa como en el resto de reportes (toLocaleDateString daba «4/9/2026»).
+const fmtF = (d) => (d ? formatDate(String(d).slice(0, 10)) : '');
 const suma = (lista, campo) => lista.reduce((s, d) => s + (d[campo] || 0), 0);
 // Pagada = con fecha de pago o Nº de orden (el importe se rellena al recalcular, aunque no se haya pagado).
 const pagada = (f) => Boolean(f.numeroOrden || f.fechaPago);

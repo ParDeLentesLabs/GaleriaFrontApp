@@ -90,27 +90,60 @@ export async function descargarPdf(doc, avance) {
 export async function descargarPdfNodo(nodo, titulo, horizontal = false) {
   const papel = horizontal ? PAPEL.horizontal : PAPEL.vertical;
   const margen = 8;
-  const lienzo = await html2canvas(nodo, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+  const escala = 2;
+  // En la copia que se captura, la tabla se despliega entera: en pantalla vive en una caja de
+  // 60vh con barra de desplazamiento y html2canvas recorta lo que no se ve (el PDF traía solo las
+  // primeras filas). De paso se anota dónde termina cada fila para no cortar ninguna entre páginas.
+  let finesDeFila = [];
+  const lienzo = await html2canvas(nodo, {
+    scale: escala, useCORS: true, backgroundColor: '#ffffff', logging: false,
+    onclone: (_doc, copia) => {
+      // El PDF lleva lo mismo que la hoja impresa: la tabla de impresión (si la pantalla trae otra).
+      if (copia.querySelector('.print-only')) {
+        copia.querySelectorAll('.screen-only').forEach((el) => { el.style.display = 'none'; });
+        copia.querySelectorAll('.print-only').forEach((el) => { el.style.display = 'block'; });
+      }
+      copia.querySelectorAll('.print-table-wrapper, .print-only').forEach((caja) => {
+        caja.style.maxHeight = 'none';
+        caja.style.overflow = 'visible';
+      });
+      const arriba = copia.getBoundingClientRect().top;
+      finesDeFila = [...copia.querySelectorAll('tr')]
+        .map((fila) => fila.getBoundingClientRect())
+        .filter((r) => r.height > 0)
+        .map((r) => Math.round((r.bottom - arriba) * escala))
+        .sort((a, b) => a - b);
+    },
+  });
   const pdf = new jsPDF({ orientation: horizontal ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
   const anchoUtil = papel.ancho - margen * 2;
-  const altoUtil = papel.alto - margen * 2;
-  const altoTotal = (lienzo.height / lienzo.width) * anchoUtil;
+  const altoUtil = papel.alto - margen * 2 - 4; // 4 mm para el número de página
+  const pxPorMm = lienzo.width / anchoUtil;
+  const altoTira = Math.floor(altoUtil * pxPorMm);
 
-  if (altoTotal <= altoUtil) {
-    pdf.addImage(lienzo.toDataURL('image/jpeg', 0.94), 'JPEG', margen, margen, anchoUtil, altoTotal);
-  } else {
-    // Varias páginas: se corta el lienzo en tiras del alto de una hoja.
-    const pxPorMm = lienzo.width / anchoUtil;
-    const altoTira = Math.floor(altoUtil * pxPorMm);
-    for (let y = 0, pagina = 0; y < lienzo.height; y += altoTira, pagina += 1) {
-      const alto = Math.min(altoTira, lienzo.height - y);
-      const trozo = document.createElement('canvas');
-      trozo.width = lienzo.width;
-      trozo.height = alto;
-      trozo.getContext('2d').drawImage(lienzo, 0, y, lienzo.width, alto, 0, 0, lienzo.width, alto);
-      if (pagina > 0) pdf.addPage('a4', horizontal ? 'landscape' : 'portrait');
-      pdf.addImage(trozo.toDataURL('image/jpeg', 0.94), 'JPEG', margen, margen, anchoUtil, alto / pxPorMm);
+  // Tiras del alto de una hoja, cortadas al final de la última fila que entra entera.
+  const tiras = [];
+  for (let y = 0; y < lienzo.height;) {
+    let fin = Math.min(y + altoTira, lienzo.height);
+    if (fin < lienzo.height) {
+      const corte = finesDeFila.filter((f) => f > y + altoTira * 0.5 && f <= y + altoTira).pop();
+      if (corte) fin = corte;
     }
+    tiras.push([y, fin]);
+    y = fin;
   }
+
+  tiras.forEach(([y, fin], pagina) => {
+    const alto = fin - y;
+    const trozo = document.createElement('canvas');
+    trozo.width = lienzo.width;
+    trozo.height = alto;
+    trozo.getContext('2d').drawImage(lienzo, 0, y, lienzo.width, alto, 0, 0, lienzo.width, alto);
+    if (pagina > 0) pdf.addPage('a4', horizontal ? 'landscape' : 'portrait');
+    pdf.addImage(trozo.toDataURL('image/jpeg', 0.94), 'JPEG', margen, margen, anchoUtil, alto / pxPorMm);
+    pdf.setFontSize(8);
+    pdf.setTextColor(90);
+    pdf.text(`Pág. ${pagina + 1} de ${tiras.length}`, papel.ancho - margen, papel.alto - margen / 2, { align: 'right' });
+  });
   pdf.save(`${limpiar(titulo)}.pdf`);
 }

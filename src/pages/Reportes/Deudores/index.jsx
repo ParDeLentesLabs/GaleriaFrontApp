@@ -124,7 +124,7 @@ export default function ReporteDeudoresView() {
       { label: 'Inquilino', value: d => d.nombre ?? '' },
       { label: 'Deuda S/',  value: d => (d.soles   ?? 0).toFixed(2) },
       { label: 'Deuda $',   value: d => (d.dolares ?? 0).toFixed(2) },
-    ], deudoresFiltrados, `DEUDORES_${grupoLabel.toUpperCase()}${porVencer ? '_CON_POR_VENCER' : ''}.csv`);
+    ], deudoresFiltrados, `DEUDORES_${grupoLabel.toUpperCase()}${porVencer ? '_CON_POR_VENCER' : ''}.csv`, { textColumns: [0] });
   }, [deudoresFiltrados, grupo, porVencer]);
 
   const grupoLabel = GRUPOS.find(g => g.value === grupo)?.label ?? grupo;
@@ -201,7 +201,7 @@ export default function ReporteDeudoresView() {
                   {deudoresFiltrados.length}{filtro ? ` de ${deudores.length}` : ''} con deuda
                 </span>
                 {totalSoles   > 0 && <span className="text-danger fw-semibold small">S/ {fmt2(totalSoles)}</span>}
-                {totalDolares > 0 && <span className="text-warning fw-semibold small">US$ {fmt2(totalDolares)}</span>}
+                {totalDolares > 0 && <span className="text-warning-emphasis fw-semibold small">US$ {fmt2(totalDolares)}</span>}
                 <button className="btn btn-outline-secondary btn-sm" onClick={() => consultar(grupo, porVencer)} disabled={cargando} title="Actualizar">
                   <i className="bi bi-arrow-clockwise" />
                 </button>
@@ -264,7 +264,7 @@ export default function ReporteDeudoresView() {
                         <td className="text-end text-danger fw-semibold">
                           {d.soles > 0 ? fmt2(d.soles) : '—'}
                         </td>
-                        <td className="text-end text-warning fw-semibold">
+                        <td className="text-end text-warning-emphasis fw-semibold">
                           {d.dolares > 0 ? fmt2(d.dolares) : '—'}
                         </td>
                       </tr>
@@ -274,7 +274,7 @@ export default function ReporteDeudoresView() {
                     <tr>
                       <td colSpan={4} className="text-end small">TOTALES ({deudoresFiltrados.length} tiendas):</td>
                       <td className="text-end text-danger">{totalSoles   > 0 ? fmt2(totalSoles)   : '—'}</td>
-                      <td className="text-end text-warning">{totalDolares > 0 ? fmt2(totalDolares) : '—'}</td>
+                      <td className="text-end text-warning-emphasis">{totalDolares > 0 ? fmt2(totalDolares) : '—'}</td>
                     </tr>
                   </tfoot>
                 </table>

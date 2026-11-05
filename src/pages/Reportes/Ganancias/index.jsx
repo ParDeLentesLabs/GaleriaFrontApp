@@ -170,14 +170,16 @@ export default function ReporteGananciasView() {
               </div>
               <div className="table-responsive">
                 <table className="table table-sm table-hover table-bordered mb-0" style={{ fontSize: '0.82rem' }}>
+                  {/* Encabezado blanco sobre oscuro: el verde y el rojo sobre negro no se leían (contraste 3,4:1). */}
                   <thead className="table-dark">
                     <tr>
                       <th>Mes</th>
-                      <th className="text-end text-success">Ing S/</th>
-                      <th className="text-end text-danger">Egr S/</th>
-                      {hayDolares && <th className="text-end" style={{ color: '#90ee90' }}>Ing $</th>}
-                      {hayDolares && <th className="text-end" style={{ color: '#ff9999' }}>Egr $</th>}
+                      <th className="text-end">Ing. S/</th>
+                      <th className="text-end">Egr. S/</th>
+                      {hayDolares && <th className="text-end">Ing. US$</th>}
+                      {hayDolares && <th className="text-end">Egr. US$</th>}
                       <th className="text-end">Res. S/</th>
+                      {hayDolares && <th className="text-end">Res. US$</th>}
                       <th className="text-center" style={{ width: 60 }}>Estado</th>
                     </tr>
                   </thead>
@@ -186,7 +188,9 @@ export default function ReporteGananciasView() {
                       const m   = idx + 1;
                       const row = mesesData[m];
                       const gan = row.ingSoles - row.egrSoles;
+                      const ganD = row.ingDolares - row.egrDolares;
                       const activo = row.ingSoles > 0 || row.egrSoles > 0;
+                      const activoD = row.ingDolares > 0 || row.egrDolares > 0;
                       return (
                         <tr key={m} className={activo ? '' : 'text-muted'}>
                           <td className="fw-semibold">{MESES_CORTO[idx]}</td>
@@ -197,6 +201,11 @@ export default function ReporteGananciasView() {
                           <td className={`text-end fw-semibold ${!activo ? '' : gan >= 0 ? 'text-success' : 'text-danger'}`}>
                             {activo ? fmt(gan) : '—'}
                           </td>
+                          {hayDolares && (
+                            <td className={`text-end fw-semibold ${!activoD ? '' : ganD >= 0 ? 'text-success' : 'text-danger'}`}>
+                              {activoD ? fmt(ganD) : '—'}
+                            </td>
+                          )}
                           <td className="text-center">
                             {activo && (
                               <span className={`badge ${gan >= 0 ? 'bg-success' : 'bg-danger'}`} style={{ fontSize: '0.65rem' }}>
@@ -208,23 +217,20 @@ export default function ReporteGananciasView() {
                       );
                     })}
                   </tbody>
+                  {/* Un total por columna, debajo de su columna (antes tres filas con todo junto a la derecha). */}
                   <tfoot>
-                    <tr className="table-success fw-semibold">
-                      <td>TOTAL INGRESOS</td>
-                      <td className="text-end text-success" colSpan={hayDolares ? 6 : 4}>
-                        S/ {fmt(totales.ing)}{hayDolares ? `  ·  $ ${fmt(totales.ingD)}` : ''}
-                      </td>
-                    </tr>
-                    <tr className="table-danger fw-semibold">
-                      <td>TOTAL EGRESOS</td>
-                      <td className="text-end text-danger" colSpan={hayDolares ? 6 : 4}>
-                        S/ {fmt(totales.egr)}{hayDolares ? `  ·  $ ${fmt(totales.egrD)}` : ''}
-                      </td>
-                    </tr>
-                    <tr className={totales.gan >= 0 ? 'table-success' : 'table-danger'} style={{ fontWeight: 700 }}>
-                      <td>GANANCIA NETA</td>
-                      <td className={`text-end fs-6 ${gananciaColor}`} colSpan={hayDolares ? 6 : 4}>
-                        S/ {fmt(totales.gan)}{hayDolares && totales.ganD !== 0 ? `  ·  $ ${fmt(totales.ganD)}` : ''}
+                    <tr className="table-light" style={{ fontWeight: 700 }}>
+                      <td>TOTAL</td>
+                      <td className="text-end text-success">{fmt(totales.ing)}</td>
+                      <td className="text-end text-danger">{fmt(totales.egr)}</td>
+                      {hayDolares && <td className="text-end text-success">{fmt(totales.ingD)}</td>}
+                      {hayDolares && <td className="text-end text-danger">{fmt(totales.egrD)}</td>}
+                      <td className={`text-end ${gananciaColor}`}>{fmt(totales.gan)}</td>
+                      {hayDolares && <td className={`text-end ${totales.ganD >= 0 ? 'text-success' : 'text-danger'}`}>{fmt(totales.ganD)}</td>}
+                      <td className="text-center">
+                        <span className={`badge ${gananciaBadge}`} style={{ fontSize: '0.65rem' }}>
+                          {totales.gan >= 0 ? 'UTILIDAD' : 'PÉRDIDA'}
+                        </span>
                       </td>
                     </tr>
                   </tfoot>
