@@ -6,6 +6,7 @@ import userAvatar from '../assets/images/user.jpg';
 import '../styles/components/DashboardLayout.css';
 import useExchangeRate from '../hooks/useExchangeRate';
 import ToastContainer from '../components/ToastContainer';
+import AyudaTactil from '../components/AyudaTactil';
 import ErrorLogModal from '../components/ErrorLogModal';
 import TipoCambioDiaBarra from '../components/TipoCambioDiaBarra';
 import AvisosSeguridadCampana from '../components/AvisosSeguridadCampana';
@@ -16,11 +17,16 @@ import { CLAVE_MOTIVO_FIN_SESION } from '../api/axios.config';
 import { leerInfoDeSesion } from '../utils/sesionActividad';
 import { getErrorLog } from '../utils/errorLog';
 
+// Debajo de este ancho el menú lateral se oculta y se abre con ☰ (antes era 992: en una tablet
+// acostada, de 1024 px, el menú fijo de 300 px dejaba la barra superior y las pantallas sin lugar
+// y todo se corría de costado).
+const ANCHO_MENU_FIJO = 1200;
+
 function DashboardLayout() {
   const authContext = useContext(AuthContext);
   const user = authContext?.user;
   const selectedGaleria = authContext?.selectedGaleria;
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 992);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < ANCHO_MENU_FIJO);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -76,7 +82,7 @@ function DashboardLayout() {
 
   useEffect(() => {
     const onResize = () => {
-      const mobile = window.innerWidth < 992;
+      const mobile = window.innerWidth < ANCHO_MENU_FIJO;
       setIsMobile(mobile);
 
       if (!mobile) {
@@ -239,6 +245,7 @@ function DashboardLayout() {
       </div>
 
       <ToastContainer />
+      <AyudaTactil />
       <ModalInactividad aviso={avisoInactividad} onSeguir={seguirTrabajando} onSalir={handleLogout} />
       <ErrorLogModal
         show={showErrorLog}

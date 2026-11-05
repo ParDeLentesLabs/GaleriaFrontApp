@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../../components/Breadcrumb';
 import ModalAsignacion from './components/ModalAsignacion';
 import ModalDescargaContrato from './components/ModalDescargaContrato';
@@ -84,6 +84,7 @@ export default function AsignacionesPage() {
   const puedeAnular = esAdministrador(user);
   const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
   const [showAyuda, setShowAyuda] = useState(false);
+  const navigate = useNavigate();
   const [descargaTitulo, setDescargaTitulo] = useState(undefined);
   const [renovando, setRenovando] = useState(null);
   const [historialPadronId, setHistorialPadronId] = useState(null);
@@ -115,6 +116,12 @@ export default function AsignacionesPage() {
           <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
             <i className="bi bi-question-circle me-1" />Ayuda
           </button>
+          {puedeAnular && (
+            <button className="btn btn-outline-secondary btn-sm" onClick={() => navigate('/mantenimiento/plantilla-contrato')}
+              title="El texto del contrato que se imprime (lo ven y lo cambian el administrador de la galería y el SuperAdmin)">
+              <i className="bi bi-file-earmark-ruled me-1" />Plantilla del contrato
+            </button>
+          )}
           <button className="btn btn-primary btn-sm" onClick={h.openNuevo} disabled={soloConsulta} title={motivo}>
             <i className="bi bi-plus-lg me-1" />Nuevo Contrato
           </button>
@@ -213,7 +220,7 @@ export default function AsignacionesPage() {
                   <th style={{ width: 100 }}>F. Fin</th>
                   <th style={{ width: 90 }} className="text-center">Situación</th>
                   <th style={{ width: 80 }} className="text-center" title="El contrato firmado a mano y escaneado">Firmado</th>
-                  <th style={{ width: 150 }} className="text-center">Acciones</th>
+                  <th style={{ width: 150 }} className="col-acciones text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody>

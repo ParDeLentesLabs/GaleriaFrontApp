@@ -295,7 +295,7 @@ function AnulacionRecibosView({ onBack }) {
                     <th>Concepto</th>
                     <th className="text-end">Monto</th>
                     <th className="text-center">Estado</th>
-                    <th className="text-center">Acción</th>
+                    <th className="col-acciones text-center">Acción</th>
                   </tr>
                 </thead>
                 <tbody>

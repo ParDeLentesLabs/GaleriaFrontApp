@@ -1,4 +1,5 @@
 import { mantenimientoApi } from '../axios.config';
+import { cabecerasEquipo } from '../../utils/equipo';
 
 const contratoDocumentoService = {
   descargarWord: (padronId) =>
@@ -21,8 +22,13 @@ const contratoDocumentoService = {
     mantenimientoApi.get('/api/configuracion/plantilla-contrato').then(r => r.data),
 
   // Devuelve { version, nueva }: nueva = false si el texto era el mismo de la última versión.
+  // Lleva el equipo (nombre e identificador): la versión guarda quién la hizo y desde dónde.
   guardarPlantilla: (clausulas) =>
-    mantenimientoApi.put('/api/configuracion/plantilla-contrato', { clausulas }).then(r => r.data),
+    mantenimientoApi.put('/api/configuracion/plantilla-contrato', { clausulas }, { headers: cabecerasEquipo() }).then(r => r.data),
+
+  // El contrato en PDF con las cláusulas que se están editando (sin guardarlas) y datos de ejemplo.
+  vistaPreviaPlantilla: (clausulas) =>
+    mantenimientoApi.post('/api/configuracion/plantilla-contrato/vista-previa', { clausulas }, { responseType: 'blob' }),
 
   // Versiones de la plantilla: la más nueva primero, con cuántos contratos se imprimen con cada una.
   listarVersiones: () =>

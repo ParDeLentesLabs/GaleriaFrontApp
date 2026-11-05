@@ -83,38 +83,79 @@ export async function descargarPdf(doc, avance) {
   }
 }
 
+/** Ancho (px de pantalla) con que se arma la copia del reporte para el PDF, igual en cualquier equipo. */
+export const ANCHO_PDF_NODO = { vertical: 900, horizontal: 1280 };
+
+/** Espera a que el navegador pinte (el ancho nuevo de la copia ya está aplicado al medir). */
+const cuadro = () => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo)));
+
 /**
- * PDF de un reporte que ya está en pantalla (la vista previa genérica): se captura el nodo y se
- * reparte en páginas A4 del alto que corresponda, sin cortar el contenido a lo ancho.
+ * PDF de un reporte que ya está en pantalla (la vista previa genérica): se arma una copia fuera de
+ * la pantalla con un ancho fijo de hoja, se captura y se reparte en páginas A4 del alto que
+ * corresponda, sin cortar el contenido a lo ancho.
+ *
+ * Antes se capturaba el nodo tal como estaba en la pantalla, así que el PDF dependía del tamaño de
+ * la ventana: en un monitor grande salía bien, en una ventana de 800 px salían decenas de hojas con
+ * un trozo ampliado del título y en el celular solo entraban 5 de las 15 columnas.
  */
 export async function descargarPdfNodo(nodo, titulo, horizontal = false) {
   const papel = horizontal ? PAPEL.horizontal : PAPEL.vertical;
   const margen = 8;
   const escala = 2;
-  // En la copia que se captura, la tabla se despliega entera: en pantalla vive en una caja de
-  // 60vh con barra de desplazamiento y html2canvas recorta lo que no se ve (el PDF traía solo las
-  // primeras filas). De paso se anota dónde termina cada fila para no cortar ninguna entre páginas.
-  let finesDeFila = [];
-  const lienzo = await html2canvas(nodo, {
-    scale: escala, useCORS: true, backgroundColor: '#ffffff', logging: false,
-    onclone: (_doc, copia) => {
-      // El PDF lleva lo mismo que la hoja impresa: la tabla de impresión (si la pantalla trae otra).
-      if (copia.querySelector('.print-only')) {
-        copia.querySelectorAll('.screen-only').forEach((el) => { el.style.display = 'none'; });
-        copia.querySelectorAll('.print-only').forEach((el) => { el.style.display = 'block'; });
-      }
-      copia.querySelectorAll('.print-table-wrapper, .print-only').forEach((caja) => {
-        caja.style.maxHeight = 'none';
-        caja.style.overflow = 'visible';
-      });
-      const arriba = copia.getBoundingClientRect().top;
-      finesDeFila = [...copia.querySelectorAll('tr')]
-        .map((fila) => fila.getBoundingClientRect())
-        .filter((r) => r.height > 0)
-        .map((r) => Math.round((r.bottom - arriba) * escala))
-        .sort((a, b) => a - b);
-    },
+  const anchoBase = horizontal ? ANCHO_PDF_NODO.horizontal : ANCHO_PDF_NODO.vertical;
+
+  const caja = document.createElement('div');
+  caja.setAttribute('aria-hidden', 'true');
+  caja.style.cssText = `position:fixed;left:-20000px;top:0;width:${anchoBase}px;background:#fff;z-index:-1;pointer-events:none`;
+  const copia = nodo.cloneNode(true);
+  copia.style.width = '100%';
+  copia.style.maxWidth = 'none';
+  copia.style.margin = '0';
+  caja.appendChild(copia);
+
+  // La copia lleva lo mismo que la hoja impresa: la tabla de impresión (si la pantalla trae otra),
+  // entera (en pantalla vive en una caja de 60vh con barra de desplazamiento y html2canvas
+  // recortaba lo que no se veía) y sin barra de costado.
+  if (copia.querySelector('.print-only')) {
+    copia.querySelectorAll('.screen-only').forEach((el) => { el.style.display = 'none'; });
+    copia.querySelectorAll('.print-only').forEach((el) => { el.style.display = 'block'; });
+  }
+  copia.querySelectorAll('.print-table-wrapper, .print-only, .table-responsive').forEach((el) => {
+    el.style.maxHeight = 'none';
+    el.style.overflow = 'visible';
   });
+  copia.querySelectorAll('.print-hide').forEach((el) => { el.style.display = 'none'; });
+
+  document.body.appendChild(caja);
+  let lienzo;
+  let finesDeFila = [];
+  try {
+    await cuadro();
+    // Si la tabla no entra en el ancho de la hoja, la copia se ensancha hasta que entre entera:
+    // la imagen se achica al ponerla en la página, pero no se pierde ninguna columna.
+    const ancho = Math.max(anchoBase, Math.ceil(copia.scrollWidth),
+      ...[...copia.querySelectorAll('table')].map((t) => Math.ceil(t.scrollWidth) + 48));
+    if (ancho > anchoBase) {
+      caja.style.width = `${ancho}px`;
+      await cuadro();
+    }
+    // Dónde termina cada fila, para no cortar ninguna entre páginas.
+    const arriba = copia.getBoundingClientRect().top;
+    finesDeFila = [...copia.querySelectorAll('tr')]
+      .map((fila) => fila.getBoundingClientRect())
+      .filter((r) => r.height > 0)
+      .map((r) => Math.round((r.bottom - arriba) * escala))
+      .sort((a, b) => a - b);
+    lienzo = await html2canvas(copia, {
+      scale: escala, useCORS: true, backgroundColor: '#ffffff', logging: false,
+      // Las reglas de pantalla (Bootstrap) se evalúan como en un monitor de escritorio.
+      windowWidth: Math.max(1400, ancho + 100),
+      windowHeight: Math.max(900, Math.ceil(copia.scrollHeight)),
+    });
+  } finally {
+    caja.remove();
+  }
+
   const pdf = new jsPDF({ orientation: horizontal ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
   const anchoUtil = papel.ancho - margen * 2;
   const altoUtil = papel.alto - margen * 2 - 4; // 4 mm para el número de página

@@ -127,7 +127,7 @@ function App() {
             <Route element={<RequireModulo ids={[11]} modulo="el Estado del Sistema" />}>
               <Route path="/mantenimiento/salud-sistema" element={<SaludSistemaPage />} />
             </Route>
-            <Route element={<RequireModulo soloSuperAdmin modulo="la Plantilla del contrato" />}>
+            <Route element={<RequireModulo soloAdministracion modulo="la Plantilla del contrato" />}>
               <Route path="/mantenimiento/plantilla-contrato" element={<PlantillaContratoPage />} />
             </Route>
 

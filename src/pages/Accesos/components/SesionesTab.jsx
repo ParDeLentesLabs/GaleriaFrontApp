@@ -41,7 +41,7 @@ export default function SesionesTab({ sesiones, loadData, onCerrar, miSesion }) 
               <th>Desde</th>
               <th>Último uso</th>
               <th className="d-none d-lg-table-cell">Equipo</th>
-              <th className="text-end" style={{ width: 120 }}>Acción</th>
+              <th className="col-acciones text-end" style={{ width: 120 }}>Acción</th>
             </tr>
           </thead>
           <tbody>

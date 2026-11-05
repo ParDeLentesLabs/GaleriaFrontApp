@@ -60,3 +60,80 @@
   height: 36px;
   white-space: nowrap;
 }
+
+/* ===== TABLAS: la columna «Acciones» queda a la vista =====
+   Si la tabla no entra a lo ancho (celular, tablet), se desliza de costado dentro de su caja y la
+   última columna, la de los botones, queda fija a la derecha. Basta poner className="col-acciones"
+   en el <th> de esa columna (tiene que ser la última). */
+table:has(> thead > tr > th.col-acciones:last-child) > thead > tr > th:last-child,
+table:has(> thead > tr > th.col-acciones:last-child) > tbody > tr > td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background-color: var(--bs-table-bg, #fff);
+}
+table:has(> thead > tr > th.col-acciones:last-child) > thead > tr > th:last-child { z-index: 2; }
+table:has(> thead > tr > th.col-acciones:last-child) > thead > tr > th:last-child::before,
+table:has(> thead > tr > th.col-acciones:last-child) > tbody > tr > td:last-child::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+/* ===== PANTALLA TÁCTIL (celular y tablet) =====
+   Solo donde se toca con el dedo: en la computadora todo queda como estaba. */
+@media (pointer: coarse) {
+  /* Con letra de menos de 16 px el iPhone agranda la pantalla al tocar el campo y no la devuelve. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+  select,
+  textarea,
+  .form-control,
+  .form-select {
+    font-size: 16px !important;
+  }
+
+  /* Botones de al menos 36 px, que se puedan tocar sin acertarle al de al lado. */
+  .btn {
+    min-height: 36px;
+    min-width: 36px;
+  }
+  .btn-close {
+    padding: 0.75em;
+  }
+  .page-link {
+    min-width: 36px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .form-check-input {
+    width: 1.3em;
+    height: 1.3em;
+  }
+  .form-check {
+    min-height: 1.75rem;
+  }
+}
+
+/* Burbuja con la explicación (el «title») que en la computadora sale al pasar el mouse:
+   en pantallas táctiles sale al tocar o al mantener presionado (AyudaTactil.jsx). */
+.ayuda-tactil {
+  position: fixed;
+  z-index: 2000;
+  max-width: min(280px, calc(100vw - 24px));
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  white-space: pre-line;
+  pointer-events: none;
+}
