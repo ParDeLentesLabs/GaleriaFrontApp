@@ -88,11 +88,11 @@ function SubmoduloReporte() {
           <div className="comprobantes-submodule-toolbar d-flex justify-content-between align-items-center">
             <div>
               <h1 className="h4 mb-1">{submenu.label}</h1>
-              <p className="text-muted mb-0">{submenu.description || 'Submodulo de reportes'}</p>
+              <p className="text-muted mb-0">{submenu.description || 'Submódulo de reportes'}</p>
             </div>
             <div className="comprobantes-submodule-actions d-flex gap-2">
               {AYUDA[submoduloId] && (
-                <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
+                <button className="btn btn-outline-info" onClick={() => setShowAyuda(true)} title="Manual del módulo">
                   <i className="bi bi-question-circle me-1" />Ayuda
                 </button>
               )}

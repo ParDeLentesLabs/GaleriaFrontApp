@@ -70,6 +70,8 @@ export const AYUDA = {
       'Solo se renueva el último contrato de la tienda, y una sola vez: si ya se renovó, el sistema dice cuál es el contrato nuevo.',
       'Anular un contrato (botón «Anular contrato» de la fila; solo la administración): antes de pedir nada, el sistema muestra qué va a pasar —las cuotas y cargos pendientes que se quitan, con sus totales, y qué queda de la tienda— y pide el motivo (al menos 10 letras) y marcar «Entiendo…». Queda registrado quién lo anuló, cuándo y por qué, y el contrato se sigue viendo en el Historial como ANULADO. Un contrato con recibos cobrados, pagos a cuenta o descuentos no se anula: el sistema dice cuáles son; primero se anulan esos recibos o se quitan esos descuentos.',
       'El módulo «Historial» (menú lateral) junta todo lo de una persona o de una tienda: contratos —también los anulados—, recibos, cuotas, descuentos y memorándums.',
+      'Contrato firmado (columna «Firmado» o el botón de documentos de la fila): el contrato se imprime en Word o PDF, se firma a mano y su escaneo o sus fotos se suben en «Documentos del contrato» (PDF, JPG, PNG o WEBP, hasta 20 MB cada uno; también las adendas firmadas). La lista marca «Firmado» o «Falta». Queda quién lo subió y cuándo; quitar uno lo hace la administración, con el motivo, y el archivo no se borra: queda en «Quitados».',
+      'Cada contrato se imprime siempre con la versión de la plantilla que regía cuando se registró (la ventana de documentos dice cuál): si la plantilla cambia después, los contratos ya registrados no cambian.',
     ],
     errores: [
       'No dejes la situación en VENCIDO si el contrato sigue vigente — actualiza la fecha fin.',
@@ -78,6 +80,7 @@ export const AYUDA = {
     queHacerDespues: [
       'Ir a Comprobantes → Deuda de Alquiler para generar el primer recibo.',
       'Verificar en Ver Padrón que la tienda aparece con el inquilino correcto.',
+      'Cuando el contrato vuelva firmado, escanearlo y subirlo en «Documentos del contrato».',
     ],
     reporte: 'Reportes → Ocupación | Reportes → Ventas',
     pasoAPaso: [
@@ -129,6 +132,8 @@ export const AYUDA = {
       'Las tiendas con ● ya tienen contrato activo.',
       'El sistema calcula los meses automáticamente.',
       'Anular un contrato (botón «Anular contrato» de la fila; solo la administración): antes de pedir nada, el sistema muestra qué va a pasar —las cuotas y cargos pendientes que se quitan, con sus totales, y qué queda de la tienda— y pide el motivo (al menos 10 letras) y marcar «Entiendo…». Queda registrado quién lo anuló, cuándo y por qué, y el contrato se sigue viendo en el Historial como ANULADO. Un contrato con recibos cobrados, pagos a cuenta o descuentos no se anula: el sistema dice cuáles son; primero se anulan esos recibos o se quitan esos descuentos.',
+      'Contrato firmado (columna «Firmado» o el botón de documentos de la fila): el contrato se imprime en Word o PDF, se firma a mano y su escaneo o sus fotos se suben en «Documentos del contrato» (PDF, JPG, PNG o WEBP, hasta 20 MB cada uno; también las adendas firmadas). La lista marca «Firmado» o «Falta». Queda quién lo subió y cuándo; quitar uno lo hace la administración, con el motivo, y el archivo no se borra: queda en «Quitados».',
+      'Cada contrato se imprime siempre con la versión de la plantilla que regía cuando se registró (la ventana de documentos dice cuál): si la plantilla cambia después, los contratos ya registrados no cambian.',
     ],
     errores: [],
     queHacerDespues: ['Ir a Deuda Alquiler para generar el primer recibo.'],
@@ -669,6 +674,7 @@ export const AYUDA = {
       'El tipo de cambio de hoy se carga en el recuadro de la cabecera («Sin cargar» en rojo) o en Mantenimiento → Tipo de Cambio.',
       'Los conceptos de egreso se configuran en Mantenimiento → Plan de Cuentas.',
       'Guarda el comprobante físico del gasto para respaldo.',
+      'Para volver a imprimir un egreso, búscalo por su número y pulsa Imprimir (también desde Comprobantes → Anulación de Recibos, grupo «Egreso Caja»): la copia sale marcada como REIMPRESIÓN y, si está anulado, como ANULADO con su fecha.',
     ],
     errores: ['No registres egresos sin comprobante físico de respaldo.'],
     queHacerDespues: [
@@ -1423,8 +1429,10 @@ export const AYUDA = {
         ],
       },
       { titulo: 'Pasar de una ficha a otra', desc: 'En la ficha de una persona, la tienda de cada fila es un enlace a la ficha de esa tienda; en la de una tienda, el nombre de cada inquilino abre su ficha. El botón «atrás» del navegador vuelve a la ficha anterior y la dirección se puede copiar para mandarla.', icono: 'bi-arrow-left-right' },
+      { titulo: 'Imprimir o bajar en PDF', desc: '«Imprimir / PDF», arriba a la derecha de la ficha, arma la hoja A4 con sus contratos, los recibos cobrados y los anulados (cada uno debajo del contrato al que pertenece, con su número de Reg, tienda y fechas) y la deuda de hoy. Elige las fechas (o «Todo», «Este año», «Este mes»…) y qué secciones lleva, y pulsa «Ver la hoja»: desde ahí se imprime o se descarga el PDF.', icono: 'bi-printer' },
     ],
     tips: [
+      'En la hoja impresa, los cobros entran por la fecha del recibo y los anulados por la fecha en que se anularon (con quién, cuándo y por qué); los contratos, si estuvieron vigentes algún día del rango. La deuda pendiente es siempre la de hoy. Un recibo que no dice a qué contrato pertenece sale al final como «Sin contrato identificado».',
       'Una persona es la misma aunque tenga varios contratos: el sistema junta sus contratos por su ficha de inquilino, su DNI o carné y su RUC. Dos personas con el mismo nombre y distinto DNI son dos personas. Si un contrato no tiene documento ni ficha, se reconoce por el nombre.',
       'Los inquilinos que todavía no tienen contrato también se buscan: su ficha sale sin contratos ni cobros.',
       'Cobrado es lo que entró a la caja, con la misma regla de la Caja y de los reportes: un recibo anulado no cuenta, y uno en dólares que el inquilino pagó en soles entró en soles (la fila lo dice: «pagó S/ …»).',
@@ -1609,8 +1617,8 @@ export const AYUDA = {
       'pantalla lee piden ese mismo módulo y lo que el rol no puede hacer no se ofrece. Así lo que se ve en pantalla es lo que ' +
       'el sistema aceptará.',
     pasos: [
-      { titulo: 'SuperAdmin (hasta 3)', desc: 'Todo, incluida la configuración del sistema: constantes, series, plan de cuentas, plantilla de contrato, estado del sistema, los roles y sus módulos, las sesiones y la auditoría. Es el único que desbloquea cuentas.', icono: 'bi-shield-lock' },
-      { titulo: 'Administrador de galería', desc: 'Todo lo funcional de sus galerías (contratos, cobros, deudas, reportes, impuestos…) y, además, los usuarios de esas galerías. Anula recibos, egresos, gastos y contratos. No ve la configuración del sistema ni puede crear a un SuperAdmin.', icono: 'bi-person-gear' },
+      { titulo: 'SuperAdmin (hasta 3)', desc: 'Todo, incluida la configuración del sistema: constantes, series, plan de cuentas, estado del sistema, los roles y sus módulos, las sesiones y la auditoría. Es el único que desbloquea cuentas.', icono: 'bi-shield-lock' },
+      { titulo: 'Administrador de galería', desc: 'Todo lo funcional de sus galerías (contratos, cobros, deudas, reportes, impuestos…) y, además, los usuarios de esas galerías. Anula recibos, egresos, gastos y contratos. Ve y cambia la plantilla del contrato de sus galerías (botón «Plantilla del contrato» en Contratos). No ve la configuración del sistema ni puede crear a un SuperAdmin.', icono: 'bi-person-gear' },
       { titulo: 'Cobranzas (el operador)', desc: 'Como el nivel 2 del sistema anterior: padrón de tiendas, lectura manual de luz, cobros, egreso de caja, gastos, cuenta corriente, recibos de mantenimiento, detalle de ingresos y fechas de vencimiento, más el Historial. No anula recibos, egresos ni contratos.', icono: 'bi-cash-coin' },
       { titulo: 'Contabilidad', desc: 'Impuestos, gastos de mantenimiento, egreso de caja y todos los reportes, con el tipo de cambio. No tiene las pantallas de Inquilinos, Contratos ni Tiendas.', icono: 'bi-calculator' },
       { titulo: 'Lector (consulta)', desc: 'Ve, imprime y exporta lo mismo que el administrador de galería, salvo la configuración del sistema. No registra ni modifica nada: sus botones de grabar, anular o eliminar salen apagados con el motivo al lado, y el servidor también los rechaza.', icono: 'bi-eye' },
@@ -2572,19 +2580,32 @@ export const AYUDA = {
         ratio: 0.573,
         senales: [
           'Aqui va el texto del contrato. Los marcadores entre llaves los reemplaza el sistema con los datos de cada tienda e inquilino.',
-          'Guardar cambios deja la plantilla lista. Los contratos ya generados no cambian: se quedan con el texto que tenian.',
+          'Guardar cambios crea una versión nueva de la plantilla. Los contratos ya registrados no cambian: se siguen imprimiendo con la versión que tenían.',
         ],
       },
     ],
     tips: [
+      'La ven y la cambian el administrador de la galería y el SuperAdmin; se entra desde Contratos, botón «Plantilla del contrato».',
+      'Cada versión guarda quién la guardó (usuario y rol), la hora de Lima, la IP con que llegó al servidor, el navegador y el equipo. La lista de versiones lo muestra y «Ver» da el detalle.',
+      'El nombre del equipo se pide una sola vez en cada computadora o celular (por ejemplo «PC Caja oficina»): el navegador no deja leer el nombre de la máquina ni su IP interna. Las PC de una misma oficina salen con la misma IP de internet; el nombre y el identificador del equipo las distinguen.',
+      'Para poner un marcador: clic en el texto de la cláusula, donde va el dato, y después clic en el marcador de la lista (cada uno muestra un ejemplo de lo que sale).',
+      'Si un marcador está mal escrito (por ejemplo {{NOMBRES}}), la cláusula se pone en rojo y ofrece cambiarlo por el correcto. Así no se puede guardar: antes salía impreso tal cual en el contrato.',
+      'Vista previa arma el contrato en PDF con lo que está escrito, sin guardarlo, con un inquilino y una tienda de ejemplo.',
+      'Con los botones de cada cláusula se sube, se baja, se agrega una debajo o se quita. Con «Numerar solas» los nombres (PRIMERO, SEGUNDO…) se acomodan al orden; sin esa opción, cada nombre se escribe a mano.',
+      'Lo que se escribe y no se guarda queda como borrador en este equipo: al volver a la pantalla se puede recuperar o descartar. Si se sale con cambios, el sistema pregunta antes.',
+      'Cada hoja del contrato lleva abajo espacio para las iniciales de las dos partes y «Página N de M». La última cláusula pasa a la hoja siguiente junto con las firmas si no entran juntas.',
       'No borres los marcadores: si falta uno, el contrato sale con el hueco en blanco.',
-      'Conviene generar un contrato de prueba despues de tocar la plantilla, para ver como queda impreso.',
+      'Los marcadores de «Fecha en que se imprime» cambian cada vez que se vuelve a imprimir el contrato; para una fecha fija use los de inicio o fin del contrato.',
+      'Cada guardado con cambios es una versión nueva (1, 2, 3…). Abajo está la lista de versiones: desde cuándo rige cada una, quién la guardó, cuántos contratos se imprimen con ella y su texto (solo para leerlo). Guardar sin cambios no crea otra.',
+      'Los contratos de antes de las versiones quedan con la vigente la primera vez que se imprimen o cuando se guarda una versión nueva.',
+      'Los datos del contrato (inquilino, tienda, importe, fechas) salen de la ficha actual; lo que queda fijo por versión es el texto de las cláusulas.',
     ],
     errores: [
-      'Cambiar la plantilla pensando que corrige los contratos ya emitidos. No lo hace: solo vale para los siguientes.',
+      'Cambiar la plantilla pensando que corrige los contratos ya emitidos. No lo hace: cada contrato sigue con su versión y la nueva solo vale para los siguientes.',
+      'Guardar sin mirar la vista previa: un cambio chico puede mover las firmas o dejar un dato vacío.',
     ],
     queHacerDespues: [
-      'Ir a Contratos y generar uno para revisar como sale el documento.',
+      'Mirar la Vista previa y, ya guardada, generar un contrato real desde Contratos para revisar cómo sale.',
     ],
     reporte: 'El contrato se descarga en Word o PDF desde la pantalla de Contratos.',
   },

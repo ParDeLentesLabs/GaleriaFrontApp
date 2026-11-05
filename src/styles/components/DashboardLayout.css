@@ -110,7 +110,8 @@
   transition: transform 0.25s ease;
 }
 
-@media (max-width: 991.98px) {
+/* Mismo corte que ANCHO_MENU_FIJO (DashboardLayout.jsx): tablet acostada incluida. */
+@media (max-width: 1199.98px) {
   .dashboard-main {
     margin-left: 0;
   }
@@ -134,7 +135,7 @@
   }
 }
 
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
   .dashboard-sidebar-shell .sidebar {
     transform: translateX(0) !important;
   }

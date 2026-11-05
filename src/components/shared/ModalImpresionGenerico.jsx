@@ -63,7 +63,12 @@ function ModalImpresionGenerico({
   return (
     <div className="modal fade show d-block print-modal-root" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
       <style>{`
-        @page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: 12mm; }
+        @page {
+          size: A4 ${landscape ? 'landscape' : 'portrait'};
+          margin: 12mm;
+          /* El número real de cada hoja (antes decía «Pag. : 1» fijo arriba, aunque fueran varias). */
+          @bottom-right { content: "Pág. " counter(page) " de " counter(pages); font: 8pt monospace; color: #555; }
+        }
 
         @media print {
           body * {
@@ -150,7 +155,6 @@ function ModalImpresionGenerico({
               <div className="col-4 text-end">
                 <div>Fecha : {currentDate}</div>
                 <div>Hora : {currentTime}</div>
-                <div>Pag. : 1</div>
               </div>
             </div>
 

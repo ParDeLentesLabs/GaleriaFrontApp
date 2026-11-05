@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Breadcrumb from '../../../components/Breadcrumb';
 import ModalAsignacion from './components/ModalAsignacion';
 import ModalDescargaContrato from './components/ModalDescargaContrato';
@@ -48,6 +48,22 @@ const contratoDeFila = (row) => ({
   moneda: row.moneda,
 });
 
+/** El contrato firmado (escaneado): se sube y se ve en «Documentos del contrato». */
+function firmadoBadge(row, abrir) {
+  if ((row.situacion ?? '').toUpperCase() === 'LIBRE') return <span className="text-muted small">—</span>;
+  const n = row.contratoFirmados ?? 0;
+  return n > 0 ? (
+    <button type="button" className="btn btn-link p-0 border-0" onClick={abrir}
+      title={`Tiene el contrato firmado (${n} archivo${n === 1 ? '' : 's'}): verlo`}>
+      <span className="badge bg-success"><i className="bi bi-check2 me-1" />Firmado</span>
+    </button>
+  ) : (
+    <button type="button" className="btn btn-link p-0 border-0" onClick={abrir} title="Todavía no se subió el contrato firmado: subirlo">
+      <span className="badge text-bg-light border text-muted">Falta</span>
+    </button>
+  );
+}
+
 function fmtFecha(iso) {
   if (!iso) return '—';
   const [a, m, d] = String(iso).split('T')[0].split('-');
@@ -68,10 +84,18 @@ export default function AsignacionesPage() {
   const puedeAnular = esAdministrador(user);
   const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
   const [showAyuda, setShowAyuda] = useState(false);
+  const navigate = useNavigate();
   const [descargaTitulo, setDescargaTitulo] = useState(undefined);
   const [renovando, setRenovando] = useState(null);
   const [historialPadronId, setHistorialPadronId] = useState(null);
   const location = useLocation();
+
+  const abrirDocumentos = (row) => {
+    h.setDescargaPadronId(row.id);
+    h.setDescargaNombre(row.nombre);
+    setDescargaTitulo('Documentos del contrato');
+    h.setShowDescarga(true);
+  };
 
   const isTopLevel = location.pathname === '/contratos';
   const breadcrumb = isTopLevel
@@ -92,6 +116,12 @@ export default function AsignacionesPage() {
           <button className="btn btn-outline-info btn-sm" onClick={() => setShowAyuda(true)} title="Manual del módulo">
             <i className="bi bi-question-circle me-1" />Ayuda
           </button>
+          {puedeAnular && (
+            <button className="btn btn-outline-secondary btn-sm" onClick={() => navigate('/mantenimiento/plantilla-contrato')}
+              title="El texto del contrato que se imprime (lo ven y lo cambian el administrador de la galería y el SuperAdmin)">
+              <i className="bi bi-file-earmark-ruled me-1" />Plantilla del contrato
+            </button>
+          )}
           <button className="btn btn-primary btn-sm" onClick={h.openNuevo} disabled={soloConsulta} title={motivo}>
             <i className="bi bi-plus-lg me-1" />Nuevo Contrato
           </button>
@@ -189,19 +219,20 @@ export default function AsignacionesPage() {
                   <th style={{ width: 100 }}>F. Inicio</th>
                   <th style={{ width: 100 }}>F. Fin</th>
                   <th style={{ width: 90 }} className="text-center">Situación</th>
-                  <th style={{ width: 150 }} className="text-center">Acciones</th>
+                  <th style={{ width: 80 }} className="text-center" title="El contrato firmado a mano y escaneado">Firmado</th>
+                  <th style={{ width: 150 }} className="col-acciones text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {h.loading && h.items.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center py-4 text-muted">
+                    <td colSpan={10} className="text-center py-4 text-muted">
                       <ButtonSpinner />Cargando...
                     </td>
                   </tr>
                 ) : h.items.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center py-5 text-muted">
+                    <td colSpan={10} className="text-center py-5 text-muted">
                       <i className="bi bi-inbox fs-3 d-block mb-2" />
                       No hay registros con los filtros aplicados.
                     </td>
@@ -228,16 +259,12 @@ export default function AsignacionesPage() {
                       <td className="small">{fmtFecha(row.fechaInicio)}</td>
                       <td className="small">{fmtFecha(row.fechaFin)}</td>
                       <td className="text-center">{sitBadge(row.situacion)}</td>
+                      <td className="text-center">{firmadoBadge(row, () => abrirDocumentos(row))}</td>
                       <td className="text-center">
                         <button
                           className="btn btn-sm btn-outline-secondary py-0 px-1 me-1"
-                          title="Descargar contrato (Word / PDF)"
-                          onClick={() => {
-                            h.setDescargaPadronId(row.id);
-                            h.setDescargaNombre(row.nombre);
-                            setDescargaTitulo('Descargar contrato');
-                            h.setShowDescarga(true);
-                          }}
+                          title="Documentos del contrato: imprimirlo (Word / PDF) o subir el firmado"
+                          onClick={() => abrirDocumentos(row)}
                         >
                           <i className="bi bi-file-earmark-arrow-down" />
                         </button>
@@ -387,6 +414,7 @@ export default function AsignacionesPage() {
           nombre={h.descargaNombre}
           titulo={descargaTitulo}
           onClose={() => { h.setShowDescarga(false); setDescargaTitulo(undefined); }}
+          onCambio={() => h.cargar()}
         />
       )}
     </div>

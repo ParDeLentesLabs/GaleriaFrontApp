@@ -132,10 +132,12 @@ export default function DetalleIngresos({ onBack }) {
         data = data.filter((r) => mios.includes(String(r.usuario ?? '').trim().toLowerCase()));
       }
 
-      // Ordenamiento
+      // Ordenamiento. A igual fecha manda el orden en que se registraron (MovimientoId): la API los
+      // trae del último al primero y, sin este desempate, en un mismo día salían CO-00022, CO-00021, CO-00020…
+      const porRegistro = (a, b) => (a.movimientoId ?? 0) - (b.movimientoId ?? 0);
       if (check1) {
         // Ordenado por Fecha
-        data = [...data].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+        data = [...data].sort((a, b) => (new Date(a.fecha) - new Date(b.fecha)) || porRegistro(a, b));
       } else {
         // Por Código, Fecha, Grupo (default FoxPro)
         data = [...data].sort((a, b) => {
@@ -143,7 +145,7 @@ export default function DetalleIngresos({ onBack }) {
           if (c !== 0) return c;
           const d = new Date(a.fecha) - new Date(b.fecha);
           if (d !== 0) return d;
-          return (a.grupo || '').localeCompare(b.grupo || '');
+          return (a.grupo || '').localeCompare(b.grupo || '') || porRegistro(a, b);
         });
       }
 
@@ -228,7 +230,9 @@ export default function DetalleIngresos({ onBack }) {
   /* ── exportar Excel (CSV) — exporta filas filtradas ──────────────── */
   const handleExcel = () => {
     if (!filteredRows.length) return;
-    exportXlsx(columns, filteredRows, 'DETALLE_INGRESO_SISTEMA.xlsx');
+    // Puesto, recibo y registro van como texto: en Excel «003» no es el número 3.
+    const textColumns = columns.map((c, i) => (['tienda', 'recibo', 'reg'].includes(c.key) ? i : -1)).filter((i) => i >= 0);
+    exportXlsx(columns, filteredRows, 'DETALLE_INGRESO_SISTEMA.xlsx', { textColumns });
   };
 
   /* ── render ───────────────────────────────────────────────────────── */
@@ -502,7 +506,7 @@ export default function DetalleIngresos({ onBack }) {
                     <tr>
                       <th className="text-nowrap text-center" style={{ width: 40 }}>#</th>
                       {columns.map((c) => (
-                        <th key={c.key} className="text-nowrap">{c.label}</th>
+                        <th key={c.key} className={`text-nowrap${['monto', 'tc', 'soles'].includes(c.key) ? ' text-end' : ''}`}>{c.label}</th>
                       ))}
                     </tr>
                   </thead>

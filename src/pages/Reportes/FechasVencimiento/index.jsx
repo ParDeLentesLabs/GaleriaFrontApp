@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import reportesService from '../../../api/services/reportesService';
 import { exportXlsx } from '../../../utils/exportXlsx';
+import { formatDate } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
 
 const diasClass = (dias) => {
@@ -12,15 +13,17 @@ const diasClass = (dias) => {
   return 'vigente';
 };
 
+// Con «días» escrito igual en todas las filas (antes «31D», «30D RESTANTES» y «36D» a la vez).
+const nDias = (n) => `${n} ${n === 1 ? 'día' : 'días'}`;
 const diasLabel = (dias) => {
   if (dias === null || dias === undefined) return 'Sin fecha';
-  if (dias < 0)   return `Vencido hace ${Math.abs(dias)}d`;
+  if (dias < 0)   return `Vencido hace ${nDias(Math.abs(dias))}`;
   if (dias === 0) return 'Vence hoy';
-  if (dias <= 30) return `${dias}d restantes`;
-  return `${dias}d`;
+  return `Faltan ${nDias(dias)}`;
 };
 
-const fmtF = (d) => d ? new Date(d).toLocaleDateString('es-PE') : '—';
+// dd/mm/aaaa como en el resto de reportes (toLocaleDateString daba «4/9/2026»).
+const fmtF = (d) => (d ? formatDate(String(d).slice(0, 10)) : '—');
 const fmtM = (v) => (Number(v) || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Horizontes de FoxPro (fecha_ven) más los que ya usaba la web. */
@@ -92,7 +95,7 @@ export default function FechasVencimientoView() {
         { label: 'Dolares',        value: r => r.dolares || '' },
         { label: 'Reg',            value: r => r.reg ?? '' },
         { label: 'Estado',         value: r => (r.pagado ? 'PAGADO' : 'PENDIENTE') },
-      ], cuotasFiltradas, 'VENCIMIENTOS_ALQUILER.csv');
+      ], cuotasFiltradas, 'VENCIMIENTOS_ALQUILER.csv', { textColumns: [0] });
       return;
     }
     if (!filtrados.length) return;
@@ -106,7 +109,7 @@ export default function FechasVencimientoView() {
       { label: 'Meses',          value: r => r.meses ?? '' },
       { label: 'Días Restantes', value: r => r.diasRestantes ?? '' },
       { label: 'Estado',         value: r => diasLabel(r.diasRestantes) },
-    ], filtrados, 'FECHAS_VENCIMIENTO.csv');
+    ], filtrados, 'FECHAS_VENCIMIENTO.csv', { textColumns: [0] });
   }, [vista, filtrados, cuotasFiltradas]);
 
   return (

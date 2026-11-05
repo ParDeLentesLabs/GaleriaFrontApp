@@ -603,7 +603,16 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
   @media print { .hoja { width: 100%; } }
 </style></head><body>
 <div class="hoja">${interno}<div class="corte"></div>${cliente}</div>
-<script>window.onload=()=>{window.print();}<\/script></body></html>`);
+<script>
+  // Igual que el PDF: si el control interno y la copia del cliente (con su historial) no entran en
+  // una hoja A4, se reduce todo por igual en vez de partir la copia del cliente entre dos hojas.
+  window.onload = () => {
+    const hoja = document.querySelector('.hoja');
+    const util = (297 - 24) * 96 / 25.4 - 6;
+    if (hoja && hoja.scrollHeight > util) hoja.style.zoom = String(Math.max(0.45, util / hoja.scrollHeight));
+    window.print();
+  };
+</script></body></html>`);
     win.document.close();
   };
 

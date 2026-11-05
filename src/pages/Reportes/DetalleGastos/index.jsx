@@ -65,7 +65,7 @@ export default function DetalleGastosView() {
     if (!filteredItems.length) return;
     exportXlsx([
       { label: 'Recibo',    value: r => r.recibo },
-      { label: 'Fecha',     value: r => r.fecha ? new Date(r.fecha).toLocaleDateString('es-PE') : '' },
+      { label: 'Fecha',     value: r => fmtF(r.fecha) },
       { label: 'Concepto',  value: r => r.concepto },
       { label: 'Caja',      value: r => r.grupo ?? '' },
       { label: 'Proveedor', value: r => r.afiliado || r.proveedor },
@@ -73,7 +73,7 @@ export default function DetalleGastosView() {
       { label: 'Monto S/',  value: r => Number(r.montoS) || 0 },
       { label: 'Monto $',   value: r => Number(r.montoD) || 0 },
       { label: 'Usuario',   value: r => r.usuario },
-    ], filteredItems, 'DETALLE_GASTOS.xlsx');
+    ], filteredItems, 'DETALLE_GASTOS.xlsx', { textColumns: [0] });
   }, [filteredItems]);
 
   return (

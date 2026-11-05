@@ -1,12 +1,15 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useContext } from 'react';
 import { CardHeader } from '../shared';
 import cobranzasService from '../../../api/services/cobranzasService';
+import egresoCajaService from '../../../api/services/egresoCajaService';
 import ModalSeleccionTienda from './ModalSeleccionTienda';
 import ModalSeleccionPiso from './ModalSeleccionPiso';
 import { formatNumber, esDolares } from '../../../utils/formatters';
 import { ButtonSpinner } from '../../../components/Spinner';
 import { useReimpresionRecibo } from '../../../components/recibos/useReimpresionRecibo';
 import BotonQueGraba from '../../../components/BotonQueGraba';
+import { egresoParaImprimir, imprimirReciboEgreso } from '../../../components/recibos/imprimirReciboEgreso';
+import { AuthContext } from '../../../context/AuthContext';
 
 const fmt = (v) => formatNumber(v, 2);
 // El motivo queda registrado con quién anula y la hora: se exige uno con algo de contenido (el API acepta hasta 400).
@@ -21,6 +24,10 @@ const fmtFecha = (f) => {
 
 function AnulacionRecibosView({ onBack }) {
   const reimpresion = useReimpresionRecibo();
+  const authCtx = useContext(AuthContext);
+  const galeria = authCtx?.selectedGaleria?.nombreComercial || authCtx?.selectedGaleria?.razonSocial || 'Galería Exportadores';
+  const [imprimiendoEgreso, setImprimiendoEgreso] = useState(null);
+  const [errorEgreso, setErrorEgreso] = useState(null);
   // ── Filtros ────────────────────────────────────────────────────────────────
   const [filtros, setFiltros] = useState({ recibo: '', tienda: '', piso: '', cliente: '', grupo: '' });
   const setF = (k) => (e) => setFiltros((prev) => ({ ...prev, [k]: e.target.value }));
@@ -70,6 +77,7 @@ function AnulacionRecibosView({ onBack }) {
           moneda: mov.moneda,
           piso: mov.piso,
           estado: mov.estado ?? true,
+          op: mov.op,
           _raw: mov,
         }]);
       } else {
@@ -83,7 +91,7 @@ function AnulacionRecibosView({ onBack }) {
           // Esta pantalla es la unica que necesita ver los anulados: para eso esta.
           incluirAnulados: true,
         });
-        setRows(data.map((i) => ({ ...i, _raw: null })));
+        setRows(data.map((i) => ({ ...i, op: esEgreso ? 'EC' : 'I', _raw: null })));
       }
       setBuscado(true);
     } catch (err) {
@@ -143,6 +151,22 @@ function AnulacionRecibosView({ onBack }) {
       setAnulando(false);
     }
   }, [confirmRow, motivo]);
+
+  // ── Reimprimir ─────────────────────────────────────────────────────────────
+  const handleReimprimir = useCallback(async (row) => {
+    setErrorEgreso(null);
+    if (String(row.op ?? '').toUpperCase() !== 'EC') { reimpresion.reimprimir(row.recibo); return; }
+    setImprimiendoEgreso(row.recibo);
+    try {
+      const egreso = await egresoCajaService.getByRecibo(row.recibo);
+      if (!imprimirReciboEgreso(egresoParaImprimir(egreso), { galeria, reimpresion: true }))
+        setErrorEgreso('El navegador bloqueó la ventana de impresión: permita las ventanas emergentes de este sitio.');
+    } catch (e) {
+      setErrorEgreso(e?.response?.data?.message ?? `No se pudo leer el egreso ${row.recibo} para imprimirlo.`);
+    } finally {
+      setImprimiendoEgreso(null);
+    }
+  }, [reimpresion, galeria]);
 
   const handleCerrarModal = () => { setConfirmRow(null); setMovDetail(null); setErrorModal(null); setResumen(null); setMotivo(''); };
 
@@ -240,6 +264,11 @@ function AnulacionRecibosView({ onBack }) {
             <i className="bi bi-exclamation-triangle-fill" />{error}
           </div>
         )}
+        {errorEgreso && (
+          <div className="alert alert-danger d-flex align-items-center gap-2 py-2 mb-3">
+            <i className="bi bi-exclamation-triangle-fill" />{errorEgreso}
+          </div>
+        )}
         {successMsg && (
           <div className="alert alert-success d-flex align-items-center gap-2 py-2 mb-3">
             <i className="bi bi-check-circle-fill" />{successMsg}
@@ -266,7 +295,7 @@ function AnulacionRecibosView({ onBack }) {
                     <th>Concepto</th>
                     <th className="text-end">Monto</th>
                     <th className="text-center">Estado</th>
-                    <th className="text-center">Acción</th>
+                    <th className="col-acciones text-center">Acción</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -294,11 +323,11 @@ function AnulacionRecibosView({ onBack }) {
                         <td className="text-center text-nowrap">
                           <button
                             className="btn btn-sm btn-outline-secondary me-1"
-                            onClick={() => reimpresion.reimprimir(row.recibo)}
-                            disabled={!row.recibo || reimpresion.buscando}
-                            title="Reimprimir el recibo"
+                            onClick={() => handleReimprimir(row)}
+                            disabled={!row.recibo || reimpresion.buscando || imprimiendoEgreso === row.recibo}
+                            title={String(row.op ?? '').toUpperCase() === 'EC' ? 'Reimprimir el recibo de egreso' : 'Reimprimir el recibo'}
                           >
-                            <i className="bi bi-printer" />
+                            {imprimiendoEgreso === row.recibo ? <ButtonSpinner /> : <i className="bi bi-printer" />}
                           </button>
                           <BotonQueGraba
                             className="btn btn-sm btn-outline-danger"

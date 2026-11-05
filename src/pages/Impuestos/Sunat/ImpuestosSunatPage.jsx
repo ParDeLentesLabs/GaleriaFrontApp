@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import impuestosService from '../../../api/services/impuestosService';
 import { exportXlsx } from '../../../utils/exportXlsx';
-import { formatNumber } from '../../../utils/formatters';
+import { formatDate, formatNumber } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { ButtonSpinner } from '../../../components/Spinner';
@@ -307,7 +307,7 @@ export default function ImpuestosSunatPage() {
               </div>
               {periodo && (
                 <div className="d-flex flex-wrap gap-3 mt-3" style={{ fontSize: '.82rem', color: '#374151' }}>
-                  <span>Vence: <strong>{periodo.fechaVencimiento ? new Date(aInput(periodo.fechaVencimiento) + 'T00:00:00').toLocaleDateString('es-PE') : '—'}</strong></span>
+                  <span>Vence: <strong>{periodo.fechaVencimiento ? formatDate(aInput(periodo.fechaVencimiento)) : '—'}</strong></span>
                   <span>T. cambio: <strong>{periodo.tipoCambio ? formatNumber(periodo.tipoCambio, 3) : '—'}</strong></span>
                   <span>Pagadas: <strong>{totales.pagadas} de {filas.length}</strong></span>
                   {!editable && <span className="text-danger"><i className="bi bi-lock me-1" />Período cerrado: reábrelo en Periodos para registrar pagos.</span>}

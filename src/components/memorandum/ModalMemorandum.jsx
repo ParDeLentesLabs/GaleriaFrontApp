@@ -406,7 +406,7 @@ export default function ModalMemorandum({ show, onClose, tipo = 'ALQUILER', peri
                           <th className="text-center">Cartas</th>
                           <th className="text-end">Reclamado</th>
                           <th>Emitido por</th>
-                          <th className="text-center">Acción</th>
+                          <th className="col-acciones text-center">Acción</th>
                         </tr>
                       </thead>
                       <tbody>

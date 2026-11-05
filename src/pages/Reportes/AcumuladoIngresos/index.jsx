@@ -123,13 +123,14 @@ export default function AcumuladoIngresosView() {
       )}
 
       {buscado && items.length > 0 && (
+        <div className="card shadow-sm">
         <div className="table-responsive">
           <table className="table table-bordered table-sm table-hover mb-0" style={{ fontSize: '0.82rem' }}>
             <thead className="table-primary">
               <tr>
                 <th style={{ width: 60 }}>Mes</th>
                 {grupos.map(g => (
-                  <th key={g} colSpan={2} className="text-center">{g || '(sin grupo)'}</th>
+                  <th key={g} colSpan={2} className="text-center">{g || 'Sin caja'}</th>
                 ))}
                 <th colSpan={2} className="text-center table-dark">TOTAL MES</th>
               </tr>
@@ -138,11 +139,11 @@ export default function AcumuladoIngresosView() {
                 {grupos.map(g => (
                   <React.Fragment key={g}>
                     <th className="text-end">S/</th>
-                    <th className="text-end">$</th>
+                    <th className="text-end">US$</th>
                   </React.Fragment>
                 ))}
                 <th className="text-end table-dark">S/</th>
-                <th className="text-end table-dark">$</th>
+                <th className="text-end table-dark">US$</th>
               </tr>
             </thead>
             <tbody>
@@ -182,7 +183,8 @@ export default function AcumuladoIngresosView() {
               </tr>
             </tfoot>
           </table>
-          <p className="small text-muted mt-2 mb-0">
+        </div>
+          <p className="small text-muted mb-0 px-3 py-2 border-top">
             <i className="bi bi-info-circle me-1" />
             Cada recibo cuenta en la moneda en que entró a la caja, igual que en Movimiento de Caja: un recibo en dólares
             pagado en soles suma sus soles.

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { pisoLegible } from '../utils/historial';
 import { Enlace, MontosPorMoneda } from './Distintivos';
+import ImpresionHistorial from './ImpresionHistorial';
 import {
   TablaCobros,
   TablaContratos,
@@ -137,6 +138,7 @@ function ResumenFicha({ resumen }) {
 
 export default function FichaHistorial({ tipo, datos, onAbrirPersona, onAbrirTienda, onCerrar }) {
   const [tab, setTab] = useState('contratos');
+  const [imprimir, setImprimir] = useState(false);
   const { resumen } = datos;
 
   const pestanas = [
@@ -157,10 +159,17 @@ export default function FichaHistorial({ tipo, datos, onAbrirPersona, onAbrirTie
           {tipo === 'persona'
             ? <EncabezadoPersona datos={datos} />
             : <EncabezadoTienda datos={datos} onAbrirPersona={onAbrirPersona} />}
-          <button type="button" className="btn btn-outline-secondary btn-sm flex-shrink-0" onClick={onCerrar} title="Cerrar esta ficha">
-            <i className="bi bi-x-lg" /><span className="visually-hidden">Cerrar</span>
-          </button>
+          <div className="d-flex gap-2 flex-shrink-0">
+            <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setImprimir(true)}
+              title="Contratos, recibos cobrados y anulados, y deuda, con un rango de fechas">
+              <i className="bi bi-printer me-1" />Imprimir / PDF
+            </button>
+            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onCerrar} title="Cerrar esta ficha">
+              <i className="bi bi-x-lg" /><span className="visually-hidden">Cerrar</span>
+            </button>
+          </div>
         </div>
+        {imprimir && <ImpresionHistorial tipo={tipo} datos={datos} onCerrar={() => setImprimir(false)} />}
 
         <ResumenFicha resumen={resumen} />
 

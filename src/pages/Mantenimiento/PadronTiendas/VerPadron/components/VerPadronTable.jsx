@@ -57,7 +57,7 @@ const VerPadronTable = ({
             <th style={nowrap}>U.P.E</th>
             <th style={nowrap}>Pago Mens.</th>
             <th style={nowrap}>F. Cobro</th>
-            <th className="text-center" style={nowrap}>Acción</th>
+            <th className="col-acciones text-center" style={nowrap}>Acción</th>
           </tr>
         </thead>
         <tbody>

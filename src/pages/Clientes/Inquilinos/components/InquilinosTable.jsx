@@ -13,7 +13,7 @@ function InquilinosTable({ pagedInquilinos, handleOpenEdit, handleDeleteClick, s
             <th className="d-none d-lg-table-cell">Teléfono / Celular</th>
             <th>Situación</th>
             <th>Activo</th>
-            <th style={{ width: 90 }}>Acciones</th>
+            <th className="col-acciones" style={{ width: 90 }}>Acciones</th>
           </tr>
         </thead>
         <tbody>
