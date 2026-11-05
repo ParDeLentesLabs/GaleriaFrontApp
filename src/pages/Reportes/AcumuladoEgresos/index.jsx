@@ -144,13 +144,14 @@ export default function AcumuladoEgresosView() {
       )}
 
       {buscado && items.length > 0 && (
+        <div className="card shadow-sm">
         <div className="table-responsive">
           <table className="table table-bordered table-sm table-hover mb-0" style={{ fontSize: '0.82rem' }}>
             <thead className="table-danger">
               <tr>
                 <th style={{ width: 60 }}>Mes</th>
                 {grupos.map(g => (
-                  <th key={g} colSpan={2} className="text-center">{g || '(sin grupo)'}</th>
+                  <th key={g} colSpan={2} className="text-center">{g || 'Sin caja'}</th>
                 ))}
                 <th colSpan={2} className="text-center table-dark">TOTAL MES</th>
               </tr>
@@ -159,11 +160,11 @@ export default function AcumuladoEgresosView() {
                 {grupos.map(g => (
                   <React.Fragment key={g}>
                     <th className="text-end">S/</th>
-                    <th className="text-end">$</th>
+                    <th className="text-end">US$</th>
                   </React.Fragment>
                 ))}
                 <th className="text-end table-dark">S/</th>
-                <th className="text-end table-dark">$</th>
+                <th className="text-end table-dark">US$</th>
               </tr>
             </thead>
             <tbody>
@@ -204,6 +205,7 @@ export default function AcumuladoEgresosView() {
             </tfoot>
           </table>
         </div>
+        </div>
       )}
 
       {buscado && conceptos.length > 0 && (
@@ -216,7 +218,7 @@ export default function AcumuladoEgresosView() {
               <i className="bi bi-file-earmark-excel me-1" />Excel
             </button>
           </div>
-          <div className="table-responsive">
+          <div className="table-responsive card shadow-sm">
             <table className="table table-bordered table-sm table-hover mb-0" style={{ fontSize: '0.82rem' }}>
               <thead className="table-light">
                 <tr>
@@ -224,7 +226,7 @@ export default function AcumuladoEgresosView() {
                   <th>Caja</th>
                   <th className="text-center">Salidas</th>
                   <th className="text-end">Total S/</th>
-                  <th className="text-end">Total $</th>
+                  <th className="text-end">Total US$</th>
                 </tr>
               </thead>
               <tbody>

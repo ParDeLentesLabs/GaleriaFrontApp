@@ -75,7 +75,7 @@ export default function ReportePorConceptoView() {
       { label: 'Recibo',   value: m => m.recibo ?? '' },
       { label: 'Monto',    value: m => (m.monto ?? 0).toFixed(2) },
       { label: 'Moneda',   value: m => m.moneda ?? '' },
-    ], datos, `POR_CONCEPTO_${fechaDesde}_${fechaHasta}.csv`);
+    ], datos, `POR_CONCEPTO_${fechaDesde}_${fechaHasta}.csv`, { textColumns: [2, 5] });
   }, [datos, fechaDesde, fechaHasta]);
 
   const COLORES = {
@@ -115,7 +115,7 @@ export default function ReportePorConceptoView() {
               <div className="col-md-4 d-flex gap-3 justify-content-end align-items-center small flex-wrap">
                 <span className="text-muted">{datos.length} mov.</span>
                 <span className="fw-semibold">S/ {fmt2(grandTotalSoles)}</span>
-                {grandTotalDolares > 0 && <span className="fw-semibold text-warning">US$ {fmt2(grandTotalDolares)}</span>}
+                {grandTotalDolares > 0 && <span className="fw-semibold text-warning-emphasis">US$ {fmt2(grandTotalDolares)}</span>}
                 {datos.length > 0 && (
                   <button className="btn btn-outline-success btn-sm" onClick={handleExport}>
                     <i className="bi bi-file-earmark-excel me-1" />Excel
@@ -170,7 +170,7 @@ export default function ReportePorConceptoView() {
                           <>
                             <div className="d-flex justify-content-between small mb-1">
                               <span className="text-muted">Dólares</span>
-                              <strong className="text-warning">US$ {fmt2(g.dolares)}</strong>
+                              <strong className="text-warning-emphasis">US$ {fmt2(g.dolares)}</strong>
                             </div>
                             <div className="progress" style={{ height: 5 }}>
                               <div className="progress-bar bg-warning" style={{ width: `${pctDolares}%` }} />
@@ -191,7 +191,7 @@ export default function ReportePorConceptoView() {
                   <span className={`badge ${COLORES[key] ?? 'bg-dark'} me-2`}>{key}</span>
                   <span className="fw-semibold me-3">{g.count} movimiento(s)</span>
                   {g.soles   > 0 && <span className="text-muted small me-2">S/ {fmt2(g.soles)}</span>}
-                  {g.dolares > 0 && <span className="text-warning small">US$ {fmt2(g.dolares)}</span>}
+                  {g.dolares > 0 && <span className="text-warning-emphasis small">US$ {fmt2(g.dolares)}</span>}
                 </div>
                 <div className="table-responsive">
                   <table className="table table-sm table-hover mb-0 border" style={{ fontSize: '0.78rem' }}>
@@ -203,7 +203,7 @@ export default function ReportePorConceptoView() {
                         <th>Inquilino</th>
                         <th>Recibo</th>
                         <th className="text-end">Monto</th>
-                        <th>Moneda</th>
+                        <th className="ps-3">Moneda</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -215,7 +215,7 @@ export default function ReportePorConceptoView() {
                           <td>{m.inquilino ?? '—'}</td>
                           <td>{m.recibo ?? '—'}</td>
                           <td className="text-end">{fmt2(m.monto)}</td>
-                          <td>{m.moneda ?? '—'}</td>
+                          <td className="ps-3">{m.moneda ?? '—'}</td>
                         </tr>
                       ))}
                       {g.movimientos.length > 50 && (

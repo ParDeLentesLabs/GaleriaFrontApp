@@ -1,6 +1,70 @@
 import Breadcrumb from '../../components/Breadcrumb';
 
 const RELEASES = [
+  // ── Nov 2026 ───────────────────────────────────────────────────────────────
+  {
+    id: 'reimprimir-egreso-anulado-nov',
+    fecha: '04 Nov 2026',
+    titulo: 'Los egresos de caja se reimprimen desde Anulación de Recibos y el anulado lleva su marca',
+    subtitulo: 'Desde Anulación de Recibos la impresora de un egreso decía «no encontrado», y un egreso anulado se imprimía igual que uno vigente',
+    tags: ['Frontend'],
+    color: '#b91c1c',
+    icon: 'bi-printer',
+    items: [
+      { cat: 'Frontend', icon: 'bi-printer', text: 'En Anulación de Recibos, con el grupo «Egreso Caja» (o buscando el número de un egreso), la impresora abre el recibo de egreso. Antes lo buscaba entre los recibos de cobro y no lo encontraba' },
+      { cat: 'Frontend', icon: 'bi-x-octagon', text: 'El recibo de un egreso anulado sale con «ANULADO EL dd/mm/aaaa» y un sello ANULADO, y el que se vuelve a imprimir (abierto por su número o desde Anulación) sale como «REIMPRESIÓN», igual que el recibo de cobro: una copia o un egreso sin efecto ya no pasan por el original. El recién grabado sale sin marcas' },
+      { cat: 'Frontend', icon: 'bi-building', text: 'La cabecera del recibo de egreso lleva el nombre de la galería elegida; antes decía siempre «GALERIA EXPORTADORES»' },
+    ],
+  },
+  {
+    id: 'reportes-se-leen-mejor-nov',
+    fecha: '04 Nov 2026',
+    titulo: 'Los reportes se leen mejor: orden, fechas, colores y PDF completo',
+    subtitulo: 'Repaso de cómo se ven los reportes e impuestos en pantalla, en Excel y en el PDF de la vista previa de impresión',
+    tags: ['Frontend', 'UX'],
+    color: '#1d4ed8',
+    icon: 'bi-layout-text-sidebar',
+    items: [
+      { cat: 'Frontend', icon: 'bi-file-earmark-pdf', text: 'Vista previa de impresión (Ver Padrón, Cta. Cte., Energía, Deuda de Servicio, Plan de Cuentas): «Descargar PDF» trae la tabla entera (antes solo las filas que cabían en la caja de la pantalla), no parte ninguna fila entre dos hojas y numera cada hoja («Pág. 2 de 7»). Al imprimir, cada hoja lleva su número en lugar del «Pag. : 1» fijo' },
+      { cat: 'UX', icon: 'bi-table', text: 'Movimiento de Caja: al bajar por la tabla, el encabezado de dos filas (Soles / Dólares) queda fijo y entero; antes una fila tapaba a la otra y se veía pasar el movimiento de abajo. En laptops (1366 px) la tabla entra sin desplazarse a los costados' },
+      { cat: 'UX', icon: 'bi-palette', text: 'Lista de Deudores y Reporte por Concepto: los importes en dólares salen en ámbar oscuro; el amarillo de antes casi no se leía sobre blanco' },
+      { cat: 'UX', icon: 'bi-calendar3', text: 'Fechas de Vencimiento, Egreso de Caja e Impuestos muestran las fechas como dd/mm/aaaa (antes «4/9/2026») y Vencimientos dice «Vencido hace 31 días» / «Faltan 36 días» en todas las filas' },
+      { cat: 'UX', icon: 'bi-sort-numeric-down', text: 'Reporte de Ocupación: los pisos van en orden (Piso 2 antes que Piso 10). Detalle de Ingresos: dentro de un mismo día los recibos van en el orden en que se cobraron y el encabezado «Monto» queda sobre sus cifras' },
+      { cat: 'UX', icon: 'bi-graph-up', text: 'Reporte de Ganancias: encabezados legibles, columna de resultado en dólares y un total debajo de cada columna. Acumulado de Ingresos y de Egresos: la tabla va en su tarjeta y las columnas dicen US$' },
+      { cat: 'Frontend', icon: 'bi-file-earmark-excel', text: 'Excel de los reportes: la tienda, el recibo y el registro salen como texto («003» ya no se convierte en 3) y las fechas como dd/mm/aaaa' },
+    ],
+  },
+  {
+    id: 'historial-imprimir-pdf-nov',
+    fecha: '04 Nov 2026',
+    titulo: 'Historial: imprimir o bajar en PDF todo lo de una persona o una tienda',
+    subtitulo: 'Contratos, recibos cobrados y anulados (cada uno con su contrato) y la deuda de hoy, con un rango de fechas',
+    tags: ['Frontend', 'UX'],
+    color: '#0e7490',
+    icon: 'bi-printer',
+    items: [
+      { cat: 'Frontend', icon: 'bi-printer', text: 'Historial: el botón «Imprimir / PDF» de la ficha de una persona o de una tienda arma la hoja A4 con sus contratos, los recibos cobrados de todo tipo (alquiler, mantenimiento, energía…) y los anulados con quién, cuándo y por qué, cada recibo debajo del contrato al que pertenece (Reg, tienda, piso y fechas), con subtotales, y la deuda pendiente de hoy. Se imprime o se descarga en PDF desde el visor' },
+      { cat: 'UX', icon: 'bi-calendar-range', text: 'Se elige el rango de fechas (Todo, Este año, el año anterior, Este mes, Últimos 12 meses o desde/hasta) y qué secciones lleva. Los cobros van por la fecha del recibo y los anulados por la fecha en que se anularon' },
+      { cat: 'UX', icon: 'bi-file-earmark-text', text: 'Memorándum: los códigos de tienda largos (TDA-320, MU-0116) salían cortados en la columna «Tda.» y en el recuadro «TIENDA:»; ahora la letra se ajusta para que entren' },
+      { cat: 'UX', icon: 'bi-receipt', text: 'Recibo de cobro: al imprimirlo, si el control interno y la copia del cliente con su historial no entran en una hoja A4, se reducen por igual (como ya hacía el PDF) en vez de partir la copia del cliente entre dos hojas' },
+    ],
+  },
+  {
+    id: 'contrato-firmado-versiones-nov',
+    fecha: '05 Nov 2026',
+    titulo: 'Contratos: se sube el contrato firmado y cada contrato guarda su versión de la plantilla',
+    subtitulo: 'El escaneo del contrato firmado a mano queda en el sistema, y cambiar la plantilla ya no cambia el texto de los contratos que ya se registraron',
+    tags: ['Contratos', 'Backend', 'Frontend'],
+    color: '#1d4ed8',
+    icon: 'bi-pen',
+    items: [
+      { cat: 'Contratos', icon: 'bi-upload', text: 'Contratos de Tienda: el botón de documentos de cada fila abre «Documentos del contrato», que además de bajarlo en Word o PDF permite subir el contrato firmado a mano y escaneado (PDF o fotos JPG, PNG o WEBP, hasta 20 MB cada uno) y las adendas firmadas; se ven ahí mismo o se bajan. Queda quién subió cada archivo y cuándo' },
+      { cat: 'Contratos', icon: 'bi-check2-square', text: 'La lista de contratos tiene la columna «Firmado» (Firmado / Falta), que también abre los documentos' },
+      { cat: 'Seguridad', icon: 'bi-shield-check', text: 'Quitar un archivo firmado lo hace la administración y pide el motivo; el archivo no se borra: queda en «Quitados» con quién, cuándo y por qué. Se aceptan solo PDF y fotos, reconocidos por su contenido (no por el nombre)' },
+      { cat: 'Contratos', icon: 'bi-bookmark-check', text: 'Plantilla de Contrato con versiones: cada guardado con cambios crea una versión nueva y la pantalla lista todas, con su fecha, quién la guardó, cuántos contratos la usan y su texto. Cada contrato se imprime con la versión que regía cuando se registró (alta o renovación); antes, al cambiar la plantilla, los contratos viejos salían con el texto nuevo' },
+      { cat: 'Backend', icon: 'bi-database', text: 'Migración 041 (se aplica sola al arrancar): versiones de la plantilla, la versión de cada contrato y los archivos firmados. La plantilla guardada de cada galería pasa a ser su versión 1' },
+    ],
+  },
   // ── Oct 2026 ───────────────────────────────────────────────────────────────
   {
     id: 'sin-traduccion-automatica-oct',

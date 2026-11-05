@@ -7,12 +7,13 @@ import { ButtonSpinner } from '../../../components/Spinner';
 import ModalAyuda from '../../../components/ModalAyuda';
 import { AYUDA } from '../../../data/ayudaContent';
 import '../../../styles/pages/NuevosModulos.css';
-import { toLocalISODate } from '../../../utils/formatters';
+import { toLocalISODate, formatDate } from '../../../utils/formatters';
 
 const hoy           = toLocalISODate();
 const primerDiaMes  = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
 const fmt  = (n) => (n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtF = (d) => d ? new Date(d).toLocaleDateString('es-PE') : '';
+// dd/mm/aaaa como en el resto de reportes (toLocaleDateString daba «4/9/2026»).
+const fmtF = (d) => (d ? formatDate(String(d).slice(0, 10)) : '');
 
 const breadcrumbItems = [
   { label: 'Comprobantes', path: '/comprobantes' },
@@ -50,7 +51,7 @@ export default function ReporteEgresoCajaView() {
     if (!items.length) return;
     exportXlsx([
       { label: 'Recibo',      value: r => r.recibo },
-      { label: 'Fecha',       value: r => r.fecha ? new Date(r.fecha).toLocaleDateString('es-PE') : '' },
+      { label: 'Fecha',       value: r => fmtF(r.fecha) },
       { label: 'Concepto',    value: r => r.concepto },
       { label: 'Grupo',       value: r => r.grupo },
       { label: 'Monto S/',    value: r => (r.montoS || 0).toFixed(2) },
@@ -59,7 +60,7 @@ export default function ReporteEgresoCajaView() {
       { label: 'Beneficiario',value: r => r.afiliado },
       { label: 'Descripción', value: r => r.obs },
       { label: 'Usuario',     value: r => r.usuario },
-    ], items, 'EGRESO_CAJA.csv');
+    ], items, 'EGRESO_CAJA.csv', { textColumns: [0] });
   }, [items]);
 
   return (

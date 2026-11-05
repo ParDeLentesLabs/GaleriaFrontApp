@@ -4,6 +4,8 @@ import { exportXlsx } from '../../../utils/exportXlsx';
 import { ButtonSpinner } from '../../../components/Spinner';
 
 const fmt1 = (n) => (n || 0).toFixed(1);
+// «Piso 2» antes que «Piso 10» (con sort() salía Piso 1, Piso 10, Piso 15, Piso 2…).
+const ordenPiso = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
 
 const SITUACION_CONFIG = {
   ACTUAL:     { label: 'Activos',     color: 'bg-success',   text: 'text-success',  order: 1 },
@@ -41,7 +43,7 @@ export default function ReporteOcupacionView() {
 
   const pisos = useMemo(() => {
     const set = new Set(rows.map(r => r.piso || r.pisoId || '').filter(Boolean));
-    return [...set].sort();
+    return [...set].sort(ordenPiso);
   }, [rows]);
 
   const filasFiltradas = useMemo(() => {
@@ -82,13 +84,12 @@ export default function ReporteOcupacionView() {
         ...v,
         pct: v.total > 0 ? (v.actual / v.total) * 100 : 0,
       }))
-      .sort((a, b) => a.piso.localeCompare(b.piso));
+      .sort((a, b) => ordenPiso(a.piso, b.piso));
   }, [filasFiltradas]);
 
   const total     = filasFiltradas.length;
   const activos   = porSituacion.find(s => s.sit === 'ACTUAL')?.cnt || 0;
   const pctOcup   = total > 0 ? (activos / total) * 100 : 0;
-  const ocupColor = pctOcup >= 80 ? 'bg-success' : pctOcup >= 50 ? 'bg-warning' : 'bg-danger';
 
   const handleExport = useCallback(() => {
     if (!filasFiltradas.length) return;
@@ -97,7 +98,7 @@ export default function ReporteOcupacionView() {
       { label: 'Piso',      value: r => r.piso || r.pisoId || '' },
       { label: 'Inquilino', value: r => r.nombre ?? r.inquilino ?? '' },
       { label: 'Situación', value: r => r.situacion ?? '' },
-    ], filasFiltradas, `OCUPACION${filtroPiso ? '_PISO_' + filtroPiso : ''}.csv`);
+    ], filasFiltradas, `OCUPACION${filtroPiso ? '_PISO_' + filtroPiso : ''}.csv`, { textColumns: [0] });
   }, [filasFiltradas, filtroPiso]);
 
   return (

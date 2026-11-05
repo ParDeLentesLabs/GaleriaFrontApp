@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import impuestosService from '../../../api/services/impuestosService';
-import { formatNumber } from '../../../utils/formatters';
+import { formatNumber, formatDate } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { ButtonSpinner } from '../../../components/Spinner';
@@ -9,7 +9,8 @@ import { esSoloConsulta, MOTIVO_SOLO_CONSULTA } from '../../../utils/roleUtils';
 
 const MESES_FULL = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
 
-const fmtF = (d) => (d ? new Date(String(d).slice(0, 10) + 'T00:00:00').toLocaleDateString('es-PE') : '—');
+// dd/mm/aaaa como en el resto de reportes (toLocaleDateString daba «4/9/2026»).
+const fmtF = (d) => (d ? formatDate(String(d).slice(0, 10)) : '—');
 const aInput = (d) => (d ? String(d).slice(0, 10) : '');
 const nombreDe = (p) => p.descripcion || `${MESES_FULL[p.mes - 1]} ${p.anio}`;
 

@@ -177,9 +177,14 @@
   padding: .6rem .85rem;
   border-bottom: 2px solid var(--nm-border);
   white-space: nowrap;
+}
+/* El encabezado entero queda fijo al bajar (no cada celda): con dos filas de encabezado
+   (Soles / Dólares en Movimiento de Caja) las dos se quedaban en top 0, la de abajo tapaba
+   a la de arriba y entre ellas se veía pasar una fila del cuerpo. */
+.nm-table thead {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
 }
 .nm-table tbody tr {
   border-bottom: 1px solid #f0f3f8;
@@ -198,6 +203,17 @@
   background: #f5f7fb;
   border-top: 2px solid var(--nm-border);
   font-size: .84rem;
+}
+
+/* En pantallas de laptop (1366–1500 px, con el menú abierto) las tablas anchas no entraban:
+   Movimiento de Caja escondía a la derecha las columnas de dólares. Se aprieta el espaciado
+   lateral y los encabezados pueden partirse en dos renglones. */
+@media (min-width: 576px) and (max-width: 1500px) {
+  .nm-table { font-size: .8rem; }
+  .nm-table thead th,
+  .nm-table tbody td,
+  .nm-table tfoot td { padding-left: .45rem; padding-right: .45rem; }
+  .nm-table thead th { white-space: normal; }
 }
 
 /* Scroll horizontal + sticky primera columna en móvil */

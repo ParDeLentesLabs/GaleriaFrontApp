@@ -240,7 +240,7 @@ export default function RecibosAnuladosView() {
                     <div className="fw-semibold">{fechaCorta(r.fechaAnulacion) || '—'}</div>
                     {horaCorta(r.fechaHoraAnulacion) && <div className="text-muted" style={{ fontSize: '.74rem' }}>{horaCorta(r.fechaHoraAnulacion)}</div>}
                   </td>
-                  <td><small>{r.anuladoPor || <span className="text-muted">sin registro</span>}</small></td>
+                  <td className="text-nowrap"><small>{r.anuladoPor || <span className="text-muted">sin registro</span>}</small></td>
                   <td>
                     <code style={{ color: '#dc3545', textDecoration: 'line-through', fontSize: '.78rem', whiteSpace: 'nowrap' }}>{r.recibo}</code>
                   </td>
@@ -248,7 +248,8 @@ export default function RecibosAnuladosView() {
                   <td><small>{tipo(r)}</small></td>
                   <td>{r.tienda && <span className="nm-badge nm-badge--tienda">{r.tienda}</span>}</td>
                   <td><small>{r.reg ?? ''}</small></td>
-                  <td><small>{r.afiliado}</small></td>
+                  {/* Con 14 columnas el nombre se partía en tres renglones («ADAUTO / ELESCANO / DAVID»). */}
+                  <td style={{ minWidth: 190 }}><small>{r.afiliado}</small></td>
                   <td><small style={{ color: '#6b7280' }}>{r.concepto}</small></td>
                   <td style={{ fontSize: '.78rem', minWidth: 140 }}>
                     {r.periodo || <span className="text-muted">—</span>}

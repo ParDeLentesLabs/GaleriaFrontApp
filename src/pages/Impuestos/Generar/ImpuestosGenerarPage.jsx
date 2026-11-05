@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import impuestosService from '../../../api/services/impuestosService';
 import { exportXlsx } from '../../../utils/exportXlsx';
-import { formatNumber } from '../../../utils/formatters';
+import { formatNumber, formatDate } from '../../../utils/formatters';
 import '../../../styles/pages/NuevosModulos.css';
 import ModalConfirmar from '../../../components/ModalConfirmar';
 import { ButtonSpinner } from '../../../components/Spinner';
@@ -12,7 +12,8 @@ const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto'
 
 const fmt2 = (n) => formatNumber(n, 2);
 const fmt0 = (n) => formatNumber(n, 0);
-const fmtF = (d) => (d ? new Date(String(d).slice(0, 10) + 'T00:00:00').toLocaleDateString('es-PE') : '—');
+// dd/mm/aaaa como en el resto de reportes (toLocaleDateString daba «4/9/2026»).
+const fmtF = (d) => (d ? formatDate(String(d).slice(0, 10)) : '—');
 const aInput = (d) => (d ? String(d).slice(0, 10) : '');
 const nombrePeriodo = (p) => (p ? (p.descripcion || `${MESES[p.mes - 1]} ${p.anio}`) : '');
 const monedaCorta = (m) => (String(m).toUpperCase().startsWith('DOL') ? 'US$' : 'S/');
