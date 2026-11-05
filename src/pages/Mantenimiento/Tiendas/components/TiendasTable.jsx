@@ -45,7 +45,7 @@ export default function TiendasTable({
               <th>Moneda</th>
               <th>Situación</th>
               <th>Activo</th>
-              <th style={{ width: 100 }}>Acciones</th>
+              <th className="col-acciones" style={{ width: 100 }}>Acciones</th>
             </tr>
           </thead>
           <tbody>

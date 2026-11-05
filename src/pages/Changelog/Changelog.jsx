@@ -3,6 +3,25 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Nov 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'pdf-tablet-plantilla-nov',
+    fecha: '05 Nov 2026',
+    titulo: 'PDF iguales en cualquier pantalla, sistema usable en tablet y una plantilla de contrato más fácil de editar',
+    subtitulo: 'El «Descargar PDF» de las vistas previas salía roto según el tamaño de la ventana, en la tablet acostada todo se corría de costado y en la plantilla un marcador mal escrito salía impreso en el contrato',
+    tags: ['Frontend', 'Backend', 'Contratos'],
+    color: '#0f766e',
+    icon: 'bi-file-earmark-pdf',
+    items: [
+      { cat: 'Frontend', icon: 'bi-file-earmark-pdf', text: 'Vista previa de impresión (Ver Padrón, Cta. Cte., Energía, Deuda de Servicio, Plan de Cuentas): el PDF se arma con el ancho de una hoja A4, igual desde un monitor grande, una ventana chica, una tablet o un celular. Antes dependía de la pantalla: en una ventana de 800 px salían decenas de hojas con un trozo del título y en el celular faltaban columnas' },
+      { cat: 'Frontend', icon: 'bi-tablet-landscape', text: 'Tablet acostada y pantallas de hasta 1199 px: el menú lateral se oculta y se abre con ☰, como en el celular. Antes quedaba fijo, la barra de arriba no entraba y todas las pantallas se corrían de costado' },
+      { cat: 'Frontend', icon: 'bi-hand-index', text: 'En pantallas táctiles: botones de al menos 36 px, campos con letra de 16 px (el iPhone ya no agranda la pantalla al tocarlos) y las explicaciones que salían al pasar el mouse ahora salen al tocar (o al mantener presionado un botón)' },
+      { cat: 'Frontend', icon: 'bi-layout-sidebar-inset-reverse', text: 'En las tablas que no entran a lo ancho (Contratos, Inquilinos, Tiendas, Clientes, Pisos, Usuarios y otras) la columna de acciones queda fija a la derecha mientras se desliza la tabla' },
+      { cat: 'Contratos', icon: 'bi-123', text: 'El contrato y la adenda (PDF y Word) llevan en cada hoja espacio para las iniciales de las dos partes y «Página N de M». La última cláusula y las firmas van siempre juntas: las firmas ya no quedan solas en una hoja aparte. Un plazo de 1 mes dice «01 (UN) MES» y setiembre se escribe como en el resto del sistema' },
+      { cat: 'Contratos', icon: 'bi-person-gear', text: 'La Plantilla de Contrato la ven y la cambian también los administradores de la galería (antes, solo el SuperAdmin), con el botón «Plantilla del contrato» en Contratos. Cada versión guarda quién la guardó y su rol, la hora, la IP con que llegó al servidor, el navegador y el equipo (el nombre se pide una vez en cada equipo: el navegador no deja leer el de la máquina)' },
+      { cat: 'Backend', icon: 'bi-database', text: 'Migración 042 (se aplica sola al arrancar): columnas de autoría en las versiones de la plantilla; las de antes quedan sin esos datos' },
+      { cat: 'Contratos', icon: 'bi-braces', text: 'Plantilla de Contrato: los marcadores se insertan con un clic donde está el cursor y muestran su ejemplo a la vista; uno mal escrito pone la cláusula en rojo y ofrece el correcto, y el sistema no deja guardarlo. Vista previa en PDF con datos de ejemplo sin guardar; agregar, quitar y ordenar cláusulas con numeración automática; borrador en el equipo y aviso al salir con cambios sin guardar; botón de Ayuda' },
+    ],
+  },
+  {
     id: 'reimprimir-egreso-anulado-nov',
     fecha: '04 Nov 2026',
     titulo: 'Los egresos de caja se reimprimen desde Anulación de Recibos y el anulado lleva su marca',

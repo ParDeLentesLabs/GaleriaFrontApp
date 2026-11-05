@@ -11,7 +11,7 @@ export default function PlanCuentasTable({
             <thead className="table-light">
               <tr>
                 {columns.map((col) => <th key={col.key}>{col.label}</th>)}
-                <th className="text-center">Acciones</th>
+                <th className="col-acciones text-center">Acciones</th>
               </tr>
             </thead>
             <tbody>

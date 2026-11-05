@@ -32,7 +32,7 @@ function ClientesTable({
             <th>Contrato</th>
             <th>Moneda</th>
             <th>Situación</th>
-            <th style={{ width: 90 }}>Acciones</th>
+            <th className="col-acciones" style={{ width: 90 }}>Acciones</th>
           </tr>
         </thead>
         <tbody>

@@ -225,7 +225,7 @@ export default function UsuariosTab({
               <th>Rol</th>
               <th>Estado</th>
               <th className="d-none d-lg-table-cell">Último ingreso</th>
-              <th className="text-end" style={{ width: 140 }}>Acciones</th>
+              <th className="col-acciones text-end" style={{ width: 140 }}>Acciones</th>
             </tr>
           </thead>
           <tbody>

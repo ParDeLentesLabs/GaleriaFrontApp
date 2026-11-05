@@ -210,7 +210,7 @@ export default function ModalMantenimientoConcepto({ show, onClose, onConceptosC
                     <th style={{ width: '110px' }}>Grupo</th>
                     <th style={{ width: '70px' }} className="text-center">Tipo</th>
                     <th style={{ width: '60px' }} className="text-center">Activo</th>
-                    <th style={{ width: '80px' }} className="text-center">Acciones</th>
+                    <th style={{ width: '80px' }} className="col-acciones text-center">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>

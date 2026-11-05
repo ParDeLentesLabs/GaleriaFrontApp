@@ -392,7 +392,7 @@ export default function TipoCambioPage() {
                   <th>Moneda</th>
                   <th>Fuente</th>
                   <th>Registrado</th>
-                  <th className="text-center">Acciones</th>
+                  <th className="col-acciones text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody>

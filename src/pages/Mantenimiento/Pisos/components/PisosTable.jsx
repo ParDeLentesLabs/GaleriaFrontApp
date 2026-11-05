@@ -36,7 +36,7 @@ export default function PisosTable({
             <th>Nombre</th>
             <th>Descripción</th>
             <th className="text-center">Estado</th>
-            <th className="text-center">Acciones</th>
+            <th className="col-acciones text-center">Acciones</th>
           </tr>
         </thead>
         <tbody>
