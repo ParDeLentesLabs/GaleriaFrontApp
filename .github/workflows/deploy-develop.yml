@@ -9,6 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     environment: DEVELOP
 
+    env:
+      IMAGE: galeriafrontend:develop-${{ github.sha }}
+      # «aviso» mientras queden los clones viejos en los servidores; luego «error».
+      CANDADO: aviso
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -47,10 +52,23 @@ jobs:
           EOF
 
       - name: Build Docker image
-        run: docker build -t galeriafrontend:develop-${{ github.sha }} .
+        run: docker build -t "$IMAGE" .
+
+      - name: Comprobar que la imagen no lleva código fuente
+        run: |
+          # Solo debe viajar lo compilado (dist). Si aparece código o mapas de código, el deploy se detiene aquí.
+          cid=$(docker create "$IMAGE")
+          docker export "$cid" | tar -t > contenido-imagen.txt
+          docker rm "$cid" > /dev/null
+          if grep -E '^usr/share/nginx/html/(.*\.(map|jsx|tsx)$|(.*/)?src/|(.*/)?node_modules/|package(-lock)?\.json$)' contenido-imagen.txt > codigo-en-imagen.txt; then
+            echo "::error::La imagen lleva código fuente ($(wc -l < codigo-en-imagen.txt) entradas). Primeras:"
+            head -20 codigo-en-imagen.txt
+            exit 1
+          fi
+          echo "✅ La imagen no lleva código fuente ($(grep -c '^usr/share/nginx/html/' contenido-imagen.txt) entradas publicadas)"
 
       - name: Exportar imagen Docker
-        run: docker save galeriafrontend:develop-${{ github.sha }} | gzip > ./frontend-develop.tar.gz
+        run: docker save "$IMAGE" | gzip > ./frontend-develop.tar.gz
 
       - name: Copiar imagen al VPS
         uses: appleboy/scp-action@v0.1.7
@@ -63,13 +81,21 @@ jobs:
 
       - name: Cargar imagen y redesplegar contenedor
         uses: appleboy/ssh-action@v1
+        env:
+          IMAGE: ${{ env.IMAGE }}
+          CANDADO: ${{ env.CANDADO }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: IMAGE,CANDADO
           script: |
             echo "📦 Cargar imagen Docker"
             docker load < /tmp/frontend-develop.tar.gz
+
+            # Imagen que corre ahora: se conserva junto con la nueva
+            PREV_IMAGE=$(docker inspect galeriafrontend-dev --format '{{.Config.Image}}' 2>/dev/null || true)
+            echo "Imagen previa: ${PREV_IMAGE:-ninguna}"
 
             echo "🛑 Detener contenedor anterior"
             docker stop galeriafrontend-dev || true
@@ -80,8 +106,24 @@ jobs:
               -p 3006:4200 \
               --name galeriafrontend-dev \
               --restart unless-stopped \
-              galeriafrontend:develop-${{ github.sha }}
+              "$IMAGE"
 
-            echo "🧹 Limpiar imágenes y archivos temporales"
+            echo "🧹 Limpiar imágenes develop anteriores (se conserva la actual y la previa) y archivos temporales"
+            docker images galeriafrontend --format '{{.Repository}}:{{.Tag}}' \
+              | grep '^galeriafrontend:develop-' \
+              | grep -v -x -e "$IMAGE" -e "${PREV_IMAGE:-__none__}" \
+              | xargs -r docker rmi || true
             docker image prune -f
             rm -f /tmp/frontend-develop.tar.gz
+
+            # Candado «no queda código»: en el servidor solo deben quedar imágenes, nunca el código fuente.
+            # CANDADO=aviso avisa y deja el deploy en verde; tras borrar los clones viejos pasa a «error».
+            clones=$(find /apps/galeria-api /apps/galeria-frontend /apps/galeria -maxdepth 3 -type d -name .git 2>/dev/null | sed 's#/\.git$##')
+            sueltos=$(find /apps/galeria-api /apps/galeria-frontend /apps/galeria /tmp -maxdepth 6 -type f \( -name '*.cs' -o -name '*.csproj' -o -name '*.sln' -o -name '*.jsx' \) -not -path '*/node_modules/*' 2>/dev/null | wc -l)
+            if [ -n "$clones" ] || [ "$sueltos" -gt 0 ]; then
+              echo "⚠️  Queda código fuente en el servidor: $sueltos archivos de código y estos clones:"
+              echo "$clones" | sed '/^$/d; s/^/   /'
+              if [ "$CANDADO" = "error" ]; then echo "::error::Queda código fuente en el servidor"; exit 1; fi
+            else
+              echo "✅ No queda código fuente en el servidor"
+            fi
