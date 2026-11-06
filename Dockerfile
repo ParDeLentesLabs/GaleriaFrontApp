@@ -27,4 +27,10 @@ WORKDIR /usr/share/nginx/html
 COPY --from=publish /app/dist .
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
+# Commit con el que se compiló la imagen (lo pasa el workflow). Se ve con
+# docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' <contenedor>
+ARG GIT_SHA=desconocido
+LABEL org.opencontainers.image.revision=$GIT_SHA \
+      org.opencontainers.image.source=https://github.com/ParDeLentesLabs/GaleriaFrontApp
+
 ENTRYPOINT ["nginx", "-g", "daemon off;"]
