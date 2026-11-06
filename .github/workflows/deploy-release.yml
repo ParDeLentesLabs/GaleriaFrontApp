@@ -52,7 +52,7 @@ jobs:
           EOF
 
       - name: Build Docker image
-        run: docker build -t "$IMAGE" .
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t "$IMAGE" .
 
       - name: Comprobar que la imagen no lleva código fuente
         run: |
