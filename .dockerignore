@@ -9,3 +9,6 @@ dist
 .env
 .env.*
 !.env.production
+
+# Videos de los tutoriales: los monta el contenedor desde el servidor.
+public/tutoriales/videos/

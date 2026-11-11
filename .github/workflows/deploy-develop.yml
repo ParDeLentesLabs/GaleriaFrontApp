@@ -101,9 +101,14 @@ jobs:
             docker stop galeriafrontend-dev || true
             docker rm   galeriafrontend-dev || true
 
+            # Los videos de los tutoriales no van en la imagen: se publican aparte en esta carpeta
+            # (tutoriales-video/herramientas/publicar_videos.sh) y el contenedor la lee sin poder escribirla.
+            mkdir -p /apps/galeria-tutoriales/videos
+
             echo "🚀 Iniciar nuevo contenedor (port 3006)"
             docker run -d \
               -p 3006:4200 \
+              -v /apps/galeria-tutoriales/videos:/usr/share/nginx/html/tutoriales/videos:ro \
               --name galeriafrontend-dev \
               --restart unless-stopped \
               "$IMAGE"

@@ -2,6 +2,8 @@ import { useState, useMemo } from 'react';
 import { AYUDA, FLUJOS } from '../../data/ayudaContent';
 import ModalAyuda from '../../components/ModalAyuda';
 import Breadcrumb from '../../components/Breadcrumb';
+import { ModalVideo } from '../../components/VideoTutorial';
+import { SECCIONES_VIDEO, VIDEOS, DURACION_TOTAL, formatoDuracion } from '../../data/videosTutoriales';
 
 // ── Catálogo de módulos para mostrar en el Help Center ──────────────────────
 const MODULOS = [
@@ -83,6 +85,14 @@ const CON_CAPTURA = Object.values(AYUDA)
 const TOTAL_PASOS = Object.values(AYUDA)
   .reduce((n, a) => n + (a.pasos || []).filter(p => p.imagen).length, 0);
 
+const TOTAL_VIDEOS = Object.keys(VIDEOS).length;
+
+function duracionLarga(segundos) {
+  const h = Math.floor(segundos / 3600);
+  const m = Math.round((segundos % 3600) / 60);
+  return h ? `${h} h ${m} min` : `${m} min`;
+}
+
 const COLOR_BG = {
   primary: '#eff6ff', success: '#f0fdf4', warning: '#fffbeb',
   danger: '#fff1f2', info: '#ecfeff', secondary: '#f8f9fa',
@@ -127,7 +137,14 @@ function ModuloCard({ modulo, onClick }) {
         </div>
         <div>
           <div className="fw-semibold" style={{ fontSize: '0.85rem', color: '#111827' }}>{modulo.label}</div>
-          <div className="text-muted" style={{ fontSize: '0.75rem' }}>{modulo.grupo}</div>
+          <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+            {modulo.grupo}
+            {VIDEOS[AYUDA[modulo.key]?.video] && (
+              <span className="ms-2" title="Tiene video" style={{ color: '#1e40af' }}>
+                <i className="bi bi-play-circle-fill me-1" />Video
+              </span>
+            )}
+          </div>
           {AYUDA[modulo.key]?.resumen && (
             <div className="mt-1" style={{ fontSize: '0.76rem', color: '#6b7280', lineHeight: '1.3' }}>
               {AYUDA[modulo.key].resumen}
@@ -139,8 +156,9 @@ function ModuloCard({ modulo, onClick }) {
   );
 }
 
-function FlujoCard({ flujo }) {
+function FlujoCard({ flujo, onVideo }) {
   const c = flujo.color || 'primary';
+  const video = flujo.video && VIDEOS[flujo.video];
   return (
     <div className="card shadow-sm h-100" style={{ borderRadius: '12px', border: `1.5px solid ${COLOR_BORDER[c]}` }}>
       <div className="card-body p-0">
@@ -150,10 +168,20 @@ function FlujoCard({ flujo }) {
           style={{ background: COLOR_BG[c], borderRadius: '11px 11px 0 0', borderBottom: `1px solid ${COLOR_BORDER[c]}` }}
         >
           <i className={`bi ${flujo.icono} fs-5`} style={{ color: COLOR_TEXT[c] }} />
-          <div>
+          <div className="flex-grow-1">
             <div className="fw-bold" style={{ fontSize: '0.88rem', color: COLOR_TEXT[c] }}>{flujo.titulo}</div>
             <div className="text-muted" style={{ fontSize: '0.75rem' }}>{flujo.descripcion}</div>
           </div>
+          {video && (
+            <button
+              type="button"
+              className="btn btn-sm flex-shrink-0"
+              style={{ background: '#fff', color: COLOR_TEXT[c], border: `1px solid ${COLOR_BORDER[c]}`, fontSize: '0.75rem' }}
+              onClick={() => onVideo(flujo.video)}
+            >
+              <i className="bi bi-play-circle-fill me-1" />Ver video · {formatoDuracion(video.duracion)}
+            </button>
+          )}
         </div>
 
         {/* Steps */}
@@ -192,6 +220,7 @@ export default function Tutoriales() {
   const [grupo,       setGrupo]       = useState('Todos');
   const [activeTab,   setActiveTab]   = useState('modulos'); // 'modulos' | 'flujos' | 'inicio'
   const [ayudaKey,    setAyudaKey]    = useState(null);
+  const [videoClave,  setVideoClave]  = useState(null);
 
   const modulosFiltrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -225,6 +254,7 @@ export default function Tutoriales() {
             {[
               { n: MODULOS.length, label: 'Módulos documentados', icon: 'bi-book' },
               { n: FLUJOS.length,  label: 'Flujos de trabajo',    icon: 'bi-diagram-3' },
+              ...(TOTAL_VIDEOS ? [{ n: TOTAL_VIDEOS, label: `Videos (${duracionLarga(DURACION_TOTAL)})`, icon: 'bi-play-btn' }] : []),
               { n: TOTAL_PASOS,    label: 'Pasos con captura',     icon: 'bi-image' },
               { n: CON_CAPTURA,    label: 'Guías ilustradas',      icon: 'bi-lightbulb' },
             ].map((s, i) => (
@@ -242,6 +272,7 @@ export default function Tutoriales() {
       <div className="d-flex gap-2 mb-4 flex-wrap">
         {[
           { key: 'inicio',   icon: 'bi-house-heart', label: 'Inicio Rápido'   },
+          ...(TOTAL_VIDEOS ? [{ key: 'videos', icon: 'bi-play-btn', label: 'Videos' }] : []),
           { key: 'flujos',   icon: 'bi-diagram-3',    label: 'Flujos de Trabajo' },
           { key: 'modulos',  icon: 'bi-grid-3x3-gap', label: 'Todos los Módulos' },
         ].map(t => (
@@ -315,6 +346,64 @@ export default function Tutoriales() {
         </div>
       )}
 
+      {/* ── TAB: Videos (el curso en orden) ── */}
+      {activeTab === 'videos' && (
+        <div>
+          <h5 className="fw-bold mb-1">
+            <i className="bi bi-play-btn me-2 text-primary" />Videos del sistema
+          </h5>
+          <p className="text-muted mb-4" style={{ fontSize: '0.85rem' }}>
+            {TOTAL_VIDEOS} videos con voz y subtítulos ({duracionLarga(DURACION_TOTAL)} en total), ordenados como un curso: de los primeros
+            pasos al cierre del mes. Se pueden ver de corrido o ir directo al que haga falta. Cada guía de pantalla también tiene su video
+            en el botón «Ayuda» de esa pantalla.
+          </p>
+          {SECCIONES_VIDEO.map(sec => (
+            <div key={sec.id} className="mb-4">
+              <div className="d-flex align-items-baseline gap-2 mb-2">
+                <span className="badge text-bg-primary">{sec.id}</span>
+                <h6 className="fw-bold mb-0">{sec.titulo}</h6>
+                <span className="text-muted" style={{ fontSize: '0.78rem' }}>{sec.descripcion}</span>
+              </div>
+              <div className="row g-3">
+                {sec.videos.map(v => (
+                  <div key={v.clave} className="col-sm-6 col-md-4 col-xl-3">
+                    <button
+                      type="button"
+                      className="video-card w-100 text-start p-0"
+                      onClick={() => setVideoClave(v.clave)}
+                      title={`Ver: ${v.titulo}`}
+                    >
+                      <div style={{ position: 'relative' }}>
+                        <img src={v.poster} alt="" loading="lazy" decoding="async"
+                          style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block', background: '#1e3a5f' }} />
+                        <span className="video-card-play"><i className="bi bi-play-fill" /></span>
+                        <span className="badge text-bg-dark" style={{ position: 'absolute', right: 8, bottom: 8 }}>
+                          {formatoDuracion(v.duracion)}
+                        </span>
+                      </div>
+                      <div className="p-2">
+                        <div className="text-muted" style={{ fontSize: '0.7rem' }}>
+                          {v.orden} · {v.tipo === 'flujo' ? 'Flujo de trabajo' : 'Guía de pantalla'}
+                        </div>
+                        <div className="fw-semibold" style={{ fontSize: '0.85rem', color: '#111827' }}>{v.titulo}</div>
+                      </div>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          <style>{`
+            .video-card { border:1.5px solid #e5e7eb; border-radius:12px; overflow:hidden; background:#fff; transition:all .18s; }
+            .video-card:hover, .video-card:focus-visible { border-color:#93c5fd; box-shadow:0 4px 12px rgba(0,0,0,.08); transform:translateY(-2px); }
+            .video-card:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+            .video-card-play { position:absolute; inset:0; margin:auto; width:56px; height:56px; border-radius:50%;
+              background:rgba(15,27,45,.72); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.8rem; }
+            .video-card:hover .video-card-play { background:#0d6efd; }
+          `}</style>
+        </div>
+      )}
+
       {/* ── TAB: Flujos de Trabajo ── */}
       {activeTab === 'flujos' && (
         <div>
@@ -327,7 +416,7 @@ export default function Tutoriales() {
           <div className="row g-3">
             {FLUJOS.map(f => (
               <div key={f.id} className="col-md-6">
-                <FlujoCard flujo={f} />
+                <FlujoCard flujo={f} onVideo={setVideoClave} />
               </div>
             ))}
           </div>
@@ -414,6 +503,14 @@ export default function Tutoriales() {
           )}
         </div>
       )}
+
+      {/* ── Video del curso ── */}
+      <ModalVideo
+        clave={videoClave}
+        onClose={() => setVideoClave(null)}
+        onCambiar={setVideoClave}
+        onVerGuia={k => { setVideoClave(null); setAyudaKey(k); }}
+      />
 
       {/* ── Modal de ayuda contextual ── */}
       <ModalAyuda
