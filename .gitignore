@@ -27,3 +27,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Videos de los tutoriales: viven en los servidores (/apps/galeria-tutoriales/videos), no en el repo.
+# Los copia tutoriales-video/herramientas/aplicar_al_frontend.py para probar en local.
+public/tutoriales/videos/
