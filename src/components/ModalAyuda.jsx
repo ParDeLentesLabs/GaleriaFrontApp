@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { VIDEOS } from '../data/videosTutoriales';
+import { VideoTutorial } from './VideoTutorial';
 
 const COLOR_MAP = {
   primary:   { bg: 'linear-gradient(135deg,#0d6efd,#0a58ca)', badge: '#0d6efd' },
@@ -96,7 +98,7 @@ function CapturaPaso({ paso, onAmpliar }) {
 }
 
 function ModalAyuda({ show, onClose, content }) {
-  const [tab, setTab]       = useState(0);
+  const [tabElegida, setTab] = useState(null);
   const [stepIdx, setStepIdx] = useState(0);
   const [ampliada, setAmpliada] = useState(null);
 
@@ -109,11 +111,16 @@ function ModalAyuda({ show, onClose, content }) {
   const errores = content.errores || [];
   const hasTips = tips.length > 0 || errores.length > 0;
 
+  // Si la guía tiene video, es la primera pestaña: muestra el uso de la pantalla de punta a punta.
+  const video  = content.video && VIDEOS[content.video] ? content.video : null;
   const TABS = [
-    { label: 'Resumen',      icon: 'bi-info-circle'  },
-    { label: 'Paso a paso',  icon: 'bi-list-ol'      },
-    ...(hasTips ? [{ label: 'Tips', icon: 'bi-lightbulb' }] : []),
+    ...(video ? [{ key: 'video', label: 'Video', icon: 'bi-play-btn' }] : []),
+    { key: 'resumen', label: 'Resumen',      icon: 'bi-info-circle'  },
+    { key: 'pasos',   label: 'Paso a paso',  icon: 'bi-list-ol'      },
+    ...(hasTips ? [{ key: 'tips', label: 'Tips', icon: 'bi-lightbulb' }] : []),
   ];
+  // La pestaña elegida antes puede no existir en esta guía (p. ej. «Video»): entonces se abre la primera.
+  const tab = TABS.some(t => t.key === tabElegida) ? tabElegida : TABS[0].key;
 
   const handleStepClick = (i) => setStepIdx(i);
 
@@ -169,11 +176,11 @@ function ModalAyuda({ show, onClose, content }) {
           {/* Tabs */}
           <div style={{ background: '#f8f9fa', padding: '8px 16px 0', borderBottom: '1px solid #dee2e6' }}>
             <div className="d-flex gap-1">
-              {TABS.map((t, i) => (
+              {TABS.map(t => (
                 <button
-                  key={i}
-                  className={`ayuda-tab ${tab === i ? 'active' : ''}`}
-                  onClick={() => { setTab(i); setStepIdx(0); }}
+                  key={t.key}
+                  className={`ayuda-tab ${tab === t.key ? 'active' : ''}`}
+                  onClick={() => { setTab(t.key); setStepIdx(0); }}
                 >
                   <i className={`bi ${t.icon} me-1`} />{t.label}
                 </button>
@@ -184,8 +191,18 @@ function ModalAyuda({ show, onClose, content }) {
           {/* Body */}
           <div className="modal-body" style={{ padding: '20px 24px', minHeight: '320px' }}>
 
-            {/* TAB 0: Resumen */}
-            {tab === 0 && (
+            {/* Video: la pantalla explicada con voz, paso a paso y con sus marcas numeradas */}
+            {tab === 'video' && (
+              <div>
+                <VideoTutorial clave={video} />
+                <p className="text-muted mb-0 mt-2" style={{ fontSize: '0.8rem' }}>
+                  El video recorre los mismos pasos de la pestaña «Paso a paso»: el número naranja indica qué marca de la foto se está explicando.
+                </p>
+              </div>
+            )}
+
+            {/* Resumen */}
+            {tab === 'resumen' && (
               <div>
                 {/* Finalidad */}
                 <div className="p-3 rounded mb-3" style={{ background: '#eff6ff', border: '1px solid #bfdbfe' }}>
@@ -222,8 +239,8 @@ function ModalAyuda({ show, onClose, content }) {
               </div>
             )}
 
-            {/* TAB 1: Paso a Paso */}
-            {tab === 1 && (
+            {/* Paso a Paso */}
+            {tab === 'pasos' && (
               <div>
                 {pasos.length === 0 ? (
                   <p className="text-muted text-center py-4">No hay pasos detallados para este módulo.</p>
@@ -292,8 +309,8 @@ function ModalAyuda({ show, onClose, content }) {
               </div>
             )}
 
-            {/* TAB 2: Tips */}
-            {tab === 2 && (
+            {/* Tips */}
+            {tab === 'tips' && (
               <div>
                 {tips.length > 0 && (
                   <div className="mb-4">
