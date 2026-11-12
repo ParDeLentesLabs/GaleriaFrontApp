@@ -9,6 +9,7 @@ import RolesTab from './components/RolesTab';
 import UsuariosTab from './components/UsuariosTab';
 import AuditoriaTab from './components/AuditoriaTab';
 import SesionesTab from './components/SesionesTab';
+import GaleriasTab from './components/GaleriasTab';
 import ModalConfirmar from '../../components/ModalConfirmar';
 import ModalCreateUsuario from './components/Modals/ModalCreateUsuario';
 import ModalModulosRol from './components/Modals/ModalModulosRol';
@@ -16,11 +17,12 @@ import ModalGalerias from './components/Modals/ModalGalerias';
 import '../../styles/pages/Accesos.css';
 import { SectionSpinner } from '../../components/Spinner';
 
-// Un administrador de galería gestiona usuarios; roles, auditoría y sesiones son del SuperAdmin.
+// Un administrador de galería gestiona usuarios; roles, sesiones, galerías y auditoría son del SuperAdmin.
 const TABS = [
   { id: 'usuarios',  label: 'Usuarios',  icon: 'bi-people' },
   { id: 'roles',     label: 'Roles',     icon: 'bi-shield-lock', soloSuperAdmin: true },
   { id: 'sesiones',  label: 'Sesiones',  icon: 'bi-person-badge', soloSuperAdmin: true },
+  { id: 'galerias',  label: 'Galerías',  icon: 'bi-buildings', soloSuperAdmin: true },
   { id: 'auditoria', label: 'Auditoría', icon: 'bi-journal-text', soloSuperAdmin: true },
 ];
 
@@ -53,6 +55,7 @@ const Accesos = () => {
     usuarios: hooks.usuarios.length,
     roles: hooks.roles.length,
     sesiones: hooks.sesiones.length,
+    galerias: hooks.catalogoGaleriasCrear.length,
     auditoria: hooks.auditoria.length,
   };
 
@@ -396,6 +399,15 @@ const Accesos = () => {
                   loadData={hooks.loadData}
                   miSesion={miSesion}
                   onCerrar={(sesion) => setConfirmando({ tipo: 'cerrar-sesion', sesion })}
+                />
+              </div>
+            )}
+            {hooks.activeTab === 'galerias' && hooks.esSuperAdmin && (
+              <div role="tabpanel" id="tab-panel-galerias" aria-labelledby="tab-galerias">
+                <GaleriasTab
+                  showSuccess={hooks.showSuccess}
+                  showError={hooks.showError}
+                  onCambio={hooks.refreshAuditoria}
                 />
               </div>
             )}

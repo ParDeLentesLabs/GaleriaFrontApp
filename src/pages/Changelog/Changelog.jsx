@@ -3,6 +3,20 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Nov 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'galerias-foto-datos-nov',
+    fecha: '11 Nov 2026',
+    titulo: 'El SuperAdmin cambia la foto, la dirección y el teléfono de cada galería',
+    subtitulo: 'Hasta ahora esos datos solo se podían cambiar en la base de datos, sin dejar registro',
+    tags: ['Frontend', 'Backend', 'Accesos'],
+    color: '#1d4ed8',
+    icon: 'bi-buildings',
+    items: [
+      { cat: 'Accesos', icon: 'bi-buildings', text: 'Accesos → Galerías (solo SuperAdmin): cada galería con su foto, su nombre, razón social y RUC (que no se cambian aquí), y su dirección y teléfono de contacto para corregir. La dirección también es la del arrendador en los contratos que se impriman desde ese momento' },
+      { cat: 'Frontend', icon: 'bi-image', text: 'Foto de la galería: se elige una foto JPG, PNG o WEBP, se ve antes de guardarla y se sube achicada (1600 px como mucho, sin los datos de ubicación del celular). «Quitar foto» vuelve a la genérica. La pantalla de elegir galería ya muestra la foto de cada una' },
+      { cat: 'Backend', icon: 'bi-shield-check', text: 'Solo el SuperAdmin puede cambiar estos datos (los demás reciben 403) y la API no acepta otros campos. La foto se acepta por su contenido (no por el nombre), hasta 2 MB, queda en la carpeta de archivos del servidor y solo la ve quien puede entrar a esa galería. Cada cambio queda en la Auditoría con lo que había antes; la foto anterior no se borra' },
+    ],
+  },
+  {
     id: 'pdf-tablet-plantilla-nov',
     fecha: '05 Nov 2026',
     titulo: 'PDF iguales en cualquier pantalla, sistema usable en tablet y una plantilla de contrato más fácil de editar',
