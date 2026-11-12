@@ -619,3 +619,113 @@
   .modules-checkbox-container, .roles-checkbox-container { grid-template-columns: 1fr; }
   .accesos-user-email { max-width: 180px; }
 }
+/* ── Galerías (solo SuperAdmin): foto, dirección y teléfono ─────────────── */
+.galerias-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 1rem;
+}
+
+.galeria-ficha {
+  display: flex;
+  flex-direction: column;
+  background: var(--acc-surface);
+  border: 1px solid var(--acc-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.galeria-ficha-foto {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #e2e8f0;
+}
+
+.galeria-ficha-foto img,
+.galeria-ficha-foto .foto-galeria-cargando {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.galeria-ficha-sello {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(13, 110, 253, 0.92);
+  color: #fff;
+}
+
+.galeria-ficha-sello--suave {
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.galeria-ficha-acciones-foto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 0;
+}
+
+.galeria-ficha-datos {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 1rem 1rem;
+  flex: 1;
+}
+
+.galeria-ficha-datos h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--acc-text);
+  margin: 0 0 0.5rem;
+  text-wrap: balance;
+}
+
+.galeria-ficha-datos .form-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--acc-muted);
+  margin-bottom: 0.25rem;
+}
+
+.galeria-ficha-fijos {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+}
+
+.galeria-ficha-fijos dt {
+  font-weight: 600;
+  color: var(--acc-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.galeria-ficha-fijos dd {
+  margin: 0;
+  color: var(--acc-text);
+  overflow-wrap: anywhere;
+}
+
+.galeria-ficha-error {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: #b91c1c;
+}
+
+.galeria-ficha-pie {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}

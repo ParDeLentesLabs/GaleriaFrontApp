@@ -1,4 +1,5 @@
 import React from 'react';
+import FotoGaleria from '../../../components/FotoGaleria';
 
 const GaleriaCard = ({ galeria, handleSelectGaleria }) => {
   return (
@@ -10,8 +11,8 @@ const GaleriaCard = ({ galeria, handleSelectGaleria }) => {
             className={`building-card-image${galeria.estado === 'activo' ? ' building-card-image--clickable' : ''}`}
             onClick={() => galeria.estado === 'activo' && handleSelectGaleria(galeria)}
           >
-            <img
-              src={galeria.imagen}
+            <FotoGaleria
+              logo={galeria.logo}
               className="w-100 h-100"
               style={{ objectFit: 'cover' }}
               alt={galeria.nombre}
