@@ -3,6 +3,19 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Nov 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'galerias-orden-nov',
+    fecha: '12 Nov 2026',
+    titulo: 'Las galerías salen en el orden que fija el SuperAdmin',
+    subtitulo: 'Hasta ahora salían por nombre, sin forma de cambiarlo',
+    tags: ['Frontend', 'Backend', 'Accesos'],
+    color: '#1d4ed8',
+    icon: 'bi-sort-numeric-down',
+    items: [
+      { cat: 'Accesos', icon: 'bi-arrows-move', text: 'Accesos → Galerías → «Orden de las galerías» (solo SuperAdmin): se arrastran las filas (con el ratón o con el dedo desde el asa) o se mueven con las flechas, y se guarda con «Guardar orden». Ese orden es el de la pantalla de elegir galería y el de las listas de Accesos, para todos los usuarios' },
+      { cat: 'Backend', icon: 'bi-shield-check', text: 'Solo el SuperAdmin puede guardar el orden (los demás reciben 403); tiene que traer cada galería activa una sola vez. El cambio queda en la Auditoría con el orden de antes y el nuevo. Al principio el orden es el de siempre (por nombre) y una galería nueva va al final' },
+    ],
+  },
+  {
     id: 'galerias-foto-datos-nov',
     fecha: '11 Nov 2026',
     titulo: 'El SuperAdmin cambia la foto, la dirección y el teléfono de cada galería',

@@ -64,6 +64,16 @@ const accesosService = {
     }
   },
 
+  /** El orden en que salen las galerías en todas las listas: todas las activas, la primera arriba. */
+  guardarOrdenGalerias: async (empresaIds) => {
+    try {
+      const response = await accesosApi.put(ACCESOS_ENDPOINTS.ORDEN_GALERIAS, { empresaIds });
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
   quitarFotoGaleria: async (empresaId) => {
     try {
       const response = await accesosApi.delete(ACCESOS_ENDPOINTS.FOTO_GALERIA(empresaId));

@@ -456,6 +456,7 @@ export const ACCESOS_ENDPOINTS = {
 
   // Galerías: el SuperAdmin cambia dirección, teléfono y foto (nada más)
   GET_GALERIAS: '/api/accesos/galerias',
+  ORDEN_GALERIAS: '/api/accesos/galerias/orden',
   ACTUALIZAR_GALERIA: (empresaId) => `/api/accesos/galerias/${empresaId}`,
   FOTO_GALERIA: (empresaId) => `/api/accesos/galerias/${empresaId}/foto`,
 
