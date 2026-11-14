@@ -4,6 +4,11 @@ on:
   push:
     branches: [ release ]
 
+# Un despliegue a la vez en el servidor de QA, que también aloja producción (deploy-prod.yml usa el mismo grupo).
+concurrency:
+  group: deploy-front-servidor-qa
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
