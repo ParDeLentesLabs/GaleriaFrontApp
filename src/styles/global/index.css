@@ -137,3 +137,17 @@ table:has(> thead > tr > th.col-acciones:last-child) > tbody > tr > td:last-chil
   white-space: pre-line;
   pointer-events: none;
 }
+/* Foto de una galería mientras llega de la API (components/FotoGaleria.jsx) */
+.foto-galeria-cargando {
+  background: linear-gradient(110deg, #e2e8f0 30%, #f1f5f9 50%, #e2e8f0 70%);
+  background-size: 200% 100%;
+  animation: fotoGaleriaCargando 1.2s linear infinite;
+}
+
+@keyframes fotoGaleriaCargando {
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foto-galeria-cargando { animation: none; }
+}

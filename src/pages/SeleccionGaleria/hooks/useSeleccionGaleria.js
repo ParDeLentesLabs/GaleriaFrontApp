@@ -43,7 +43,7 @@ export const useSeleccionGaleria = () => {
         ubicacion: empresa.direccion || 'Sin dirección registrada',
         ruc: empresa.ruc || 'Sin RUC',
         telefono: empresa.telefono || 'Sin teléfono',
-        imagen: empresa.logo || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+        logo: empresa.logo || null,
         estado: 'activo',
         source: empresa,
       }));

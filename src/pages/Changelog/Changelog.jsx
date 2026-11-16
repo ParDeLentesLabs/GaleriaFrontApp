@@ -3,6 +3,33 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Nov 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'galerias-orden-nov',
+    fecha: '12 Nov 2026',
+    titulo: 'Las galerías salen en el orden que fija el SuperAdmin',
+    subtitulo: 'Hasta ahora salían por nombre, sin forma de cambiarlo',
+    tags: ['Frontend', 'Backend', 'Accesos'],
+    color: '#1d4ed8',
+    icon: 'bi-sort-numeric-down',
+    items: [
+      { cat: 'Accesos', icon: 'bi-arrows-move', text: 'Accesos → Galerías → «Orden de las galerías» (solo SuperAdmin): se arrastran las filas (con el ratón o con el dedo desde el asa) o se mueven con las flechas, y se guarda con «Guardar orden». Ese orden es el de la pantalla de elegir galería y el de las listas de Accesos, para todos los usuarios' },
+      { cat: 'Backend', icon: 'bi-shield-check', text: 'Solo el SuperAdmin puede guardar el orden (los demás reciben 403); tiene que traer cada galería activa una sola vez. El cambio queda en la Auditoría con el orden de antes y el nuevo. Al principio el orden es el de siempre (por nombre) y una galería nueva va al final' },
+    ],
+  },
+  {
+    id: 'galerias-foto-datos-nov',
+    fecha: '11 Nov 2026',
+    titulo: 'El SuperAdmin cambia la foto, la dirección y el teléfono de cada galería',
+    subtitulo: 'Hasta ahora esos datos solo se podían cambiar en la base de datos, sin dejar registro',
+    tags: ['Frontend', 'Backend', 'Accesos'],
+    color: '#1d4ed8',
+    icon: 'bi-buildings',
+    items: [
+      { cat: 'Accesos', icon: 'bi-buildings', text: 'Accesos → Galerías (solo SuperAdmin): cada galería con su foto, su nombre, razón social y RUC (que no se cambian aquí), y su dirección y teléfono de contacto para corregir. La dirección también es la del arrendador en los contratos que se impriman desde ese momento' },
+      { cat: 'Frontend', icon: 'bi-image', text: 'Foto de la galería: se elige una foto JPG, PNG o WEBP, se ve antes de guardarla y se sube achicada (1600 px como mucho, sin los datos de ubicación del celular). «Quitar foto» vuelve a la genérica. La pantalla de elegir galería ya muestra la foto de cada una' },
+      { cat: 'Backend', icon: 'bi-shield-check', text: 'Solo el SuperAdmin puede cambiar estos datos (los demás reciben 403) y la API no acepta otros campos. La foto se acepta por su contenido (no por el nombre), hasta 2 MB, queda en la carpeta de archivos del servidor y solo la ve quien puede entrar a esa galería. Cada cambio queda en la Auditoría con lo que había antes; la foto anterior no se borra' },
+    ],
+  },
+  {
     id: 'pdf-tablet-plantilla-nov',
     fecha: '05 Nov 2026',
     titulo: 'PDF iguales en cualquier pantalla, sistema usable en tablet y una plantilla de contrato más fácil de editar',

@@ -10,7 +10,14 @@ const INGRESOS = {
   'AUTH.GOOGLE.OK': 'Ingreso con Google',
   'AUTH.GOOGLE.FALLIDO': 'Ingreso rechazado (Google)',
 };
-const nombreAccion = (accion = '') => INGRESOS[accion] || accion;
+// Cambios de Accesos → Galerías (dirección, teléfono y foto), desde el 11/11/2026.
+const GALERIAS = {
+  GALERIA_DATOS_ACTUALIZADOS: 'Galería: datos actualizados',
+  GALERIA_FOTO_ACTUALIZADA: 'Galería: foto actualizada',
+  GALERIA_FOTO_QUITADA: 'Galería: foto quitada',
+  GALERIAS_ORDEN_ACTUALIZADO: 'Galerías: orden cambiado',
+};
+const nombreAccion = (accion = '') => INGRESOS[accion] || GALERIAS[accion] || accion;
 
 /** El detalle de un ingreso viene en JSON: se muestra «correo · IP · motivo». */
 const leerIngreso = (row) => {

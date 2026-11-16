@@ -31,6 +31,58 @@ const accesosService = {
     }
   },
 
+  // ── Galerías (solo SuperAdmin): dirección, teléfono y foto ─────────────────
+  getGalerias: async () => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_GALERIAS);
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  actualizarGaleria: async (empresaId, { direccion, telefono }) => {
+    try {
+      const response = await accesosApi.put(ACCESOS_ENDPOINTS.ACTUALIZAR_GALERIA(empresaId), { direccion, telefono });
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  subirFotoGaleria: async (empresaId, blob) => {
+    try {
+      const fd = new FormData();
+      fd.append('archivo', blob, 'galeria.jpg');
+      // Sin Content-Type: el navegador pone multipart con su separador.
+      const response = await accesosApi.post(ACCESOS_ENDPOINTS.FOTO_GALERIA(empresaId), fd, {
+        headers: { 'Content-Type': undefined },
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  /** El orden en que salen las galerías en todas las listas: todas las activas, la primera arriba. */
+  guardarOrdenGalerias: async (empresaIds) => {
+    try {
+      const response = await accesosApi.put(ACCESOS_ENDPOINTS.ORDEN_GALERIAS, { empresaIds });
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
+  quitarFotoGaleria: async (empresaId) => {
+    try {
+      const response = await accesosApi.delete(ACCESOS_ENDPOINTS.FOTO_GALERIA(empresaId));
+      return response.data;
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
   getRoles: async () => {
     try {
       const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_ROLES);

@@ -38,7 +38,7 @@ export default function AccesosMetrics({ metrics, activeTab, roles, matriz, esSu
     );
   }
 
-  if (activeTab === 'auditoria' || activeTab === 'sesiones') return null;
+  if (activeTab === 'auditoria' || activeTab === 'sesiones' || activeTab === 'galerias') return null;
 
   return (
     <div className="accesos-stats">

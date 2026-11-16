@@ -454,6 +454,12 @@ export const ACCESOS_ENDPOINTS = {
   // Catálogo de empresas/galerías activas
   GET_EMPRESAS_CATALOGO: '/api/accesos/empresas',
 
+  // Galerías: el SuperAdmin cambia dirección, teléfono y foto (nada más)
+  GET_GALERIAS: '/api/accesos/galerias',
+  ORDEN_GALERIAS: '/api/accesos/galerias/orden',
+  ACTUALIZAR_GALERIA: (empresaId) => `/api/accesos/galerias/${empresaId}`,
+  FOTO_GALERIA: (empresaId) => `/api/accesos/galerias/${empresaId}/foto`,
+
   // Auditoría
   GET_AUDITORIA: '/api/accesos/auditoria',
 

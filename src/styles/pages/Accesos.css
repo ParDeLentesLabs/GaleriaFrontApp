@@ -619,3 +619,271 @@
   .modules-checkbox-container, .roles-checkbox-container { grid-template-columns: 1fr; }
   .accesos-user-email { max-width: 180px; }
 }
+/* ── Galerías (solo SuperAdmin): foto, dirección y teléfono ─────────────── */
+.galerias-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 1rem;
+}
+
+.galeria-ficha {
+  display: flex;
+  flex-direction: column;
+  background: var(--acc-surface);
+  border: 1px solid var(--acc-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.galeria-ficha-foto {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #e2e8f0;
+}
+
+.galeria-ficha-foto img,
+.galeria-ficha-foto .foto-galeria-cargando {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.galeria-ficha-sello {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(13, 110, 253, 0.92);
+  color: #fff;
+}
+
+.galeria-ficha-sello--suave {
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.galeria-ficha-acciones-foto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 0;
+}
+
+.galeria-ficha-datos {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 1rem 1rem;
+  flex: 1;
+}
+
+.galeria-ficha-datos h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--acc-text);
+  margin: 0 0 0.5rem;
+  text-wrap: balance;
+}
+
+.galeria-ficha-datos .form-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--acc-muted);
+  margin-bottom: 0.25rem;
+}
+
+.galeria-ficha-fijos {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+}
+
+.galeria-ficha-fijos dt {
+  font-weight: 600;
+  color: var(--acc-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.galeria-ficha-fijos dd {
+  margin: 0;
+  color: var(--acc-text);
+  overflow-wrap: anywhere;
+}
+
+.galeria-ficha-error {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: #b91c1c;
+}
+
+.galeria-ficha-pie {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+/* Orden de las galerías: filas que se arrastran (ratón: toda la fila; dedo: el asa) */
+.galerias-orden {
+  background: var(--acc-surface);
+  border: 1px solid var(--acc-border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.galerias-orden-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.galerias-orden-cabecera h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--acc-text);
+  margin: 0 0 0.15rem;
+}
+
+.galerias-orden-cabecera p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--acc-muted);
+}
+
+.galerias-orden-botones {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.galerias-orden-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.galerias-orden-lista.is-arrastrando {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.galerias-orden-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--acc-border);
+  border-radius: 10px;
+  background: var(--acc-surface);
+  cursor: grab;
+  user-select: none;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.galerias-orden-fila:hover {
+  border-color: #c7d2fe;
+}
+
+.galerias-orden-fila.is-movida {
+  background: var(--acc-primary-soft);
+}
+
+.galerias-orden-fila.is-agarrada {
+  border-color: var(--acc-primary);
+  box-shadow: 0 6px 18px rgba(13, 110, 253, 0.18);
+  cursor: grabbing;
+}
+
+.galerias-orden-asa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 2.25rem;
+  color: var(--acc-muted);
+  font-size: 1.15rem;
+  touch-action: none;
+}
+
+.galerias-orden-numero {
+  min-width: 1.6rem;
+  height: 1.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--acc-primary-soft);
+  color: var(--acc-primary);
+  font-weight: 700;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.galerias-orden-foto {
+  width: 56px;
+  height: 38px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.galerias-orden-nombre {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+
+.galerias-orden-nombre strong {
+  font-size: 0.9rem;
+  color: var(--acc-text);
+  overflow-wrap: break-word;
+}
+
+.galerias-orden-nombre small {
+  font-size: 0.75rem;
+  color: var(--acc-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.galerias-orden-flechas {
+  display: flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.galerias-orden-flechas .btn {
+  padding: 0.15rem 0.45rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galerias-orden-fila { transition: none; }
+}
+
+/* En el celular la miniatura no cabe: el nombre necesita ese lugar junto a las flechas */
+@media (max-width: 480px) {
+  .galerias-orden { padding: 0.75rem; }
+  .galerias-orden-fila { gap: 0.45rem; padding: 0.35rem 0.4rem; }
+  .galerias-orden-foto { display: none; }
+  .galerias-orden-asa { width: 1.5rem; }
+  .galerias-orden-flechas { flex-direction: column; }
+  .galerias-orden-flechas .btn { padding: 0.05rem 0.4rem; font-size: 0.8rem; }
+}
