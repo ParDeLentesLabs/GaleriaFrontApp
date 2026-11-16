@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { accesosService } from '../../../api/services';
 import FotoGaleria from '../../../components/FotoGaleria';
 import ModalConfirmar from '../../../components/ModalConfirmar';
@@ -176,9 +176,154 @@ function TarjetaGaleria({ galeria, onGuardada, showSuccess, showError }) {
   );
 }
 
+const mover = (lista, id, hasta) => {
+  const desde = lista.indexOf(id);
+  if (desde < 0 || hasta < 0 || hasta >= lista.length || hasta === desde) return lista;
+  const nueva = [...lista];
+  nueva.splice(desde, 1);
+  nueva.splice(hasta, 0, id);
+  return nueva;
+};
+
 /**
- * Accesos → Galerías (solo SuperAdmin): la dirección, el teléfono de contacto y la foto con que cada galería aparece al
- * elegirla. El nombre, la razón social y el RUC se ven pero no se cambian desde aquí.
+ * El orden en que salen las galerías al elegir galería y en las listas de Accesos. Se arrastran (con el ratón desde
+ * cualquier parte de la fila; con el dedo desde el asa, para que la página se pueda seguir desplazando) o se mueven con las
+ * flechas, y el orden se guarda recién con «Guardar orden».
+ */
+function OrdenGalerias({ galerias, onGuardado, showSuccess, showError }) {
+  const original = useMemo(() => galerias.map((g) => g.empresaId), [galerias]);
+  const porId = useMemo(() => new Map(galerias.map((g) => [g.empresaId, g])), [galerias]);
+  const [orden, setOrden] = useState(original);
+  const [arrastrando, setArrastrando] = useState(null);
+  const [guardando, setGuardando] = useState(false);
+  const [aviso, setAviso] = useState('');
+  const filas = useRef(new Map());
+
+  const cambio = orden.some((id, i) => id !== original[i]);
+
+  const anunciar = (lista, id) => {
+    const g = porId.get(id);
+    if (g) setAviso(`${nombreDe(g)}: lugar ${lista.indexOf(id) + 1} de ${lista.length}.`);
+  };
+
+  // Mientras se arrastra, la fila va al lugar de la fila que está bajo el puntero. Se escucha en la ventana: React mueve
+  // las filas en la página y la fila arrastrada podría perder el puntero.
+  useEffect(() => {
+    if (arrastrando === null) return undefined;
+    const alMover = (e) => {
+      setOrden((lista) => {
+        const hasta = lista.findIndex((id) => {
+          const r = filas.current.get(id)?.getBoundingClientRect();
+          return r && e.clientY >= r.top && e.clientY <= r.bottom;
+        });
+        return hasta < 0 ? lista : mover(lista, arrastrando, hasta);
+      });
+    };
+    const alSoltar = () => setArrastrando(null);
+    window.addEventListener('pointermove', alMover);
+    window.addEventListener('pointerup', alSoltar);
+    window.addEventListener('pointercancel', alSoltar);
+    return () => {
+      window.removeEventListener('pointermove', alMover);
+      window.removeEventListener('pointerup', alSoltar);
+      window.removeEventListener('pointercancel', alSoltar);
+    };
+  }, [arrastrando]);
+
+  const empezar = (e, id) => {
+    if (guardando) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest('button')) return;
+    if (e.pointerType !== 'mouse' && !e.target.closest('.galerias-orden-asa')) return;
+    e.preventDefault();
+    setArrastrando(id);
+  };
+
+  const soltar = (id) => {
+    // Al soltar se anuncia el lugar en que quedó (para lectores de pantalla).
+    if (arrastrando === id) anunciar(orden, id);
+  };
+
+  const conFlecha = (id, paso) => {
+    const nueva = mover(orden, id, orden.indexOf(id) + paso);
+    setOrden(nueva);
+    anunciar(nueva, id);
+  };
+
+  const guardar = async () => {
+    setGuardando(true);
+    try {
+      const r = await accesosService.guardarOrdenGalerias(orden);
+      showSuccess(r?.message || 'Orden de las galerías guardado.');
+      await onGuardado();
+    } catch (err) {
+      showError(err?.message || 'No se pudo guardar el orden.');
+      setGuardando(false);
+    }
+  };
+
+  return (
+    <section className="galerias-orden" aria-labelledby="galerias-orden-titulo">
+      <div className="galerias-orden-cabecera">
+        <div>
+          <h3 id="galerias-orden-titulo">Orden de las galerías</h3>
+          <p>Así salen al elegir galería y en las listas de Accesos. Arrástrelas o use las flechas, y guarde.</p>
+        </div>
+        {cambio && (
+          <div className="galerias-orden-botones">
+            <button type="button" className="btn btn-link btn-sm" onClick={() => setOrden(original)} disabled={guardando}>
+              Deshacer
+            </button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={guardar} disabled={guardando}>
+              <i className="bi bi-floppy me-1" />{guardando ? 'Guardando…' : 'Guardar orden'}
+            </button>
+          </div>
+        )}
+      </div>
+
+      <ol className={`galerias-orden-lista${arrastrando !== null ? ' is-arrastrando' : ''}`}>
+        {orden.map((id, i) => {
+          const g = porId.get(id);
+          if (!g) return null;
+          const movida = id !== original[i];
+          return (
+            <li
+              key={id}
+              ref={(el) => { if (el) filas.current.set(id, el); else filas.current.delete(id); }}
+              className={`galerias-orden-fila${arrastrando === id ? ' is-agarrada' : ''}${movida ? ' is-movida' : ''}`}
+              onPointerDown={(e) => empezar(e, id)}
+              onPointerUp={() => soltar(id)}
+              data-galeria-orden={id}
+            >
+              <span className="galerias-orden-asa" aria-hidden="true"><i className="bi bi-grip-vertical" /></span>
+              <span className="galerias-orden-numero">{i + 1}</span>
+              <FotoGaleria logo={g.logo} alt="" className="galerias-orden-foto" />
+              <span className="galerias-orden-nombre">
+                <strong>{nombreDe(g)}</strong>
+                <small>{g.direccion || 'Sin dirección'}</small>
+              </span>
+              <span className="galerias-orden-flechas">
+                <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => conFlecha(id, -1)}
+                        disabled={i === 0 || guardando} aria-label={`Subir ${nombreDe(g)}`} title="Subir">
+                  <i className="bi bi-arrow-up" />
+                </button>
+                <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => conFlecha(id, 1)}
+                        disabled={i === orden.length - 1 || guardando} aria-label={`Bajar ${nombreDe(g)}`} title="Bajar">
+                  <i className="bi bi-arrow-down" />
+                </button>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="visually-hidden" aria-live="polite">{aviso}</p>
+    </section>
+  );
+}
+
+/**
+ * Accesos → Galerías (solo SuperAdmin): el orden de las galerías y la dirección, el teléfono de contacto y la foto con que
+ * cada galería aparece al elegirla. El nombre, la razón social y el RUC se ven pero no se cambian desde aquí.
  */
 export default function GaleriasTab({ showSuccess, showError, onCambio }) {
   const [galerias, setGalerias] = useState(null);
@@ -206,8 +351,8 @@ export default function GaleriasTab({ showSuccess, showError, onCambio }) {
         <div>
           <h2>Galerías</h2>
           <p>
-            La foto, la dirección y el teléfono con que cada galería aparece al elegirla. La dirección es también la del
-            arrendador en los contratos que se impriman desde ahora. El nombre, la razón social y el RUC no se cambian aquí.
+            El orden, la foto, la dirección y el teléfono con que cada galería aparece al elegirla. La dirección es también la
+            del arrendador en los contratos que se impriman desde ahora. El nombre, la razón social y el RUC no se cambian aquí.
           </p>
         </div>
         <button className="btn btn-outline-secondary btn-sm" onClick={cargar} title="Actualizar lista">
@@ -220,13 +365,20 @@ export default function GaleriasTab({ showSuccess, showError, onCambio }) {
       ) : galerias.length === 0 ? (
         <div className="accesos-empty"><i className="bi bi-buildings" />No hay galerías activas.</div>
       ) : (
-        <div className="galerias-grid">
+        <>
+          {galerias.length > 1 && (
+            // La clave es el orden guardado: después de guardar (o de Actualizar) la lista vuelve a empezar desde la base.
+            <OrdenGalerias key={galerias.map((g) => g.empresaId).join(',')} galerias={galerias}
+                           onGuardado={despuesDeGuardar} showSuccess={showSuccess} showError={showError} />
+          )}
+          <div className="galerias-grid">
           {galerias.map((g) => (
             // La clave cambia con los datos guardados: el formulario vuelve a empezar desde lo que quedó en la base.
             <TarjetaGaleria key={`${g.empresaId}|${g.direccion}|${g.telefono}|${g.logo}`} galeria={g}
                             onGuardada={despuesDeGuardar} showSuccess={showSuccess} showError={showError} />
           ))}
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

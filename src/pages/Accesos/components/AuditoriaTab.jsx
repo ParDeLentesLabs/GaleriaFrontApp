@@ -15,6 +15,7 @@ const GALERIAS = {
   GALERIA_DATOS_ACTUALIZADOS: 'Galería: datos actualizados',
   GALERIA_FOTO_ACTUALIZADA: 'Galería: foto actualizada',
   GALERIA_FOTO_QUITADA: 'Galería: foto quitada',
+  GALERIAS_ORDEN_ACTUALIZADO: 'Galerías: orden cambiado',
 };
 const nombreAccion = (accion = '') => INGRESOS[accion] || GALERIAS[accion] || accion;
 
