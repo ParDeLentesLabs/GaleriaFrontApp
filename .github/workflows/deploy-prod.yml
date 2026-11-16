@@ -1,0 +1,179 @@
+name: Deploy PRODUCCION
+
+# Producción vive en el MISMO servidor que QA (149.34.48.63), con su propio contenedor y su propio dominio.
+# Se despliega al unir un PR a master. Antes del primer despliegue: Infra/produccion/LEEME.md (repo GaleriaInfra).
+on:
+  push:
+    branches: [ master ]
+
+# Release y producción comparten servidor: un despliegue a la vez (mismo grupo que deploy-release.yml).
+concurrency:
+  group: deploy-front-servidor-qa
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # El Environment PROD solo acepta master: unir a master es publicar (sin «Required reviewers» en este plan).
+    environment: PROD
+    timeout-minutes: 20
+
+    env:
+      IMAGE: galeriafrontend:prod-${{ github.sha }}
+      TARBALL: frontend-prod-${{ github.sha }}.tar.gz
+      CANDADO: error
+      # Variable del repositorio (Settings → Secrets and variables → Actions → Variables), la misma que usa la API.
+      DOMINIO: ${{ vars.DOMINIO_PROD }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validar la configuración de producción
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID_PROD }}
+          SSH_HOST: ${{ secrets.SSH_HOST_PROD }}
+          SSH_USER: ${{ secrets.SSH_USER_PROD }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY_PROD }}
+        run: |
+          faltan=()
+          for v in VITE_GOOGLE_CLIENT_ID SSH_HOST SSH_USER SSH_PRIVATE_KEY DOMINIO; do
+            # «PENDIENTE» es el valor provisional con que se crearon los secretos: cuenta como faltante.
+            [ -n "${!v:-}" ] && [ "${!v}" != "PENDIENTE" ] || faltan+=("$v")
+          done
+          if [ ${#faltan[@]} -gt 0 ]; then
+            echo "::error::Faltan (o siguen en PENDIENTE) en el Environment PROD: ${faltan[*]}"
+            exit 1
+          fi
+          if ! printf '%s' "$DOMINIO" | grep -Eq '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'; then
+            echo "::error::DOMINIO_PROD debe ser solo el nombre (p. ej. arrendandogamarra.com), sin https:// ni barras"
+            exit 1
+          fi
+          echo "✅ Configuración de producción completa (dominio $DOMINIO)"
+
+      # La app llama a la API en el mismo dominio (https://dominio/api/...): nginx del servidor reparte.
+      - name: Crear .env.production
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID_PROD }}
+        run: |
+          cat > .env.production <<EOF
+          VITE_API_AUTH_URL=https://${DOMINIO}
+          VITE_API_PISOS_URL=https://${DOMINIO}
+          VITE_API_MANTENIMIENTO_URL=https://${DOMINIO}
+          VITE_API_CORE_URL=https://${DOMINIO}
+          VITE_API_ACCESOS_URL=https://${DOMINIO}
+          VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
+          VITE_APP_NAME=Sistema de Gestion de Galeria
+          EOF
+
+      - name: Build Docker image
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t "$IMAGE" .
+
+      - name: Comprobar que la imagen no lleva código fuente y apunta al dominio de producción
+        run: |
+          cid=$(docker create "$IMAGE")
+          docker export "$cid" | tar -t > contenido-imagen.txt
+          if grep -E '^usr/share/nginx/html/(.*\.(map|jsx|tsx)$|(.*/)?src/|(.*/)?node_modules/|package(-lock)?\.json$)' contenido-imagen.txt > codigo-en-imagen.txt; then
+            echo "::error::La imagen lleva código fuente ($(wc -l < codigo-en-imagen.txt) entradas). Primeras:"
+            head -20 codigo-en-imagen.txt
+            docker rm "$cid" > /dev/null
+            exit 1
+          fi
+          # El build no puede haber quedado apuntando a QA ni a localhost.
+          docker cp "$cid:/usr/share/nginx/html/assets" ./assets-publicados
+          docker rm "$cid" > /dev/null
+          if grep -rlE 'qa\.arrendandogamarra\.com|galeriadev\.pardelentes\.com|localhost:5094' ./assets-publicados > apunta-mal.txt; then
+            echo "::error::El build apunta a otro entorno: $(cat apunta-mal.txt | tr '\n' ' ')"
+            exit 1
+          fi
+          grep -rlq "https://${DOMINIO}" ./assets-publicados || { echo "::error::El build no lleva https://${DOMINIO}"; exit 1; }
+          echo "✅ Sin código fuente y apuntando a https://${DOMINIO}"
+
+      - name: Exportar imagen Docker
+        run: docker save "$IMAGE" | gzip > "./$TARBALL"
+
+      - name: Copiar imagen al servidor
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST_PROD }}
+          username: ${{ secrets.SSH_USER_PROD }}
+          key: ${{ secrets.SSH_PRIVATE_KEY_PROD }}
+          source: ./${{ env.TARBALL }}
+          target: /tmp/
+
+      - name: Cargar imagen y redesplegar contenedor
+        uses: appleboy/ssh-action@v1
+        env:
+          IMAGE: ${{ env.IMAGE }}
+          TARBALL: ${{ env.TARBALL }}
+          CANDADO: ${{ env.CANDADO }}
+        with:
+          host: ${{ secrets.SSH_HOST_PROD }}
+          username: ${{ secrets.SSH_USER_PROD }}
+          key: ${{ secrets.SSH_PRIVATE_KEY_PROD }}
+          command_timeout: 15m
+          envs: IMAGE,TARBALL,CANDADO
+          script: |
+            set -e
+            CONTAINER=galeriafrontend-prod
+            PORT=3000
+
+            echo "📦 Cargar imagen $IMAGE"
+            docker load < "/tmp/$TARBALL"
+            rm -f "/tmp/$TARBALL"
+
+            PREV_IMAGE=$(docker inspect "$CONTAINER" --format '{{.Config.Image}}' 2>/dev/null || true)
+            echo "Imagen previa: ${PREV_IMAGE:-ninguna}"
+
+            # Los videos de los tutoriales son los mismos que en QA: se montan de la misma carpeta, solo lectura.
+            mkdir -p /apps/galeria-tutoriales/videos
+
+            # Solo en 127.0.0.1: al front se llega por nginx (https://dominio), nunca por el puerto.
+            run_container() {
+              docker run -d \
+                -p "127.0.0.1:$PORT:4200" \
+                -v /apps/galeria-tutoriales/videos:/usr/share/nginx/html/tutoriales/videos:ro \
+                --name "$CONTAINER" \
+                --restart unless-stopped \
+                --memory 128m \
+                "$1"
+            }
+
+            echo "🛑 Detener contenedor anterior"
+            docker stop "$CONTAINER" || true
+            docker rm "$CONTAINER" || true
+
+            echo "🚀 Iniciar nuevo contenedor en 127.0.0.1:$PORT"
+            run_container "$IMAGE"
+            sleep 3
+            if ! curl -fsS "http://127.0.0.1:$PORT" > /dev/null; then
+              echo "❌ El frontend no respondió. Logs:"
+              docker logs --tail 50 "$CONTAINER" || true
+              if [ -n "$PREV_IMAGE" ]; then
+                echo "↩️  Volver a $PREV_IMAGE"
+                docker stop "$CONTAINER" || true
+                docker rm "$CONTAINER" || true
+                run_container "$PREV_IMAGE"
+              fi
+              exit 1
+            fi
+            echo "✅ Frontend responde en 127.0.0.1:$PORT"
+
+            echo "🧹 Limpiar imágenes prod anteriores (se conserva la actual y la previa)"
+            docker images galeriafrontend --format '{{.Repository}}:{{.Tag}}' \
+              | grep '^galeriafrontend:prod-' \
+              | grep -v -x -e "$IMAGE" -e "${PREV_IMAGE:-__none__}" \
+              | xargs -r docker rmi || true
+            docker image prune -f
+
+            clones=$(find /apps/galeria-api /apps/galeria-frontend /apps/galeria -maxdepth 3 -type d -name .git 2>/dev/null | sed 's#/\.git$##')
+            sueltos=$(find /apps/galeria-api /apps/galeria-frontend /apps/galeria /tmp -maxdepth 6 -type f \( -name '*.cs' -o -name '*.csproj' -o -name '*.sln' -o -name '*.jsx' \) -not -path '*/node_modules/*' 2>/dev/null | wc -l)
+            if [ -n "$clones" ] || [ "$sueltos" -gt 0 ]; then
+              echo "⚠️  Queda código fuente en el servidor: $sueltos archivos de código y estos clones:"
+              echo "$clones" | sed '/^$/d; s/^/   /'
+              if [ "$CANDADO" = "error" ]; then echo "::error::Queda código fuente en el servidor"; exit 1; fi
+            else
+              echo "✅ No queda código fuente en el servidor"
+            fi
+
+            echo "✅ Deploy PRODUCCIÓN del frontend completado: $IMAGE"
