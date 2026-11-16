@@ -1,0 +1,664 @@
+{
+  "menus": [
+    {
+      "id": "mantenimiento",
+      "label": "Mantenimiento",
+      "icon": "bi-tools",
+      "path": "/mantenimiento",
+      "description": "Gestión de pisos, padrón de tiendas y configuración",
+      "roles": [
+        "Admin",
+        "Manager",
+        "AdministradorGaleria",
+        "AdministradorTiendas",
+        "EncargadoAlquiler"
+      ],
+      "submenus": [
+        {
+          "id": "padron-tiendas",
+          "label": "Padrón de Tiendas",
+          "path": "/mantenimiento/padron-tiendas",
+          "icon": "bi-shop",
+          "roles": [
+            "Admin",
+            "Manager",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Visualizar y gestionar padrón de tiendas"
+        },
+        {
+          "id": "tiendas",
+          "label": "Locales Comerciales",
+          "path": "/mantenimiento/tiendas",
+          "icon": "bi-shop-window",
+          "roles": [
+            "Admin",
+            "Manager",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Gestionar locales comerciales por piso"
+        },
+        {
+          "id": "plan-cuentas",
+          "label": "Plan de Cuentas",
+          "path": "/mantenimiento/plan-cuentas",
+          "icon": "bi-file-earmark-spreadsheet",
+          "roles": [
+            "Admin",
+            "AdministradorGaleria"
+          ],
+          "description": "Gestionar plan de cuentas contable"
+        },
+        {
+          "id": "accesos",
+          "label": "Claves de Acceso",
+          "path": "/accesos",
+          "icon": "bi-key",
+          "roles": [
+            "Admin",
+            "AdministradorGaleria"
+          ],
+          "description": "Gestionar roles, usuarios y permisos"
+        },
+        {
+          "id": "constantes",
+          "label": "Constantes",
+          "path": "/mantenimiento/constantes",
+          "icon": "bi-gear",
+          "roles": [
+            "Admin",
+            "AdministradorGaleria"
+          ],
+          "description": "Configurar constantes del sistema"
+        },
+        {
+          "id": "eliminar-recibos",
+          "label": "Eliminación de Recibos Generados",
+          "path": "/mantenimiento/eliminar-recibos",
+          "icon": "bi-trash3",
+          "roles": [
+            "Admin",
+            "AdministradorGaleria"
+          ],
+          "description": "Eliminar recibos generados"
+        },
+        {
+          "id": "lectura-luz",
+          "label": "Impresión de Lectura de Luz",
+          "path": "/mantenimiento/lectura-luz",
+          "icon": "bi-lightbulb",
+          "roles": [
+            "Admin",
+            "Manager",
+            "AdministradorGaleria"
+          ],
+          "description": "Imprimir la hoja y anotar las lecturas de los medidores"
+        },
+        {
+          "id": "tipo-cambio",
+          "label": "Tipo de Cambio",
+          "path": "/mantenimiento/tipo-cambio",
+          "icon": "bi-currency-exchange",
+          "roles": [
+            "Admin",
+            "AdministradorGaleria"
+          ],
+          "description": "Configurar tipos de cambio"
+        },
+        {
+          "id": "pisos",
+          "label": "Pisos",
+          "path": "/mantenimiento/pisos",
+          "icon": "bi-building",
+          "roles": [
+            "Admin",
+            "Manager",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Gestionar pisos del edificio"
+        },
+        {
+          "id": "clientes",
+          "label": "Clientes / Inquilinos",
+          "path": "/mantenimiento/clientes",
+          "icon": "bi-people",
+          "roles": [
+            "Admin",
+            "Manager",
+            "AdministradorGaleria",
+            "AdministradorTiendas",
+            "EncargadoAlquiler"
+          ],
+          "description": "Registrar y gestionar clientes inquilinos"
+        },
+        {
+          "id": "series",
+          "label": "Series",
+          "path": "/mantenimiento/series",
+          "icon": "bi-collection",
+          "roles": [
+            "Admin",
+            "AdministradorGaleria"
+          ],
+          "description": "Gestionar series de documentos"
+        },
+        {
+          "id": "plantilla-contrato",
+          "label": "Plantilla de Contrato",
+          "path": "/mantenimiento/plantilla-contrato",
+          "icon": "bi-file-earmark-ruled",
+          "roles": [
+            "Admin",
+            "AdministradorGaleria"
+          ],
+          "description": "Editar las cláusulas de la plantilla de contrato de arrendamiento"
+        }
+      ]
+    },
+    {
+      "id": "comprobantes",
+      "label": "Comprobantes",
+      "icon": "bi-file-text",
+      "path": "/comprobantes",
+      "description": "Gestión de comprobantes y recibos",
+      "roles": [
+        "Admin",
+        "Manager",
+        "Support",
+        "AdministradorGaleria",
+        "AdministradorTiendas"
+      ],
+      "submenus": [
+        {
+          "id": "cobranzas",
+          "label": "Cobranzas",
+          "path": "/comprobantes/cobranzas",
+          "icon": "bi-cash-coin",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Gestión de cobranzas"
+        },
+        {
+          "id": "egreso-caja",
+          "label": "Egreso Caja",
+          "path": "/comprobantes/egreso-caja",
+          "icon": "bi-box-arrow-up-right",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Registrar egresos de caja"
+        },
+        {
+          "id": "deuda-alquiler",
+          "label": "Generación de Deuda de Alquiler",
+          "path": "/comprobantes/deuda-alquiler",
+          "icon": "bi-building",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Generar deudas de alquiler"
+        },
+        {
+          "id": "deudas-varias",
+          "label": "Generación de Deudas Varias",
+          "path": "/comprobantes/deudas-varias",
+          "icon": "bi-file-earmark-plus",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Generar deudas varias"
+        },
+        {
+          "id": "deuda-energia",
+          "label": "Cálculo de Consumo de Energía Eléctrica",
+          "path": "/comprobantes/deuda-energia-electrica",
+          "icon": "bi-lightning-charge",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Lecturas de medidores, consumo y deuda de energía eléctrica"
+        },
+        {
+          "id": "deuda-arbitrios",
+          "label": "Cálculo de Arbitrios",
+          "path": "/comprobantes/deuda-arbitrios",
+          "icon": "bi-receipt",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Calcular y guardar los arbitrios que paga la administración"
+        },
+        {
+          "id": "gastos-mantenimiento",
+          "label": "Generación de Gastos de Mantenimiento",
+          "path": "/comprobantes/gastos-mantenimiento",
+          "icon": "bi-tools",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Generar gastos de mantenimiento"
+        },
+        {
+          "id": "gastos",
+          "label": "Gastos",
+          "path": "/comprobantes/gastos",
+          "icon": "bi-wallet2",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Gestión general de gastos"
+        },
+        {
+          "id": "cta-cte",
+          "label": "Cta. Cte.",
+          "path": "/comprobantes/cta-cte",
+          "icon": "bi-journal-text",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Cuenta corriente"
+        },
+        {
+          "id": "anulacion-recibos",
+          "label": "Anulación de Recibos",
+          "path": "/comprobantes/anulacion-recibos",
+          "icon": "bi-file-earmark-x",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Anular recibos emitidos"
+        },
+        {
+          "id": "recibos-mantenimiento",
+          "label": "Recibos de Mantenimiento",
+          "path": "/comprobantes/recibos-mantenimiento",
+          "icon": "bi-file-earmark-medical",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Emitir recibos de mantenimiento"
+        },
+        {
+          "id": "consulta-cobranzas",
+          "label": "Consulta de Cobranzas",
+          "path": "/comprobantes/consulta-cobranzas",
+          "icon": "bi-people",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Control y marcación de cobranzas por usuario"
+        },
+        {
+          "id": "descuentos",
+          "label": "Descuentos",
+          "path": "/comprobantes/descuentos",
+          "icon": "bi-percent",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "AdministradorGaleria",
+            "AdministradorTiendas"
+          ],
+          "description": "Gestión de descuentos"
+        }
+      ]
+    },
+    {
+      "id": "clientes",
+      "label": "Clientes",
+      "icon": "bi-people",
+      "path": "/clientes",
+      "description": "Gestión de clientes e inquilinos",
+      "roles": [
+        "Admin",
+        "Manager",
+        "AdministradorGaleria",
+        "AdministradorTiendas",
+        "EncargadoAlquiler",
+        "SuperAdmin"
+      ],
+      "submenus": [
+        {
+          "id": "inquilinos",
+          "label": "Inquilinos",
+          "path": "/clientes/inquilinos",
+          "icon": "bi-person-badge",
+          "roles": [
+            "Admin",
+            "Manager",
+            "AdministradorGaleria",
+            "AdministradorTiendas",
+            "EncargadoAlquiler",
+            "SuperAdmin"
+          ],
+          "description": "Registrar y gestionar clientes inquilinos"
+        },
+        {
+          "id": "asignaciones",
+          "label": "Asignaciones de Tienda",
+          "path": "/clientes/asignaciones",
+          "icon": "bi-link-45deg",
+          "roles": [
+            "Admin",
+            "Manager",
+            "AdministradorGaleria",
+            "AdministradorTiendas",
+            "EncargadoAlquiler",
+            "SuperAdmin"
+          ],
+          "description": "Vincular inquilinos a tiendas y gestionar contratos"
+        }
+      ]
+    },
+    {
+      "id": "reportes",
+      "label": "Reportes",
+      "icon": "bi-graph-up",
+      "path": "/reportes",
+      "description": "Reportes y estadísticas",
+      "roles": [
+        "Admin",
+        "Manager",
+        "Support",
+        "Owner",
+        "AdministradorGaleria"
+      ],
+      "submenus": [
+        {
+          "id": "reportes-ventas",
+          "label": "Reporte de Ventas",
+          "path": "/reportes/ventas",
+          "icon": "bi-bar-chart",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Owner",
+            "AdministradorGaleria"
+          ],
+          "description": "Análisis de ventas"
+        },
+        {
+          "id": "reportes-ocupacion",
+          "label": "Reporte de Ocupación",
+          "path": "/reportes/ocupacion",
+          "icon": "bi-percent",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Owner",
+            "AdministradorGaleria"
+          ],
+          "description": "Tasa de ocupación de espacios"
+        },
+        {
+          "id": "reportes-detalle-ingresos",
+          "label": "Detalle de Ingresos",
+          "path": "/reportes/detalle-ingresos",
+          "icon": "bi-list-columns-reverse",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "Owner",
+            "AdministradorGaleria"
+          ],
+          "description": "Movimientos de ingresos con filtros por fecha, tipo y usuario"
+        },
+        {
+          "id": "reportes-ganancias",
+          "label": "Reporte de Ganancias",
+          "path": "/reportes/ganancias",
+          "icon": "bi-cash-coin",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "Owner",
+            "AdministradorGaleria"
+          ],
+          "description": "Análisis de ingresos netos"
+        },
+        {
+          "id": "acumulado-ingresos",
+          "label": "Acumulado de Ingresos",
+          "path": "/reportes/acumulado-ingresos",
+          "icon": "bi-graph-up-arrow",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "Owner",
+            "AdministradorGaleria"
+          ],
+          "description": "Resumen mensual de ingresos agrupado por concepto"
+        },
+        {
+          "id": "acumulado-egresos",
+          "label": "Acumulado de Egresos",
+          "path": "/reportes/acumulado-egresos",
+          "icon": "bi-graph-down-arrow",
+          "roles": [
+            "Admin",
+            "Manager",
+            "Support",
+            "Owner",
+            "AdministradorGaleria"
+          ],
+          "description": "Resumen mensual de egresos agrupado por concepto"
+        }
+      ]
+    },
+    {
+      "id": "impuestos",
+      "label": "Impuestos",
+      "icon": "bi-calculator",
+      "path": "/impuestos",
+      "description": "Gestión de impuestos y retenciones",
+      "roles": [
+        "Admin",
+        "Support",
+        "AdministradorGaleria"
+      ],
+      "submenus": []
+    },
+    {
+      "id": "formato",
+      "label": "Formato",
+      "icon": "bi-gear",
+      "path": "/formato",
+      "description": "Configuración de formatos e impresión",
+      "roles": [
+        "Admin",
+        "AdministradorGaleria"
+      ],
+      "submenus": [
+        {
+          "id": "formato-recibos",
+          "label": "Formato de Recibos",
+          "path": "/formato/recibos",
+          "icon": "bi-receipt",
+          "roles": [
+            "Admin",
+            "AdministradorGaleria"
+          ],
+          "description": "Configurar formato de recibos"
+        },
+        {
+          "id": "formato-reportes",
+          "label": "Formato de Reportes",
+          "path": "/formato/reportes",
+          "icon": "bi-file-pdf",
+          "roles": [
+            "Admin",
+            "AdministradorGaleria"
+          ],
+          "description": "Configurar formato de reportes"
+        }
+      ]
+    }
+  ],
+  "roleHierarchy": {
+    "SuperAdmin": {
+      "level": 6,
+      "description": "Administrador principal del sistema con acceso global",
+      "permissions": [
+        "read",
+        "write",
+        "delete",
+        "admin",
+        "assign"
+      ]
+    },
+    "AdminGaleria": {
+      "level": 5,
+      "description": "Administrador operativo acotado por galerías asignadas",
+      "permissions": [
+        "read",
+        "write",
+        "delete",
+        "assign"
+      ]
+    },
+    "Moderador": {
+      "level": 4,
+      "description": "Gestiona usuarios y roles bajo restricciones",
+      "permissions": [
+        "read",
+        "write",
+        "assign"
+      ]
+    },
+    "Analista": {
+      "level": 2,
+      "description": "Opera módulos funcionales sin configuración avanzada",
+      "permissions": [
+        "read",
+        "write"
+      ]
+    },
+    "Lector": {
+      "level": 1,
+      "description": "Acceso solo lectura en módulos permitidos",
+      "permissions": [
+        "read"
+      ]
+    },
+    "Admin": {
+      "level": 5,
+      "description": "Administrador general con acceso completo",
+      "permissions": [
+        "read",
+        "write",
+        "delete",
+        "admin"
+      ]
+    },
+    "AdministradorGaleria": {
+      "level": 4,
+      "description": "Administrador de galería específica",
+      "permissions": [
+        "read",
+        "write",
+        "delete"
+      ]
+    },
+    "AdministradorTiendas": {
+      "level": 3,
+      "description": "Administrador de tiendas",
+      "permissions": [
+        "read",
+        "write"
+      ]
+    },
+    "Manager": {
+      "level": 3,
+      "description": "Gerente de operaciones",
+      "permissions": [
+        "read",
+        "write"
+      ]
+    },
+    "EncargadoAlquiler": {
+      "level": 2,
+      "description": "Encargado de alquileres",
+      "permissions": [
+        "read",
+        "write"
+      ]
+    },
+    "Support": {
+      "level": 2,
+      "description": "Personal de soporte",
+      "permissions": [
+        "read"
+      ]
+    },
+    "Owner": {
+      "level": 1,
+      "description": "Propietario de propiedad",
+      "permissions": [
+        "read"
+      ]
+    },
+    "Tenant": {
+      "level": 0,
+      "description": "Inquilino",
+      "permissions": [
+        "read"
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+/* Gastos de Mantenimiento: lo propio de esta pantalla. La franja azul, la grilla, el panel y sus
+   botones son los de PantallaCompleta.css. */
+
+/* La columna del monto va celeste, como en el formulario FoxPro: es la que se escribe. */
+.pantalla-grilla td.gman-col-monto { background: #f4ffff; }
+.pantalla-grilla thead th.gman-col-monto { background: #d9f2f4; }
+
+/* «Por Monto» o «Por Metro Cuadrado», como el grupo de opciones de FoxPro. */
+.gman-calculo {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+  row-gap: 0.2rem;
+  font-size: 0.8rem;
+}
+
+.gman-calculo .form-check {
+  min-height: 0;
+  margin: 0;
+}
+
+/* El número de recibo de la deuda del mes: se pulsa para ver el recibo (aviso de mantenimiento) de la tienda. */
+.gman-recibo {
+  font-size: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+  font-weight: 600;
+}

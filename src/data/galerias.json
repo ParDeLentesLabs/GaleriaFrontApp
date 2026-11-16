@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "nombre": "Galería Central",
+    "ubicacion": "Av. Abancay 123, Cercado de Lima",
+    "pisos": 10,
+    "sotanos": 2,
+    "totalTiendas": 148,
+    "estado": "activo",
+    "imagen": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&q=80"
+  },
+  {
+    "id": 2,
+    "nombre": "Galería Norte",
+    "ubicacion": "Av. Tupac Amaru 890, Independencia",
+    "pisos": 6,
+    "sotanos": 1,
+    "totalTiendas": 85,
+    "estado": "activo",
+    "imagen": "https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=400&q=80"
+  },
+  {
+    "id": 3,
+    "nombre": "Galería Sur",
+    "ubicacion": "Av. Terpsicore 262, San Borja",
+    "pisos": 15,
+    "sotanos": 3,
+    "totalTiendas": 210,
+    "estado": "activo",
+    "imagen": "https://images.unsplash.com/photo-1577495508048-b635879837f1?w=400&q=80"
+  },
+  {
+    "id": 4,
+    "nombre": "Galería Oeste",
+    "ubicacion": "Jr. Callao 445, Breña",
+    "pisos": 8,
+    "sotanos": 1,
+    "totalTiendas": 96,
+    "estado": "inactivo",
+    "imagen": "https://images.unsplash.com/photo-1464938050520-ef2270bb8ce8?w=400&q=80"
+  }
+]

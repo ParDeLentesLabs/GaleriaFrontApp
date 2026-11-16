@@ -1,0 +1,68 @@
+/* Cálculo de Consumo de Energía Eléctrica: lo propio de esta pantalla. La franja azul, la grilla, el
+   panel y sus botones son los de PantallaCompleta.css. */
+
+.energia-col-manual { background: #fff8db; }
+.pantalla-grilla thead th.energia-col-manual { background: #ffe8a1; }
+
+/* El redondeo es un ajuste, no una acción: interruptor discreto en vez de botón. */
+.pantalla-panel .energia-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 0;
+  margin: 0;
+  padding-left: 0;
+  font-size: 0.8rem;
+}
+
+.pantalla-panel .energia-switch .form-check-input {
+  float: none;
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.energia-pasos {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.energia-pasos li::marker {
+  font-weight: 700;
+  color: #800000;
+}
+
+/* El flex va adentro: en el <li> se perdía el número del paso. */
+.energia-paso-uno {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.energia-paso-texto { font-weight: 600; }
+
+.energia-paso {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  text-align: left;
+}
+
+.energia-conteo {
+  flex-shrink: 0;
+  min-width: 1.8rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 1rem;
+  background: #f3e3e3;
+  color: #800000;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

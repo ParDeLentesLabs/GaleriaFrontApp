@@ -1,0 +1,176 @@
+.building-card {
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* ── Nav usuario ─────────────────────────────────────── */
+.sb-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 2rem;
+  background: #ffffff;
+  border-bottom: 1px solid #dee2e6;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+@media (max-width: 768px) {
+  .sb-navbar {
+    padding: 0.75rem 1rem;
+  }
+}
+
+.sb-navbar-title {
+  font-weight: 600;
+  font-size: 1rem;
+  color: #1f2937;
+}
+
+.sb-navbar-user {
+  position: relative;
+}
+
+.sb-navbar-user-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.sb-navbar-user-trigger:hover {
+  background-color: #f3f4f6;
+}
+
+.sb-navbar-email {
+  font-size: 0.9rem;
+  color: #4b5563;
+  user-select: none;
+}
+
+.sb-navbar-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #d0d0d0;
+}
+
+.sb-dropdown-icon {
+  font-size: 0.8rem;
+  color: #6b7280;
+  transition: transform 0.3s ease;
+}
+
+.sb-dropdown-icon.open {
+  transform: rotate(180deg);
+}
+
+.sb-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  padding: 0.5rem;
+  min-width: 160px;
+  z-index: 50;
+  animation: dropdownFade 0.2s ease;
+}
+
+@keyframes dropdownFade {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sb-dropdown-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9rem;
+  background: none;
+  border: none;
+  color: #dc3545;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.sb-dropdown-item:hover {
+  background: #f8d7da;
+}
+
+/* ── Barra superior ─────────────────────────────────── */
+.sb-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.sb-topbar-left {
+  flex: 1;
+}
+
+.sb-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.building-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15) !important;
+}
+
+.building-card-image {
+  height: 250px;
+  overflow: hidden;
+}
+
+.building-card-image--clickable {
+  cursor: pointer;
+}
+
+.building-card-image--clickable img {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.building-card-image--clickable:hover img {
+  transform: scale(1.05);
+  opacity: 0.88;
+}
+
+.building-card-body {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.building-card-content {
+  flex-grow: 1;
+}
+
+.building-card-button {
+  width: 100%;
+  padding: 0.875rem;
+  font-weight: 600;
+  font-size: 1rem;
+  border: none;
+  border-radius: 0 0 var(--bs-card-border-radius, 0.375rem) var(--bs-card-border-radius, 0.375rem) !important;
+  margin: 0;
+  transition: background-color 0.3s ease;
+}
+
+.building-card-button:hover {
+  background-color: #0056b3;
+}

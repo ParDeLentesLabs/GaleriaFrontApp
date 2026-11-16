@@ -1,0 +1,16 @@
+export { default as authService } from './authService';
+export { default as pisosService } from './pisosService';
+export { default as pisosEdificioService } from './pisosEdificioService';
+export { default as localesService } from './localesService';
+export { default as accesosService } from './accesosService';
+export { default as mantenimientoService } from './mantenimientoService';
+export { default as deudasService } from './deudasService';
+export { default as coreService } from './coreService';
+export { default as inquilinosService } from './inquilinosService';
+export { default as historialService } from './historialService';
+export { default as cobranzasService } from './cobranzasService';
+export { default as tipoCambioService } from './tipoCambioService';
+export { default as tipoCambioDiaService } from './tipoCambioDiaService';
+export { default as conceptoEgresoService } from './conceptoEgresoService';
+export { default as configuracionGaleriaService } from './configuracionGaleriaService';
+export { default as saludSistemaService } from './saludSistemaService';

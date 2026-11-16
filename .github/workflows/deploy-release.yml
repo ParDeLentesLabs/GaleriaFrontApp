@@ -1,0 +1,147 @@
+name: Deploy RELEASE
+
+on:
+  push:
+    branches: [ release ]
+
+# Un despliegue a la vez en el servidor de QA, que también aloja producción (deploy-prod.yml usa el mismo grupo).
+concurrency:
+  group: deploy-front-servidor-qa
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: RELEASE
+
+    env:
+      IMAGE: galeriafrontend:release-${{ github.sha }}
+      # «error»: el deploy sale en rojo si vuelve a aparecer código fuente en el servidor (los clones viejos se borraron el 06/11/2026).
+      CANDADO: error
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validar secretos requeridos
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID_RELEASE }}
+          SSH_HOST: ${{ secrets.SSH_HOST_RELEASE }}
+          SSH_USER: ${{ secrets.SSH_USER_RELEASE }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY_RELEASE }}
+        run: |
+          missing=()
+
+          if [ -z "${VITE_GOOGLE_CLIENT_ID:-}" ]; then missing+=("VITE_GOOGLE_CLIENT_ID"); fi
+          if [ -z "${SSH_HOST:-}" ]; then missing+=("SSH_HOST"); fi
+          if [ -z "${SSH_USER:-}" ]; then missing+=("SSH_USER"); fi
+          if [ -z "${SSH_PRIVATE_KEY:-}" ]; then missing+=("SSH_PRIVATE_KEY"); fi
+
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "ERROR: faltan secretos requeridos para el deploy: ${missing[*]}" >&2
+            exit 1
+          fi
+
+      - name: Crear .env.production
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID_RELEASE }}
+        run: |
+          cat > .env.production <<EOF
+          VITE_API_AUTH_URL=https://qa.arrendandogamarra.com
+          VITE_API_PISOS_URL=https://qa.arrendandogamarra.com
+          VITE_API_MANTENIMIENTO_URL=https://qa.arrendandogamarra.com
+          VITE_API_CORE_URL=https://qa.arrendandogamarra.com
+          VITE_API_ACCESOS_URL=https://qa.arrendandogamarra.com
+          VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
+          VITE_APP_NAME=Sistema de Gestion de Galeria
+          EOF
+
+      - name: Build Docker image
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t "$IMAGE" .
+
+      - name: Comprobar que la imagen no lleva código fuente
+        run: |
+          # Solo debe viajar lo compilado (dist). Si aparece código o mapas de código, el deploy se detiene aquí.
+          cid=$(docker create "$IMAGE")
+          docker export "$cid" | tar -t > contenido-imagen.txt
+          docker rm "$cid" > /dev/null
+          if grep -E '^usr/share/nginx/html/(.*\.(map|jsx|tsx)$|(.*/)?src/|(.*/)?node_modules/|package(-lock)?\.json$)' contenido-imagen.txt > codigo-en-imagen.txt; then
+            echo "::error::La imagen lleva código fuente ($(wc -l < codigo-en-imagen.txt) entradas). Primeras:"
+            head -20 codigo-en-imagen.txt
+            exit 1
+          fi
+          echo "✅ La imagen no lleva código fuente ($(grep -c '^usr/share/nginx/html/' contenido-imagen.txt) entradas publicadas)"
+
+      - name: Exportar imagen Docker
+        run: docker save "$IMAGE" | gzip > ./frontend-release.tar.gz
+
+      - name: Copiar imagen al VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST_RELEASE }}
+          username: ${{ secrets.SSH_USER_RELEASE }}
+          key: ${{ secrets.SSH_PRIVATE_KEY_RELEASE }}
+          source: ./frontend-release.tar.gz
+          target: /tmp/
+
+      - name: Cargar imagen y redesplegar contenedor
+        uses: appleboy/ssh-action@v1
+        env:
+          IMAGE: ${{ env.IMAGE }}
+          CANDADO: ${{ env.CANDADO }}
+        with:
+          host: ${{ secrets.SSH_HOST_RELEASE }}
+          username: ${{ secrets.SSH_USER_RELEASE }}
+          key: ${{ secrets.SSH_PRIVATE_KEY_RELEASE }}
+          envs: IMAGE,CANDADO
+          script: |
+            echo "📦 Cargar imagen Docker"
+            docker load < /tmp/frontend-release.tar.gz
+
+            # Imagen que corre ahora: se conserva junto con la nueva
+            PREV_IMAGE=$(docker inspect galeriafrontend-release --format '{{.Config.Image}}' 2>/dev/null || true)
+            echo "Imagen previa: ${PREV_IMAGE:-ninguna}"
+
+            echo "🛑 Detener contenedor anterior"
+            docker stop galeriafrontend-release || true
+            docker rm   galeriafrontend-release || true
+
+            # Los videos de los tutoriales no van en la imagen: se publican aparte en esta carpeta
+            # (tutoriales-video/herramientas/publicar_videos.sh) y el contenedor la lee sin poder escribirla.
+            mkdir -p /apps/galeria-tutoriales/videos
+
+            echo "🚀 Iniciar nuevo contenedor (port 3001)"
+            docker run -d \
+              -p 3001:4200 \
+              -v /apps/galeria-tutoriales/videos:/usr/share/nginx/html/tutoriales/videos:ro \
+              --name galeriafrontend-release \
+              --restart unless-stopped \
+              "$IMAGE"
+
+            echo "🔎 Verificar que el frontend QA responda"
+            sleep 5
+            if ! curl -fsS http://127.0.0.1:3001 >/dev/null; then
+              echo "ERROR: el frontend QA no respondió en http://127.0.0.1:3001" >&2
+              docker logs --tail 50 galeriafrontend-release
+              exit 1
+            fi
+
+            echo "🧹 Limpiar imágenes release anteriores (se conserva la actual y la previa) y archivos temporales"
+            docker images galeriafrontend --format '{{.Repository}}:{{.Tag}}' \
+              | grep '^galeriafrontend:release-' \
+              | grep -v -x -e "$IMAGE" -e "${PREV_IMAGE:-__none__}" \
+              | xargs -r docker rmi || true
+            docker image prune -f
+            rm -f /tmp/frontend-release.tar.gz
+
+            # Candado «no queda código»: en el servidor solo deben quedar imágenes, nunca el código fuente.
+            # CANDADO=error deja el deploy en rojo si aparece código; CANDADO=aviso solo avisaría.
+            clones=$(find /apps/galeria-api /apps/galeria-frontend /apps/galeria -maxdepth 3 -type d -name .git 2>/dev/null | sed 's#/\.git$##')
+            sueltos=$(find /apps/galeria-api /apps/galeria-frontend /apps/galeria /tmp -maxdepth 6 -type f \( -name '*.cs' -o -name '*.csproj' -o -name '*.sln' -o -name '*.jsx' \) -not -path '*/node_modules/*' 2>/dev/null | wc -l)
+            if [ -n "$clones" ] || [ "$sueltos" -gt 0 ]; then
+              echo "⚠️  Queda código fuente en el servidor: $sueltos archivos de código y estos clones:"
+              echo "$clones" | sed '/^$/d; s/^/   /'
+              if [ "$CANDADO" = "error" ]; then echo "::error::Queda código fuente en el servidor"; exit 1; fi
+            else
+              echo "✅ No queda código fuente en el servidor"
+            fi

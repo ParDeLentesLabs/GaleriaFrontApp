@@ -1,0 +1,14 @@
+# Lo que no debe entrar al contexto de `docker build`. La imagen final solo lleva el dist compilado,
+# pero así el build no arrastra dependencias locales, el historial de git ni configuraciones locales.
+node_modules
+dist
+.git
+.github
+.claude
+# Variables locales y de otros entornos: solo entra .env.production, que crea el workflow.
+.env
+.env.*
+!.env.production
+
+# Videos de los tutoriales: los monta el contenedor desde el servidor.
+public/tutoriales/videos/

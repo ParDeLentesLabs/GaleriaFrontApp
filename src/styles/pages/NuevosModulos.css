@@ -1,0 +1,484 @@
+/* ============================================================
+   NuevosModulos.css — Estilos compartidos para módulos nuevos
+   Mantenimiento (Constantes, Series) + Reportes + Impuestos
+   Mobile-first, Bootstrap 5 compatible
+   ============================================================ */
+
+/* ── Variables locales ───────────────────────────────────── */
+:root {
+  --nm-radius: 10px;
+  --nm-radius-sm: 6px;
+  --nm-shadow: 0 2px 8px rgba(0,0,0,.08);
+  --nm-shadow-hover: 0 6px 20px rgba(0,0,0,.12);
+  --nm-border: #e4e9f0;
+  --nm-surface: #ffffff;
+  --nm-bg: #f5f7fb;
+  --nm-header-bg: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+  --nm-transition: .18s ease;
+}
+
+/* ── Page wrapper ────────────────────────────────────────── */
+.nm-page {
+  padding: 1.25rem 1rem;
+  background: var(--nm-bg);
+  min-height: 100%;
+}
+@media (min-width: 768px) {
+  .nm-page { padding: 1.5rem 1.75rem; }
+}
+@media (min-width: 1200px) {
+  .nm-page { padding: 1.75rem 2rem; }
+}
+
+/* ── Page header ─────────────────────────────────────────── */
+.nm-header {
+  background: var(--nm-surface);
+  border: 1px solid var(--nm-border);
+  border-radius: var(--nm-radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--nm-shadow);
+}
+.nm-header-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1a2340;
+  margin: 0 0 .2rem;
+  line-height: 1.3;
+}
+.nm-header-subtitle {
+  font-size: 0.82rem;
+  color: #6c757d;
+  margin: 0;
+}
+.nm-header-actions {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+@media (max-width: 575.98px) {
+  .nm-header { flex-direction: column !important; gap: .75rem; }
+  .nm-header-actions { width: 100%; }
+  .nm-header-actions .btn { flex: 1; }
+}
+
+/* ── Stat / KPI cards ────────────────────────────────────── */
+.nm-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .75rem;
+  margin-bottom: 1.25rem;
+}
+@media (min-width: 576px)  { .nm-stats { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 992px)  { .nm-stats { grid-template-columns: repeat(4, 1fr); } }
+
+.nm-stat {
+  background: var(--nm-surface);
+  border: 1px solid var(--nm-border);
+  border-radius: var(--nm-radius);
+  padding: .875rem 1rem;
+  text-align: center;
+  box-shadow: var(--nm-shadow);
+  transition: transform var(--nm-transition), box-shadow var(--nm-transition);
+}
+.nm-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--nm-shadow-hover);
+}
+.nm-stat-value {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: .2rem;
+}
+.nm-stat-label {
+  font-size: .73rem;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-weight: 600;
+}
+.nm-stat--primary .nm-stat-value { color: #0d6efd; }
+.nm-stat--success .nm-stat-value { color: #198754; }
+.nm-stat--danger  .nm-stat-value { color: #dc3545; }
+.nm-stat--warning .nm-stat-value { color: #fd7e14; }
+.nm-stat--info    .nm-stat-value { color: #0dcaf0; }
+
+/* ── Filter panel ────────────────────────────────────────── */
+.nm-filters {
+  background: var(--nm-surface);
+  border: 1px solid var(--nm-border);
+  border-radius: var(--nm-radius);
+  padding: .875rem 1.25rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--nm-shadow);
+}
+.nm-filter-toggle {
+  display: none;
+  width: 100%;
+  text-align: left;
+  font-weight: 600;
+  font-size: .9rem;
+}
+@media (max-width: 575.98px) {
+  .nm-filter-toggle { display: flex; align-items: center; justify-content: space-between; }
+  .nm-filter-body { display: none; }
+  .nm-filter-body.is-open { display: block; padding-top: .75rem; border-top: 1px solid var(--nm-border); margin-top: .75rem; }
+}
+
+/* ── Table card ──────────────────────────────────────────── */
+.nm-table-card {
+  background: var(--nm-surface);
+  border: 1px solid var(--nm-border);
+  border-radius: var(--nm-radius);
+  box-shadow: var(--nm-shadow);
+  overflow: hidden;
+}
+.nm-table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .875rem 1.25rem;
+  border-bottom: 1px solid var(--nm-border);
+  gap: .75rem;
+  flex-wrap: wrap;
+  background: #fafbfd;
+}
+.nm-table-title {
+  font-size: .95rem;
+  font-weight: 700;
+  color: #1a2340;
+  margin: 0;
+}
+.nm-table-count {
+  font-size: .78rem;
+  color: #6c757d;
+  background: #f0f3f8;
+  border-radius: 20px;
+  padding: .15rem .65rem;
+  font-weight: 600;
+}
+
+/* ── Table shared ────────────────────────────────────────── */
+.nm-table {
+  width: 100%;
+  font-size: .84rem;
+  margin: 0;
+  border-collapse: collapse;
+}
+.nm-table thead th {
+  background: #f5f7fb;
+  color: #495057;
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: .6rem .85rem;
+  border-bottom: 2px solid var(--nm-border);
+  white-space: nowrap;
+}
+/* El encabezado entero queda fijo al bajar (no cada celda): con dos filas de encabezado
+   (Soles / Dólares en Movimiento de Caja) las dos se quedaban en top 0, la de abajo tapaba
+   a la de arriba y entre ellas se veía pasar una fila del cuerpo. */
+.nm-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.nm-table tbody tr {
+  border-bottom: 1px solid #f0f3f8;
+  transition: background var(--nm-transition);
+}
+.nm-table tbody tr:hover { background: #f8faff; }
+.nm-table tbody tr:last-child { border-bottom: none; }
+.nm-table tbody td {
+  padding: .6rem .85rem;
+  vertical-align: middle;
+  color: #2c3347;
+}
+.nm-table tfoot td {
+  padding: .7rem .85rem;
+  font-weight: 700;
+  background: #f5f7fb;
+  border-top: 2px solid var(--nm-border);
+  font-size: .84rem;
+}
+
+/* En pantallas de laptop (1366–1500 px, con el menú abierto) las tablas anchas no entraban:
+   Movimiento de Caja escondía a la derecha las columnas de dólares. Se aprieta el espaciado
+   lateral y los encabezados pueden partirse en dos renglones. */
+@media (min-width: 576px) and (max-width: 1500px) {
+  .nm-table { font-size: .8rem; }
+  .nm-table thead th,
+  .nm-table tbody td,
+  .nm-table tfoot td { padding-left: .45rem; padding-right: .45rem; }
+  .nm-table thead th { white-space: normal; }
+}
+
+/* Scroll horizontal + sticky primera columna en móvil */
+.nm-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* ── Mobile card view (reemplaza tabla en <576px) ─────────── */
+@media (max-width: 575.98px) {
+  .nm-table-scroll { display: none; }
+  .nm-mobile-list  { display: block; }
+}
+@media (min-width: 576px) {
+  .nm-table-scroll { display: block; }
+  .nm-mobile-list  { display: none; }
+}
+
+.nm-mobile-list { padding: .5rem; }
+
+/* Grillas de trabajo (Impuestos: generar, datos de SUNAT, reportes): en el teléfono se ven
+   como tabla con desplazamiento horizontal, porque se leen y se editan por columnas. */
+@media (max-width: 575.98px) {
+  .nm-table-scroll.nm-table-scroll--movil { display: block; }
+}
+
+.nm-mobile-card {
+  background: var(--nm-surface);
+  border: 1px solid var(--nm-border);
+  border-radius: var(--nm-radius-sm);
+  padding: .875rem;
+  margin-bottom: .625rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  position: relative;
+  transition: box-shadow var(--nm-transition);
+}
+.nm-mobile-card:active { box-shadow: var(--nm-shadow); }
+
+.nm-mobile-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: .5rem;
+  gap: .5rem;
+}
+.nm-mobile-card__title {
+  font-weight: 700;
+  font-size: .9rem;
+  color: #1a2340;
+}
+.nm-mobile-card__badge { flex-shrink: 0; }
+
+.nm-mobile-card__row {
+  display: flex;
+  justify-content: space-between;
+  padding: .25rem 0;
+  border-bottom: 1px solid #f4f5f8;
+  font-size: .82rem;
+  gap: .5rem;
+}
+.nm-mobile-card__row:last-child { border-bottom: none; }
+.nm-mobile-card__key {
+  color: #8892a4;
+  font-weight: 600;
+  font-size: .73rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  flex-shrink: 0;
+}
+.nm-mobile-card__val {
+  text-align: right;
+  color: #2c3347;
+  font-weight: 500;
+}
+.nm-mobile-card__actions {
+  display: flex;
+  gap: .375rem;
+  margin-top: .625rem;
+  padding-top: .5rem;
+  border-top: 1px solid #f0f3f8;
+}
+.nm-mobile-card__actions .btn {
+  flex: 1;
+  font-size: .8rem;
+  padding: .35rem .5rem;
+}
+
+/* ── Alert banners (vencimientos, errores) ───────────────── */
+.nm-alert-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: .875rem;
+  padding: .875rem 1.25rem;
+  border-radius: var(--nm-radius-sm);
+  margin-bottom: .875rem;
+  font-size: .88rem;
+}
+.nm-alert-bar__icon { font-size: 1.3rem; flex-shrink: 0; line-height: 1; margin-top: .05rem; }
+.nm-alert-bar__title { font-weight: 700; margin-bottom: .1rem; }
+.nm-alert-bar__sub   { font-size: .8rem; opacity: .85; margin: 0; }
+.nm-alert-bar--danger  { background: #fff2f2; border: 1px solid #f5c6cb; color: #842029; }
+.nm-alert-bar--warning { background: #fffbeb; border: 1px solid #fde68a; color: #7d5a00; }
+.nm-alert-bar--info    { background: #f0f8ff; border: 1px solid #b8d9f5; color: #0c4a7c; }
+
+/* ── Empty state ─────────────────────────────────────────── */
+.nm-empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: #8892a4;
+}
+.nm-empty__icon {
+  font-size: 3rem;
+  margin-bottom: .75rem;
+  display: block;
+  opacity: .5;
+}
+.nm-empty__title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: .35rem;
+  color: #5a6377;
+}
+.nm-empty__sub {
+  font-size: .83rem;
+  margin: 0;
+}
+
+/* ── Skeleton loader ─────────────────────────────────────── */
+.nm-skeleton {
+  background: linear-gradient(90deg, #f0f3f8 25%, #e4e9f2 50%, #f0f3f8 75%);
+  background-size: 200% 100%;
+  animation: nm-shimmer 1.4s infinite;
+  border-radius: 4px;
+}
+@keyframes nm-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.nm-skeleton-row {
+  height: 14px;
+  margin: .5rem .85rem;
+  border-radius: 4px;
+}
+.nm-skeleton-row:nth-child(odd) { width: 80%; }
+
+/* ── Form section card ───────────────────────────────────── */
+.nm-form-section {
+  background: var(--nm-surface);
+  border: 1px solid var(--nm-border);
+  border-radius: var(--nm-radius);
+  margin-bottom: 1rem;
+  box-shadow: var(--nm-shadow);
+  overflow: hidden;
+}
+.nm-form-section__header {
+  padding: .625rem 1.25rem;
+  background: #f5f7fb;
+  border-bottom: 1px solid var(--nm-border);
+  font-size: .88rem;
+  font-weight: 700;
+  color: #3a4560;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.nm-form-section__body { padding: 1rem 1.25rem; }
+@media (max-width: 575.98px) {
+  .nm-form-section__body { padding: .875rem; }
+}
+
+/* ── Número de recibo preview ────────────────────────────── */
+.nm-recibo-preview {
+  font-family: 'Courier New', monospace;
+  background: #1a2340;
+  color: #7dd3fc;
+  border-radius: var(--nm-radius-sm);
+  padding: .35rem .75rem;
+  font-size: .82rem;
+  letter-spacing: .06em;
+  display: inline-block;
+}
+
+/* ── Badge mejorado ──────────────────────────────────────── */
+.nm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .72rem;
+  font-weight: 700;
+  padding: .25rem .65rem;
+  border-radius: 20px;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nm-badge--vencido  { background: #fee2e2; color: #991b1b; }
+.nm-badge--proximo  { background: #fef3c7; color: #92400e; }
+.nm-badge--vigente  { background: #d1fae5; color: #065f46; }
+.nm-badge--hoy      { background: #fce7f3; color: #9d174d; }
+.nm-badge--inactivo { background: #f1f5f9; color: #64748b; }
+.nm-badge--abierto  { background: #d1fae5; color: #065f46; }
+.nm-badge--cerrado  { background: #e0e7ff; color: #3730a3; }
+.nm-badge--anulado  { background: #fee2e2; color: #991b1b; }
+.nm-badge--tienda   { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.nm-badge--debe     { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.nm-badge--aldia    { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+
+/* ── Progress deuda ──────────────────────────────────────── */
+.nm-deuda-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: #e9ecef;
+  margin-top: .25rem;
+  overflow: hidden;
+}
+.nm-deuda-bar__fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #dc3545, #fd7e14);
+  transition: width .5s ease;
+}
+
+/* ── Period timeline ─────────────────────────────────────── */
+.nm-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .5rem;
+}
+@media (min-width: 576px)  { .nm-timeline { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 992px)  { .nm-timeline { grid-template-columns: repeat(6, 1fr); } }
+@media (min-width: 1200px) { .nm-timeline { grid-template-columns: repeat(12, 1fr); } }
+
+.nm-timeline-month {
+  text-align: center;
+  padding: .5rem .25rem;
+  border-radius: var(--nm-radius-sm);
+  border: 1px solid var(--nm-border);
+  cursor: default;
+  transition: transform var(--nm-transition), box-shadow var(--nm-transition);
+  font-size: .75rem;
+}
+.nm-timeline-month:hover { transform: translateY(-2px); box-shadow: var(--nm-shadow); }
+.nm-timeline-month__name { font-weight: 700; color: #1a2340; }
+.nm-timeline-month__amount { font-size: .7rem; color: #198754; font-weight: 600; }
+.nm-timeline-month--abierto { border-color: #86efac; background: #f0fdf4; }
+.nm-timeline-month--cerrado { border-color: #a5b4fc; background: #eef2ff; }
+.nm-timeline-month--vacio   { background: #fafafa; opacity: .6; }
+
+/* ── Print ───────────────────────────────────────────────── */
+@media print {
+  .nm-filters,
+  .nm-header-actions,
+  .nm-mobile-list,
+  .nm-filter-toggle,
+  button { display: none !important; }
+
+  .nm-page { padding: 0; background: white; }
+  .nm-table-scroll { max-height: none; overflow: visible; }
+  .nm-table { font-size: .78rem; }
+  .nm-table-card, .nm-header, .nm-form-section {
+    border: 1px solid #ccc;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .nm-stat { border: 1px solid #ccc; box-shadow: none; }
+}

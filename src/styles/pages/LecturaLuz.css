@@ -1,0 +1,106 @@
+.lectura-luz-wrapper .card {
+  border: 1px solid #dfe5ef;
+}
+
+.lectura-luz-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  align-items: start;
+}
+
+.lectura-luz-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.lectura-luz-meta {
+  text-align: right;
+  font-size: 0.9rem;
+  color: #4d5b75;
+}
+
+.lectura-luz-table th,
+.lectura-luz-table td {
+  font-size: 0.88rem;
+  vertical-align: middle;
+}
+
+.lectura-luz-table {
+  min-width: 560px;
+}
+
+.lectura-luz-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.lectura-factor-group {
+  flex-shrink: 0;
+}
+
+.lectura-input {
+  min-width: 80px;
+}
+
+@media (max-width: 768px) {
+  .lectura-luz-header {
+    grid-template-columns: 1fr;
+  }
+
+  .lectura-luz-meta {
+    text-align: left;
+  }
+
+  .lectura-luz-actions .btn {
+    width: 100%;
+  }
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+
+  nav[aria-label='breadcrumb'],
+  .lectura-luz-actions {
+    display: none !important;
+  }
+
+  .lectura-input {
+    border: none;
+    background: transparent;
+    padding: 0;
+    text-align: right;
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .lectura-luz-wrapper .card {
+    border: 0;
+    box-shadow: none !important;
+  }
+
+  .lectura-luz-wrapper .card-body {
+    padding: 0 !important;
+  }
+
+  table {
+    page-break-inside: auto;
+    width: 100%;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+}

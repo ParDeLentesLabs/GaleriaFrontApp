@@ -1,0 +1,107 @@
+/* ── Base: todos los inputs, selects, botones a 40px de alto ── */
+.cobranzas-module input.form-control,
+.cobranzas-module select.form-select,
+.cobranzas-module .input-group-text,
+.cobranzas-module button.btn {
+  height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.cobranzas-module button.btn {
+  justify-content: center;
+}
+
+.cobranzas-module input.form-control {
+  display: block;
+}
+
+.cobranzas-module input.form-control,
+.cobranzas-module .input-group-text {
+  border-color: #000;
+  color: #000;
+}
+
+.cobranzas-module select.form-select {
+  border-color: #000;
+  color: #000;
+}
+
+.cobranzas-module .input-group-text {
+  justify-content: center;
+}
+
+/* ── Campos readonly / display-only: sin borde negro ── */
+.cobranzas-module input.form-control.border-0,
+.cobranzas-module input.form-control[readonly] {
+  border-color: transparent !important;
+}
+
+/* ── Botón Grabar: ancho mínimo para que sea fácil de tocar ── */
+.cobranzas-module .cobranzas-btn-grabar {
+  min-width: 160px;
+}
+
+/* ── Input de ratio: ancho fijo en desktop, flexible en móvil ── */
+.cobranzas-module .cobranzas-ratio-input {
+  width: 130px;
+}
+
+/* ──────────────────────────────────────────────
+   Responsive: tablet (sm, 576px–767px)
+────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  /* Pie de página sticky para que los botones NUEVO / GRABAR
+     siempre sean accesibles sin hacer scroll */
+  .cobranzas-footer-sticky {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    border-top: 1px solid #dee2e6;
+    padding: 0.75rem 1rem;
+    z-index: 100;
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Botones del pie: full-width lado a lado en móvil */
+  .cobranzas-footer-sticky .btn {
+    flex: 1;
+  }
+
+  /* Botón Grabar dentro de las tarjetas: full-width en móvil */
+  .cobranzas-module .cobranzas-btn-grabar {
+    width: 100%;
+    min-width: unset;
+  }
+
+  /* Ratio input: flexible en móvil */
+  .cobranzas-module .cobranzas-ratio-input {
+    width: 110px;
+  }
+}
+
+/* ──────────────────────────────────────────────
+   Responsive: celular pequeño (xs, < 576px)
+────────────────────────────────────────────── */
+@media (max-width: 575px) {
+  /* Reducir altura de inputs en pantallas muy pequeñas
+     para evitar que el formulario sea demasiado largo */
+  .cobranzas-module input.form-control,
+  .cobranzas-module select.form-select,
+  .cobranzas-module .input-group-text,
+  .cobranzas-module button.btn {
+    height: 36px;
+  }
+
+  /* Ratio input: mínimo en xs */
+  .cobranzas-module .cobranzas-ratio-input {
+    width: 100px;
+  }
+
+  /* Padding interno más pequeño en xs */
+  .cobranzas-module .p-3 {
+    padding: 0.75rem !important;
+  }
+}
