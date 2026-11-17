@@ -3,6 +3,20 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Nov 2026 ───────────────────────────────────────────────────────────────
   {
+    id: 'sesion-12h-cierre-20h-nov',
+    fecha: '16 Nov 2026',
+    titulo: 'Las sesiones duran hasta 12 horas y todas se cierran a las 8 p. m.',
+    subtitulo: 'Ya no se cierran por dejar el sistema quieto 30 minutos',
+    tags: ['Frontend', 'Backend', 'Seguridad'],
+    color: '#0f766e',
+    icon: 'bi-clock-history',
+    items: [
+      { cat: 'Seguridad', icon: 'bi-clock', text: 'Cada sesión dura hasta 12 horas desde el ingreso y vence a las 8 p. m. de Lima, lo que llegue antes, para todos los roles. Quien entra después de las 8 p. m. puede trabajar hasta 12 horas (su corte es el del día siguiente)' },
+      { cat: 'Frontend', icon: 'bi-box-arrow-left', text: 'Sin cierre por inactividad ni aviso de «Seguir trabajando». A la hora de cierre la pantalla vuelve sola al ingreso y dice el motivo' },
+      { cat: 'Backend', icon: 'bi-gear', text: 'Configurable: Sesion:InactividadMinutos (0 = sin cierre por inactividad) y Sesion:HoraDeCierre (hora de Lima, vacía = sin corte)' },
+    ],
+  },
+  {
     id: 'galerias-orden-nov',
     fecha: '12 Nov 2026',
     titulo: 'Las galerías salen en el orden que fija el SuperAdmin',
