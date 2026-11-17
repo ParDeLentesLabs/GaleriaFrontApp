@@ -65,11 +65,13 @@ function DashboardLayout() {
   // `logout` cambia en cada render: se guarda en una referencia para que el cierre sea una función estable.
   const logoutRef = useRef(null);
   useEffect(() => { logoutRef.current = authContext?.logout; }, [authContext]);
-  const cerrarPorInactividad = useCallback(() => {
+  const cerrarPorInactividad = useCallback((motivo) => {
     const minutos = Number(leerInfoDeSesion()?.inactividadMinutos) || 30;
+    const texto = motivo === 'vencida'
+      ? 'Su sesión llegó a su hora de cierre (las sesiones duran hasta 12 horas y todas se cierran a las 8 p. m.). Vuelva a ingresar.'
+      : `Su sesión se cerró por inactividad (${minutos} minutos sin usar el sistema). Vuelva a ingresar.`;
     try {
-      sessionStorage.setItem(CLAVE_MOTIVO_FIN_SESION,
-        `Su sesión se cerró por inactividad (${minutos} minutos sin usar el sistema). Vuelva a ingresar.`);
+      sessionStorage.setItem(CLAVE_MOTIVO_FIN_SESION, texto);
     } catch { /* sin sessionStorage el ingreso sale sin el motivo */ }
     logoutRef.current?.();
     navigate('/', { replace: true });

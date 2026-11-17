@@ -1579,7 +1579,7 @@ export const AYUDA = {
     tips: [
       'Hay como máximo 3 SuperAdmin. Solo ellos configuran el sistema, ven los roles, las sesiones, las galerías y la auditoría, y desbloquean cuentas. Un administrador de galería no puede crear a un SuperAdmin ni serlo.',
       'El administrador de galería ve solo la pestaña Usuarios y solo a las personas de sus galerías: puede crearlas, corregir sus datos, restablecer su contraseña, cambiar su rol (menos SuperAdmin), asignar galerías y activar o desactivar. No toca su propia cuenta ni la de un SuperAdmin.',
-      'La sesión se cierra sola tras 30 minutos sin usar el sistema (con un aviso dos minutos antes) y, en todo caso, a las 12 horas de haber ingresado.',
+      'La sesión dura hasta 12 horas desde que se ingresa y todas se cierran a las 8 p. m. (hora de Lima), lo que llegue antes. No se cierra por dejar de usar el sistema un rato.',
       'Cambiar el rol, el estado o las galerías de alguien, o restablecer su contraseña, cierra sus sesiones: tendrá que volver a ingresar. Lo mismo pasa con los usuarios de un rol cuando se cambian sus módulos.',
       'Los roles y lo que ve cada uno están en «Roles y permisos» de este Centro de Ayuda.',
       'Desactiva (no elimines) usuarios que ya no trabajan en la galería: así queda su historial.',
@@ -1616,7 +1616,7 @@ export const AYUDA = {
       { titulo: 'Ingresar', desc: 'Correo y contraseña, y luego elegir la galería. Si tienes varias puedes cambiar de galería sin volver a escribir la contraseña: la sesión sigue y su tiempo máximo no se renueva.', icono: 'bi-box-arrow-in-right' },
       { titulo: 'Si la contraseña falla', desc: 'Tienes cinco intentos. Al quinto fallo la cuenta se bloquea cinco minutos (el mensaje dice hasta qué hora; durante ese tiempo ni la contraseña correcta entra). Si al volver a intentarlo fallas otras cinco veces, la cuenta queda bloqueada y se avisa a los SuperAdmin, que son quienes la desbloquean. Al ingresar bien, la cuenta de intentos vuelve a cero.', icono: 'bi-shield-exclamation' },
       { titulo: 'Contraseña olvidada', desc: 'Nadie cambia su propia contraseña: se pide a la administración (un SuperAdmin o el administrador de tu galería), que te da una temporal y te la entrega en privado.', icono: 'bi-key' },
-      { titulo: 'Mientras trabajas', desc: 'La sesión se cierra sola tras 30 minutos sin usar el sistema. Dos minutos antes sale un aviso con «Seguir trabajando». Lo que el sistema hace por su cuenta (por ejemplo, refrescar el tipo de cambio) no cuenta como actividad. Y ninguna sesión pasa de 12 horas.', icono: 'bi-clock' },
+      { titulo: 'Mientras trabajas', desc: 'La sesión dura hasta 12 horas desde que ingresas, y a las 8 p. m. se cierran todas: lo que llegue antes. Dejar el sistema quieto un rato no la cierra. Al llegar la hora, la pantalla vuelve sola al ingreso con el motivo; quien entra después de las 8 p. m. puede trabajar hasta 12 horas.', icono: 'bi-clock' },
       { titulo: 'Salir', desc: 'Pulsa «Salir» al terminar, sobre todo en un equipo compartido: cierra la sesión también en el servidor, no solo en tu pantalla. Si tienes otras pestañas abiertas, se cierran en cuanto hagan algo.', icono: 'bi-box-arrow-left' },
       { titulo: 'Si te cierran la sesión', desc: 'La administración puede cerrarla: cuenta desactivada, cambio de tu rol o de tus galerías, contraseña restablecida o cambio de los módulos de tu rol. Al volver a la pantalla de ingreso, un mensaje dice el motivo.', icono: 'bi-person-x' },
     ],

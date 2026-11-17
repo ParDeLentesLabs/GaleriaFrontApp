@@ -23,7 +23,7 @@ export default function SesionesTab({ sesiones, loadData, onCerrar, miSesion }) 
         <div>
           <h2>Sesiones abiertas</h2>
           <p>
-            Cada ingreso abre una sesión que se cierra sola a los 30 minutos sin usar el sistema o a las 12 horas.
+            Cada ingreso abre una sesión que dura hasta 12 horas y que se cierra a las 8 p. m. (hora de Lima), lo que llegue antes.
             Cerrarla aquí obliga a la persona a ingresar de nuevo.
           </p>
         </div>
