@@ -260,7 +260,8 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
       carnetExtra:        p.carnetExtra, // carnet es del inquilino (Ce), no de la tienda
       referencia:         estaOcupada ? p.referencia : (t.observaciones || p.referencia),
       situacion:          'ACTUAL',
-      tiendaLibre:        t.tiendaLibre     || (estaOcupada ? 'N' : 'S'),
+      // Un contrato ocupa la tienda: «N», aunque en el catálogo figure libre (B-65).
+      tiendaLibre:        'N',
       activo:             t.activo === false ? 'N' : p.activo,
       fechaInicio:        todayStr(),
       fechaFinal:         '',
