@@ -253,6 +253,8 @@ export function useEnergia() {
       paso3Bloqueadas: filasCalc.filter(f => manual(f) && num(f.lecturaActual) > 0).length,
       consumoSinDeuda: filasCalc.filter(f => f.consumo > 0 && !f.generada && !f.libre).length,
       conAvisos: filasCalc.filter(f => f.avisos.length > 0).length,
+      // Contratos que terminaron antes del mes y siguen «ACTUAL»: se les genera luz igual; se avisa para renovarlos o cerrarlos.
+      vencidosSinRenovar: filasCalc.filter(f => f.vencidoSinRenovar && !f.libre).map(f => f.puesto),
     };
   }, [filasCalc]);
 
