@@ -81,6 +81,8 @@ export default function ImpuestosGenerarPage() {
   }, [periodoId, generar]);
 
   const filas = propuesta?.filas ?? [];
+  // Contratos que terminaron antes del mes y siguen «ACTUAL»: entran igual (regla de FoxPro), pero se avisa.
+  const vencidos = filas.filter(f => f.vencidoSinRenovar);
   const hayDolares = filas.some(f => String(f.moneda).toUpperCase().startsWith('DOL'));
   const conIgv = (propuesta?.porcentajeIGV ?? 0) > 0;
   const marcadas = filas.filter(f => marcas.has(f.reg));
@@ -255,6 +257,19 @@ export default function ImpuestosGenerarPage() {
                   <p className="nm-alert-bar__sub mb-0">
                     Este período ya tiene {propuesta.filasPagadas} pago(s) a SUNAT registrado(s): no se vuelve a grabar entero.
                     Corrige las filas en <a href="/impuestos/sunat" style={{ color: 'inherit', fontWeight: 700 }}>Datos de SUNAT</a>.
+                  </p>
+                </div>
+              )}
+              {propuesta && vencidos.length > 0 && (
+                <div className="nm-alert-bar nm-alert-bar--warning mt-3" style={{ padding: '.625rem 1rem' }} role="status">
+                  <span className="nm-alert-bar__icon" style={{ fontSize: '1rem' }}><i className="bi bi-hourglass-bottom" /></span>
+                  <p className="nm-alert-bar__sub mb-0">
+                    {vencidos.length === 1 ? '1 contrato terminó' : `${vencidos.length} contratos terminaron`} antes de este mes y
+                    nadie {vencidos.length === 1 ? 'lo renovó ni lo cerró' : 'los renovó ni los cerró'}: entra{vencidos.length === 1 ? '' : 'n'} en
+                    la declaración como si siguiera{vencidos.length === 1 ? '' : 'n'} vigente{vencidos.length === 1 ? '' : 's'}.{' '}
+                    <strong>{vencidos.slice(0, 8).map(f => `${f.tienda} (fin ${fmtF(f.fechaFin)})`).join(', ')}{vencidos.length > 8 ? '…' : ''}</strong>.
+                    {' '}Si ya no sigue{vencidos.length === 1 ? '' : 'n'}, desmárcalo{vencidos.length === 1 ? '' : 's'} aquí y ciérralo{vencidos.length === 1 ? '' : 's'} o renuévalo{vencidos.length === 1 ? '' : 's'} en{' '}
+                    <a href="/mantenimiento/padron-tiendas/ver-padron" style={{ color: 'inherit', fontWeight: 700 }}>Ver Padrón</a>.
                   </p>
                 </div>
               )}
