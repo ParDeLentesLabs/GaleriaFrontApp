@@ -9,6 +9,7 @@ import { logError } from '../../../../utils/errorLog';
 import { formatDateForReceipt, imprimirReciboEgreso } from '../../../../components/recibos/imprimirReciboEgreso';
 import { toLocalISODate } from '../../../../utils/formatters';
 import { puedeCargarTipoCambioDia, puedeCorregirTipoCambioDia } from '../../../../utils/roleUtils';
+import { conMotivoSiCajaCerrada } from '../../../../utils/cajaCerrada';
 
 const todayIso = () => toLocalISODate();
 
@@ -319,7 +320,9 @@ export const useEgresoCaja = () => {
 
     setLoading(true);
     try {
-      const saved = await egresoCajaService.grabar({
+      // Caja del día ya cerrada: la API pide motivo a la administración y se reintenta con él.
+      const saved = await conMotivoSiCajaCerrada((motivoCajaCerrada) => egresoCajaService.grabar({
+        motivoCajaCerrada,
         recibo: form.recibo || null,
         fecha: form.fecha,
         codigo: form.codigo || null,
@@ -337,7 +340,7 @@ export const useEgresoCaja = () => {
         cheque: form.cheque || null,
         banco: form.banco || null,
         ctacte: form.ctacte || null,
-      });
+      }));
       setForm((current) => ({ ...current, recibo: saved.recibo }));
       setOriginal({
         fecha: form.fecha,
@@ -350,6 +353,7 @@ export const useEgresoCaja = () => {
       setEsCopia(false);
       showToast('success', 'Registro grabado correctamente.');
     } catch (error) {
+      if (error?.cancelado) { showToast('warning', error.message); return; }
       const msg = error?.response?.data?.message ?? 'No se pudo grabar el registro.';
       showToast('danger', msg);
       logError({ module: 'EgresoCaja', message: msg, error });
@@ -377,10 +381,11 @@ export const useEgresoCaja = () => {
         setConfirmDlg(d => ({ ...d, show: false }));
         setLoading(true);
         try {
-          await egresoCajaService.anular(recibo);
+          await conMotivoSiCajaCerrada((motivo) => egresoCajaService.anular(recibo, motivo));
           showToast('success', 'Registro anulado.');
           await handleReciboLookup();
         } catch (error) {
+          if (error?.cancelado) { showToast('warning', error.message); return; }
           const msg = error?.response?.data?.message ?? 'No se pudo eliminar el registro.';
           showToast('danger', msg);
           logError({ module: 'EgresoCaja', message: msg, error });
