@@ -8,11 +8,19 @@ const breadcrumbItems = [
   { label: 'Configuración de Galería', path: '/mantenimiento/configuracion-galeria' },
 ];
 
-function Campo({ label, name, value, onChange, type = 'text', placeholder = '' }) {
+/**
+ * sinUso: el dato se guarda pero ningún cálculo lo usa todavía (revisión funcional del 07/12/2026). Se muestra
+ * deshabilitado y con el motivo, para que nadie crea que el sistema lo aplica.
+ */
+function Campo({ label, name, value, onChange, type = 'text', placeholder = '', sinUso = '' }) {
+  const id = `configuracion-galeria-${name}`;
   return (
     <div className="mb-2">
-      <label htmlFor="configuracion-galeria-campo" className="form-label form-label-sm fw-semibold">{label}</label>
-      <input id="configuracion-galeria-campo"
+      <label htmlFor={id} className="form-label form-label-sm fw-semibold">
+        {label}
+        {sinUso && <span className="badge text-bg-light border ms-2 fw-normal">Todavía no se usa</span>}
+      </label>
+      <input id={id}
         className="form-control form-control-sm"
         type={type}
         name={name}
@@ -20,7 +28,10 @@ function Campo({ label, name, value, onChange, type = 'text', placeholder = '' }
         onChange={onChange}
         placeholder={placeholder}
         step={type === 'number' ? 'any' : undefined}
+        disabled={!!sinUso}
+        aria-describedby={sinUso ? `${id}-sin-uso` : undefined}
       />
+      {sinUso && <small id={`${id}-sin-uso`} className="form-text text-muted d-block">{sinUso}</small>}
     </div>
   );
 }
@@ -195,16 +206,24 @@ export default function ConfiguracionGaleriaPage() {
               </div>
               <div className="card-body">
                 <div className="mb-2">
-                  <label htmlFor="configuracion-galeria-moneda-por-defecto" className="form-label form-label-sm fw-semibold">Moneda por defecto</label>
+                  <label htmlFor="configuracion-galeria-moneda-por-defecto" className="form-label form-label-sm fw-semibold">
+                    Moneda por defecto
+                    <span className="badge text-bg-light border ms-2 fw-normal">Todavía no se usa</span>
+                  </label>
                   <select id="configuracion-galeria-moneda-por-defecto"
                     className="form-select form-select-sm"
                     name="monedaDefecto"
                     value={config.monedaDefecto ?? ''}
                     onChange={handleChange}
+                    disabled
+                    aria-describedby="configuracion-galeria-moneda-sin-uso"
                   >
                     <option value="SOLES">SOLES — Sol Peruano</option>
                     <option value="DOLARES">DOLARES — Dólar Americano</option>
                   </select>
+                  <small id="configuracion-galeria-moneda-sin-uso" className="form-text text-muted d-block">
+                    La moneda la decide cada contrato.
+                  </small>
                 </div>
                 <Campo
                   label="Tasa de mora diaria (%)"
@@ -212,6 +231,7 @@ export default function ConfiguracionGaleriaPage() {
                   value={config.tasaMoraDiaria}
                   onChange={handleChange}
                   type="number"
+                  sinUso="El sistema no calcula mora: queda pendiente saber si FoxPro la cobraba."
                 />
                 <Campo
                   label="Días de gracia al vencimiento"
@@ -219,6 +239,7 @@ export default function ConfiguracionGaleriaPage() {
                   value={config.diasGraciaVencimiento}
                   onChange={handleChange}
                   type="number"
+                  sinUso="Va con la mora, que todavía no se calcula."
                 />
               </div>
             </div>
@@ -237,6 +258,7 @@ export default function ConfiguracionGaleriaPage() {
                   name="prefixRecibo"
                   value={config.prefixRecibo}
                   onChange={handleChange}
+                  sinUso="Los números de recibo (CO-, CM-, EC1-) salen de Mantenimiento → Series."
                   placeholder="Ej: REC-"
                 />
                 {config.fechaActualizacion && (

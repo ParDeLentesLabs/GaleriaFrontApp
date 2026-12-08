@@ -158,6 +158,17 @@ export default function PanelEnergia({
           {plural(resumen.paso3Bloqueadas, 'lectura manual espera', 'lecturas manuales esperan')} el paso 2.
         </div>
       )}
+      {resumen.vencidosSinRenovar?.length > 0 && (
+        <div className="pantalla-detalle text-warning-emphasis" role="status">
+          <i className="bi bi-hourglass-bottom me-1" />
+          {plural(resumen.vencidosSinRenovar.length, 'contrato terminó', 'contratos terminaron')} antes de este mes y sigue
+          {resumen.vencidosSinRenovar.length === 1 ? '' : 'n'} «ACTUAL» ({resumen.vencidosSinRenovar.slice(0, 8).join(', ')}
+          {resumen.vencidosSinRenovar.length > 8 ? '…' : ''}): se le{resumen.vencidosSinRenovar.length === 1 ? '' : 's'} genera la luz igual.
+          {resumen.vencidosSinRenovar.length === 1
+            ? ' Renuévalo o ciérralo en Ver Padrón si ya no sigue.'
+            : ' Renuévalos o ciérralos en Ver Padrón si ya no siguen.'}
+        </div>
+      )}
     </aside>
   );
 }

@@ -5,6 +5,7 @@ import { exportXlsx } from '../../../utils/exportXlsx';
 import '../../../styles/pages/NuevosModulos.css';
 import { ButtonSpinner } from '../../../components/Spinner';
 import { toLocalISODate } from '../../../utils/formatters';
+import CierreCajaPanel from './CierreCajaPanel';
 
 /**
  * Movimiento de Caja como FoxPro (saldos.scx / saldo.frx): ingresos y salidas de la caja
@@ -139,6 +140,9 @@ export default function MovimientoCajaView() {
 
   return (
     <>
+      {/* Cierre de caja del día (manual o automático a las 00:00) */}
+      <CierreCajaPanel />
+
       {/* Filtros */}
       <div className="nm-filters mb-3">
         <div className="row g-2 align-items-end">
