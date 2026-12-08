@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { estaEnDesarrollo } from '../utils/menuVisibility';
 
 const normalizePath = (path) => {
   if (typeof path !== 'string') {
@@ -209,7 +210,12 @@ export const useMenusByRole = (userRole, backendMenu = []) => {
       return [];
     }
 
-    return backendMenu.map(mapBackendMenu).filter(Boolean);
+    // Lo que todavía está «en desarrollo» no se ofrece en el menú (N-08), aunque el rol lo tenga.
+    return backendMenu.map(mapBackendMenu)
+      .filter((m) => m && !estaEnDesarrollo(m.path || ''))
+      .map((m) => (Array.isArray(m.submenus)
+        ? { ...m, submenus: m.submenus.filter((s) => !estaEnDesarrollo(s?.path || '')) }
+        : m));
   }, [userRole, backendMenu]);
 };
 
