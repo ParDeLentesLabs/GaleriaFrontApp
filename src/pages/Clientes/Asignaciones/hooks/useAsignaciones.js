@@ -362,7 +362,9 @@ export function useAsignaciones() {
     }
 
     // El contrato nuevo empieza hoy: no se copian las fechas ni los meses de la tienda.
-    const tiendaLibreVal = t.tiendaLibre || (estaOcupada ? 'N' : 'S');
+    // Un contrato ocupa la tienda: «N», aunque en el catálogo figure libre (B-65; antes se copiaba «S» y el contrato
+    // quedaba fuera de impuestos, luz, mantenimiento y ocupación).
+    const tiendaLibreVal = 'N';
 
     setForm(p => ({
       ...p,
