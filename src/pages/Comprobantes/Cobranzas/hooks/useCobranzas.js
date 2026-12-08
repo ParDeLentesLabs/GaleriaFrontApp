@@ -5,6 +5,7 @@ import cobranzasService from '../../../../api/services/cobranzasService';
 import { logError } from '../../../../utils/errorLog';
 import { saldoCuota, montoACobrar } from '../utils/cuotas';
 import { toLocalISODate } from '../../../../utils/formatters';
+import { conMotivoSiCajaCerrada } from '../../../../utils/cajaCerrada';
 
 /** Clave única de un pedido de cobro (M-01). */
 const nuevaClavePedido = () => (globalThis.crypto?.randomUUID
@@ -1031,8 +1032,10 @@ export const useCobranzas = (tiendaData) => {
     setGrabando(true);
     try {
       if (!claveCobroRef.current) claveCobroRef.current = nuevaClavePedido();
-      const result = await cobranzasService.registrarPago({
+      // Caja del día ya cerrada: la API pide motivo a la administración y se reintenta con él.
+      const result = await conMotivoSiCajaCerrada((motivoCajaCerrada) => cobranzasService.registrarPago({
         clavePedido: claveCobroRef.current,
+        motivoCajaCerrada,
         tienda:      tienda.trim(),
         reg:         parseNumber(reg),
         grupo:       'ALQUILER',
@@ -1058,7 +1061,7 @@ export const useCobranzas = (tiendaData) => {
               .map(d => ({ deudaId: d.movimientoId, monto: montoACobrar(d, montosDeuda) }))
               .filter(p => p.monto > 0)
           : null,
-      });
+      }));
 
       showToast('success', 'Pago ALQUILERES grabado.', result.recibo);
       claveCobroRef.current = null;
@@ -1112,6 +1115,7 @@ export const useCobranzas = (tiendaData) => {
 
       return { cleared: debtCleared };
     } catch (err) {
+      if (err?.cancelado) { showToast('warning', err.message); return; }
       const msg = 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido');
       showToast('error', msg);
       logError({ module: 'Cobranzas', message: msg, error: err });
@@ -1152,8 +1156,10 @@ export const useCobranzas = (tiendaData) => {
     setGrabando(true);
     try {
       if (!claveCobroRef.current) claveCobroRef.current = nuevaClavePedido();
-      const result = await cobranzasService.registrarPago({
+      // Caja del día ya cerrada: la API pide motivo a la administración y se reintenta con él.
+      const result = await conMotivoSiCajaCerrada((motivoCajaCerrada) => cobranzasService.registrarPago({
         clavePedido: claveCobroRef.current,
+        motivoCajaCerrada,
         tienda:     tienda.trim(),
         reg:        parseNumber(reg),
         grupo:      'MANTENIMIENTO',
@@ -1179,7 +1185,7 @@ export const useCobranzas = (tiendaData) => {
               .map(d => ({ deudaId: d.movimientoId, monto: montoACobrar(d, montosDeudaMant) }))
               .filter(p => p.monto > 0)
           : null,
-      });
+      }));
 
       showToast('success', 'Pago MANTENIMIENTO grabado.', result.recibo);
       claveCobroRef.current = null;
@@ -1230,6 +1236,7 @@ export const useCobranzas = (tiendaData) => {
       cargarDeudasPendientesMant(tienda.trim(), regNum2);
       return { cleared: debtCleared };
     } catch (err) {
+      if (err?.cancelado) { showToast('warning', err.message); return; }
       const msg = 'Error al grabar: ' + (err?.response?.data?.message ?? err?.message ?? 'Error desconocido');
       showToast('error', msg);
       logError({ module: 'Cobranzas', message: msg, error: err });
