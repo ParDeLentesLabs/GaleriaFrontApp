@@ -13,6 +13,13 @@ const normalizePath = (path) => {
   return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
 };
 
+/**
+ * Módulos que todavía no hacen nada (pantalla «en desarrollo», N-08 del CODIGO 123): no se muestran en el menú ni en
+ * las tarjetas aunque el rol los tenga. Quitar de aquí cuando estén listos.
+ */
+const EN_DESARROLLO = ['/formato'];
+export const estaEnDesarrollo = (path) => EN_DESARROLLO.some(p => path === p || path.startsWith(`${p}/`));
+
 const collectPaths = (nodes, target) => {
   if (!Array.isArray(nodes)) {
     return;
@@ -22,7 +29,7 @@ const collectPaths = (nodes, target) => {
     const path = normalizePath(node?.url || node?.path);
     const isClickable = node?.isClickable !== false;
 
-    if (path && isClickable) {
+    if (path && isClickable && !estaEnDesarrollo(path)) {
       target.add(path);
     }
 
