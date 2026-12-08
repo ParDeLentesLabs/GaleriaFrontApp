@@ -6,6 +6,11 @@ import { logError } from '../../../../utils/errorLog';
 import { saldoCuota, montoACobrar } from '../utils/cuotas';
 import { toLocalISODate } from '../../../../utils/formatters';
 
+/** Clave única de un pedido de cobro (M-01). */
+const nuevaClavePedido = () => (globalThis.crypto?.randomUUID
+  ? globalThis.crypto.randomUUID()
+  : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
+
 const TODAY = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 // Se calcula en cada uso: una constante del módulo se quedaba con el día en que se abrió la app.
 const todayISO = () => toLocalISODate();
@@ -112,6 +117,9 @@ export const useCobranzas = (tiendaData) => {
   const [grabando, setGrabando] = useState(false);
   // Guard síncrono contra doble-click mientras setGrabando(true) es async
   const submittingRef = useRef(false);
+  // Clave del pedido de cobro (M-01): se crea al grabar y se repite si el envío se reintenta (red lenta, error de
+  // conexión); la API no graba un segundo recibo con la misma clave. Se descarta cuando el cobro sale bien.
+  const claveCobroRef = useRef(null);
 
   // ── Modal de recibo (impresión) ──────────────────────────────────────────────
   const [reciboModal, setReciboModal] = useState({ show: false, data: null });
@@ -1022,7 +1030,9 @@ export const useCobranzas = (tiendaData) => {
     submittingRef.current = true;
     setGrabando(true);
     try {
+      if (!claveCobroRef.current) claveCobroRef.current = nuevaClavePedido();
       const result = await cobranzasService.registrarPago({
+        clavePedido: claveCobroRef.current,
         tienda:      tienda.trim(),
         reg:         parseNumber(reg),
         grupo:       'ALQUILER',
@@ -1051,6 +1061,7 @@ export const useCobranzas = (tiendaData) => {
       });
 
       showToast('success', 'Pago ALQUILERES grabado.', result.recibo);
+      claveCobroRef.current = null;
 
       // Abrir modal de impresión de recibo
       setReciboModal({
@@ -1140,7 +1151,9 @@ export const useCobranzas = (tiendaData) => {
     submittingRef.current = true;
     setGrabando(true);
     try {
+      if (!claveCobroRef.current) claveCobroRef.current = nuevaClavePedido();
       const result = await cobranzasService.registrarPago({
+        clavePedido: claveCobroRef.current,
         tienda:     tienda.trim(),
         reg:        parseNumber(reg),
         grupo:      'MANTENIMIENTO',
@@ -1169,6 +1182,7 @@ export const useCobranzas = (tiendaData) => {
       });
 
       showToast('success', 'Pago MANTENIMIENTO grabado.', result.recibo);
+      claveCobroRef.current = null;
 
       // Abrir modal de impresión de recibo
       setReciboModal({
