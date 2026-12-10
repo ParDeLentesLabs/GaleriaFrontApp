@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect } from 'react';
 import { authService } from '../api/services';
+import { escucharCambiosDeGaleria, fijarGaleriaDeEstaPestana } from '../utils/galeriaPestana';
 
 export const AuthContext = createContext(null);
 
@@ -17,6 +18,9 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     checkAuth();
   }, []);
+
+  // Si otra pestaña cambia de galería, esta avisa y se recarga con la vigente (S-31).
+  useEffect(() => escucharCambiosDeGaleria(), []);
 
   /**
    * Verificar si hay un usuario autenticado
@@ -119,6 +123,7 @@ export const AuthProvider = ({ children }) => {
    */
   const selectGaleria = (galeria) => {
     setSelectedGaleria(galeria);
+    fijarGaleriaDeEstaPestana(galeria);
     localStorage.setItem('selectedGaleria', JSON.stringify(galeria));
   };
 
