@@ -64,14 +64,17 @@ const SeleccionGaleriaPage = () => {
           <div className="alert alert-danger d-flex align-items-center gap-3" role="alert">
             <i className="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
             <span className="flex-grow-1">{error}</span>
-            <button className="btn btn-sm btn-outline-danger flex-shrink-0" onClick={loadEmpresas}>
-              <i className="bi bi-arrow-clockwise me-1" />Reintentar
-            </button>
+            {/* Si las galerías ya están, el aviso es de la que se eligió (p. ej. sin rol ahí): se elige otra. */}
+            {galerias.length === 0 && (
+              <button className="btn btn-sm btn-outline-danger flex-shrink-0" onClick={loadEmpresas}>
+                <i className="bi bi-arrow-clockwise me-1" />Reintentar
+              </button>
+            )}
           </div>
         )}
 
         {/* Cards */}
-        {!isLoading && !error && (
+        {!isLoading && (!error || galerias.length > 0) && (
           <div className="row g-4">
             {galerias.map((galeria) => (
               <GaleriaCard 

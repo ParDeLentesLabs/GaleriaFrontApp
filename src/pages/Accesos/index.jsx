@@ -471,6 +471,7 @@ const Accesos = () => {
         loadingGaleriasModal={hooks.loadingGaleriasModal}
         canManageGaleriasUsuario={hooks.canManageGaleriasUsuario}
         catalogoGalerias={hooks.catalogoGalerias}
+        usuarioGalerias={hooks.usuarioGalerias}
         selectedEmpresaIds={hooks.selectedEmpresaIds}
         setSelectedEmpresaIds={hooks.setSelectedEmpresaIds}
         handleGuardarGalerias={handleGuardarGalerias}

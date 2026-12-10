@@ -85,6 +85,8 @@ const createApiInstance = (baseURL, timeout = 20000) => {
         switch (status) {
           case 401:
             if (esRutaDeIngreso(config?.url)) break;
+            // S-30: elegir una galería en la que no tiene rol no cierra la sesión; la pantalla de galerías lo avisa.
+            if (data?.codigo === 'SIN_ROL_EN_GALERIA') break;
             if (localStorage.getItem('authToken')) {
               try {
                 sessionStorage.setItem(CLAVE_MOTIVO_FIN_SESION, traeMotivoDeCierre(data)

@@ -64,6 +64,7 @@ export const useSeleccionGaleria = () => {
 
   const handleSelectGaleria = async (galeria) => {
     setIsNavigating(true);
+    setError(null);
 
     try {
       const response = await authService.confirmarEmpresa(galeria.id);

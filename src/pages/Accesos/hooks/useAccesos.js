@@ -142,12 +142,12 @@ export const useAccesos = () => {
 
   const esUnoMismo = (usuario) => currentUserId !== null && usuario?.usuarioId === currentUserId;
 
-  // S-29/S-30: quien trabaja además en otra galería lo administra solo un SuperAdmin (el servidor también lo exige).
+  // S-29/S-30: la clave, el estado y las galerías de quien trabaja además en otra galería los cambia solo un SuperAdmin
+  // (el servidor también lo exige). El rol no: es por galería y el administrador lo cambia en la suya.
   const laAdministraSuperAdmin = (usuario) => !esSuperAdmin && Boolean(usuario?.laAdministraSuperAdmin);
 
   const canAssignRoleToUser = (usuario) => {
     if (!rolePermissions.manageRoles) return false;
-    if (laAdministraSuperAdmin(usuario)) return false;
     // Nadie cambia su propio rol: lo hace un SuperAdmin (el servidor también lo exige).
     if (esUnoMismo(usuario)) return false;
     if (rolePermissions.roleRestriction === 'moderador') return !isSuperAdminUser(usuario) && !usuario?.isProtectedSystemUser;
