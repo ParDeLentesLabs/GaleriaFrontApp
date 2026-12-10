@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useContext } from 'react';
+import { esFichaCambiada, mensajeFichaCambiada } from '../../../../utils/fichaCambiada';
 import padronService from '../../../../api/services/padronService';
 import inquilinosService from '../../../../api/services/inquilinosService';
 import { claveInquilino, nombreAlElegirInquilino, nombreDelContrato } from '../utils/inquilinos';
@@ -499,7 +500,8 @@ export function useAsignaciones() {
       };
 
       if (editRow) {
-        await padronService.update(editRow.id, payload);
+        // S-32: con la versión que trajo la fila; si otra persona guardó antes, la API no pisa nada (409).
+        await padronService.update(editRow.id, { ...payload, version: editRow.version ?? null });
         notify('Contrato actualizado correctamente.', 'success');
         setShowModal(false);
       } else {
@@ -532,6 +534,12 @@ export function useAsignaciones() {
       }
       cargar();
     } catch (err) {
+      if (esFichaCambiada(err)) {
+        setShowModal(false);
+        notify(mensajeFichaCambiada(err), 'warning');
+        cargar();
+        return;
+      }
       setFormErr(err?.response?.data?.message ?? err?.message ?? 'Error al guardar.');
     } finally {
       setSaving(false);
