@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { CLAVES_DE_SESION_EXTRA, registrarContacto } from '../utils/sesionActividad';
 import { esRespuestaDeServidorCaido, hayConexion, seQuedoSinRespuesta } from '../utils/estadoConexion';
+import { CABECERA_GALERIA, GALERIA_CAMBIADA, galeriaDeEstaPestana, recargarConLaGaleriaVigente } from '../utils/galeriaPestana';
 
 // Default backend for local frontend development when no .env variables are provided.
 const DEFAULT_API_BASE_URL = 'http://localhost:5094';
@@ -39,6 +40,9 @@ const createApiInstance = (baseURL, timeout = 20000) => {
       const token = localStorage.getItem('authToken');
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
+        // La galería que muestra esta pestaña: si otra pestaña cambió de galería, la API responde 409 (S-31).
+        const galeria = galeriaDeEstaPestana();
+        if (galeria) config.headers[CABECERA_GALERIA] = String(galeria);
       }
       // Cada pedido ya cuenta como uso de la sesión para el servidor (salvo los de segundo plano).
       registrarContacto();
@@ -90,6 +94,10 @@ const createApiInstance = (baseURL, timeout = 20000) => {
             }
             CLAVES_SESION.forEach((clave) => localStorage.removeItem(clave));
             if (window.location.pathname !== '/') window.location.href = '/';
+            break;
+          case 409:
+            if (data?.codigo === GALERIA_CAMBIADA) recargarConLaGaleriaVigente(data.message);
+            else console.error(`[API 409] ${config?.method?.toUpperCase()} ${config?.url}`, data);
             break;
           case 403:
             console.warn(`[API 403] Acceso prohibido — ${config?.method?.toUpperCase()} ${config?.url}`);
