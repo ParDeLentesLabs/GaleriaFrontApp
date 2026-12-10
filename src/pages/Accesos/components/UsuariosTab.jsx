@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { isSuperAdminUser, roleStyle, initialsOf } from '../utils';
 import ModalEditarUsuario from './Modals/ModalEditarUsuario';
+import ModalHistorialUsuario from './Modals/ModalHistorialUsuario';
 
 // ── Modal: cambiar rol (lógica intacta, solo presentación) ───────────────────
 function ModalCambiarRol({ usuario, assignableRoles, selectedRoleId, onChangeRole, onConfirm, onClose, saving }) {
@@ -140,6 +141,7 @@ export default function UsuariosTab({
   const [cambiarRolUsuario, setCambiarRolUsuario] = useState(null);
   const [savingRol, setSavingRol] = useState(false);
   const [usuarioEditando, setUsuarioEditando] = useState(null);
+  const [usuarioHistorial, setUsuarioHistorial] = useState(null); // S-33
 
   const hasActiveFilters = Boolean(filtroTexto || filtroRol || filtroEstado);
   const soloLectura = !rolePermissions.manageRoles && !rolePermissions.manageEstado;
@@ -340,6 +342,12 @@ export default function UsuariosTab({
                           onClick: () => openGaleriasModal(usuario),
                         },
                         {
+                          label: 'Historial de accesos',
+                          icon: 'bi-clock-history',
+                          title: 'Quién cambió su clave, rol, estado o galerías, y cuándo',
+                          onClick: () => setUsuarioHistorial(usuario),
+                        },
+                        {
                           label: 'Desbloquear cuenta',
                           icon: 'bi-unlock',
                           hidden: !esSuperAdmin || !(bloqueada || bloqueoTemporal),
@@ -413,6 +421,12 @@ export default function UsuariosTab({
           </nav>
         )}
       </div>
+
+      <ModalHistorialUsuario
+        key={`historial-${usuarioHistorial?.usuarioId ?? 'cerrado'}`}
+        usuario={usuarioHistorial}
+        onClose={() => setUsuarioHistorial(null)}
+      />
 
       {/* La key reinicia el modal al cambiar de usuario; recargar la lista no lo toca. */}
       <ModalEditarUsuario

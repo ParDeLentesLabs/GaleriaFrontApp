@@ -193,6 +193,16 @@ const accesosService = {
     }
   },
 
+  /** Los cambios de accesos de una persona, con quién y cuándo (S-33). */
+  getHistorialUsuario: async (usuarioId) => {
+    try {
+      const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_HISTORIAL_USUARIO(usuarioId));
+      return getApiData(response);
+    } catch (error) {
+      throw new Error(parseApiError(error));
+    }
+  },
+
   getGaleriasUsuario: async (usuarioId) => {
     try {
       const response = await accesosApi.get(ACCESOS_ENDPOINTS.GET_GALERIAS_USUARIO(usuarioId));
