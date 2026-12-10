@@ -142,8 +142,12 @@ export const useAccesos = () => {
 
   const esUnoMismo = (usuario) => currentUserId !== null && usuario?.usuarioId === currentUserId;
 
+  // S-29/S-30: quien trabaja además en otra galería lo administra solo un SuperAdmin (el servidor también lo exige).
+  const laAdministraSuperAdmin = (usuario) => !esSuperAdmin && Boolean(usuario?.laAdministraSuperAdmin);
+
   const canAssignRoleToUser = (usuario) => {
     if (!rolePermissions.manageRoles) return false;
+    if (laAdministraSuperAdmin(usuario)) return false;
     // Nadie cambia su propio rol: lo hace un SuperAdmin (el servidor también lo exige).
     if (esUnoMismo(usuario)) return false;
     if (rolePermissions.roleRestriction === 'moderador') return !isSuperAdminUser(usuario) && !usuario?.isProtectedSystemUser;
@@ -158,14 +162,14 @@ export const useAccesos = () => {
 
   const canToggleEstadoUsuario = (usuario) => {
     if (!rolePermissions.manageEstado) return false;
-    if (esUnoMismo(usuario)) return false;
+    if (esUnoMismo(usuario) || laAdministraSuperAdmin(usuario)) return false;
     if (rolePermissions.roleRestriction === 'moderador') return !isSuperAdminUser(usuario) && !usuario?.isProtectedSystemUser;
     return !usuario?.isProtectedSystemUser;
   };
 
   const canManageGaleriasUsuario = (usuario) => {
     if (!rolePermissions.manageGalerias) return false;
-    if (!usuario) return false;
+    if (!usuario || laAdministraSuperAdmin(usuario)) return false;
     return !isSuperAdminUser(usuario);
   };
 
@@ -322,6 +326,6 @@ export const useAccesos = () => {
     clearAlerts, showError, showSuccess, canAssignRoleToUser, canRevocarRoleToUser,
     canToggleEstadoUsuario, canManageGaleriasUsuario, canManageRoleModules,
     loadData, loadMatriz, refreshAuditoria, accesosService, currentRole,
-    matriz, loadingMatriz, esSuperAdmin, esUnoMismo,
+    matriz, loadingMatriz, esSuperAdmin, esUnoMismo, laAdministraSuperAdmin,
   };
 };

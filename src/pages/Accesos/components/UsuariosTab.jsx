@@ -135,7 +135,7 @@ export default function UsuariosTab({
   assignableRoles, handleReemplazarRol,
   openGaleriasModal, handleToggleEstado, canToggleEstadoUsuario,
   usuariosPage, usuariosTotalPages,
-  esSuperAdmin, esUnoMismo, handleDesbloquear, handleCerrarSesiones,
+  esSuperAdmin, esUnoMismo, laAdministraSuperAdmin, handleDesbloquear, handleCerrarSesiones,
 }) {
   const [cambiarRolUsuario, setCambiarRolUsuario] = useState(null);
   const [savingRol, setSavingRol] = useState(false);
@@ -240,6 +240,7 @@ export default function UsuariosTab({
               const bloqueada = Boolean(usuario.bloqueada);
               const bloqueoTemporal = !bloqueada && bloqueadaPorTiempo(usuario);
               const soyYo = esUnoMismo?.(usuario);
+              const deSuperAdmin = Boolean(laAdministraSuperAdmin?.(usuario));
 
               return (
                 <tr key={usuario.usuarioId}>
@@ -255,6 +256,15 @@ export default function UsuariosTab({
                             <i className="bi bi-lock-fill ms-2 text-muted" style={{ fontSize: '0.75rem' }} title="Usuario protegido del sistema" />
                           )}
                           {soyYo && <span className="badge text-bg-light border ms-2" style={{ fontSize: '0.65rem' }}>Usted</span>}
+                          {deSuperAdmin && (
+                            <span
+                              className="badge text-bg-light border ms-2"
+                              style={{ fontSize: '0.65rem' }}
+                              title="También trabaja en otra galería: su clave, rol, estado y galerías los cambia un SuperAdmin."
+                            >
+                              <i className="bi bi-buildings me-1" />Otra galería · la administra el SuperAdmin
+                            </span>
+                          )}
                         </div>
                         <div className="accesos-user-email" title={usuario.email}>{usuario.email}</div>
                       </div>
@@ -321,6 +331,7 @@ export default function UsuariosTab({
                         {
                           label: 'Editar datos',
                           icon: 'bi-pencil-square',
+                          hidden: deSuperAdmin,
                           onClick: () => setUsuarioEditando(usuario),
                         },
                         {
@@ -337,7 +348,7 @@ export default function UsuariosTab({
                         {
                           label: 'Cerrar sesiones',
                           icon: 'bi-box-arrow-right',
-                          hidden: soyYo && !esSuperAdmin,
+                          hidden: (soyYo && !esSuperAdmin) || deSuperAdmin,
                           title: 'La persona tiene que volver a ingresar',
                           onClick: () => handleCerrarSesiones(usuario),
                         },
@@ -347,6 +358,7 @@ export default function UsuariosTab({
                           className: activo ? 'accesos-menu-danger' : 'accesos-menu-success',
                           separator: true,
                           disabled: !puedeEstado,
+                          hidden: deSuperAdmin,
                           title: !puedeEstado ? 'Sin permisos o usuario protegido' : '',
                           onClick: () => handleToggleEstado(usuario),
                         },
