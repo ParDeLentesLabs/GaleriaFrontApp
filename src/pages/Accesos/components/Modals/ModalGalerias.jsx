@@ -37,7 +37,9 @@ export default function ModalGalerias({
                 {!canManage && (
                   <div className="alert alert-warning py-2 mb-3">
                     <i className="bi bi-lock me-2"></i>
-                    Modo solo lectura: su rol actual no puede administrar galerías.
+                    {currentUsuarioGalerias?.laAdministraSuperAdmin
+                      ? 'Solo lectura: esta persona también trabaja en otra galería, así que sus galerías las cambia un SuperAdmin. Aquí se ven solo las suyas.'
+                      : 'Modo solo lectura: su rol actual no puede administrar galerías.'}
                   </div>
                 )}
 

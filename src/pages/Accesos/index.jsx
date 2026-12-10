@@ -387,6 +387,7 @@ const Accesos = () => {
                   usuariosTotalPages={hooks.usuariosTotalPages}
                   esSuperAdmin={hooks.esSuperAdmin}
                   esUnoMismo={hooks.esUnoMismo}
+                  laAdministraSuperAdmin={hooks.laAdministraSuperAdmin}
                   handleDesbloquear={(usuario) => setConfirmando({ tipo: 'desbloquear', usuario })}
                   handleCerrarSesiones={(usuario) => setConfirmando({ tipo: 'cerrar-sesiones', usuario })}
                 />
