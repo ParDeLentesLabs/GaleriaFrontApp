@@ -1,6 +1,7 @@
 import React from 'react';
 import { ButtonSpinner } from '../../../../components/Spinner';
 import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
+import { exportXlsx } from '../../../../utils/exportXlsx';
 
 const SITUACIONES = ['ACTUAL', 'VENCIDO'];
 
@@ -16,6 +17,7 @@ function InquilinosToolbar({
   syncing,
   onAyuda,
   soloConsulta = false,
+  filtrados = [],
 }) {
   // Consulta (Lector): Nuevo y Sincronizar (crea inquilinos desde el padrón) quedan apagados.
   const motivo = soloConsulta ? MOTIVO_SOLO_CONSULTA : undefined;
@@ -58,6 +60,22 @@ function InquilinosToolbar({
                 Sincronizar
               </>
             )}
+          </button>
+          <button className="btn btn-outline-success btn-sm" type="button" disabled={!filtrados.length}
+            title="Los inquilinos que se ven (con los filtros), en Excel"
+            onClick={() => exportXlsx([
+              { label: 'Nombre / Razón social', value: (c) => c.nombre || '' },
+              { label: 'RUC', value: (c) => c.ruc || '' },
+              { label: 'DNI', value: (c) => c.dni || '' },
+              { label: 'Representante legal', value: (c) => c.representanteLegal || '' },
+              { label: 'Teléfono', value: (c) => c.telefono || '' },
+              { label: 'Celular', value: (c) => c.celular || '' },
+              { label: 'Correo', value: (c) => c.email || c.correo || '' },
+              { label: 'Dirección', value: (c) => c.direccion || '' },
+              { label: 'Situación', value: (c) => c.situacion || '' },
+              { label: 'Activo', value: (c) => (String(c.activo).toUpperCase() !== 'N' ? 'Sí' : 'No') },
+            ], filtrados, 'INQUILINOS.xlsx', { title: 'Inquilinos', textColumns: [1, 2, 4, 5] })}>
+            <i className="bi bi-file-earmark-excel me-1"></i>Excel
           </button>
           <button className="btn btn-primary btn-sm" onClick={handleOpenCreate} type="button" disabled={soloConsulta} title={motivo}>
             <i className="bi bi-plus-lg me-1"></i> Nuevo Inquilino

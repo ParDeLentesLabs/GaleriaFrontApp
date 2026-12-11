@@ -3,6 +3,20 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'clientes-excel-historial-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Inquilinos y Contratos se bajan en Excel, y cada inquilino lleva a su Historial',
+    subtitulo: 'Hasta ahora esas listas no tenían Excel',
+    tags: ['Frontend', 'Clientes'],
+    color: '#15803d',
+    icon: 'bi-people',
+    items: [
+      { cat: 'Clientes', icon: 'bi-file-earmark-excel', text: 'Inquilinos: «Excel» con los que se ven (nombre, RUC, DNI, representante, teléfonos, correo, dirección, situación).' },
+      { cat: 'Clientes', icon: 'bi-file-earmark-excel', text: 'Contratos: «Excel» con todos los contratos del filtro, de todas las páginas (tienda, Reg., inquilino, metraje, pago, meses, fechas, situación).' },
+      { cat: 'Clientes', icon: 'bi-clock-history', text: 'El nombre del inquilino abre su ficha en el Historial.' },
+    ],
+  },
+  {
     id: 'cobranza-sobre-ratios-dic',
     fecha: '10 Dic 2026',
     titulo: 'Cobranza vuelve a tener el sobre, el gráfico de pagos, los ratios y el consolidado',

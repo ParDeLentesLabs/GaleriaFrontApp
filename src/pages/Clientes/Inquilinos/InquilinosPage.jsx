@@ -68,6 +68,7 @@ function InquilinosPage() {
       <Breadcrumb items={breadcrumbItems} />
 
       <InquilinosToolbar
+        filtrados={filteredInquilinos}
         busqueda={busqueda}
         setBusqueda={setBusqueda}
         filtroSituacion={filtroSituacion}
