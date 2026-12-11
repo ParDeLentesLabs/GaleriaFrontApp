@@ -1453,6 +1453,7 @@ export const AYUDA = {
       },
       { titulo: 'Pasar de una ficha a otra', desc: 'En la ficha de una persona, la tienda de cada fila es un enlace a la ficha de esa tienda; en la de una tienda, el nombre de cada inquilino abre su ficha. El botón «atrás» del navegador vuelve a la ficha anterior y la dirección se puede copiar para mandarla.', icono: 'bi-arrow-left-right' },
       { titulo: 'Imprimir o bajar en PDF', desc: '«Imprimir / PDF», arriba a la derecha de la ficha, arma la hoja A4 con sus contratos, los recibos cobrados y los anulados (cada uno debajo del contrato al que pertenece, con su número de Reg, tienda y fechas) y la deuda de hoy. Elige las fechas (o «Todo», «Este año», «Este mes»…) y qué secciones lleva, y pulsa «Ver la hoja»: desde ahí se imprime o se descarga el PDF.', icono: 'bi-printer' },
+      { titulo: 'Bajar en Excel', desc: '«Excel», junto a «Imprimir / PDF», baja todo el historial en un libro de Excel con una hoja por pestaña: contratos, cobros (también los anulados, con quién, cuándo y por qué), cuotas, descuentos, memorándums y lo cobrado por año.', icono: 'bi-file-earmark-excel' },
     ],
     tips: [
       'En la hoja impresa, los cobros entran por la fecha del recibo y los anulados por la fecha en que se anularon (con quién, cuándo y por qué); los contratos, si estuvieron vigentes algún día del rango. La deuda pendiente es siempre la de hoy. Un recibo que no dice a qué contrato pertenece sale al final como «Sin contrato identificado».',

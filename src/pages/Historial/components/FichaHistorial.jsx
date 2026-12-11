@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { pisoLegible } from '../utils/historial';
 import { Enlace, MontosPorMoneda } from './Distintivos';
+import { exportarHistorialXlsx } from '../exportarHistorialXlsx';
 import ImpresionHistorial from './ImpresionHistorial';
 import {
   TablaCobros,
@@ -163,6 +164,10 @@ export default function FichaHistorial({ tipo, datos, onAbrirPersona, onAbrirTie
             <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setImprimir(true)}
               title="Contratos, recibos cobrados y anulados, y deuda, con un rango de fechas">
               <i className="bi bi-printer me-1" />Imprimir / PDF
+            </button>
+            <button type="button" className="btn btn-outline-success btn-sm" onClick={() => exportarHistorialXlsx(tipo, datos)}
+              title="Todo el historial en Excel: una hoja por pestaña (contratos, cobros, cuotas, descuentos, memorándums y por año)">
+              <i className="bi bi-file-earmark-excel me-1" />Excel
             </button>
             <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onCerrar} title="Cerrar esta ficha">
               <i className="bi bi-x-lg" /><span className="visually-hidden">Cerrar</span>

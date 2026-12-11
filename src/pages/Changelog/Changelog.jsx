@@ -3,6 +3,18 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'historial-excel-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'El Historial de una persona o de una tienda se baja en Excel',
+    subtitulo: 'Hasta ahora solo se podía imprimir o bajar en PDF',
+    tags: ['Frontend', 'Historial'],
+    color: '#15803d',
+    icon: 'bi-file-earmark-excel',
+    items: [
+      { cat: 'Historial', icon: 'bi-file-earmark-excel', text: 'Botón «Excel» en la ficha: un libro con una hoja por pestaña (Contratos, Cobros, Cuotas, Descuentos, Memorándums y Por año), con todo lo que hay y sin filtros. Los cobros anulados van con quién, cuándo y por qué.' },
+    ],
+  },
+  {
     id: 'recibo-nota-cancelado-detalle-dic',
     fecha: '10 Dic 2026',
     titulo: 'El recibo de cobro dice qué pagó cuota por cuota, lleva su nota y la leyenda CANCELADO',
