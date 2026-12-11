@@ -2542,6 +2542,7 @@ export const AYUDA = {
     ],
     errores: [
       '«El monto es mayor que el saldo pendiente»: cobra como máximo el saldo y revisa las cuotas marcadas.',
+      '«Está cobrando … y repartiendo … entre las cuotas marcadas»: con cuotas marcadas, el monto cobrado tiene que ser igual a lo que va a cada cuota. Corrige el monto o los importes, o desmarca las cuotas para que se reparta solo.',
     ],
     queHacerDespues: [
       'Verificar en Cuenta Corriente.',

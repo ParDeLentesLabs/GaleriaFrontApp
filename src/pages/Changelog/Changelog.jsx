@@ -1,6 +1,21 @@
 import Breadcrumb from '../../components/Breadcrumb';
 
 const RELEASES = [
+  // ── Dic 2026 ─────────────────────────────────
+  {
+    id: 'cobro-igual-a-lo-repartido-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Con cuotas marcadas, el cobro tiene que ser igual a lo que se reparte entre ellas',
+    subtitulo: 'Antes se podía grabar un recibo por más de lo repartido y el resto no rebajaba ninguna cuota',
+    tags: ['Frontend', 'Backend', 'Cobranzas'],
+    color: '#b91c1c',
+    icon: 'bi-cash-coin',
+    items: [
+      { cat: 'Cobranzas', icon: 'bi-check2-square', text: 'Si marcas cuotas, el monto cobrado tiene que ser igual a la suma de lo que va a cada cuota. Si es más, no se graba y el sistema dice cuánto se cobra y cuánto se reparte. Antes preguntaba «¿Grabar así?» y el resto quedaba en el recibo sin rebajar ninguna cuota, aunque el aviso decía que amortizaba la deuda más antigua.' },
+      { cat: 'Cobranzas', icon: 'bi-arrow-down-up', text: 'Sin cuotas marcadas todo sigue igual: el monto se reparte solo, de la cuota más antigua a la más nueva.' },
+      { cat: 'Backend', icon: 'bi-shield-check', text: 'La API aplica la misma regla, aunque el pedido llegue sin pasar por la pantalla.' },
+    ],
+  },
   // ── Nov 2026 ───────────────────────────────────────────────────────────────
   {
     id: 'sesion-12h-cierre-20h-nov',
