@@ -3,6 +3,19 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'reportes-imprimir-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Movimiento de Caja, Detalle de Ingresos, Deudores y Recibos Anulados se imprimen',
+    subtitulo: 'Hasta ahora estos reportes solo se bajaban en Excel',
+    tags: ['Frontend', 'Reportes'],
+    color: '#1d4ed8',
+    icon: 'bi-printer',
+    items: [
+      { cat: 'Reportes', icon: 'bi-printer', text: 'Botón «Imprimir» junto a Excel: la hoja con las mismas filas que se ven (con los filtros), con la galería, el usuario, la fecha y la hora; se imprime o se baja en PDF. Movimiento de Caja lleva el saldo anterior; Detalle de Ingresos, sus totales; Deudores, el total de la deuda.' },
+      { cat: 'Reportes', icon: 'bi-info-circle', text: 'Deudores y Deudas de Mantenimiento explican la regla de vencido vigente: cada cuota cuenta desde su fecha de vencimiento.' },
+    ],
+  },
+  {
     id: 'reporte-deuda-cobranza-dic',
     fecha: '10 Dic 2026',
     titulo: 'Nuevo reporte «Deuda y Cobranza por Mes»: lo generado contra lo cobrado, por concepto',
