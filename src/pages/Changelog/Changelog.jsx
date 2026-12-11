@@ -3,6 +3,19 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'anulaciones-por-mes-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Las anulaciones se ven mes a mes',
+    subtitulo: 'Hasta ahora no había un cuadro del año con lo anulado por mes',
+    tags: ['Frontend', 'Reportes'],
+    color: '#b91c1c',
+    icon: 'bi-calendar-month',
+    items: [
+      { cat: 'Reportes', icon: 'bi-x-circle', text: 'Recibos Anulados: botón «Este año» y, cuando lo traído abarca varios meses, el cuadro «Anulaciones por mes» (cobros y egresos anulados, soles y dólares).' },
+      { cat: 'Reportes', icon: 'bi-arrow-left-right', text: 'Cobros y Anulaciones: período «Este año» y vista «Por mes» (cobrado, vigente, anulado y % anulado de cada mes), también en el Excel.' },
+    ],
+  },
+  {
     id: 'reportes-imprimir-dic',
     fecha: '10 Dic 2026',
     titulo: 'Movimiento de Caja, Detalle de Ingresos, Deudores y Recibos Anulados se imprimen',
