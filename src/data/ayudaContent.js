@@ -131,6 +131,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      '«Excel» baja todos los contratos que se ven con los filtros (todas las páginas): tienda, Reg., inquilino, metraje, pago, fechas y situación.',
       'Las tiendas con ● ya tienen contrato activo.',
       'El sistema calcula los meses automáticamente.',
       'Anular un contrato (botón «Anular contrato» de la fila; solo la administración): antes de pedir nada, el sistema muestra qué va a pasar —las cuotas y cargos pendientes que se quitan, con sus totales, y qué queda de la tienda— y pide el motivo (al menos 10 letras) y marcar «Entiendo…». Queda registrado quién lo anuló, cuándo y por qué, y el contrato se sigue viendo en el Historial como ANULADO. Un contrato con recibos cobrados, pagos a cuenta o descuentos no se anula: el sistema dice cuáles son; primero se anulan esos recibos o se quitan esos descuentos.',
@@ -1425,6 +1426,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      'El nombre de cada inquilino lleva a su Historial (contratos, cobros, cuotas y memorándums). «Excel» baja los que se ven, con los filtros.',
       'El DNI (8 dígitos) y RUC (11 dígitos) son únicos por inquilino.',
       'Un mismo inquilino puede tener varias tiendas — no dupliques el registro.',
       'Los datos del inquilino se autocompletan al seleccionarlo en Contratos.',
