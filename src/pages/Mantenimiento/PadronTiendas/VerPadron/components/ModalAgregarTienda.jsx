@@ -455,7 +455,7 @@ function ModalAgregarTienda({ show, onClose, onSave }) {
                     <label htmlFor="modal-agregar-tienda-dni" className="form-label fw-semibold small">DNI: <span className="text-danger">*</span></label>
                     <div className="input-group input-group-sm">
                       <input id="modal-agregar-tienda-dni" name="dni" type="text" className="form-control form-control-sm"
-                        value={form.dni} onChange={handleChange} inputMode="numeric" maxLength={8} placeholder="8 dígitos" />
+                        value={form.dni} onChange={handleChange} inputMode="numeric" maxLength={12} placeholder="DNI o carné (8 a 12)" />
                       <button type="button" className="btn btn-outline-primary btn-sm"
                         onClick={() => handleBuscar('DNI')} disabled={searching}>
                         {searching ? '…' : <i className="bi bi-search" />}

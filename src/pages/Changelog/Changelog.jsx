@@ -3,6 +3,21 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'ver-padron-mejoras-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Ver Padrón imprime todo lo filtrado, arranca sin las inactivas y muestra la Referencia',
+    subtitulo: 'Como el padrón de FoxPro: la impresión solo traía la página visible y el DNI no aceptaba carné de extranjería',
+    tags: ['Frontend', 'Padrón'],
+    color: '#0f766e',
+    icon: 'bi-card-list',
+    items: [
+      { cat: 'Padrón', icon: 'bi-printer', text: '«Imprimir» saca todo lo filtrado y ordenado (todas las páginas), en horizontal y con metraje, celular y fax.' },
+      { cat: 'Padrón', icon: 'bi-eye-slash', text: 'La lista arranca sin las tiendas inactivas; la casilla «Inactivas» las muestra.' },
+      { cat: 'Padrón', icon: 'bi-chat-left-text', text: 'La Referencia de cada registro se ve debajo del inquilino al recorrer la grilla.' },
+      { cat: 'Padrón', icon: 'bi-person-vcard', text: 'Agregar y modificar tienda: el DNI admite de 8 a 12 dígitos (carné de extranjería); antes el campo cortaba en 8.' },
+    ],
+  },
+  {
     id: 'acumulados-rango-comparar-dic',
     fecha: '10 Dic 2026',
     titulo: 'Los acumulados aceptan un rango de fechas libre y los reportes comparan años',
