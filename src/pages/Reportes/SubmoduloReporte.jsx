@@ -22,6 +22,7 @@ import AcumuladoIngresosView from './AcumuladoIngresos';
 import AcumuladoEgresosView from './AcumuladoEgresos';
 import ReporteDeudoresView from './Deudores';
 import ReportePorConceptoView from './PorConcepto';
+import DeudaCobranzaView from './DeudaCobranza';
 
 const SUBMODULE_COMPONENTS = {
   'ventas':                ReporteVentasView,
@@ -38,6 +39,7 @@ const SUBMODULE_COMPONENTS = {
   'acumulado-egresos':     AcumuladoEgresosView,
   'deudores':              ReporteDeudoresView,
   'por-concepto':          ReportePorConceptoView,
+  'deuda-cobranza':        DeudaCobranzaView,
 };
 
 function NotImplementedSubmoduleView() {

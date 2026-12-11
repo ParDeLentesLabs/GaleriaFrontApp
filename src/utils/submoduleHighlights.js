@@ -36,6 +36,7 @@ const HIGHLIGHTED_PATHS = new Map([
   ['/reportes/fechas-vencimiento',          { tone: 'warning', label: 'Por vencer' }],
   ['/reportes/detalle-gastos',              { tone: 'info',    label: 'Egresos detalle' }],
   ['/reportes/deudas-mantenimiento',        { tone: 'danger',  label: 'Saldos pendientes' }],
+  ['/reportes/deuda-cobranza',              { tone: 'info',    label: 'Generado vs cobrado' }],
   ['/reportes/acumulado-ingresos',          { tone: 'info',    label: 'Por año / concepto' }],
   ['/reportes/acumulado-egresos',           { tone: 'info',    label: 'Egresos anuales' }],
   ['/reportes/deudores',                    { tone: 'danger',  label: 'Con deuda' }],

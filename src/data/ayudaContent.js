@@ -2240,6 +2240,26 @@ export const AYUDA = {
     ],
   },
 
+  'deuda-cobranza': {
+    titulo: 'Deuda y Cobranza por Mes', icono: 'bi-calendar3', color: 'info',
+    resumen: 'Mes a mes y por concepto (alquiler, mantenimiento, seguridad, energía, agua…): lo que se generó, lo que se cobró de eso y lo que queda.',
+    finalidad: 'Ver cuánto de lo que se cobra cada mes se llega a cobrar, y separar el mantenimiento en sus conceptos. Con una tienda, el detalle cuota por cuota del año (como el rdeuda de FoxPro).',
+    pasos: [
+      { titulo: 'Elegir el año', desc: 'Y, si quieres, solo alquiler o solo mantenimiento.', icono: 'bi-calendar' },
+      { titulo: 'Elegir una tienda (opcional)', desc: 'Vacío: toda la galería. Con una tienda sale además cada cuota con sus recibos y la fecha en que se canceló.', icono: 'bi-shop' },
+      { titulo: 'Consultar', desc: 'Arriba el total del año por concepto; debajo, mes a mes.', icono: 'bi-search' },
+    ],
+    tips: [
+      '«Generado» son las cuotas de ese mes; «Cobrado», lo que se cobró de ellas en cualquier fecha; «Saldo», lo que falta.',
+      '«Entró a caja en el mes» es lo que se cobró ese mes por ese concepto, sea de la cuota que sea (puede ser de meses anteriores).',
+      'Soles y dólares van en filas separadas: nunca se suman juntos.',
+      'El Excel trae tres hojas: total por concepto, mes a mes y cuota por cuota.',
+    ],
+    errores: [],
+    queHacerDespues: ['Si un mes queda con saldo alto, revisa Deudores o la Situación Actual para saber quién debe.'],
+    reporte: 'Este es el reporte de deuda generada contra cobrada (con Excel).',
+    pasoAPaso: ['Elegir el año.', 'Consultar.', 'Revisar el saldo de cada concepto.'],
+  },
   'acumulado-ingresos': { video: 'acumulado-ingresos', titulo: 'Acumulado de Ingresos', icono: 'bi-graph-up', color: 'success', resumen: 'Vista acumulada de ingresos por mes para comparar tendencias anuales.', finalidad: 'Comparar ingresos mes a mes y año a año para analizar tendencias.', pasos: [{ titulo: 'Seleccionar año', desc: 'Elige el año a analizar.', icono: 'bi-calendar',
         imagen: '/tutoriales/reportes/acumulado-ingresos-01.webp',
         ratio: 2.08,
