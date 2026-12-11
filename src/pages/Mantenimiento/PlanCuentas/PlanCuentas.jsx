@@ -82,11 +82,14 @@ function PlanCuentas() {
               <td colSpan={columns.length} className="text-center text-secondary py-3">No hay registros disponibles.</td>
             </tr>
           ) : (
-            hooks.filteredData.map((row) => (
+            hooks.filteredData.flatMap((row, i) => [
+              ...(i === 0 || String(hooks.filteredData[i - 1].grupo ?? '') !== String(row.grupo ?? '')
+                ? [<tr key={`grupo-${row.grupo}-${i}`}><td colSpan={columns.length} className="fw-bold">{row.grupo || 'Sin grupo'}</td></tr>]
+                : []),
               <tr key={row.codigo}>
                 {columns.map((col) => <td key={col.key} className="text-center">{row[col.key]}</td>)}
-              </tr>
-            ))
+              </tr>,
+            ])
           )}
         </tbody>
       </ModalImpresionGenerico>

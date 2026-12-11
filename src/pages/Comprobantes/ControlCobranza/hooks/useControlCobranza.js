@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useRef } from 'react';
+import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import cobranzasService from '../../../../api/services/cobranzasService';
 
 const PAGE_SIZE = 50;
@@ -35,10 +35,24 @@ export const useControlCobranza = () => {
     return rows.slice(desde, desde + PAGE_SIZE);
   }, [rows, pagina]);
 
-  /** Cajeros que aparecen en el resultado, para sugerirlos en el filtro de usuario. */
+  // CU-1: los cajeros se eligen de una lista con todos los que cobraron en el último año (antes solo salían los del
+  // resultado ya buscado, y el filtro pide el nombre exacto).
+  const [cajerosDelAnio, setCajerosDelAnio] = useState([]);
+  useEffect(() => {
+    let activo = true;
+    const hoy = new Date();
+    const hace = new Date(hoy.getFullYear() - 1, hoy.getMonth(), hoy.getDate());
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    cobranzasService.getHistorial({ fechaDesde: iso(hace), fechaHasta: iso(hoy) })
+      .then((data) => { if (activo) setCajerosDelAnio((data ?? []).map((r) => (r.usuario ?? '').trim()).filter(Boolean)); })
+      .catch(() => {});
+    return () => { activo = false; };
+  }, []);
+
+  /** Cajeros para elegir en el filtro de usuario: los del último año y los del resultado. */
   const usuarios = useMemo(
-    () => [...new Set(rows.map(r => (r.usuario ?? '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
-    [rows],
+    () => [...new Set([...cajerosDelAnio, ...rows.map(r => (r.usuario ?? '').trim())].filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [rows, cajerosDelAnio],
   );
 
   /**
