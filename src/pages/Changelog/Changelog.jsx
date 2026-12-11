@@ -3,6 +3,19 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'constancia-anulacion-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Constancia de anulación de un cobro, para imprimir o bajar en PDF',
+    subtitulo: 'Al anular un recibo solo salía un aviso: no quedaba ningún documento para firmar',
+    tags: ['Frontend', 'Cobranzas'],
+    color: '#b91c1c',
+    icon: 'bi-file-earmark-text',
+    items: [
+      { cat: 'Cobranzas', icon: 'bi-file-earmark-text', text: 'Anulación de Recibos: al anular un cobro, botón «Constancia de anulación» con el recibo, contrato, inquilino, importe, meses que pagaba, cuándo se cobró; quién, cuándo y por qué se anuló; qué deuda volvió a quedar pendiente, y firmas de la administración y del inquilino.' },
+      { cat: 'Cobranzas', icon: 'bi-arrow-repeat', text: 'Se vuelve a sacar desde cada recibo anulado en Anulación de Recibos y desde «Ver anulados» de la Cobranza del contrato.' },
+    ],
+  },
+  {
     id: 'clientes-excel-historial-dic',
     fecha: '10 Dic 2026',
     titulo: 'Inquilinos y Contratos se bajan en Excel, y cada inquilino lleva a su Historial',

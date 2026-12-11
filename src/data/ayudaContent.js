@@ -623,6 +623,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      'Al anular un cobro aparece «Constancia de anulación»: una hoja A4 (o PDF) con el recibo, el contrato, el inquilino, el importe, los meses que pagaba, quién lo anuló, cuándo y por qué, qué deuda volvió a quedar pendiente y las firmas. Se vuelve a sacar con el botón de la hoja en cada recibo anulado, o desde «Ver anulados» en la Cobranza.',
       'Antes de anular puedes reimprimir el recibo para adjuntarlo al sustento: sale marcado como REIMPRESIÓN.',
       'Al anular, la cuota vuelve a quedar pendiente y el recibo queda marcado como ANULADO con su fecha.',
       'Después de anular, puedes emitir el recibo correcto desde Cobranzas: el nuevo recibo lleva un número nuevo, el anulado no se reutiliza.',
