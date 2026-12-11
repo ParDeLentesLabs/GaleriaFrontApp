@@ -100,19 +100,17 @@ export default function ControlCobranzaForm({
 
         <div className="col-md-2">
           <label className="form-label fw-semibold small" htmlFor="control-usuario">Usuario:</label>
-          <input
+          <select
             id="control-usuario"
-            type="text"
-            className="form-control"
-            placeholder="Cajero"
-            list="control-usuarios"
+            className="form-select"
             value={usuario}
             onChange={(e) => setUsuario(e.target.value)}
             style={{ height: '38px' }}
-          />
-          <datalist id="control-usuarios">
-            {usuarios.map(u => <option key={u} value={u} />)}
-          </datalist>
+          >
+            <option value="">Todos los cajeros</option>
+            {usuario && !usuarios.includes(usuario) && <option value={usuario}>{usuario}</option>}
+            {usuarios.map(u => <option key={u} value={u}>{u}</option>)}
+          </select>
         </div>
 
         {/* Como el formulario FoxPro: todos, los ya revisados o los que faltan revisar */}

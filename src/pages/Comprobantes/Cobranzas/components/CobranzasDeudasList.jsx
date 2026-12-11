@@ -63,11 +63,20 @@ function CobranzasDeudasList({
 
   const simbolo = (d) => (String(d.moneda || 'SOLES').toUpperCase() === 'SOLES' ? 'S/' : '$');
 
+  // CO-9: lo vencido (ya pasó la fecha de vencimiento de la cuota; la API lo dice con la regla de Deudores).
+  const vencidas = deudas.filter((d) => d.vencida);
+  const saldoVencido = vencidas.reduce((s, d) => s + saldoCuota(d), 0);
+
   return (
     <div className="mb-3">
       <div className="d-flex align-items-center justify-content-between mb-1">
         <span className="text-muted small fw-semibold">
           <i className="bi bi-calendar3 me-1"></i>Cuotas pendientes ({deudas.length})
+          {vencidas.length > 0 && (
+            <span className="badge bg-danger ms-2" title="Cuotas cuya fecha de vencimiento ya pasó">
+              Vencido: {vencidas.length} · {simbolo(vencidas[0])} {saldoVencido.toFixed(2)}
+            </span>
+          )}
         </span>
         <button
           type="button"
@@ -134,6 +143,11 @@ function CobranzasDeudasList({
                     {pagado > 0 && (
                       <span className="badge bg-warning text-dark ms-1" style={{ fontSize: '0.62rem' }}>
                         Parcial
+                      </span>
+                    )}
+                    {d.vencida && (
+                      <span className="badge bg-danger ms-1" style={{ fontSize: '0.62rem' }} title="Ya pasó su fecha de vencimiento">
+                        Vencida
                       </span>
                     )}
                   </td>

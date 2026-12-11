@@ -22,7 +22,11 @@ export default function PlanCuentasTable({
                   </td>
                 </tr>
               ) : (
-                paginatedRows.map((row) => (
+                paginatedRows.flatMap((row, i) => [
+                  // C1: encabezado de cada grupo (el primero de la página también, para saber dónde se está).
+                  ...(i === 0 || String(paginatedRows[i - 1].grupo ?? '') !== String(row.grupo ?? '')
+                    ? [<tr key={`grupo-${row.grupo}-${i}`} className="table-secondary"><td colSpan={columns.length + 1} className="fw-semibold small">{row.grupo || 'Sin grupo'}</td></tr>]
+                    : []),
                   <tr key={row.codigo}>
                     {columns.map((col) => <td key={col.key}>{row[col.key]}</td>)}
                     <td className="text-center plan-cuentas-actions-cell">
@@ -43,8 +47,8 @@ export default function PlanCuentasTable({
                         <i className="bi bi-trash" />
                       </button>
                     </td>
-                  </tr>
-                ))
+                  </tr>,
+                ])
               )}
             </tbody>
           </table>

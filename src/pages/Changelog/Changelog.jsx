@@ -3,6 +3,22 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'brechas-menores-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Lo vencido al cobrar, subtotales en Detalle de Ingresos y otras brechas de FoxPro cerradas',
+    subtitulo: 'Detalles que el sistema anterior tenía y la web todavía no',
+    tags: ['Frontend', 'Backend', 'Cobranzas', 'Reportes'],
+    color: '#475569',
+    icon: 'bi-check2-all',
+    items: [
+      { cat: 'Cobranzas', icon: 'bi-exclamation-octagon', text: 'Cobranza: la lista de cuotas dice cuánto está vencido y marca cada cuota «Vencida» (CO-9).' },
+      { cat: 'Reportes', icon: 'bi-list-columns', text: 'Detalle de Ingresos: con «Mostrar Usuario», la X del Control de Cobranza; la columna Neg si hay adelantos; y subtotales por tienda o por cajero (DI-4, DI-5).' },
+      { cat: 'Cobranzas', icon: 'bi-person-check', text: 'Control de Cobranza: el cajero se elige de una lista con todos los que cobraron en el último año (CU-1).' },
+      { cat: 'Mantenimiento', icon: 'bi-diagram-3', text: 'Plan de Cuentas agrupado por grupo, en pantalla y al imprimir (C1). La constante LUZ tiene que ser un número mayor que cero y no se borra (T1).' },
+      { cat: 'Comprobantes', icon: 'bi-person-vcard', text: 'Gastos: el DNI o RUC del proveedor solo lleva dígitos, de 8 a 11 (GA-2). Anular por número ya no puede tomar un gasto que tenga ese número (AN-1).' },
+    ],
+  },
+  {
     id: 'constancia-anulacion-dic',
     fecha: '10 Dic 2026',
     titulo: 'Constancia de anulación de un cobro, para imprimir o bajar en PDF',
