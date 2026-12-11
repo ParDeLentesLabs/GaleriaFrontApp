@@ -327,7 +327,7 @@ export const AYUDA = {
           '«Usar monto» lo reparte entre las cuotas marcadas, de la más vieja a la más nueva.',
         ],
       },
-      { titulo: 'Guardar y emitir recibo', desc: 'Guarda la cobranza. Se genera el recibo que puedes imprimir.', icono: 'bi-printer',
+      { titulo: 'Guardar y emitir recibo', desc: 'Guarda la cobranza. Se genera el recibo que puedes imprimir: dice qué cuotas pagó (mes, concepto e importe), lleva la «Nota del recibo» si escribiste una y dice CANCELADO si el cobro deja al contrato sin deuda en ese concepto.', icono: 'bi-printer',
         imagen: '/tutoriales/comprobantes/cobranzas-05.webp',
         ratio: 1.072,
         senales: [

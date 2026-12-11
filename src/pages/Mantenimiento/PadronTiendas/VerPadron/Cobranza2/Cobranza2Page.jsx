@@ -905,9 +905,9 @@ function Cobranza2Page() {
                     onChange={(e) => setObs(e.target.value)} placeholder="Comentario sobre este pago..." />
                 </div>
                 <div className="col-12 col-md-6">
-                  <label htmlFor="cobranza2-nota-interna" className="form-label small fw-semibold text-secondary">Nota interna</label>
+                  <label htmlFor="cobranza2-nota-interna" className="form-label small fw-semibold text-secondary">Nota del recibo <span className="fw-normal">(se guarda y se imprime)</span></label>
                   <textarea id="cobranza2-nota-interna" className="form-control form-control-sm" rows="3" value={nota}
-                    onChange={(e) => setNota(e.target.value)} placeholder="Nota para el registro..." />
+                    onChange={(e) => setNota(e.target.value)} maxLength={300} placeholder="Nota que sale en el recibo..." />
                 </div>
               </div>
             </div>
