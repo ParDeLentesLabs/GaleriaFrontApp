@@ -1039,6 +1039,7 @@ export const useCobranzas = (tiendaData) => {
         tipoCambio:  parseNumber(rows[0].tipoCambio),
         montoSoles:  parseNumber(rows[0].soles),
         obs:         obs || null,
+        nota:        nota.trim() || null,
         dni:         dni || null,
         inquilino:   inquilino || null,
         piso:        piso || null,
@@ -1119,7 +1120,7 @@ export const useCobranzas = (tiendaData) => {
       submittingRef.current = false;
       setGrabando(false);
     }
-  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasSeleccionadas, deudasPendientes, montosDeuda, cargarDeudasPendientes, tieneCuotasAlq, fecha, fechaManual]);
+  }, [rows, chkAceptar, tienda, reg, obs, nota, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasSeleccionadas, deudasPendientes, montosDeuda, cargarDeudasPendientes, tieneCuotasAlq, fecha, fechaManual]);
 
   const handleGrabarMantenimiento = useCallback(async () => {
     if (submittingRef.current) return;
@@ -1164,6 +1165,7 @@ export const useCobranzas = (tiendaData) => {
         tipoCambio: 0,
         montoSoles: pagos,
         obs:        obs || null,
+        nota:       nota.trim() || null,
         dni:        dni || null,
         inquilino:  inquilino || null,
         piso:       piso || null,
@@ -1241,7 +1243,7 @@ export const useCobranzas = (tiendaData) => {
       submittingRef.current = false;
       setGrabando(false);
     }
-  }, [rows, chkAceptar, tienda, reg, obs, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasPendientesMant, deudasSeleccionadasMant, montosDeudaMant, cargarDeudasPendientesMant, tieneCuotasMant, fecha, fechaManual, fechaVencMant]);
+  }, [rows, chkAceptar, tienda, reg, obs, nota, dni, inquilino, piso, fInicio, fFinal, ruc, repLegal, nMeses, pagoMensual, deudasPendientesMant, deudasSeleccionadasMant, montosDeudaMant, cargarDeudasPendientesMant, tieneCuotasMant, fecha, fechaManual, fechaVencMant]);
 
   return {
     recibo, setRecibo,

@@ -3,6 +3,35 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'recibo-nota-cancelado-detalle-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'El recibo de cobro dice qué pagó cuota por cuota, lleva su nota y la leyenda CANCELADO',
+    subtitulo: 'Como el recibo de FoxPro: la nota se perdía y no se sabía si el cobro dejaba al día al inquilino',
+    tags: ['Frontend', 'Backend', 'Cobranzas'],
+    color: '#15803d',
+    icon: 'bi-receipt',
+    items: [
+      { cat: 'Cobranzas', icon: 'bi-list-ol', text: 'En las dos copias del recibo (control interno y cliente) sale cada cuota que pagó: mes, concepto e importe.' },
+      { cat: 'Cobranzas', icon: 'bi-sticky', text: '«Nota del recibo» (antes «Nota interna») se guarda con el cobro y se imprime en el recibo; también al reimprimirlo.' },
+      { cat: 'Cobranzas', icon: 'bi-check2-circle', text: 'Si el cobro deja sin deuda el alquiler o el mantenimiento del contrato, el recibo dice CANCELADO, como en FoxPro. Los recibos de antes del 10/12/2026 no lo muestran porque no se guardaba ese dato.' },
+      { cat: 'Cobranzas', icon: 'bi-eye-slash', text: '«Lectura Hasta» ya no sale vacía con «/ /»: aparece solo cuando hay lectura.' },
+      { cat: 'Backend', icon: 'bi-database', text: 'Migración 048 (se aplica sola al arrancar): la nota y lo que queda debiendo el contrato después de cada cobro.' },
+    ],
+  },
+  {
+    id: 'vencido-una-sola-regla-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Una cuota está vencida cuando pasa su fecha de vencimiento, en todo el sistema',
+    subtitulo: 'Deudores tomaba el alquiler vencido recién al terminar el mes y la Situación Actual al empezarlo',
+    tags: ['Backend', 'Reportes'],
+    color: '#b45309',
+    icon: 'bi-calendar-x',
+    items: [
+      { cat: 'Reportes', icon: 'bi-people', text: 'Deudores, Deudas de Mantenimiento, el Historial y el inicio cuentan como vencida la cuota cuya fecha de vencimiento ya pasó, igual que la Situación Actual y el memorándum. Antes, en Deudores la cuota de alquiler del mes recién vencía cuando el mes terminaba: el mismo inquilino podía salir moroso en una pantalla y al día en otra.' },
+      { cat: 'Reportes', icon: 'bi-graph-up', text: 'Por eso, a partir de ahora Deudores muestra más deuda vencida que antes: incluye la cuota del mes en curso apenas pasa su vencimiento.' },
+    ],
+  },
+  {
     id: 'cobro-igual-a-lo-repartido-dic',
     fecha: '10 Dic 2026',
     titulo: 'Con cuotas marcadas, el cobro tiene que ser igual a lo que se reparte entre ellas',

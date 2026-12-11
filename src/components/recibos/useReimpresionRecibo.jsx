@@ -33,6 +33,10 @@ const aRecibo = (r) => ({
   fechaPago: r.fechaPago,
   anulado: r.anulado,
   fechaAnulacion: r.fechaAnulacion,
+  nota: r.nota,
+  cancelado: r.cancelado,
+  saldoQueda: r.saldoQueda,
+  detalle: r.detalle,
   usuarioEmisor: r.usuario,
   reimpresion: true,
 });
