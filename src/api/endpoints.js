@@ -163,6 +163,15 @@ export const COBRANZAS_ENDPOINTS = {
   GET_RECIBO_IMPRESION: (numero) => `/api/cobranzas/recibos/impresion?numero=${encodeURIComponent(numero)}`,
   GET_ESTADO_CUENTA: (tienda, reg, grupo) =>
     `/api/cobranzas/estado-cuenta?tienda=${encodeURIComponent(tienda)}&reg=${reg}&grupo=${encodeURIComponent(grupo)}`,
+  // P-05: estados de cuenta para imprimir (ctas.frx), de un contrato o en lote
+  GET_ESTADOS_CUENTA: ({ grupo, tienda, reg, piso, soloConSaldo } = {}) => {
+    const q = new URLSearchParams({ grupo: grupo || 'ALQUILER' });
+    if (tienda) q.set('tienda', tienda);
+    if (reg) q.set('reg', String(reg));
+    if (piso) q.set('piso', piso);
+    if (soloConSaldo) q.set('soloConSaldo', 'true');
+    return `/api/cobranzas/estados-cuenta?${q.toString()}`;
+  },
   GET_ESTADO_CUENTA_DNI: (dni, tienda, grupo = 'ALQUILER', soloTienda = true, incluirAnulados = false) =>
     `/api/cobranzas/estado-cuenta-dni?dni=${encodeURIComponent(dni)}&tienda=${encodeURIComponent(tienda)}&grupo=${encodeURIComponent(grupo)}&soloTienda=${soloTienda}&incluirAnulados=${incluirAnulados}`,
   GET_DNIS_TIENDA: (tienda) =>

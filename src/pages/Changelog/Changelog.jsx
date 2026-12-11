@@ -3,6 +3,21 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'estado-cuenta-suelto-lote-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Cta. Cte. imprime el estado de cuenta, de un contrato o en lote, sin emitir memorándum',
+    subtitulo: 'Hasta ahora el estado de cuenta en el formato de FoxPro solo salía dentro del memorándum, y Cta. Cte. mezclaba todos los contratos de la tienda',
+    tags: ['Frontend', 'Backend', 'Cobranzas'],
+    color: '#1d4ed8',
+    icon: 'bi-journal-text',
+    items: [
+      { cat: 'Cobranzas', icon: 'bi-list-ol', text: 'Cta. Cte.: el Reg ahora se elige. Si la tienda tuvo varios contratos, se ve uno solo o «Todos».' },
+      { cat: 'Cobranzas', icon: 'bi-printer', text: '«Imprimir» (junto a Excel): el estado de cuenta en el formato del sistema anterior (ctas.frx), con nombre, DNI o RUC, Rep. Legal, TOTAL DEUDA, TOTAL PAGOS, SALDO TOTAL y CANCELADO; se imprime o se baja en PDF.' },
+      { cat: 'Cobranzas', icon: 'bi-stack', text: '«Estados de cuenta en lote»: uno por contrato vigente, de alquiler o de mantenimiento, de un piso o de todos, y si se quiere solo los que deben (hasta 400 a la vez). No gasta número de memorándum.' },
+      { cat: 'Backend', icon: 'bi-plug', text: 'GET /api/cobranzas/estados-cuenta (módulo de Cobranzas): arma los estados de cuenta con la misma regla que el memorándum.' },
+    ],
+  },
+  {
     id: 'historial-excel-dic',
     fecha: '10 Dic 2026',
     titulo: 'El Historial de una persona o de una tienda se baja en Excel',
