@@ -19,6 +19,7 @@ import './Cobranza2.css';
 import { ButtonSpinner } from '../../../../../components/Spinner';
 import { dolaresASoles, solesADolares } from '../../../../../utils/tipoCambio';
 import { useReimpresionRecibo } from '../../../../../components/recibos/useReimpresionRecibo';
+import ReportesCobranza from './ReportesCobranza';
 
 const parseNumber = (value) => {
   const raw = value === null || value === undefined ? '' : String(value).trim().replace(',', '.');
@@ -942,6 +943,9 @@ function Cobranza2Page() {
           }
         }}
       />
+
+      {/* P-12: sobre, gráfico, ratios, saldos con R3 y consolidado (estaban en la pantalla de Cobranzas anterior) */}
+      <ReportesCobranza hooks={hooks} />
 
       {toast.show && (
         <div className="position-fixed bottom-0 end-0 p-3" style={{ zIndex: 1100 }}>

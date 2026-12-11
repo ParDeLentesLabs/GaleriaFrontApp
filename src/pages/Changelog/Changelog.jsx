@@ -3,6 +3,19 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'cobranza-sobre-ratios-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Cobranza vuelve a tener el sobre, el gráfico de pagos, los ratios y el consolidado',
+    subtitulo: 'Estaban en la pantalla de Cobranzas anterior, que ya no se abría',
+    tags: ['Frontend', 'Cobranzas'],
+    color: '#b91c1c',
+    icon: 'bi-envelope-paper',
+    items: [
+      { cat: 'Cobranzas', icon: 'bi-envelope-paper', text: 'Panel «Sobre, gráfico, ratios y consolidado» al pie de Cobranza: el SOBRE del contrato (con o sin anulados), el GRÁFICO de pagos y R1, R2 y R3 «para estar al día».' },
+      { cat: 'Cobranzas', icon: 'bi-table', text: 'Reportes de Ratios (con saldo o todos), Saldos con R3 y Consolidado, con «Ver» y Excel, como en FoxPro.' },
+    ],
+  },
+  {
     id: 'ver-padron-mejoras-dic',
     fecha: '10 Dic 2026',
     titulo: 'Ver Padrón imprime todo lo filtrado, arranca sin las inactivas y muestra la Referencia',

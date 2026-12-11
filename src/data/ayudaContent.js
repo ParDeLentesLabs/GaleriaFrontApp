@@ -336,6 +336,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      'Abajo, «Sobre, gráfico, ratios y consolidado»: R1, R2 y R3 (para estar al día) del contrato elegido, el sobre para imprimir, el gráfico de pagos, y los reportes de Ratios, Saldos con R3 y Consolidado con su Excel.',
       'Puedes cobrar múltiples conceptos en una sola visita (alquiler + mantenimiento + energía).',
       'Si el inquilino paga parcialmente, el sistema registra el saldo pendiente.',
       'El recibo generado puede imprimirse directamente desde el sistema.',
