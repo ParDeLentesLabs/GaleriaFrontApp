@@ -33,11 +33,39 @@ const PERIODOS = [
       return { fechaDesde: primerDiaMes(anterior), fechaHasta: ultimoDiaMes(anterior) };
     },
   },
+  // P-09: el año en curso, para el cuadro mes a mes.
+  { id: 'anio', texto: 'Este año', fechas: () => ({ fechaDesde: iso(new Date(new Date().getFullYear(), 0, 1)), fechaHasta: hoy() }) },
 ];
+
+const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const sumarImporte = (a, b) => ({
+  cantidad: cant(a) + cant(b), soles: soles(a) + soles(b), dolares: dolares(a) + dolares(b),
+});
+
+/** P-09: las filas por día juntadas por mes (mismas cifras; el % se recalcula con las cantidades del mes). */
+function porMes(porDia) {
+  const mapa = new Map();
+  (porDia ?? []).forEach((d) => {
+    const clave = String(d.fecha ?? '').slice(0, 7);
+    if (!clave) return;
+    const previo = mapa.get(clave) || { clave, emitidos: null, vigentes: null, anulados: null, anulacionesDelDia: 0 };
+    previo.emitidos = sumarImporte(previo.emitidos, d.emitidos);
+    previo.vigentes = sumarImporte(previo.vigentes, d.vigentes);
+    previo.anulados = sumarImporte(previo.anulados, d.anulados);
+    previo.anulacionesDelDia += Number(d.anulacionesDelDia) || 0;
+    mapa.set(clave, previo);
+  });
+  return [...mapa.values()].sort((a, b) => a.clave.localeCompare(b.clave)).map((m) => ({
+    ...m,
+    etiqueta: `${MESES_CORTOS[Number(m.clave.slice(5, 7)) - 1]} ${m.clave.slice(0, 4)}`,
+    porcentajeAnulado: cant(m.emitidos) ? (cant(m.anulados) * 100) / cant(m.emitidos) : 0,
+  }));
+}
 
 const VISTAS = [
   { id: 'anulados', texto: 'Cobros anulados', icono: 'bi-x-circle' },
   { id: 'dia', texto: 'Por día', icono: 'bi-calendar3' },
+  { id: 'mes', texto: 'Por mes', icono: 'bi-calendar-month' },
   { id: 'concepto', texto: 'Por concepto', icono: 'bi-tags' },
   { id: 'cajero', texto: 'Por cajero', icono: 'bi-person-badge' },
 ];
@@ -278,6 +306,14 @@ export default function CobrosAnulacionesView() {
         title: `Por día — ${periodo}`,
         columns: [...resumenColumnas('Día', (f) => fechaCorta(f.fecha)), { label: 'Anulaciones hechas ese día', value: (f) => f.anulacionesDelDia }],
         rows: datos.porDia,
+        integerColumns: [1, 6, 10],
+        textColumns: [0],
+      },
+      {
+        nombre: 'Por mes',
+        title: `Por mes — ${periodo}`,
+        columns: [...resumenColumnas('Mes', (f) => f.etiqueta), { label: 'Anulaciones hechas en el mes', value: (f) => f.anulacionesDelDia }],
+        rows: porMes(datos.porDia),
         integerColumns: [1, 6, 10],
         textColumns: [0],
       },
@@ -527,6 +563,16 @@ export default function CobrosAnulacionesView() {
                   </div>
                 )
                 : <TablaResumen filas={datos.porDia} titulo="Cobros y anulaciones por día" etiquetaClave="Día" conAnulaciones />
+            )}
+            {vista === 'mes' && (
+              datos.porDia.length === 0
+                ? (
+                  <div className="nm-empty">
+                    <span className="nm-empty__icon"><i className="bi bi-inbox" /></span>
+                    <p className="nm-empty__title">No hay cobros ni anulaciones en el período</p>
+                  </div>
+                )
+                : <TablaResumen filas={porMes(datos.porDia)} titulo="Cobros y anulaciones por mes" etiquetaClave="Mes" />
             )}
             {vista === 'concepto' && !sinCobros && (
               <TablaResumen filas={datos.porConcepto} titulo="Cobros y anulaciones por concepto" etiquetaClave="Concepto" />

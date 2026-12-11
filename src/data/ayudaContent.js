@@ -2133,6 +2133,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      '«Este año» trae del 1 de enero a hoy; si lo traído abarca varios meses, arriba sale el cuadro de anulaciones por mes (cobros y egresos anulados, soles y dólares).',
       '«Imprimir», junto a Excel, arma la hoja con lo mismo que se ve (y los filtros) para imprimirla o bajarla en PDF.',
       'Los totales se muestran por moneda.',
       'Una vez traídos los recibos puedes quedarte solo con los cobros o con los egresos y buscar por recibo, tienda, nombre, motivo o quién anuló.',
@@ -2223,6 +2224,7 @@ export const AYUDA = {
       { titulo: 'Bajar a Excel', desc: 'El botón Excel baja un libro con una hoja por vista: Resumen, Por día, Por concepto, Por cajero y Cobros anulados.', icono: 'bi-file-earmark-excel' },
     ],
     tips: [
+      '«Por mes» junta lo de cada día por mes (con «Este año» se ve el año mes a mes); también va como hoja en el Excel.',
       'Marca «Solo los que siguen sin cobrarse» para ver únicamente las deudas que se anularon y nadie volvió a cobrar.',
       'El aviso azul dice cuántas anulaciones se hicieron en el período y cuántas eran de cobros de fechas anteriores: esas no entran en las cifras (aquí se cuenta por la fecha del recibo) y están en Reportes → Recibos Anulados, que cuenta por fecha de anulación.',
       'En «Por día», la columna «Anulaciones hechas» cuenta las anulaciones de ese día, de cobros de cualquier fecha.',

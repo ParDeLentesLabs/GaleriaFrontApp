@@ -66,6 +66,20 @@ export default function RecibosAnuladosView() {
     });
   }, [items, tipoFiltro, texto]);
 
+  // P-09: cuadro mes a mes (por fecha de anulación) de lo que se ve.
+  const porMes = useMemo(() => {
+    const mapa = new Map();
+    visibles.forEach((r) => {
+      const clave = String(r.fechaAnulacion ?? '').slice(0, 7);
+      if (!clave) return;
+      const m = mapa.get(clave) || { clave, cobros: 0, egresos: 0, soles: 0, dolares: 0 };
+      if (esEgreso(r)) m.egresos += 1; else m.cobros += 1;
+      if (esDolares(r.moneda)) m.dolares += monto(r); else m.soles += monto(r);
+      mapa.set(clave, m);
+    });
+    return [...mapa.values()].sort((a, b) => a.clave.localeCompare(b.clave));
+  }, [visibles]);
+
   // Antes solo se sumaban soles: un recibo en dólares salía como «S/ 0.00».
   const totales = useMemo(() => ({
     soles:   visibles.filter((r) => !esDolares(r.moneda)).reduce((s, r) => s + monto(r), 0),
@@ -120,7 +134,14 @@ export default function RecibosAnuladosView() {
               value={filters.fechaHasta}
               onChange={(e) => setFilters((f) => ({ ...f, fechaHasta: e.target.value }))} />
           </div>
-          <div className="col-12 col-md-4 col-lg-3">
+          <div className="col-6 col-md-2 col-lg-2">
+            <button type="button" className="btn btn-outline-secondary btn-sm w-100"
+              title="Del 1 de enero a hoy: con el cuadro mes a mes"
+              onClick={() => setFilters({ fechaDesde: `${new Date().getFullYear()}-01-01`, fechaHasta: hoy })}>
+              Este año
+            </button>
+          </div>
+          <div className="col-6 col-md-4 col-lg-3">
             <button className="btn btn-primary btn-sm w-100" onClick={buscar} disabled={loading}>
               {loading ? <><ButtonSpinner />Buscando...</> : <><i className="bi bi-search me-1" />Buscar anulados</>}
             </button>
@@ -168,6 +189,36 @@ export default function RecibosAnuladosView() {
           <div className="nm-stat">
             <div className="nm-stat-value" style={{ fontSize: '1.05rem', color: '#dc3545' }}>US$ {fmt(totales.dolares)}</div>
             <div className="nm-stat-label">Anulado en dólares</div>
+          </div>
+        </div>
+      )}
+
+      {/* P-09: cuadro mes a mes, cuando lo traído abarca más de un mes */}
+      {buscado && porMes.length > 1 && (
+        <div className="nm-table-card mb-3">
+          <div className="nm-table-header">
+            <h6 className="nm-table-title"><i className="bi bi-calendar-month me-2 text-primary" />Anulaciones por mes</h6>
+          </div>
+          <div className="nm-table-scroll">
+            <table className="nm-table" style={{ fontVariantNumeric: 'tabular-nums' }}>
+              <thead>
+                <tr>
+                  <th>Mes</th><th className="text-end">Cobros anulados</th><th className="text-end">Egresos anulados</th>
+                  <th className="text-end">S/</th><th className="text-end">US$</th>
+                </tr>
+              </thead>
+              <tbody>
+                {porMes.map((m) => (
+                  <tr key={m.clave}>
+                    <td>{['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'][Number(m.clave.slice(5, 7)) - 1]} {m.clave.slice(0, 4)}</td>
+                    <td className="text-end">{m.cobros}</td>
+                    <td className="text-end">{m.egresos}</td>
+                    <td className="text-end">{fmt(m.soles)}</td>
+                    <td className="text-end">{m.dolares ? fmt(m.dolares) : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
