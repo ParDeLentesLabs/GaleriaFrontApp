@@ -10,6 +10,7 @@ import { useReimpresionRecibo } from '../../../components/recibos/useReimpresion
 import BotonQueGraba from '../../../components/BotonQueGraba';
 import { egresoParaImprimir, imprimirReciboEgreso } from '../../../components/recibos/imprimirReciboEgreso';
 import { AuthContext } from '../../../context/AuthContext';
+import { useConstanciaAnulacion } from '../../../components/recibos/useConstanciaAnulacion';
 
 const fmt = (v) => formatNumber(v, 2);
 // El motivo queda registrado con quién anula y la hora: se exige uno con algo de contenido (el API acepta hasta 400).
@@ -48,6 +49,9 @@ function AnulacionRecibosView({ onBack }) {
   const [anulando, setAnulando]         = useState(false);
   const [errorModal, setErrorModal]     = useState(null);
   const [successMsg, setSuccessMsg]     = useState(null);
+  // Constancia de anulación (A4/PDF): al anular un cobro y para volver a sacarla después.
+  const constancia = useConstanciaAnulacion();
+  const [ultimaAnulada, setUltimaAnulada] = useState(null);
   const [resumen, setResumen]           = useState(null);   // qué pasaría al anular (cuotas, caja), del API
   const [cargandoResumen, setCargandoResumen] = useState(false);
   const [motivo, setMotivo]             = useState('');
@@ -140,6 +144,7 @@ function AnulacionRecibosView({ onBack }) {
     try {
       const result = await cobranzasService.anularRecibo(confirmRow.recibo, motivo.trim());
       setSuccessMsg(result.mensaje);
+      setUltimaAnulada(String(confirmRow.op ?? '').toUpperCase() === 'EC' ? null : { recibo: confirmRow.recibo, tienda: confirmRow.tienda, reg: confirmRow.reg });
       setRows((prev) => prev.map((r) =>
         r.recibo === confirmRow.recibo ? { ...r, estado: false } : r
       ));
@@ -272,6 +277,12 @@ function AnulacionRecibosView({ onBack }) {
         {successMsg && (
           <div className="alert alert-success d-flex align-items-center gap-2 py-2 mb-3">
             <i className="bi bi-check-circle-fill" />{successMsg}
+            {ultimaAnulada && (
+              <button type="button" className="btn btn-sm btn-outline-success ms-2" disabled={constancia.cargando}
+                onClick={() => constancia.abrir(ultimaAnulada)}>
+                <i className="bi bi-file-earmark-text me-1" />Constancia de anulación
+              </button>
+            )}
           </div>
         )}
 
@@ -329,6 +340,16 @@ function AnulacionRecibosView({ onBack }) {
                           >
                             {imprimiendoEgreso === row.recibo ? <ButtonSpinner /> : <i className="bi bi-printer" />}
                           </button>
+                          {anulado && String(row.op ?? '').toUpperCase() !== 'EC' && (
+                            <button
+                              className="btn btn-sm btn-outline-secondary me-1"
+                              onClick={() => constancia.abrir({ recibo: row.recibo, tienda: row.tienda, reg: row.reg })}
+                              disabled={constancia.cargando}
+                              title="Constancia de anulación: quién, cuándo, por qué y qué deuda volvió a quedar pendiente"
+                            >
+                              <i className="bi bi-file-earmark-text" />
+                            </button>
+                          )}
                           <BotonQueGraba
                             className="btn btn-sm btn-outline-danger"
                             onClick={() => handleSeleccionar(row)}
@@ -491,6 +512,10 @@ function AnulacionRecibosView({ onBack }) {
         <div className="alert alert-danger py-2 small mt-2 mb-0">{reimpresion.error}</div>
       )}
       {reimpresion.modales}
+      {constancia.visor}
+      {constancia.error && (
+        <div className="alert alert-warning position-fixed bottom-0 end-0 m-3 py-2 small" style={{ zIndex: 1200 }}>{constancia.error}</div>
+      )}
     </div>
   );
 }
