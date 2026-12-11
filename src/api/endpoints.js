@@ -282,7 +282,8 @@ export const SERIES_ENDPOINTS = {
 
 // Endpoints de Reportes
 export const REPORTES_ENDPOINTS = {
-  ACUMULADO_INGRESOS: (anio) => `/api/reportes/acumulado-ingresos?anio=${anio}`,
+  // P-10: con desde y hasta, un rango libre en vez del año
+  ACUMULADO_INGRESOS: (anio, { desde, hasta } = {}) => `/api/reportes/acumulado-ingresos?anio=${anio}${desde && hasta ? `&desde=${desde}&hasta=${hasta}` : ''}`,
   // P-06/P-07: deuda generada contra cobrada por mes y concepto (y cuota por cuota de una tienda)
   DEUDA_COBRANZA: ({ anio, grupo, tienda } = {}) => {
     const q = new URLSearchParams({ anio: String(anio) });
@@ -290,7 +291,7 @@ export const REPORTES_ENDPOINTS = {
     if (tienda) q.set('tienda', tienda);
     return `/api/reportes/deuda-cobranza?${q.toString()}`;
   },
-  ACUMULADO_EGRESOS:  (anio) => `/api/reportes/acumulado-egresos?anio=${anio}`,
+  ACUMULADO_EGRESOS:  (anio, { desde, hasta } = {}) => `/api/reportes/acumulado-egresos?anio=${anio}${desde && hasta ? `&desde=${desde}&hasta=${hasta}` : ''}`,
   ACUMULADO_EGRESOS_CONCEPTOS: (anio, grupo) =>
     `/api/reportes/acumulado-egresos/conceptos?anio=${anio}${grupo ? `&grupo=${encodeURIComponent(grupo)}` : ''}`,
   EGRESO_CAJA_REPORTE: (params = {}) => {

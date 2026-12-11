@@ -1708,7 +1708,8 @@ export const AYUDA = {
         ],
       },
     ],
-    tips: ['Compara mes a mes para identificar tiendas con baja cobranza.', 'El total de ventas = suma de todos los recibos cobrados del período.'],
+    tips: [
+      'Al pie, «Comparar con otro año»: los ingresos del año contra los de otro, mes a mes, con la diferencia.','Compara mes a mes para identificar tiendas con baja cobranza.', 'El total de ventas = suma de todos los recibos cobrados del período.'],
     errores: [],
     queHacerDespues: ['Cruzar con Reportes → Deudores para ver quiénes no pagaron.'],
     reporte: 'Este módulo ES el reporte de ventas.',
@@ -1877,7 +1878,8 @@ export const AYUDA = {
         ],
       },
     ],
-    tips: ['Compara ganancias mes a mes para detectar tendencias.'],
+    tips: [
+      'Al pie, «Comparar con otro año»: la ganancia (ingresos menos egresos) del año contra la de otro, mes a mes.','Compara ganancias mes a mes para detectar tendencias.'],
     errores: [],
     queHacerDespues: ['Cruzar con Reportes → Egreso de Caja para el detalle de gastos.'],
     reporte: 'Este módulo ES el reporte de ganancias.',
@@ -2274,7 +2276,8 @@ export const AYUDA = {
           '«Volver» regresa a la pantalla anterior.',
           '«Consultar» arma el acumulado de lo cobrado, mes a mes y por concepto.',
         ],
-      }], tips: ['Útil para presentaciones a directivos o propietarios.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar año.', 'Analizar tendencias mensuales.'] },
+      }], tips: [
+      'Al pie, «Otras vistas»: «Rango de fechas» (una quincena, varios meses o de un año a otro, mes por mes y por caja) y «Comparar con otro año» (mes a mes, con la diferencia).','Útil para presentaciones a directivos o propietarios.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar año.', 'Analizar tendencias mensuales.'] },
 
   'acumulado-egresos': { video: 'acumulado-egresos', titulo: 'Acumulado de Egresos', icono: 'bi-graph-down', color: 'danger', resumen: 'Egresos del año por mes y caja, y el detalle por concepto de egreso.', finalidad: 'Comparar el gasto mes a mes y saber cuánto salió por cada concepto (retiros, seguridad, mantenimiento, bancos…), como el acumulado de FoxPro.', pasos: [{ titulo: 'Seleccionar año', desc: 'Elige el año y presiona Consultar.', icono: 'bi-calendar',
         imagen: '/tutoriales/reportes/acumulado-egresos-01.webp',
@@ -2299,7 +2302,8 @@ export const AYUDA = {
           'Cuántas salidas tuvo en el año.',
           'Y cuánto sumaron en soles.',
         ],
-      }], tips: ['El detalle por concepto es el que sirve para rendir cuentas de los retiros de los propietarios.'], errores: [], queHacerDespues: ['Comparar con el Movimiento de Caja del mismo período.'], reporte: 'Este módulo ES el reporte; hay un Excel para el cuadro mensual y otro para el detalle por concepto.', pasoAPaso: ['Seleccionar año.', 'Consultar.', 'Revisar el mes a mes y el detalle por concepto.'] },
+      }], tips: [
+      'Al pie, «Otras vistas»: «Rango de fechas» (una quincena, varios meses o de un año a otro) y «Comparar con otro año» (mes a mes, con la diferencia).','El detalle por concepto es el que sirve para rendir cuentas de los retiros de los propietarios.'], errores: [], queHacerDespues: ['Comparar con el Movimiento de Caja del mismo período.'], reporte: 'Este módulo ES el reporte; hay un Excel para el cuadro mensual y otro para el detalle por concepto.', pasoAPaso: ['Seleccionar año.', 'Consultar.', 'Revisar el mes a mes y el detalle por concepto.'] },
 
   'detalle-gastos': { video: 'detalle-gastos', titulo: 'Detalle de Gastos', icono: 'bi-receipt-cutoff', color: 'warning', resumen: 'Desglose de todos los egresos de caja por concepto y fecha.', finalidad: 'Ver el detalle de cada gasto registrado: concepto, monto, proveedor y fecha.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el mes o rango.', icono: 'bi-calendar-range',
         imagen: '/tutoriales/reportes/detalle-gastos-01.webp',
