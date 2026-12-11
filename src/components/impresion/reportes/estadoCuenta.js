@@ -1,4 +1,4 @@
-import { campo, cuadro, esc, fechaCorta, linea, num, z } from '../hoja';
+import { campo, cuadro, documento, esc, fechaCorta, linea, num, z } from '../hoja';
 
 /**
  * Estado de cuenta de un contrato, calcado de FoxPro `ctas.frx` (alquiler) y `ctas_mm.frx`
@@ -121,4 +121,28 @@ export function hojasEstadoCuenta(ec, carta, ctx) {
   });
   hojas.push(partes.join(''));
   return hojas;
+}
+
+/**
+ * P-05: estados de cuenta sueltos o en lote, sin memorándum. cartas = lo que devuelve GET /api/cobranzas/estados-cuenta
+ * (cada una con su cabecera y sus estadosCuenta). Una o más hojas por contrato.
+ */
+export function documentoEstadosCuenta(cartas, opciones = {}) {
+  const ahora = new Date();
+  const ctx = {
+    galeria: opciones.galeria || '',
+    usuario: opciones.usuario || '',
+    hoy: ahora.toLocaleDateString('es-PE'),
+    hora: ahora.toLocaleTimeString('es-PE', { hour12: false }),
+  };
+  const hojas = [];
+  (cartas ?? []).forEach((carta) => {
+    (carta.estadosCuenta ?? []).forEach((ec) => hojasEstadoCuenta(ec, carta, ctx).forEach((h) => hojas.push(h)));
+  });
+  return documento({
+    titulo: opciones.titulo || 'Estado de cuenta',
+    archivo: opciones.archivo || 'estado_de_cuenta',
+    orientacion: 'vertical',
+    hojas,
+  });
 }

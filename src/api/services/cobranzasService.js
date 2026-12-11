@@ -45,6 +45,12 @@ const cobranzasService = {
    * @param {number} reg
    * @param {string} grupo - 'ALQUILER' | 'MANTENIMIENTO'
    */
+  /** P-05: estados de cuenta para imprimir (uno por contrato, con la cabecera del inquilino). */
+  getEstadosCuenta: async (filtro) => {
+    const response = await mantenimientoApi.get(COBRANZAS_ENDPOINTS.GET_ESTADOS_CUENTA(filtro));
+    return Array.isArray(response.data) ? response.data : [];
+  },
+
   getEstadoCuenta: async (tienda, reg, grupo) => {
     const response = await mantenimientoApi.get(
       COBRANZAS_ENDPOINTS.GET_ESTADO_CUENTA(tienda, reg, grupo)
