@@ -71,6 +71,13 @@ const reportesService = {
     } catch (e) { throw new Error(parseError(e)); }
   },
 
+  deudaCobranza: async (filtro) => {
+    try {
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.DEUDA_COBRANZA(filtro));
+      return res.data?.data ?? res.data ?? null;
+    } catch (e) { throw new Error(parseError(e)); }
+  },
+
   acumuladoIngresos: async (anio) => {
     try {
       const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.ACUMULADO_INGRESOS(anio));

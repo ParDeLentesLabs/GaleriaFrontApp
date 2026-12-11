@@ -3,6 +3,21 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'reporte-deuda-cobranza-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Nuevo reporte «Deuda y Cobranza por Mes»: lo generado contra lo cobrado, por concepto',
+    subtitulo: 'No había forma de ver cuánto de lo que se cobra cada mes se llega a cobrar, ni el mantenimiento separado en energía, agua o arbitrios',
+    tags: ['Frontend', 'Backend', 'Reportes'],
+    color: '#0e7490',
+    icon: 'bi-calendar3',
+    items: [
+      { cat: 'Reportes', icon: 'bi-table', text: 'Reportes → Deuda y Cobranza por Mes: por año, mes a mes y por concepto (alquiler, mantenimiento, seguridad, energía, agua…), lo generado, el descuento, lo cobrado de eso y el saldo. Soles y dólares por separado.' },
+      { cat: 'Reportes', icon: 'bi-cash-stack', text: '«Entró a caja» muestra lo cobrado en ese mes por cada concepto, sea de la cuota que sea: es el desglose del mantenimiento que ningún reporte tenía.' },
+      { cat: 'Reportes', icon: 'bi-shop', text: 'Con una tienda, además, cada cuota del año con sus recibos y la fecha en que se canceló (como el rdeuda de FoxPro). Excel con tres hojas.' },
+      { cat: 'Accesos', icon: 'bi-shield-check', text: 'Lo ven los roles que ya veían Acumulado de Ingresos; se puede cambiar en Accesos.' },
+    ],
+  },
+  {
     id: 'estado-cuenta-suelto-lote-dic',
     fecha: '10 Dic 2026',
     titulo: 'Cta. Cte. imprime el estado de cuenta, de un contrato o en lote, sin emitir memorándum',
