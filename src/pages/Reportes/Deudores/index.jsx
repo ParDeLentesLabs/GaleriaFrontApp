@@ -3,6 +3,7 @@ import cobranzasService from '../../../api/services/cobranzasService';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import { SectionSpinner, ButtonSpinner } from '../../../components/Spinner';
 import { toLocalISODate } from '../../../utils/formatters';
+import BotonImprimirTabla from '../../../components/shared/BotonImprimirTabla';
 
 const PAGE_SIZE = 50;
 
@@ -210,6 +211,21 @@ export default function ReporteDeudoresView() {
                     <i className="bi bi-file-earmark-excel me-1" />Excel
                   </button>
                 )}
+                {deudoresFiltrados.length > 0 && (
+                  <BotonImprimirTabla
+                    titulo="Deudores"
+                    subtitulo={`${grupoLabel}${porVencer ? ' — con lo que está por vencer' : ' — solo lo vencido'}${filtro ? ` — filtro: ${filtro}` : ''}`}
+                    filas={deudoresFiltrados}
+                    columnas={[
+                      { label: 'Tienda', value: (d) => d.puesto },
+                      { label: 'Piso', value: (d) => d.piso ?? '' },
+                      { label: 'Inquilino', value: (d) => d.nombre ?? '' },
+                      { label: 'Deuda S/', value: (d) => Number(d.soles) || 0 },
+                      { label: 'Deuda US$', value: (d) => Number(d.dolares) || 0 },
+                    ]}
+                    total={['TOTAL', '', `${deudoresFiltrados.length} con deuda`, totalSoles, totalDolares]}
+                  />
+                )}
               </div>
             )}
           </div>
@@ -218,7 +234,7 @@ export default function ReporteDeudoresView() {
         <p className="text-muted small mb-2">
           {porVencer
             ? 'Toda la deuda generada, venza o no.'
-            : `Solo la deuda vencida al ${hoyTexto()}: el alquiler cuando termina el período de la cuota y el mantenimiento a su vencimiento, como el sistema anterior.`}
+            : `Solo la deuda vencida al ${hoyTexto()}: cada cuota cuenta desde que pasa su fecha de vencimiento, alquiler y mantenimiento por igual (la misma regla de la Situación Actual).`}
         </p>
 
         {error && (

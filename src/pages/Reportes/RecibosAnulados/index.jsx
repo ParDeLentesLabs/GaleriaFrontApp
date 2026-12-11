@@ -5,6 +5,7 @@ import '../../../styles/pages/NuevosModulos.css';
 import { ButtonSpinner } from '../../../components/Spinner';
 import { toLocalISODate, esDolares } from '../../../utils/formatters';
 import { fechaCorta, fechaHora, horaCorta } from '../../../utils/anulaciones';
+import BotonImprimirTabla from '../../../components/shared/BotonImprimirTabla';
 
 /**
  * Recibos anulados en el periodo, por FECHA DE ANULACIÓN (como FoxPro anulados.scx): un recibo
@@ -187,6 +188,27 @@ export default function RecibosAnuladosView() {
               <button className="btn btn-outline-success btn-sm" onClick={handleExport}>
                 <i className="bi bi-file-earmark-excel me-1" />Excel
               </button>
+            )}
+            {buscado && visibles.length > 0 && (
+              <BotonImprimirTabla
+                titulo="Recibos Anulados"
+                subtitulo={`Del ${fechaCorta(filters.fechaDesde)} al ${fechaCorta(filters.fechaHasta)} (por fecha de anulación)`}
+                horizontal
+                filas={visibles}
+                columnas={[
+                  { label: 'Anulado el', value: (r) => `${fechaCorta(r.fechaAnulacion)} ${horaCorta(r.fechaHoraAnulacion) || ''}`.trim() },
+                  { label: 'Anulado por', value: (r) => r.anuladoPor ?? '' },
+                  { label: 'Recibo', value: (r) => r.recibo },
+                  { label: 'Fecha del recibo', value: (r) => fechaCorta(r.fecha) },
+                  { label: 'Tipo', value: (r) => tipo(r) },
+                  { label: 'Tienda', value: (r) => r.tienda },
+                  { label: 'Nombre', value: (r) => r.afiliado },
+                  { label: 'Concepto', value: (r) => r.concepto },
+                  { label: 'Moneda', value: (r) => (esDolares(r.moneda) ? 'US$' : 'S/') },
+                  { label: 'Monto', value: (r) => monto(r) },
+                  { label: 'Motivo', value: (r) => r.motivo ?? '' },
+                ]}
+              />
             )}
           </div>
         </div>

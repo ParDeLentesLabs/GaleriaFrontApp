@@ -5,6 +5,7 @@ import { resolveEffectiveRole } from '../../../utils/roleUtils';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import { ButtonSpinner } from '../../../components/Spinner';
 import { toLocalISODate } from '../../../utils/formatters';
+import BotonImprimirTabla from '../../../components/shared/BotonImprimirTabla';
 
 /* ── helpers ────────────────────────────────────────────────────────────────── */
 const todayISO = () => toLocalISODate();
@@ -227,6 +228,14 @@ export default function DetalleIngresos({ onBack }) {
   const handleTableFilter = (val) => { setTableFilter(val); setCurrentPage(1); };
   const handlePageSize    = (val) => { setPageSize(Number(val)); setCurrentPage(1); };
 
+  /* ── imprimir (P-08): las mismas columnas y filas que el Excel ─────── */
+  const lineasImpresion = [
+    `${filteredRows.length} recibo(s)${tableFilter ? ` · filtro: ${tableFilter}` : ''}`,
+    `Total S/ ${totSoles.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      + ` · US$ ${totDolares.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      + (solesDolarizados > 0 ? ` · soles dolarizados S/ ${solesDolarizados.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ''),
+  ];
+
   /* ── exportar Excel (CSV) — exporta filas filtradas ──────────────── */
   const handleExcel = () => {
     if (!filteredRows.length) return;
@@ -427,6 +436,17 @@ export default function DetalleIngresos({ onBack }) {
               <i className="bi bi-file-earmark-spreadsheet fs-5 mb-1" />
               <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>Excel</span>
             </button>
+
+            <BotonImprimirTabla
+              titulo="Detalle de Ingresos"
+              subtitulo={nivel1 || habilitarFechas ? `Del ${fechaDesde} al ${fechaHasta}` : ''}
+              lineas={lineasImpresion}
+              horizontal
+              filas={filteredRows}
+              columnas={columns}
+              etiqueta="Imprimir"
+              className="btn btn-outline-primary btn-sm flex-fill"
+            />
 
             {onBack && (
               <button

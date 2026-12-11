@@ -1755,8 +1755,8 @@ export const AYUDA = {
     color: 'danger',
     resumen: 'Tiendas con deuda vencida, en soles y en dólares.',
     finalidad:
-      'Identificar a los inquilinos morosos. Como el sistema anterior, cuenta solo lo vencido: el alquiler cuando termina ' +
-      'el período de la cuota y el mantenimiento a su vencimiento. Se resta lo que ya se cobró, incluidos los pagos a cuenta.',
+      'Identificar a los inquilinos morosos. Cuenta solo lo vencido: cada cuota desde que pasa su fecha de vencimiento, ' +
+      'alquiler y mantenimiento por igual (la misma regla de la Situación Actual). Se resta lo que ya se cobró, incluidos los pagos a cuenta.',
     pasos: [
       { titulo: 'Elegir el grupo', desc: 'Alquiler, Mantenimiento o Todos.', icono: 'bi-funnel',
         imagen: '/tutoriales/reportes/deudores-01.webp',
@@ -1783,6 +1783,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      '«Imprimir», junto a Excel, arma la hoja con lo mismo que se ve (y los filtros) para imprimirla o bajarla en PDF.',
       'Revisa este reporte al inicio de cada semana para gestionar la morosidad.',
       'Sin la casilla, una tienda al día con su cronograma no aparece aunque tenga cuotas futuras generadas.',
     ],
@@ -1839,6 +1840,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      '«Imprimir», junto a Excel, arma la hoja con lo mismo que se ve (y los filtros) para imprimirla o bajarla en PDF.',
       'Un alquiler en dólares que el inquilino pagó en soles entra a la caja en soles (con su tipo de cambio), como los «soles dolarizados» de FoxPro.',
       '«Mostrar anulados» lista los recibos anulados en la secuencia, sin mover la caja.',
       'Cuadra la caja al final de cada día.',
@@ -2095,7 +2097,8 @@ export const AYUDA = {
           'Cada fila es un cobro del período: la tienda, la fecha y su recibo.',
           '«Pagó en S/»: lo que se pagó en soles por un recibo en dólares, con su tipo de cambio al lado.',
         ],
-      }], tips: ['Útil para auditorías y verificación de pagos específicos.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Aplicar filtros.', 'Exportar.'] },
+      }], tips: [
+      '«Imprimir», junto a Excel, arma la hoja con lo mismo que se ve (y los filtros) para imprimirla o bajarla en PDF.','Útil para auditorías y verificación de pagos específicos.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Aplicar filtros.', 'Exportar.'] },
 
   'recibos-anulados': {
     video: 'recibos-anulados',
@@ -2130,6 +2133,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      '«Imprimir», junto a Excel, arma la hoja con lo mismo que se ve (y los filtros) para imprimirla o bajarla en PDF.',
       'Los totales se muestran por moneda.',
       'Una vez traídos los recibos puedes quedarte solo con los cobros o con los egresos y buscar por recibo, tienda, nombre, motivo o quién anuló.',
       'Los anulados de antes del registro salen con «sin registro» en lugar de quién y por qué: ese dato no se guardaba.',
