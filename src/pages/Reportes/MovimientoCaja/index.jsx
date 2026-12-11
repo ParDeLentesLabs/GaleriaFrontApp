@@ -7,6 +7,7 @@ import { ButtonSpinner } from '../../../components/Spinner';
 import { toLocalISODate } from '../../../utils/formatters';
 import CierreCajaPanel from './CierreCajaPanel';
 import BotonImprimirTabla from '../../../components/shared/BotonImprimirTabla';
+import CuadroIngresosEgresos from './CuadroIngresosEgresos';
 
 /**
  * Movimiento de Caja como FoxPro (saldos.scx / saldo.frx): ingresos y salidas de la caja
@@ -412,6 +413,8 @@ export default function MovimientoCajaView() {
           ))}
         </div>
       </div>
+      {/* MC-4: ingresos y egresos lado a lado, con rangos propios */}
+      <CuadroIngresosEgresos />
     </>
   );
 }

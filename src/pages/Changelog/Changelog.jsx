@@ -3,6 +3,18 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'cuadro-ingresos-egresos-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Movimiento de Caja: ingresos y egresos lado a lado, cada uno con su rango',
+    subtitulo: 'El cuadre del sistema anterior (saldo_x) no tenía equivalente',
+    tags: ['Frontend', 'Reportes'],
+    color: '#0f766e',
+    icon: 'bi-layout-split',
+    items: [
+      { cat: 'Reportes', icon: 'bi-layout-split', text: '«Cuadro de ingresos y egresos, lado a lado» al pie de Movimiento de Caja: cada lado con su propio rango de fechas y su caja, totales por concepto en soles y dólares, sin anulados, y Excel de dos hojas.' },
+    ],
+  },
+  {
     id: 'brechas-menores-dic',
     fecha: '10 Dic 2026',
     titulo: 'Lo vencido al cobrar, subtotales en Detalle de Ingresos y otras brechas de FoxPro cerradas',

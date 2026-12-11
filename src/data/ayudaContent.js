@@ -1848,6 +1848,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      'Al pie, «Cuadro de ingresos y egresos, lado a lado»: cada lado con su propio rango de fechas y su caja, totalizado por concepto, con Excel de dos hojas (el cuadre del sistema anterior).',
       '«Imprimir», junto a Excel, arma la hoja con lo mismo que se ve (y los filtros) para imprimirla o bajarla en PDF.',
       'Un alquiler en dólares que el inquilino pagó en soles entra a la caja en soles (con su tipo de cambio), como los «soles dolarizados» de FoxPro.',
       '«Mostrar anulados» lista los recibos anulados en la secuencia, sin mover la caja.',
