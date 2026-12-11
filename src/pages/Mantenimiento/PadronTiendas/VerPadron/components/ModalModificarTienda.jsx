@@ -418,8 +418,8 @@ function ModalModificarTienda({ show, tiendaData, onClose, onSave }) {
                     value={form.dni}
                     onChange={handleChange}
                     inputMode="numeric"
-                    maxLength={8}
-                    placeholder="8 dígitos"
+                    maxLength={12}
+                    placeholder="DNI o carné (8 a 12)"
                   />
                 </div>
                 <div className="col-6 col-md-4 col-lg-3">

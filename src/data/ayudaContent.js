@@ -888,6 +888,9 @@ export const AYUDA = {
       },
     ],
     tips: [
+      'Arranca sin las tiendas inactivas (marca «Inactivas» para verlas). La Referencia de cada registro se ve debajo del inquilino.',
+      '«Imprimir» saca todo lo filtrado, no solo la página que se ve, con metraje, celular y fax.',
+      'El DNI admite de 8 a 12 dígitos, para el carné de extranjería.',
       'El badge verde ACTUAL = contrato vigente. Amarillo VENCIDO = contrato expirado. Gris LIBRE = sin inquilino.',
       'Desde aquí puedes ir directo a la cobranza de una tienda con un solo clic.',
       'El padrón es la fuente de verdad — si algo no cuadra, empieza verificando aquí.',
