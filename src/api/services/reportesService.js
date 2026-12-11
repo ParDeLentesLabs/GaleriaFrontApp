@@ -78,16 +78,16 @@ const reportesService = {
     } catch (e) { throw new Error(parseError(e)); }
   },
 
-  acumuladoIngresos: async (anio) => {
+  acumuladoIngresos: async (anio, rango) => {
     try {
-      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.ACUMULADO_INGRESOS(anio));
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.ACUMULADO_INGRESOS(anio, rango));
       return res.data?.data ?? res.data ?? [];
     } catch (e) { throw new Error(parseError(e)); }
   },
 
-  acumuladoEgresos: async (anio) => {
+  acumuladoEgresos: async (anio, rango) => {
     try {
-      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.ACUMULADO_EGRESOS(anio));
+      const res = await mantenimientoApi.get(REPORTES_ENDPOINTS.ACUMULADO_EGRESOS(anio, rango));
       return res.data?.data ?? res.data ?? [];
     } catch (e) { throw new Error(parseError(e)); }
   },

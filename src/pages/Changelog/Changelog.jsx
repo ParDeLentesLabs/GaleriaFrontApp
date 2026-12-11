@@ -3,6 +3,20 @@ import Breadcrumb from '../../components/Breadcrumb';
 const RELEASES = [
   // ── Dic 2026 ─────────────────────────────────
   {
+    id: 'acumulados-rango-comparar-dic',
+    fecha: '10 Dic 2026',
+    titulo: 'Los acumulados aceptan un rango de fechas libre y los reportes comparan años',
+    subtitulo: 'Hasta ahora solo se podía ver un año entero, sin compararlo con otro',
+    tags: ['Frontend', 'Backend', 'Reportes'],
+    color: '#7c3aed',
+    icon: 'bi-calendar-range',
+    items: [
+      { cat: 'Reportes', icon: 'bi-calendar-range', text: 'Acumulado de Ingresos y de Egresos → «Otras vistas» → «Rango de fechas»: una quincena, varios meses o de un año a otro (hasta 5 años), mes por mes y por caja, con Excel.' },
+      { cat: 'Reportes', icon: 'bi-arrow-left-right', text: 'Acumulados, Ventas y Ganancias → «Comparar con otro año»: el año elegido contra otro, mes a mes, con la diferencia y el porcentaje (en Ganancias, ingresos menos egresos). Soles y dólares por separado.' },
+      { cat: 'Backend', icon: 'bi-plug', text: 'acumulado-ingresos, acumulado-egresos y sus conceptos aceptan desde y hasta.' },
+    ],
+  },
+  {
     id: 'anulaciones-por-mes-dic',
     fecha: '10 Dic 2026',
     titulo: 'Las anulaciones se ven mes a mes',

@@ -2,6 +2,7 @@
 import reportesService from '../../../api/services/reportesService';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import { ButtonSpinner } from '../../../components/Spinner';
+import OtrasVistasAcumulado from '../components/OtrasVistasAcumulado';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
 const MESES_CORTO = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -301,6 +302,9 @@ export default function ReporteGananciasView() {
           </div>
         </div>
       )}
+
+      {/* P-10: comparación con otro año */}
+      <OtrasVistasAcumulado medida="ganancia" anio={anio} />
     </>
   );
 }
