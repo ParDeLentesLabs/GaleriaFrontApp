@@ -11,7 +11,7 @@ export default function DeudasMantenimientoView() {
   const [error, setError]       = useState(null);
   const [busqueda, setBusqueda] = useState('');
   const [soloDeudores, setSoloDeudores] = useState(true);
-  // Solo lo vencido, como Deudores (FoxPro: F_FINAL < DATE()); marcado suma lo que aún no vence.
+  // Solo lo vencido (pasó la fecha de vencimiento de la cuota, P-02), como Deudores; marcado suma lo que aún no vence.
   const [porVencer, setPorVencer] = useState(false);
 
   const cargar = useCallback(async () => {

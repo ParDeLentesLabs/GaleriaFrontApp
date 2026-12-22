@@ -1,6 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import { CardHeader } from '../shared';
 import cobranzasService from '../../../api/services/cobranzasService';
+import mantenimientoService from '../../../api/services/mantenimientoService';
+import { AuthContext } from '../../../context/AuthContext';
+import VisorImpresion from '../../../components/impresion/VisorImpresion';
+import { documentoEstadosCuenta } from '../../../components/impresion/reportes/estadoCuenta';
 import ModalBuscarTienda from '../DeudaAlquiler/components/ModalBuscarTienda';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import { formatNumber, simboloMoneda } from '../../../utils/formatters';
@@ -27,6 +31,15 @@ function CuentaCorrienteView({ onBack }) {
   const [inquilino, setInquilino] = useState('');
   const [reg,       setReg]       = useState('');
   const [piso,      setPiso]      = useState('');
+  // CC-2 (P-05): los contratos de la tienda, para elegir uno (Reg) o ver todos.
+  const [contratos, setContratos] = useState([]);
+
+  /* ── impresión (CC-3 / P-05): estado de cuenta como FoxPro ctas.frx, suelto o en lote ── */
+  const authCtx = useContext(AuthContext);
+  const [visor, setVisor] = useState(null);
+  const [imprimiendo, setImprimiendo] = useState(false);
+  const [lote, setLote] = useState(null); // { grupo, piso, soloConSaldo }
+  const [errorLote, setErrorLote] = useState('');
 
   /* ── filtro de grupo ── */
   const [tipoCta, setTipoCta] = useState('alquiler');
@@ -47,8 +60,21 @@ function CuentaCorrienteView({ onBack }) {
   function handleSelectTienda(row) {
     setTienda(row.puesto ?? row.Puesto ?? '');
     setInquilino(row.nombre ?? row.Nombre ?? '');
-    setReg('');           // limpia Reg → la query devuelve todos los registros de esa tienda
+    setReg('');           // «Todos»: la query devuelve todos los contratos de esa tienda; se puede elegir uno
     setPiso(row.piso ?? row.Piso ?? '');
+    setContratos([]);
+    const puesto = row.puesto ?? row.Puesto ?? '';
+    if (puesto) {
+      mantenimientoService.getSituacionActualByTienda(puesto)
+        .then((data) => {
+          const lista = Array.isArray(data) ? data : (data?.data ?? []);
+          const vistos = new Set();
+          // La búsqueda por tienda también trae parecidas (03 y 003): solo los de esta tienda.
+          setContratos(lista.filter((c) => c?.reg && String(c.tienda ?? '').trim() === String(puesto).trim() && !vistos.has(c.reg) && vistos.add(c.reg))
+            .sort((a, b) => Number(b.reg) - Number(a.reg)));
+        })
+        .catch(() => setContratos([]));
+    }
     setLineas([]);
     setConsultado(false);
     setVistaDeudores(false);
@@ -83,6 +109,64 @@ function CuentaCorrienteView({ onBack }) {
     }
   }
 
+  const opcionesImpresion = () => ({
+    galeria: authCtx?.selectedGaleria?.nombreComercial || authCtx?.selectedGaleria?.razonSocial || '',
+    usuario: authCtx?.user?.nombre || authCtx?.user?.username || '',
+  });
+
+  /** CC-3: imprime el estado de cuenta de la tienda (el contrato elegido o todos) en el formato de FoxPro. */
+  async function handleImprimir() {
+    if (!tienda.trim()) return;
+    setImprimiendo(true);
+    setErrorCta('');
+    try {
+      const grupos = GRUPO_MAP[tipoCta] ? [GRUPO_MAP[tipoCta]] : ['ALQUILER', 'MANTENIMIENTO'];
+      const partes = await Promise.all(grupos.map((grupo) =>
+        cobranzasService.getEstadosCuenta({ grupo, tienda: tienda.trim(), reg: Number(reg) || null })));
+      const cartas = partes.flat();
+      if (cartas.length === 0) { setErrorCta('No hay estado de cuenta para imprimir.'); return; }
+      setVisor({
+        documento: documentoEstadosCuenta(cartas, {
+          ...opcionesImpresion(),
+          titulo: `Estado de cuenta — tienda ${tienda.trim()}`,
+          archivo: `estado_cuenta_${tienda.trim()}`,
+        }),
+        subtitulo: `Tienda ${tienda.trim()}${reg ? ` · Reg. ${reg}` : ''} · ${cartas.length} contrato(s)`,
+      });
+    } catch (e) {
+      setErrorCta(e?.response?.data?.message ?? 'No se pudo armar el estado de cuenta.');
+    } finally {
+      setImprimiendo(false);
+    }
+  }
+
+  /** P-05: estados de cuenta en lote (contratos vigentes, de un piso, solo los que deben), sin emitir memorándum. */
+  async function handleImprimirLote() {
+    if (!lote) return;
+    setImprimiendo(true);
+    setErrorLote('');
+    try {
+      const cartas = await cobranzasService.getEstadosCuenta({
+        grupo: lote.grupo, piso: lote.piso.trim() || null, soloConSaldo: lote.soloConSaldo,
+      });
+      if (cartas.length === 0) { setErrorLote('Ningún contrato cumple con lo elegido.'); return; }
+      setVisor({
+        documento: documentoEstadosCuenta(cartas, {
+          ...opcionesImpresion(),
+          titulo: `Estados de cuenta — ${lote.grupo === 'MANTENIMIENTO' ? 'mantenimiento' : 'alquiler'}`,
+          archivo: `estados_cuenta_${lote.grupo.toLowerCase()}`,
+        }),
+        subtitulo: `${cartas.length} contrato(s) · ${lote.grupo === 'MANTENIMIENTO' ? 'Mantenimiento' : 'Alquiler'}`
+          + `${lote.piso.trim() ? ` · piso ${lote.piso.trim()}` : ''}${lote.soloConSaldo ? ' · solo los que deben' : ''}`,
+      });
+      setLote(null);
+    } catch (e) {
+      setErrorLote(e?.response?.data?.message ?? 'No se pudieron armar los estados de cuenta.');
+    } finally {
+      setImprimiendo(false);
+    }
+  }
+
   /* ── consultar Deudores ── */
   async function handleDeudores() {
     setErrorDeu('');
@@ -108,6 +192,49 @@ function CuentaCorrienteView({ onBack }) {
 
   return (
     <div className="card shadow-sm">
+      {visor && <VisorImpresion documento={visor.documento} subtitulo={visor.subtitulo} onCerrar={() => setVisor(null)} />}
+      {lote && (
+        <div className="modal fade show d-block" tabIndex="-1" role="dialog" aria-modal="true" aria-labelledby="cta-lote-titulo"
+          style={{ backgroundColor: 'rgba(0,0,0,0.45)' }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header py-2">
+                <h5 className="modal-title fs-6" id="cta-lote-titulo"><i className="bi bi-printer me-2" />Estados de cuenta en lote</h5>
+                <button type="button" className="btn-close" onClick={() => setLote(null)} aria-label="Cerrar" />
+              </div>
+              <div className="modal-body">
+                <p className="small text-muted">Un estado de cuenta por contrato vigente, como el de FoxPro, sin emitir memorándum.</p>
+                <div className="mb-2">
+                  {['ALQUILER', 'MANTENIMIENTO'].map((g) => (
+                    <div className="form-check form-check-inline" key={g}>
+                      <input className="form-check-input" type="radio" name="cta-lote-grupo" id={`cta-lote-${g}`}
+                        checked={lote.grupo === g} onChange={() => setLote({ ...lote, grupo: g })} />
+                      <label className="form-check-label" htmlFor={`cta-lote-${g}`}>{g === 'ALQUILER' ? 'Alquiler' : 'Mantenimiento'}</label>
+                    </div>
+                  ))}
+                </div>
+                <div className="mb-2">
+                  <label htmlFor="cta-lote-piso" className="form-label small fw-semibold mb-1">Piso <span className="fw-normal text-muted">(vacío: todos)</span></label>
+                  <input id="cta-lote-piso" className="form-control form-control-sm" value={lote.piso}
+                    onChange={(e) => setLote({ ...lote, piso: e.target.value })} placeholder="Ej.: Sotano 3" />
+                </div>
+                <div className="form-check">
+                  <input className="form-check-input" type="checkbox" id="cta-lote-saldo" checked={lote.soloConSaldo}
+                    onChange={(e) => setLote({ ...lote, soloConSaldo: e.target.checked })} />
+                  <label className="form-check-label" htmlFor="cta-lote-saldo">Solo los que deben</label>
+                </div>
+                {errorLote && <div className="alert alert-warning py-2 mt-3 mb-0 small">{errorLote}</div>}
+              </div>
+              <div className="modal-footer py-2">
+                <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setLote(null)}>Cancelar</button>
+                <button type="button" className="btn btn-primary btn-sm" onClick={handleImprimirLote} disabled={imprimiendo}>
+                  {imprimiendo ? <><ButtonSpinner />Armando…</> : <><i className="bi bi-printer me-1" />Ver e imprimir</>}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="card-body p-4">
         <CardHeader
           title="Cuenta Corriente"
@@ -154,8 +281,14 @@ function CuentaCorrienteView({ onBack }) {
               <label htmlFor="cuenta-corriente-reg" className="form-label fw-semibold" style={{ fontSize: '0.82rem' }}>
                 Reg
               </label>
-              <input id="cuenta-corriente-reg" className="form-control form-control-sm" value={reg} readOnly
-                     placeholder={tienda ? 'Todos' : '—'} title="Se muestran todos los contratos de la tienda" />
+              <select id="cuenta-corriente-reg" className="form-select form-select-sm" value={reg} disabled={!tienda}
+                      onChange={(e) => { setReg(e.target.value); setLineas([]); setConsultado(false); }}
+                      title="El contrato de la tienda que se consulta e imprime (Todos: todos sus contratos)">
+                <option value="">{tienda ? 'Todos' : '—'}</option>
+                {contratos.map((c) => (
+                  <option key={c.reg} value={c.reg}>{c.reg}{c.situacion ? ` · ${c.situacion}` : ''}</option>
+                ))}
+              </select>
             </div>
 
             {/* Piso */}
@@ -212,6 +345,10 @@ function CuentaCorrienteView({ onBack }) {
                   }
                 </button>
               )}
+              <button className="btn btn-outline-secondary btn-sm" onClick={() => { setErrorLote(''); setLote({ grupo: 'ALQUILER', piso: '', soloConSaldo: true }); }}
+                title="Estados de cuenta de varios contratos a la vez, sin emitir memorándum">
+                <i className="bi bi-printer me-1" />Estados de cuenta en lote
+              </button>
               <button className="btn btn-outline-dark btn-sm" onClick={onBack}>
                 <i className="bi bi-box-arrow-left me-1" />Salir
               </button>
@@ -273,6 +410,12 @@ function CuentaCorrienteView({ onBack }) {
                   title="Exportar a Excel"
                 >
                   <i className="bi bi-file-earmark-excel me-1" />Excel
+                </button>
+              )}
+              {lineas.length > 0 && (
+                <button className="btn btn-outline-primary btn-sm" onClick={handleImprimir} disabled={imprimiendo}
+                  title="Estado de cuenta en el formato del sistema anterior: imprimir o bajar en PDF">
+                  {imprimiendo ? <><ButtonSpinner />Armando…</> : <><i className="bi bi-printer me-1" />Imprimir</>}
                 </button>
               )}
             </div>

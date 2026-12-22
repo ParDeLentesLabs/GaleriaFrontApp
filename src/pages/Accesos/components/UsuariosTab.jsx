@@ -1,10 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { isSuperAdminUser, roleStyle, initialsOf } from '../utils';
 import ModalEditarUsuario from './Modals/ModalEditarUsuario';
+import ModalHistorialUsuario from './Modals/ModalHistorialUsuario';
 
 // ── Modal: cambiar rol (lógica intacta, solo presentación) ───────────────────
+// S-30: el rol es de la persona en cada galería; se cambia en la galería en la que se está trabajando.
+const galeriaDeTrabajo = () => {
+  try {
+    const g = JSON.parse(localStorage.getItem('selectedGaleria') || 'null');
+    return g?.nombre || g?.nombreComercial || g?.razonSocial || null;
+  } catch {
+    return null;
+  }
+};
+
 function ModalCambiarRol({ usuario, assignableRoles, selectedRoleId, onChangeRole, onConfirm, onClose, saving }) {
   if (!usuario) return null;
+  const galeria = galeriaDeTrabajo();
+  const rolElegido = assignableRoles.find((r) => String(r.roleId) === String(selectedRoleId));
+  const esSuperAdminElegido = rolElegido?.name === 'SuperAdmin';
   const nombreCompleto = `${usuario.nombre || ''} ${usuario.apellido || ''}`.trim() || usuario.email;
   const currentRole = usuario.roles?.[0] || 'Sin rol';
   const rs = roleStyle(currentRole);
@@ -53,6 +67,12 @@ function ModalCambiarRol({ usuario, assignableRoles, selectedRoleId, onChangeRol
                 Reemplazará el rol actual por el seleccionado.
               </p>
             )}
+            <p className="small text-muted mt-2 mb-0">
+              <i className="bi bi-buildings me-1" />
+              {esSuperAdminElegido
+                ? 'El rol SuperAdmin vale en todas las galerías.'
+                : `El rol es por galería: se cambia en ${galeria ? `«${galeria}»` : 'la galería en la que usted está trabajando'}. En sus otras galerías la persona conserva el rol que tiene.`}
+            </p>
           </div>
           <div className="modal-footer py-3 px-4" style={{ background: '#f8fafc' }}>
             <button className="btn btn-outline-secondary" onClick={onClose} disabled={saving}>Cancelar</button>
@@ -140,6 +160,7 @@ export default function UsuariosTab({
   const [cambiarRolUsuario, setCambiarRolUsuario] = useState(null);
   const [savingRol, setSavingRol] = useState(false);
   const [usuarioEditando, setUsuarioEditando] = useState(null);
+  const [usuarioHistorial, setUsuarioHistorial] = useState(null); // S-33
 
   const hasActiveFilters = Boolean(filtroTexto || filtroRol || filtroEstado);
   const soloLectura = !rolePermissions.manageRoles && !rolePermissions.manageEstado;
@@ -260,9 +281,9 @@ export default function UsuariosTab({
                             <span
                               className="badge text-bg-light border ms-2"
                               style={{ fontSize: '0.65rem' }}
-                              title="También trabaja en otra galería: su clave, rol, estado y galerías los cambia un SuperAdmin."
+                              title="También trabaja en otra galería: su rol en esta galería lo puede cambiar usted; su clave, estado y galerías los cambia un SuperAdmin."
                             >
-                              <i className="bi bi-buildings me-1" />Otra galería · la administra el SuperAdmin
+                              <i className="bi bi-buildings me-1" />También en otra galería
                             </span>
                           )}
                         </div>
@@ -340,6 +361,12 @@ export default function UsuariosTab({
                           onClick: () => openGaleriasModal(usuario),
                         },
                         {
+                          label: 'Historial de accesos',
+                          icon: 'bi-clock-history',
+                          title: 'Quién cambió su clave, rol, estado o galerías, y cuándo',
+                          onClick: () => setUsuarioHistorial(usuario),
+                        },
+                        {
                           label: 'Desbloquear cuenta',
                           icon: 'bi-unlock',
                           hidden: !esSuperAdmin || !(bloqueada || bloqueoTemporal),
@@ -413,6 +440,12 @@ export default function UsuariosTab({
           </nav>
         )}
       </div>
+
+      <ModalHistorialUsuario
+        key={`historial-${usuarioHistorial?.usuarioId ?? 'cerrado'}`}
+        usuario={usuarioHistorial}
+        onClose={() => setUsuarioHistorial(null)}
+      />
 
       {/* La key reinicia el modal al cambiar de usuario; recargar la lista no lo toca. */}
       <ModalEditarUsuario

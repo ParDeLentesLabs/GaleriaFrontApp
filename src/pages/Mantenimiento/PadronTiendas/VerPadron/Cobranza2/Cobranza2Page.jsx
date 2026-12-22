@@ -19,6 +19,7 @@ import './Cobranza2.css';
 import { ButtonSpinner } from '../../../../../components/Spinner';
 import { dolaresASoles, solesADolares } from '../../../../../utils/tipoCambio';
 import { useReimpresionRecibo } from '../../../../../components/recibos/useReimpresionRecibo';
+import ReportesCobranza from './ReportesCobranza';
 
 const parseNumber = (value) => {
   const raw = value === null || value === undefined ? '' : String(value).trim().replace(',', '.');
@@ -905,9 +906,9 @@ function Cobranza2Page() {
                     onChange={(e) => setObs(e.target.value)} placeholder="Comentario sobre este pago..." />
                 </div>
                 <div className="col-12 col-md-6">
-                  <label htmlFor="cobranza2-nota-interna" className="form-label small fw-semibold text-secondary">Nota interna</label>
+                  <label htmlFor="cobranza2-nota-interna" className="form-label small fw-semibold text-secondary">Nota del recibo <span className="fw-normal">(se guarda y se imprime)</span></label>
                   <textarea id="cobranza2-nota-interna" className="form-control form-control-sm" rows="3" value={nota}
-                    onChange={(e) => setNota(e.target.value)} placeholder="Nota para el registro..." />
+                    onChange={(e) => setNota(e.target.value)} maxLength={300} placeholder="Nota que sale en el recibo..." />
                 </div>
               </div>
             </div>
@@ -942,6 +943,9 @@ function Cobranza2Page() {
           }
         }}
       />
+
+      {/* P-12: sobre, gráfico, ratios, saldos con R3 y consolidado (estaban en la pantalla de Cobranzas anterior) */}
+      <ReportesCobranza hooks={hooks} />
 
       {toast.show && (
         <div className="position-fixed bottom-0 end-0 p-3" style={{ zIndex: 1100 }}>

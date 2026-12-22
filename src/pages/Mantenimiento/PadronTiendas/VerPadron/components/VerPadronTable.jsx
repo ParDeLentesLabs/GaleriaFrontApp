@@ -105,7 +105,14 @@ const VerPadronTable = ({
                     )}
                   </td>
                   <td style={nowrap}>{item.piso}</td>
-                  <td style={truncStyle} title={item.inquilino}>{item.inquilino}</td>
+                  <td style={truncStyle} title={item.referencia ? `${item.inquilino}\nReferencia: ${item.referencia}` : item.inquilino}>
+                    {item.inquilino}
+                    {item.referencia && (
+                      <div className="text-muted" style={{ fontSize: '10px', whiteSpace: 'normal' }}>
+                        <i className="bi bi-chat-left-text me-1" />{item.referencia}
+                      </div>
+                    )}
+                  </td>
                   <td style={nowrap}>{item.situacion}</td>
                   <td style={nowrap}>{item.ruc}</td>
                   <td style={nowrap}>{item.dni}</td>

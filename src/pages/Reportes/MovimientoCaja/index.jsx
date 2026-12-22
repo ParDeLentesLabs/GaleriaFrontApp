@@ -6,6 +6,8 @@ import '../../../styles/pages/NuevosModulos.css';
 import { ButtonSpinner } from '../../../components/Spinner';
 import { toLocalISODate } from '../../../utils/formatters';
 import CierreCajaPanel from './CierreCajaPanel';
+import BotonImprimirTabla from '../../../components/shared/BotonImprimirTabla';
+import CuadroIngresosEgresos from './CuadroIngresosEgresos';
 
 /**
  * Movimiento de Caja como FoxPro (saldos.scx / saldo.frx): ingresos y salidas de la caja
@@ -241,6 +243,30 @@ export default function MovimientoCajaView() {
                 <i className="bi bi-file-earmark-excel me-1" />Excel
               </button>
             )}
+            {buscado && filas.length > 0 && (
+              <BotonImprimirTabla
+                titulo="Movimiento de Caja"
+                subtitulo={`${CAJAS.find((c) => c.value === filters.grupo)?.label ?? 'Ambas cajas'} — del ${fmtF(filters.fechaDesde)} al ${fmtF(filters.fechaHasta)}`}
+                lineas={[`Saldo anterior: S/ ${fmt(resumen.anteriorS)} · US$ ${fmt(resumen.anteriorD)}`]}
+                horizontal
+                filas={filas}
+                columnas={[
+                  { label: 'Fecha', value: (r) => fmtF(r.fecha) },
+                  { label: 'Recibo', value: (r) => r.recibo },
+                  { label: 'Tipo', value: (r) => (r.anulado ? `${r.tipo} (ANULADO)` : r.tipo) },
+                  { label: 'Nombre', value: (r) => r.nombre },
+                  { label: 'Concepto', value: (r) => r.concepto },
+                  { label: 'Tienda', value: (r) => r.tienda },
+                  { label: 'Ingreso S/', value: (r) => Number(r.ingresoSoles) || 0 },
+                  { label: 'Salida S/', value: (r) => Number(r.salidaSoles) || 0 },
+                  { label: 'Saldo S/', value: (r) => Number(r.saldoS) || 0 },
+                  { label: 'Ingreso US$', value: (r) => Number(r.ingresoDolares) || 0 },
+                  { label: 'Salida US$', value: (r) => Number(r.salidaDolares) || 0 },
+                  { label: 'Saldo US$', value: (r) => Number(r.saldoD) || 0 },
+                  { label: 'Usuario', value: (r) => r.usuario },
+                ]}
+              />
+            )}
           </div>
         </div>
 
@@ -387,6 +413,8 @@ export default function MovimientoCajaView() {
           ))}
         </div>
       </div>
+      {/* MC-4: ingresos y egresos lado a lado, con rangos propios */}
+      <CuadroIngresosEgresos />
     </>
   );
 }

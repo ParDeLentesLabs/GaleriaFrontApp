@@ -163,6 +163,15 @@ export const COBRANZAS_ENDPOINTS = {
   GET_RECIBO_IMPRESION: (numero) => `/api/cobranzas/recibos/impresion?numero=${encodeURIComponent(numero)}`,
   GET_ESTADO_CUENTA: (tienda, reg, grupo) =>
     `/api/cobranzas/estado-cuenta?tienda=${encodeURIComponent(tienda)}&reg=${reg}&grupo=${encodeURIComponent(grupo)}`,
+  // P-05: estados de cuenta para imprimir (ctas.frx), de un contrato o en lote
+  GET_ESTADOS_CUENTA: ({ grupo, tienda, reg, piso, soloConSaldo } = {}) => {
+    const q = new URLSearchParams({ grupo: grupo || 'ALQUILER' });
+    if (tienda) q.set('tienda', tienda);
+    if (reg) q.set('reg', String(reg));
+    if (piso) q.set('piso', piso);
+    if (soloConSaldo) q.set('soloConSaldo', 'true');
+    return `/api/cobranzas/estados-cuenta?${q.toString()}`;
+  },
   GET_ESTADO_CUENTA_DNI: (dni, tienda, grupo = 'ALQUILER', soloTienda = true, incluirAnulados = false) =>
     `/api/cobranzas/estado-cuenta-dni?dni=${encodeURIComponent(dni)}&tienda=${encodeURIComponent(tienda)}&grupo=${encodeURIComponent(grupo)}&soloTienda=${soloTienda}&incluirAnulados=${incluirAnulados}`,
   GET_DNIS_TIENDA: (tienda) =>
@@ -273,8 +282,16 @@ export const SERIES_ENDPOINTS = {
 
 // Endpoints de Reportes
 export const REPORTES_ENDPOINTS = {
-  ACUMULADO_INGRESOS: (anio) => `/api/reportes/acumulado-ingresos?anio=${anio}`,
-  ACUMULADO_EGRESOS:  (anio) => `/api/reportes/acumulado-egresos?anio=${anio}`,
+  // P-10: con desde y hasta, un rango libre en vez del año
+  ACUMULADO_INGRESOS: (anio, { desde, hasta } = {}) => `/api/reportes/acumulado-ingresos?anio=${anio}${desde && hasta ? `&desde=${desde}&hasta=${hasta}` : ''}`,
+  // P-06/P-07: deuda generada contra cobrada por mes y concepto (y cuota por cuota de una tienda)
+  DEUDA_COBRANZA: ({ anio, grupo, tienda } = {}) => {
+    const q = new URLSearchParams({ anio: String(anio) });
+    if (grupo) q.set('grupo', grupo);
+    if (tienda) q.set('tienda', tienda);
+    return `/api/reportes/deuda-cobranza?${q.toString()}`;
+  },
+  ACUMULADO_EGRESOS:  (anio, { desde, hasta } = {}) => `/api/reportes/acumulado-egresos?anio=${anio}${desde && hasta ? `&desde=${desde}&hasta=${hasta}` : ''}`,
   ACUMULADO_EGRESOS_CONCEPTOS: (anio, grupo) =>
     `/api/reportes/acumulado-egresos/conceptos?anio=${anio}${grupo ? `&grupo=${encodeURIComponent(grupo)}` : ''}`,
   EGRESO_CAJA_REPORTE: (params = {}) => {
@@ -447,6 +464,7 @@ export const ACCESOS_ENDPOINTS = {
   ASIGNAR_ROL_USUARIO: (usuarioId, roleId) => `/api/accesos/usuarios/${usuarioId}/roles/${roleId}`,
   REVOCAR_ROL_USUARIO: (usuarioId, roleId) => `/api/accesos/usuarios/${usuarioId}/roles/${roleId}`,
   GET_GALERIAS_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/galerias`,
+  GET_HISTORIAL_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/historial`,
   REEMPLAZAR_GALERIAS_USUARIO: (usuarioId) => `/api/accesos/usuarios/${usuarioId}/galerias`,
   ASIGNAR_GALERIA_USUARIO: (usuarioId, empresaId) => `/api/accesos/usuarios/${usuarioId}/galerias/${empresaId}`,
   REVOCAR_GALERIA_USUARIO: (usuarioId, empresaId) => `/api/accesos/usuarios/${usuarioId}/galerias/${empresaId}`,

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { esDolares, formatDate, formatNumber } from '../../../../../utils/formatters';
 import { fechaHora } from '../../../../../utils/anulaciones';
+import { useConstanciaAnulacion } from '../../../../../components/recibos/useConstanciaAnulacion';
 
 const GRUPOS = { ALQUILER: 'Alquiler', MANTENIMIENTO: 'Mantenimiento' };
 
@@ -24,6 +25,7 @@ const importe = (monto, moneda) => `${esDolares(moneda) ? 'US$' : 'S/'} ${format
  */
 function ModalAnuladosContrato({ show, onClose, anulados = [], tienda, reg, inquilino, onReimprimir }) {
   const [filtro, setFiltro] = useState('TODOS');
+  const constancia = useConstanciaAnulacion();
 
   const grupos = useMemo(
     () => [...new Set(anulados.map((a) => String(a.grupo ?? '').trim().toUpperCase()).filter(Boolean))],
@@ -96,7 +98,7 @@ function ModalAnuladosContrato({ show, onClose, anulados = [], tienda, reg, inqu
                     <th>Meses que pagaba</th>
                     <th>Anulado</th>
                     <th>Por qué</th>
-                    <th className="text-center">Reimprimir</th>
+                    <th className="text-center">Reimprimir / constancia</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -141,6 +143,16 @@ function ModalAnuladosContrato({ show, onClose, anulados = [], tienda, reg, inqu
                           >
                             <i className="bi bi-printer" />
                           </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary ms-1"
+                            onClick={() => constancia.abrir({ recibo: a.recibo, tienda, reg, anulado: { ...a, tienda } })}
+                            disabled={constancia.cargando}
+                            title="Constancia de anulación (A4 / PDF)"
+                            aria-label={`Constancia de anulación del recibo ${a.recibo}`}
+                          >
+                            <i className="bi bi-file-earmark-text" />
+                          </button>
                         </td>
                       </tr>
                     );
@@ -156,6 +168,8 @@ function ModalAnuladosContrato({ show, onClose, anulados = [], tienda, reg, inqu
           </div>
         </div>
       </div>
+      {constancia.visor}
+      {constancia.error && <div className="alert alert-warning position-fixed bottom-0 end-0 m-3 py-2 small" style={{ zIndex: 1200 }}>{constancia.error}</div>}
     </div>
   );
 }

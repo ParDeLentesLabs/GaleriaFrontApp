@@ -24,6 +24,8 @@ const fmtHora = (iso) => {
 
 const num = (v) => Number(v) || 0;
 
+const MESES_CORTOS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
 /**
  * Ancho útil de una hoja A4 a 96 dpi: 210 mm menos 12 mm de margen a cada lado.
  * Los recibos se maquetan a este ancho para que la impresión y el PDF ocupen la
@@ -100,9 +102,23 @@ function Descripcion({ recibo, letras, simbolo }) {
         <div style={{ fontWeight: 'bold', marginBottom: 3 }}>PAGO RECIBIDO {grupo}</div>
         {esMantenimiento(grupo) && (
           <>
-            <div style={{ fontSize: '8.5pt', marginBottom: 2 }}>Lectura Hasta : {fmtFecha(recibo.lecturaHasta) || '/  /'}</div>
+            {recibo.lecturaHasta && <div style={{ fontSize: '8.5pt', marginBottom: 2 }}>Lectura Hasta : {fmtFecha(recibo.lecturaHasta)}</div>}
             {recibo.periodo && <div style={{ fontSize: '8.5pt', marginBottom: 2 }}>Periodo : {recibo.periodo}</div>}
           </>
+        )}
+        {/* P-03: lo que pagó, cuota por cuota (mes, concepto e importe), en las dos copias. */}
+        {Array.isArray(recibo.detalle) && recibo.detalle.length > 0 && (
+          <table style={{ borderCollapse: 'collapse', fontSize: '8.5pt', margin: '2px 0 3px' }}>
+            <tbody>
+              {recibo.detalle.map((d, i) => (
+                <tr key={i}>
+                  <td style={{ paddingRight: 10 }}>{d.mes && d.anno ? `${MESES_CORTOS[d.mes - 1]} ${d.anno}` : '—'}</td>
+                  <td style={{ paddingRight: 10 }}>{d.concepto}</td>
+                  <td style={{ textAlign: 'right' }}>{fmt2(d.monto)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
         {(recibo.fInicio || recibo.fFinal) && (
           <div style={{ fontSize: '8.5pt', marginBottom: 2 }}>
@@ -111,8 +127,15 @@ function Descripcion({ recibo, letras, simbolo }) {
         )}
         {letras && <div style={{ fontSize: '8.5pt', marginBottom: 2 }}>Son : {letras}</div>}
         <div style={{ fontSize: '8.5pt' }}>Obs.: {recibo.obs || ''}</div>
+        {recibo.nota && <div style={{ fontSize: '8.5pt' }}>Nota : {recibo.nota}</div>}
       </div>
-      <div style={S.montoContent}>{simbolo} {fmt2(recibo.monto)}</div>
+      <div style={S.montoContent}>
+        {simbolo} {fmt2(recibo.monto)}
+        {/* P-03: como FoxPro, CANCELADO cuando el cobro deja el concepto sin deuda. */}
+        {recibo.cancelado === true && (
+          <div style={{ marginTop: 6, border: '1.5px solid #000', padding: '1px 4px', textAlign: 'center', fontSize: '9pt', letterSpacing: 1 }}>CANCELADO</div>
+        )}
+      </div>
     </div>
   );
 }
@@ -194,7 +217,6 @@ function ReciboInterno({ recibo, galeria, usuario, letras }) {
   );
 }
 
-const MESES_CORTOS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
 /** Etiqueta del mes que cubre una cuota (Set 2026). */
 const periodoCuota = (c) => {
@@ -480,12 +502,18 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
   const refCliente = useRef(null);
 
   useEffect(() => {
-    if (!show || !recibo?.numero || recibo.reimpresion || recibo.periodo || !esMantenimiento(recibo.grupo)) return;
+    if (!show || !recibo?.numero || recibo.reimpresion) return;
     let activo = true;
+    // El recibo recién grabado: lo que solo sabe la API (período, lectura, nota, CANCELADO y el detalle por cuota, P-03).
     cobranzasService.getReciboImpresion(recibo.numero)
       .then((lista) => {
         const r = (Array.isArray(lista) ? lista : []).find((x) => x.numero === recibo.numero);
-        if (activo && r) setComplemento({ numero: recibo.numero, periodo: r.periodo, lecturaHasta: r.lecturaHasta });
+        if (activo && r) {
+          setComplemento({
+            numero: recibo.numero, periodo: r.periodo, lecturaHasta: r.lecturaHasta,
+            nota: r.nota, cancelado: r.cancelado, saldoQueda: r.saldoQueda, detalle: r.detalle,
+          });
+        }
       })
       .catch(() => {});
     return () => { activo = false; };
@@ -619,7 +647,15 @@ export default function ModalReciboCobranza({ show, onClose, recibo }) {
   if (!show || !recibo) return null;
 
   const reciboVisto = complemento?.numero === recibo.numero
-    ? { ...recibo, periodo: recibo.periodo || complemento.periodo, lecturaHasta: recibo.lecturaHasta || complemento.lecturaHasta }
+    ? {
+        ...recibo,
+        periodo: recibo.periodo || complemento.periodo,
+        lecturaHasta: recibo.lecturaHasta || complemento.lecturaHasta,
+        nota: recibo.nota || complemento.nota,
+        cancelado: recibo.cancelado ?? complemento.cancelado,
+        saldoQueda: recibo.saldoQueda ?? complemento.saldoQueda,
+        detalle: recibo.detalle || complemento.detalle,
+      }
     : recibo;
   // La reimpresión lleva el usuario que cobró, no el que reimprime.
   const props = { recibo: reciboVisto, galeria, usuario: recibo.usuarioEmisor || usuario, letras };

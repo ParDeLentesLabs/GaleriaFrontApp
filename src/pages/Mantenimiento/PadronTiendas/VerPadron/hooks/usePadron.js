@@ -48,7 +48,8 @@ export const usePadron = () => {
 
   // Estados de filtros
   const [busqueda, setBusqueda] = useState('');
-  const [tiendasInactivas, setTiendasInactivas] = useState(true);
+  // P-11 (P14): como FoxPro, arranca sin las tiendas inactivas; la casilla las muestra.
+  const [tiendasInactivas, setTiendasInactivas] = useState(false);
   const [soloMostrarActuales, setSoloMostrarActuales] = useState(false);
   const [orderMode, setOrderMode] = useState('TIENDA');
   const [selectedPiso, setSelectedPiso] = useState('');
@@ -99,7 +100,7 @@ export const usePadron = () => {
 
   const limpiar = useCallback(() => {
     setBusqueda('');
-    setTiendasInactivas(true);
+    setTiendasInactivas(false);
     setSoloMostrarActuales(false);
     setOrderMode('TIENDA');
     setSelectedPiso('');
@@ -147,9 +148,34 @@ export const usePadron = () => {
 
   const filteredRows = useMemo(() => rows, [rows]);
 
+  /**
+   * P-11 (P10): todo lo filtrado, con el mismo orden, para imprimir (antes solo salía la página visible). La API da
+   * hasta 200 por página: se piden las que hagan falta (tope 50 páginas).
+   */
+  const cargarTodoFiltrado = useCallback(async () => {
+    const todos = [];
+    for (let p = 1; p <= 50; p += 1) {
+      const response = await mantenimientoService.getPadronPaged({
+        busqueda: busqueda.trim() || undefined,
+        piso: selectedPiso || undefined,
+        incluirInactivas: tiendasInactivas,
+        soloMostrarActuales,
+        orderMode,
+        page: p,
+        pageSize: 200,
+      });
+      const items = (response?.items || response?.Items || []).map(mapPadronItem);
+      todos.push(...items);
+      const paginas = Number(response?.totalPages ?? response?.TotalPages ?? 1);
+      if (p >= paginas || items.length === 0) break;
+    }
+    return todos;
+  }, [busqueda, selectedPiso, tiendasInactivas, soloMostrarActuales, orderMode]);
+
   return {
     rows,
     filteredRows,
+    cargarTodoFiltrado,
     isLoading,
     loadError,
     totalCount,

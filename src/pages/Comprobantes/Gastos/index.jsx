@@ -99,7 +99,9 @@ export default function GastosView({ onBack }) {
 
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleChange = e => {
-    const { name, value } = e.target;
+    const { name } = e.target;
+    // GA-2: el DNI o RUC del proveedor solo lleva dígitos (FoxPro: máscara de 11 números).
+    const value = name === 'dni' ? e.target.value.replace(/\D/g, '').slice(0, 11) : e.target.value;
     setForm(f => ({ ...f, [name]: value }));
   };
 
@@ -174,6 +176,9 @@ export default function GastosView({ onBack }) {
     if (!form.recibo?.trim())    return showToast('danger', 'Ingrese el número de recibo.');
     const monto = parseFloat(form.monto) || 0;
     if (monto <= 0)              return showToast('danger', 'El monto debe ser mayor a cero.');
+    const doc = form.dni?.trim();
+    if (doc && doc.length < 8)
+      return showToast('danger', 'El documento del proveedor está incompleto: DNI de 8 dígitos, carné de 9 o 10, RUC de 11.');
 
     setLoading(true);
     try {
@@ -324,7 +329,7 @@ export default function GastosView({ onBack }) {
 
             {/* DNI + Proveedor/Afiliado */}
             <div className="col-md-2">
-              <label htmlFor="gastos-dni" className="form-label small mb-1">DNI</label>
+              <label htmlFor="gastos-dni" className="form-label small mb-1">DNI / RUC</label>
               <input id="gastos-dni"
                 ref={dniRef}
                 type="text"
@@ -334,7 +339,9 @@ export default function GastosView({ onBack }) {
                 onChange={handleChange}
                 onBlur={handleDniBuscar}
                 onKeyDown={handleDniKeyDown}
-                maxLength={15}
+                inputMode="numeric"
+                maxLength={11}
+                placeholder="8 a 11 dígitos"
               />
             </div>
 

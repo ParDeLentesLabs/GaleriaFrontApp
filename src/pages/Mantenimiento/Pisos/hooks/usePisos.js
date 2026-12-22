@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext } from 'react';
+import { esFichaCambiada, mensajeFichaCambiada } from '../../../../utils/fichaCambiada';
 import { AuthContext } from '../../../../context/AuthContext';
 import { pisosEdificioService } from '../../../../api/services';
 import { useToast } from '../../../../context/ToastContext';
@@ -169,11 +170,18 @@ export const usePisos = () => {
         nombre: editingData.nombre,
         descripcion: editingData.descripcion,
         activo: editingData.activo,
+        version: editingData.version ?? null, // S-32
       });
       await cargarPisos();
       notify('Piso actualizado exitosamente', 'success');
       cancelarEdicion();
     } catch (err) {
+      if (esFichaCambiada(err)) {
+        notify(mensajeFichaCambiada(err), 'warning');
+        cancelarEdicion();
+        await cargarPisos();
+        return;
+      }
       const msg = getApiErrorMessage(err, 'Error al actualizar el piso');
       notify(msg, 'danger');
       logError({ module: 'Pisos', message: msg, error: err });

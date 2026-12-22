@@ -122,6 +122,10 @@ export default function AsignacionesPage() {
               <i className="bi bi-file-earmark-ruled me-1" />Plantilla del contrato
             </button>
           )}
+          <button className="btn btn-outline-success btn-sm" onClick={h.exportarExcel} disabled={h.exportando || !h.total}
+            title="Los contratos que se ven (todas las páginas, con los filtros), en Excel">
+            {h.exportando ? <><ButtonSpinner />Armando…</> : <><i className="bi bi-file-earmark-excel me-1" />Excel</>}
+          </button>
           <button className="btn btn-primary btn-sm" onClick={h.openNuevo} disabled={soloConsulta} title={motivo}>
             <i className="bi bi-plus-lg me-1" />Nuevo Contrato
           </button>

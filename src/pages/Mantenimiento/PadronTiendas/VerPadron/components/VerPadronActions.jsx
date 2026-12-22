@@ -7,6 +7,7 @@ const VerPadronActions = ({
   handleRenovar,
   handleHistorial,
   setShowImprimirModal,
+  armandoImpresion = false,
   handleCtaCteClick,
   handleCobranza2Click,
   onGestionar,
@@ -55,9 +56,10 @@ const VerPadronActions = ({
         <button
           className="btn btn-outline-dark btn-sm w-100 d-flex align-items-center justify-content-center fw-medium toolbar-btn"
           onClick={() => setShowImprimirModal(true)}
-          title="Imprimir el listado completo del padrón con los filtros actuales"
+          disabled={armandoImpresion}
+          title="Imprimir el listado completo del padrón con los filtros actuales (todas las páginas)"
         >
-          <i className="bi bi-printer me-2"></i>Imprimir
+          <i className="bi bi-printer me-2"></i>{armandoImpresion ? 'Armando…' : 'Imprimir'}
         </button>
       </div>
       <div className="col-6 col-md-2">

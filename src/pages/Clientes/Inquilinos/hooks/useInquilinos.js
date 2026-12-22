@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext, useCallback } from 'react';
+import { esFichaCambiada, mensajeFichaCambiada } from '../../../../utils/fichaCambiada';
 import { AuthContext } from '../../../../context/AuthContext';
 import { inquilinosService } from '../../../../api/services';
 import { useToast } from '../../../../context/ToastContext';
@@ -41,6 +42,7 @@ export const useInquilinos = () => {
 
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [editingVersion, setEditingVersion] = useState(null); // S-32
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -121,6 +123,7 @@ export const useInquilinos = () => {
 
   const handleOpenEdit = (c) => {
     setEditingId(c.id);
+    setEditingVersion(c.version ?? null);
     setForm({
       nombre: c.nombre || '',
       situacion: c.situacion || 'ACTUAL',
@@ -167,7 +170,7 @@ export const useInquilinos = () => {
     try {
       const payload = buildPayload();
       if (editingId) {
-        await inquilinosService.updateInquilino(editingId, payload);
+        await inquilinosService.updateInquilino(editingId, { ...payload, version: editingVersion });
         notify('Inquilino actualizado correctamente.', 'success');
       } else {
         await inquilinosService.createInquilino(payload);
@@ -176,6 +179,12 @@ export const useInquilinos = () => {
       setShowModal(false);
       await loadInquilinos();
     } catch (err) {
+      if (esFichaCambiada(err)) {
+        setShowModal(false);
+        notify(mensajeFichaCambiada(err), 'warning');
+        await loadInquilinos();
+        return;
+      }
       setFormError(err?.response?.data?.message ?? err?.message ?? 'Error al guardar el inquilino.');
     } finally {
       setSaving(false);

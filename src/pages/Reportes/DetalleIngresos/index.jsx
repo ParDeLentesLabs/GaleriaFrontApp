@@ -5,6 +5,7 @@ import { resolveEffectiveRole } from '../../../utils/roleUtils';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import { ButtonSpinner } from '../../../components/Spinner';
 import { toLocalISODate } from '../../../utils/formatters';
+import BotonImprimirTabla from '../../../components/shared/BotonImprimirTabla';
 
 /* ── helpers ────────────────────────────────────────────────────────────────── */
 const todayISO = () => toLocalISODate();
@@ -177,6 +178,8 @@ export default function DetalleIngresos({ onBack }) {
     );
     if (check3) {
       cols.push({ key: 'usuario', label: 'Usuario', value: (r) => r.usuario });
+      // DI-4: la X del Control de Cobranza junto al usuario (FoxPro d_ingreso: FECHA_MAR cuando está revisado).
+      cols.push({ key: 'control', label: 'Control', value: (r) => (r.fechaCon ? `X ${fmtDate(r.fechaCon)}` : '') });
     }
     cols.push(
       { key: 'grupo',   label: 'Grupo',  value: (r) => r.grupo },
@@ -187,8 +190,12 @@ export default function DetalleIngresos({ onBack }) {
       { key: 'tc',      label: 'T.C.',        value: (r) => (Number(r.soles) > 0 && r.tipoCambio ? Number(r.tipoCambio).toFixed(3) : '') },
       { key: 'soles',   label: 'Pagó en S/',  value: (r) => (Number(r.soles) > 0 ? fmtMoney(r.soles) : '') },
     );
+    // DI-4: la marca Neg (cobro aceptado sin saldo, adelanto), solo si algún recibo la tiene.
+    if (rows.some((r) => String(r.neg ?? '').trim())) {
+      cols.push({ key: 'neg', label: 'Neg', value: (r) => String(r.neg ?? '').trim() });
+    }
     return cols;
-  }, [check2, check3]);
+  }, [check2, check3, rows]);
 
   /* ── filtrado en tabla + paginación ──────────────────────────────── */
   const filteredRows = useMemo(() => {
@@ -224,8 +231,32 @@ export default function DetalleIngresos({ onBack }) {
   const totDolares       = dolaresEfectivo + sumar('dolaresEnSoles');
 
   /* reset página al cambiar filtro o datos ─────────────────────────── */
+  /* DI-5: subtotales por tienda o por cajero (FoxPro d_ingreso / d_ingreso_x) */
+  const [subtotalPor, setSubtotalPor] = useState('');
+  const subtotales = useMemo(() => {
+    if (!subtotalPor) return [];
+    const mapa = new Map();
+    filteredRows.forEach((r) => {
+      const k = String((subtotalPor === 'tienda' ? r.tienda : r.usuario) ?? '').trim() || '(sin dato)';
+      const s = mapa.get(k) || { clave: k, recibos: 0, soles: 0, dolares: 0 };
+      s.recibos += 1;
+      s.soles += Number(r.ingresoSoles) || 0;
+      s.dolares += Number(r.ingresoDolares) || 0;
+      mapa.set(k, s);
+    });
+    return [...mapa.values()].sort((a, b) => a.clave.localeCompare(b.clave, 'es', { numeric: true }));
+  }, [filteredRows, subtotalPor]);
+
   const handleTableFilter = (val) => { setTableFilter(val); setCurrentPage(1); };
   const handlePageSize    = (val) => { setPageSize(Number(val)); setCurrentPage(1); };
+
+  /* ── imprimir (P-08): las mismas columnas y filas que el Excel ─────── */
+  const lineasImpresion = [
+    `${filteredRows.length} recibo(s)${tableFilter ? ` · filtro: ${tableFilter}` : ''}`,
+    `Total S/ ${totSoles.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      + ` · US$ ${totDolares.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      + (solesDolarizados > 0 ? ` · soles dolarizados S/ ${solesDolarizados.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ''),
+  ];
 
   /* ── exportar Excel (CSV) — exporta filas filtradas ──────────────── */
   const handleExcel = () => {
@@ -428,6 +459,17 @@ export default function DetalleIngresos({ onBack }) {
               <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>Excel</span>
             </button>
 
+            <BotonImprimirTabla
+              titulo="Detalle de Ingresos"
+              subtitulo={nivel1 || habilitarFechas ? `Del ${fechaDesde} al ${fechaHasta}` : ''}
+              lineas={lineasImpresion}
+              horizontal
+              filas={filteredRows}
+              columnas={columns}
+              etiqueta="Imprimir"
+              className="btn btn-outline-primary btn-sm flex-fill"
+            />
+
             {onBack && (
               <button
                 className="btn btn-secondary btn-sm flex-fill d-flex flex-column align-items-center"
@@ -571,6 +613,34 @@ export default function DetalleIngresos({ onBack }) {
                   </ul>
                 </nav>
               </div>
+
+              {/* ── DI-5: subtotales ── */}
+              <div className="px-3 py-2 border-top d-flex flex-wrap align-items-center gap-2 small">
+                <label htmlFor="di-subtotal" className="fw-semibold mb-0">Subtotales:</label>
+                <select id="di-subtotal" className="form-select form-select-sm" style={{ width: 'auto' }} value={subtotalPor}
+                  onChange={(e) => setSubtotalPor(e.target.value)}>
+                  <option value="">Ninguno</option>
+                  <option value="tienda">Por tienda</option>
+                  <option value="usuario">Por cajero</option>
+                </select>
+              </div>
+              {subtotales.length > 0 && (
+                <div className="table-responsive px-3 pb-2">
+                  <table className="table table-sm table-bordered mb-0" style={{ fontSize: '0.8rem', maxWidth: 560 }}>
+                    <thead className="table-light">
+                      <tr><th>{subtotalPor === 'tienda' ? 'Tienda' : 'Cajero'}</th><th className="text-end">Recibos</th><th className="text-end">S/</th><th className="text-end">US$</th></tr>
+                    </thead>
+                    <tbody>
+                      {subtotales.map((s) => (
+                        <tr key={s.clave}>
+                          <td>{s.clave}</td><td className="text-end">{s.recibos}</td>
+                          <td className="text-end">{fmtMoney(s.soles)}</td><td className="text-end">{fmtMoney(s.dolares)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
 
               {/* ── totales ── */}
               <div className="card-footer py-2 px-3 d-flex flex-wrap gap-3 justify-content-end" style={{ background: '#f8f9fa', borderTop: '2px solid #dee2e6' }}>

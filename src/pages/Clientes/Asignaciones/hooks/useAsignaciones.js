@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useContext } from 'react';
+import { esFichaCambiada, mensajeFichaCambiada } from '../../../../utils/fichaCambiada';
 import padronService from '../../../../api/services/padronService';
 import inquilinosService from '../../../../api/services/inquilinosService';
 import { claveInquilino, nombreAlElegirInquilino, nombreDelContrato } from '../utils/inquilinos';
@@ -9,6 +10,7 @@ import { logError } from '../../../../utils/errorLog';
 import { sumarMeses, toLocalISODate } from '../../../../utils/formatters';
 import { mesesEntre } from '../../../../utils/plazoContrato';
 import { LARGO_DOCUMENTO } from '../../../../utils/validators';
+import { exportXlsx } from '../../../../utils/exportXlsx';
 
 const PAGE_SIZE = 20;
 
@@ -182,6 +184,43 @@ export function useAsignaciones() {
   }, [busqueda, filtroPiso, filtroSit, page]);
 
   useEffect(() => { cargar(); }, [cargar]);
+
+  // P-13: los contratos que se ven (todas las páginas, con los filtros) en Excel.
+  const [exportando, setExportando] = useState(false);
+  const exportarExcel = useCallback(async () => {
+    setExportando(true);
+    try {
+      const todos = [];
+      for (let p = 1; p <= 50; p += 1) {
+        const data = await padronService.getPaged({
+          busqueda: busqueda || undefined, piso: filtroPiso || undefined, incluirInactivas: true,
+          situacion: filtroSit || undefined, page: p, pageSize: 200, orderMode: 'TIENDA',
+        });
+        todos.push(...(data.items ?? []));
+        if (p >= (data.totalPages ?? 1) || !(data.items ?? []).length) break;
+      }
+      const fecha = (v) => (v ? String(v).slice(0, 10).split('-').reverse().join('/') : '');
+      exportXlsx([
+        { label: 'Tienda', value: (r) => r.puesto || '' },
+        { label: 'Reg.', value: (r) => r.reg ?? '' },
+        { label: 'Piso', value: (r) => r.pisoTexto || '' },
+        { label: 'Inquilino', value: (r) => r.nombre || '' },
+        { label: 'RUC', value: (r) => r.ruc || '' },
+        { label: 'DNI', value: (r) => r.dni || '' },
+        { label: 'Metraje m²', value: (r) => Number(r.metraje) || 0 },
+        { label: 'Moneda', value: (r) => r.moneda || '' },
+        { label: 'Pago mensual', value: (r) => Number(r.pagoMensual) || 0 },
+        { label: 'Meses', value: (r) => r.numeroMeses ?? '' },
+        { label: 'Inicio', value: (r) => fecha(r.fechaInicio) },
+        { label: 'Fin', value: (r) => fecha(r.fechaFin) },
+        { label: 'Situación', value: (r) => r.situacion || '' },
+      ], todos, 'CONTRATOS.xlsx', { title: 'Contratos', textColumns: [0, 4, 5] });
+    } catch (e) {
+      notify(e?.response?.data?.message ?? e?.message ?? 'No se pudo armar el Excel.', 'danger');
+    } finally {
+      setExportando(false);
+    }
+  }, [busqueda, filtroPiso, filtroSit, notify]);
 
   // debounce búsqueda
   const handleBusquedaChange = (e) => {
@@ -499,7 +538,8 @@ export function useAsignaciones() {
       };
 
       if (editRow) {
-        await padronService.update(editRow.id, payload);
+        // S-32: con la versión que trajo la fila; si otra persona guardó antes, la API no pisa nada (409).
+        await padronService.update(editRow.id, { ...payload, version: editRow.version ?? null });
         notify('Contrato actualizado correctamente.', 'success');
         setShowModal(false);
       } else {
@@ -532,6 +572,12 @@ export function useAsignaciones() {
       }
       cargar();
     } catch (err) {
+      if (esFichaCambiada(err)) {
+        setShowModal(false);
+        notify(mensajeFichaCambiada(err), 'warning');
+        cargar();
+        return;
+      }
       setFormErr(err?.response?.data?.message ?? err?.message ?? 'Error al guardar.');
     } finally {
       setSaving(false);
@@ -584,5 +630,6 @@ export function useAsignaciones() {
     kpi, conteosSituacion,
     // recarga (tras renovar)
     cargar,
+    exportarExcel, exportando,
   };
 }

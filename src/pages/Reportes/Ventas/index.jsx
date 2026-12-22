@@ -2,6 +2,7 @@
 import reportesService from '../../../api/services/reportesService';
 import { exportXlsx } from '../../../utils/exportXlsx';
 import { ButtonSpinner } from '../../../components/Spinner';
+import OtrasVistasAcumulado from '../components/OtrasVistasAcumulado';
 
 const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const fmt = (n) => (n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -237,6 +238,9 @@ export default function ReporteVentasView() {
           </div>
         </div>
       )}
+
+      {/* P-10: comparación con otro año */}
+      <OtrasVistasAcumulado medida="ingresos" anio={anio} />
     </>
   );
 }

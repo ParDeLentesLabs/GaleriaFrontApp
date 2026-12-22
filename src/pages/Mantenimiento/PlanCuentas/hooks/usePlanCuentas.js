@@ -35,12 +35,15 @@ export const usePlanCuentas = () => {
 
   useEffect(() => { cargar(); }, [cargar]);
 
+  // C1: como el plan de FoxPro (plan_5), agrupado por grupo y dentro de cada grupo por código.
   const filteredData = useMemo(() => {
-    if (!search) return data;
     const q = search.toLowerCase();
-    return data.filter(row =>
+    const lista = !search ? data : data.filter(row =>
       Object.values(row).some(val => String(val).toLowerCase().includes(q))
     );
+    return [...lista].sort((a, b) =>
+      String(a.grupo ?? '').localeCompare(String(b.grupo ?? ''), 'es')
+      || String(a.codigo ?? '').localeCompare(String(b.codigo ?? ''), 'es', { numeric: true }));
   }, [search, data]);
 
   const totalPages = Math.ceil(filteredData.length / PAGE_SIZE) || 1;

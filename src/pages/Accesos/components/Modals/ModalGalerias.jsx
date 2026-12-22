@@ -4,10 +4,13 @@ import { SectionSpinner } from '../../../../components/Spinner';
 
 export default function ModalGalerias({
   showGaleriasModal, currentUsuarioGalerias, closeGaleriasModal, loadingGaleriasModal,
-  canManageGaleriasUsuario, catalogoGalerias,
+  canManageGaleriasUsuario, catalogoGalerias, usuarioGalerias = [],
   selectedEmpresaIds, setSelectedEmpresaIds, handleGuardarGalerias
 }) {
   if (!showGaleriasModal || !currentUsuarioGalerias) return null;
+
+  // S-30: el rol que la persona tiene en cada una de sus galerías.
+  const rolesEn = (id) => usuarioGalerias.find((g) => (g.empresaId ?? g.id) === id)?.rolesDeLaPersona || [];
 
   const canManage = canManageGaleriasUsuario(currentUsuarioGalerias);
 
@@ -38,13 +41,14 @@ export default function ModalGalerias({
                   <div className="alert alert-warning py-2 mb-3">
                     <i className="bi bi-lock me-2"></i>
                     {currentUsuarioGalerias?.laAdministraSuperAdmin
-                      ? 'Solo lectura: esta persona también trabaja en otra galería, así que sus galerías las cambia un SuperAdmin. Aquí se ven solo las suyas.'
+                      ? 'Solo lectura: esta persona también trabaja en otra galería, así que sus galerías las cambia un SuperAdmin. Aquí se ven solo las suyas. Su rol en esta galería sí puede cambiarlo, con «Cambiar rol».'
                       : 'Modo solo lectura: su rol actual no puede administrar galerías.'}
                   </div>
                 )}
 
                 <p className="text-muted small mb-2">
                   Seleccione las galerías que tendrá acceso este usuario. Al guardar se reemplaza la lista completa.
+                  Al lado de cada galería, el rol que tiene en ella; en una galería nueva toma el rol que tiene en esta.
                 </p>
 
                 {catalogoGalerias.length === 0 ? (
@@ -70,6 +74,9 @@ export default function ModalGalerias({
                           <label className="form-check-label" htmlFor={`galeria-${id}`}>
                             {g.nombreComercial || g.razonSocial || `Galería ${id}`}
                           </label>
+                          {selectedEmpresaIds.includes(id) && rolesEn(id).length > 0 && (
+                            <span className="small text-muted ms-2">· {rolesEn(id).join(', ')}</span>
+                          )}
                         </div>
                       );
                     })}

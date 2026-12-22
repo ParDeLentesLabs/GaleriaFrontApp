@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext, useRef } from 'react';
+import { esFichaCambiada, mensajeFichaCambiada } from '../../../../utils/fichaCambiada';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../../../context/AuthContext';
 import { pisosEdificioService, localesService } from '../../../../api/services';
@@ -60,6 +61,7 @@ export const useTiendas = () => {
 
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [editingVersion, setEditingVersion] = useState(null); // S-32
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -189,6 +191,7 @@ export const useTiendas = () => {
   const handleOpenEdit = (local) => {
     resetCodigoConflict();
     setEditingId(local.tiendaId);
+    setEditingVersion(local.version ?? null);
     setForm({
       codigo: local.codigo || '',
       reg: local.reg ?? '',
@@ -408,7 +411,7 @@ export const useTiendas = () => {
     try {
       const payload = buildPayload();
       if (editingId) {
-        await localesService.updateLocal(editingId, payload);
+        await localesService.updateLocal(editingId, { ...payload, version: editingVersion });
         notify('Local actualizado correctamente.', 'success');
       } else {
         const created = await localesService.createLocal(payload);
@@ -432,6 +435,13 @@ export const useTiendas = () => {
         await cargarTodosLosLocales();
       }
     } catch (err) {
+      if (esFichaCambiada(err)) {
+        setShowModal(false);
+        notify(mensajeFichaCambiada(err), 'warning');
+        if (selectedPisoId) await cargarLocales(selectedPisoId);
+        else await cargarTodosLosLocales();
+        return;
+      }
       const msg = err?.response?.data?.message ?? err?.message ?? 'Error al guardar el local.';
       setFormError(msg);
     } finally {

@@ -1,5 +1,9 @@
 import React from 'react';
 import { MOTIVO_SOLO_CONSULTA } from '../../../../utils/roleUtils';
+import { Link } from 'react-router-dom';
+
+/** P-13: la clave de la persona en el Historial (la ficha del inquilino, si no su DNI o su RUC). */
+const claveHistorial = (c) => (c.id > 0 ? `I:${c.id}` : c.dni ? `D:${c.dni}` : c.ruc ? `R:${c.ruc}` : null);
 
 function InquilinosTable({ pagedInquilinos, handleOpenEdit, handleDeleteClick, soloConsulta = false }) {
   return (
@@ -24,9 +28,16 @@ function InquilinosTable({ pagedInquilinos, handleOpenEdit, handleDeleteClick, s
               </td>
             </tr>
           ) : (
-            pagedInquilinos.map((c) => (
-              <tr key={c.id}>
-                <td className="fw-semibold">{c.nombre}</td>
+            pagedInquilinos.map((c, i) => (
+              // Los que vienen del padrón llegan con id 0: la clave no puede ser solo el id.
+              <tr key={c.id > 0 ? c.id : `padron-${c.dni || c.ruc || c.nombre}-${i}`}>
+                <td className="fw-semibold">
+                  {claveHistorial(c)
+                    ? <Link to={`/historial?persona=${encodeURIComponent(claveHistorial(c))}`} title="Ver su historial: contratos, cobros, cuotas y memorándums">
+                        {c.nombre}<i className="bi bi-clock-history ms-1 small" />
+                      </Link>
+                    : c.nombre}
+                </td>
                 <td>
                   {c.ruc && <div><small className="text-muted">RUC: </small>{c.ruc}</div>}
                   {c.dni && <div><small className="text-muted">DNI: </small>{c.dni}</div>}

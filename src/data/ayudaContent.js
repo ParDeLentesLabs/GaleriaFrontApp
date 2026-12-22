@@ -131,6 +131,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      '«Excel» baja todos los contratos que se ven con los filtros (todas las páginas): tienda, Reg., inquilino, metraje, pago, fechas y situación.',
       'Las tiendas con ● ya tienen contrato activo.',
       'El sistema calcula los meses automáticamente.',
       'Anular un contrato (botón «Anular contrato» de la fila; solo la administración): antes de pedir nada, el sistema muestra qué va a pasar —las cuotas y cargos pendientes que se quitan, con sus totales, y qué queda de la tienda— y pide el motivo (al menos 10 letras) y marcar «Entiendo…». Queda registrado quién lo anuló, cuándo y por qué, y el contrato se sigue viendo en el Historial como ANULADO. Un contrato con recibos cobrados, pagos a cuenta o descuentos no se anula: el sistema dice cuáles son; primero se anulan esos recibos o se quitan esos descuentos.',
@@ -327,7 +328,7 @@ export const AYUDA = {
           '«Usar monto» lo reparte entre las cuotas marcadas, de la más vieja a la más nueva.',
         ],
       },
-      { titulo: 'Guardar y emitir recibo', desc: 'Guarda la cobranza. Se genera el recibo que puedes imprimir.', icono: 'bi-printer',
+      { titulo: 'Guardar y emitir recibo', desc: 'Guarda la cobranza. Se genera el recibo que puedes imprimir: dice qué cuotas pagó (mes, concepto e importe), lleva la «Nota del recibo» si escribiste una y dice CANCELADO si el cobro deja al contrato sin deuda en ese concepto.', icono: 'bi-printer',
         imagen: '/tutoriales/comprobantes/cobranzas-05.webp',
         ratio: 1.072,
         senales: [
@@ -336,6 +337,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      'Abajo, «Sobre, gráfico, ratios y consolidado»: R1, R2 y R3 (para estar al día) del contrato elegido, el sobre para imprimir, el gráfico de pagos, y los reportes de Ratios, Saldos con R3 y Consolidado con su Excel.',
       'Puedes cobrar múltiples conceptos en una sola visita (alquiler + mantenimiento + energía).',
       'Si el inquilino paga parcialmente, el sistema registra el saldo pendiente.',
       'El recibo generado puede imprimirse directamente desde el sistema.',
@@ -549,10 +551,13 @@ export const AYUDA = {
       'Un contrato de alquiler en dólares y su mantenimiento en soles se muestran con saldos separados.',
       'El descuento por inicio de contrato aparece como una línea «Descuento»; el cargo se ve con su importe original.',
       'Úsala para resolver dudas con el inquilino: muestra el historial completo.',
+      'Reg: si la tienda tuvo varios contratos, elige uno; con «Todos» se ven todos juntos.',
+      '«Imprimir» (junto a Excel) saca el estado de cuenta en el formato del sistema anterior, para imprimir o bajar en PDF: el contrato elegido o todos los de la tienda.',
+      '«Estados de cuenta en lote» imprime uno por contrato vigente, de alquiler o de mantenimiento, de un piso o de todos, y si quieres solo los que deben. No emite memorándum.',
     ],
     errores: [],
     queHacerDespues: ['Si hay saldo pendiente, registrar el pago en Cobranza.'],
-    reporte: 'Esta pantalla es el reporte de cuenta corriente (con exportación a Excel).',
+    reporte: 'Esta pantalla es el reporte de cuenta corriente: Excel, impresión del estado de cuenta y estados de cuenta en lote.',
     pasoAPaso: ['Buscar la tienda.', 'Elegir el tipo.', 'Ver Cta. Cte. y revisar el saldo de cada moneda.'],
   },
 
@@ -618,6 +623,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      'Al anular un cobro aparece «Constancia de anulación»: una hoja A4 (o PDF) con el recibo, el contrato, el inquilino, el importe, los meses que pagaba, quién lo anuló, cuándo y por qué, qué deuda volvió a quedar pendiente y las firmas. Se vuelve a sacar con el botón de la hoja en cada recibo anulado, o desde «Ver anulados» en la Cobranza.',
       'Antes de anular puedes reimprimir el recibo para adjuntarlo al sustento: sale marcado como REIMPRESIÓN.',
       'Al anular, la cuota vuelve a quedar pendiente y el recibo queda marcado como ANULADO con su fecha.',
       'Después de anular, puedes emitir el recibo correcto desde Cobranzas: el nuevo recibo lleva un número nuevo, el anulado no se reutiliza.',
@@ -885,6 +891,9 @@ export const AYUDA = {
       },
     ],
     tips: [
+      'Arranca sin las tiendas inactivas (marca «Inactivas» para verlas). La Referencia de cada registro se ve debajo del inquilino.',
+      '«Imprimir» saca todo lo filtrado, no solo la página que se ve, con metraje, celular y fax.',
+      'El DNI admite de 8 a 12 dígitos, para el carné de extranjería.',
       'El badge verde ACTUAL = contrato vigente. Amarillo VENCIDO = contrato expirado. Gris LIBRE = sin inquilino.',
       'Desde aquí puedes ir directo a la cobranza de una tienda con un solo clic.',
       'El padrón es la fuente de verdad — si algo no cuadra, empieza verificando aquí.',
@@ -1418,6 +1427,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      'El nombre de cada inquilino lleva a su Historial (contratos, cobros, cuotas y memorándums). «Excel» baja los que se ven, con los filtros.',
       'El DNI (8 dígitos) y RUC (11 dígitos) son únicos por inquilino.',
       'Un mismo inquilino puede tener varias tiendas — no dupliques el registro.',
       'Los datos del inquilino se autocompletan al seleccionarlo en Contratos.',
@@ -1453,6 +1463,7 @@ export const AYUDA = {
       },
       { titulo: 'Pasar de una ficha a otra', desc: 'En la ficha de una persona, la tienda de cada fila es un enlace a la ficha de esa tienda; en la de una tienda, el nombre de cada inquilino abre su ficha. El botón «atrás» del navegador vuelve a la ficha anterior y la dirección se puede copiar para mandarla.', icono: 'bi-arrow-left-right' },
       { titulo: 'Imprimir o bajar en PDF', desc: '«Imprimir / PDF», arriba a la derecha de la ficha, arma la hoja A4 con sus contratos, los recibos cobrados y los anulados (cada uno debajo del contrato al que pertenece, con su número de Reg, tienda y fechas) y la deuda de hoy. Elige las fechas (o «Todo», «Este año», «Este mes»…) y qué secciones lleva, y pulsa «Ver la hoja»: desde ahí se imprime o se descarga el PDF.', icono: 'bi-printer' },
+      { titulo: 'Bajar en Excel', desc: '«Excel», junto a «Imprimir / PDF», baja todo el historial en un libro de Excel con una hoja por pestaña: contratos, cobros (también los anulados, con quién, cuándo y por qué), cuotas, descuentos, memorándums y lo cobrado por año.', icono: 'bi-file-earmark-excel' },
     ],
     tips: [
       'En la hoja impresa, los cobros entran por la fecha del recibo y los anulados por la fecha en que se anularon (con quién, cuándo y por qué); los contratos, si estuvieron vigentes algún día del rango. La deuda pendiente es siempre la de hoy. Un recibo que no dice a qué contrato pertenece sale al final como «Sin contrato identificado».',
@@ -1704,7 +1715,8 @@ export const AYUDA = {
         ],
       },
     ],
-    tips: ['Compara mes a mes para identificar tiendas con baja cobranza.', 'El total de ventas = suma de todos los recibos cobrados del período.'],
+    tips: [
+      'Al pie, «Comparar con otro año»: los ingresos del año contra los de otro, mes a mes, con la diferencia.','Compara mes a mes para identificar tiendas con baja cobranza.', 'El total de ventas = suma de todos los recibos cobrados del período.'],
     errores: [],
     queHacerDespues: ['Cruzar con Reportes → Deudores para ver quiénes no pagaron.'],
     reporte: 'Este módulo ES el reporte de ventas.',
@@ -1751,8 +1763,8 @@ export const AYUDA = {
     color: 'danger',
     resumen: 'Tiendas con deuda vencida, en soles y en dólares.',
     finalidad:
-      'Identificar a los inquilinos morosos. Como el sistema anterior, cuenta solo lo vencido: el alquiler cuando termina ' +
-      'el período de la cuota y el mantenimiento a su vencimiento. Se resta lo que ya se cobró, incluidos los pagos a cuenta.',
+      'Identificar a los inquilinos morosos. Cuenta solo lo vencido: cada cuota desde que pasa su fecha de vencimiento, ' +
+      'alquiler y mantenimiento por igual (la misma regla de la Situación Actual). Se resta lo que ya se cobró, incluidos los pagos a cuenta.',
     pasos: [
       { titulo: 'Elegir el grupo', desc: 'Alquiler, Mantenimiento o Todos.', icono: 'bi-funnel',
         imagen: '/tutoriales/reportes/deudores-01.webp',
@@ -1779,6 +1791,7 @@ export const AYUDA = {
       },
     ],
     tips: [
+      '«Imprimir», junto a Excel, arma la hoja con lo mismo que se ve (y los filtros) para imprimirla o bajarla en PDF.',
       'Revisa este reporte al inicio de cada semana para gestionar la morosidad.',
       'Sin la casilla, una tienda al día con su cronograma no aparece aunque tenga cuotas futuras generadas.',
     ],
@@ -1835,6 +1848,8 @@ export const AYUDA = {
       },
     ],
     tips: [
+      'Al pie, «Cuadro de ingresos y egresos, lado a lado»: cada lado con su propio rango de fechas y su caja, totalizado por concepto, con Excel de dos hojas (el cuadre del sistema anterior).',
+      '«Imprimir», junto a Excel, arma la hoja con lo mismo que se ve (y los filtros) para imprimirla o bajarla en PDF.',
       'Un alquiler en dólares que el inquilino pagó en soles entra a la caja en soles (con su tipo de cambio), como los «soles dolarizados» de FoxPro.',
       '«Mostrar anulados» lista los recibos anulados en la secuencia, sin mover la caja.',
       'Cuadra la caja al final de cada día.',
@@ -1871,7 +1886,8 @@ export const AYUDA = {
         ],
       },
     ],
-    tips: ['Compara ganancias mes a mes para detectar tendencias.'],
+    tips: [
+      'Al pie, «Comparar con otro año»: la ganancia (ingresos menos egresos) del año contra la de otro, mes a mes.','Compara ganancias mes a mes para detectar tendencias.'],
     errores: [],
     queHacerDespues: ['Cruzar con Reportes → Egreso de Caja para el detalle de gastos.'],
     reporte: 'Este módulo ES el reporte de ganancias.',
@@ -2091,7 +2107,8 @@ export const AYUDA = {
           'Cada fila es un cobro del período: la tienda, la fecha y su recibo.',
           '«Pagó en S/»: lo que se pagó en soles por un recibo en dólares, con su tipo de cambio al lado.',
         ],
-      }], tips: ['Útil para auditorías y verificación de pagos específicos.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Aplicar filtros.', 'Exportar.'] },
+      }], tips: [
+      '«Imprimir», junto a Excel, arma la hoja con lo mismo que se ve (y los filtros) para imprimirla o bajarla en PDF.','Útil para auditorías y verificación de pagos específicos.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar período.', 'Aplicar filtros.', 'Exportar.'] },
 
   'recibos-anulados': {
     video: 'recibos-anulados',
@@ -2126,6 +2143,8 @@ export const AYUDA = {
       },
     ],
     tips: [
+      '«Este año» trae del 1 de enero a hoy; si lo traído abarca varios meses, arriba sale el cuadro de anulaciones por mes (cobros y egresos anulados, soles y dólares).',
+      '«Imprimir», junto a Excel, arma la hoja con lo mismo que se ve (y los filtros) para imprimirla o bajarla en PDF.',
       'Los totales se muestran por moneda.',
       'Una vez traídos los recibos puedes quedarte solo con los cobros o con los egresos y buscar por recibo, tienda, nombre, motivo o quién anuló.',
       'Los anulados de antes del registro salen con «sin registro» en lugar de quién y por qué: ese dato no se guardaba.',
@@ -2215,6 +2234,7 @@ export const AYUDA = {
       { titulo: 'Bajar a Excel', desc: 'El botón Excel baja un libro con una hoja por vista: Resumen, Por día, Por concepto, Por cajero y Cobros anulados.', icono: 'bi-file-earmark-excel' },
     ],
     tips: [
+      '«Por mes» junta lo de cada día por mes (con «Este año» se ve el año mes a mes); también va como hoja en el Excel.',
       'Marca «Solo los que siguen sin cobrarse» para ver únicamente las deudas que se anularon y nadie volvió a cobrar.',
       'El aviso azul dice cuántas anulaciones se hicieron en el período y cuántas eran de cobros de fechas anteriores: esas no entran en las cifras (aquí se cuenta por la fecha del recibo) y están en Reportes → Recibos Anulados, que cuenta por fecha de anulación.',
       'En «Por día», la columna «Anulaciones hechas» cuenta las anulaciones de ese día, de cobros de cualquier fecha.',
@@ -2236,6 +2256,26 @@ export const AYUDA = {
     ],
   },
 
+  'deuda-cobranza': {
+    titulo: 'Deuda y Cobranza por Mes', icono: 'bi-calendar3', color: 'info',
+    resumen: 'Mes a mes y por concepto (alquiler, mantenimiento, seguridad, energía, agua…): lo que se generó, lo que se cobró de eso y lo que queda.',
+    finalidad: 'Ver cuánto de lo que se cobra cada mes se llega a cobrar, y separar el mantenimiento en sus conceptos. Con una tienda, el detalle cuota por cuota del año (como el rdeuda de FoxPro).',
+    pasos: [
+      { titulo: 'Elegir el año', desc: 'Y, si quieres, solo alquiler o solo mantenimiento.', icono: 'bi-calendar' },
+      { titulo: 'Elegir una tienda (opcional)', desc: 'Vacío: toda la galería. Con una tienda sale además cada cuota con sus recibos y la fecha en que se canceló.', icono: 'bi-shop' },
+      { titulo: 'Consultar', desc: 'Arriba el total del año por concepto; debajo, mes a mes.', icono: 'bi-search' },
+    ],
+    tips: [
+      '«Generado» son las cuotas de ese mes; «Cobrado», lo que se cobró de ellas en cualquier fecha; «Saldo», lo que falta.',
+      '«Entró a caja en el mes» es lo que se cobró ese mes por ese concepto, sea de la cuota que sea (puede ser de meses anteriores).',
+      'Soles y dólares van en filas separadas: nunca se suman juntos.',
+      'El Excel trae tres hojas: total por concepto, mes a mes y cuota por cuota.',
+    ],
+    errores: [],
+    queHacerDespues: ['Si un mes queda con saldo alto, revisa Deudores o la Situación Actual para saber quién debe.'],
+    reporte: 'Este es el reporte de deuda generada contra cobrada (con Excel).',
+    pasoAPaso: ['Elegir el año.', 'Consultar.', 'Revisar el saldo de cada concepto.'],
+  },
   'acumulado-ingresos': { video: 'acumulado-ingresos', titulo: 'Acumulado de Ingresos', icono: 'bi-graph-up', color: 'success', resumen: 'Vista acumulada de ingresos por mes para comparar tendencias anuales.', finalidad: 'Comparar ingresos mes a mes y año a año para analizar tendencias.', pasos: [{ titulo: 'Seleccionar año', desc: 'Elige el año a analizar.', icono: 'bi-calendar',
         imagen: '/tutoriales/reportes/acumulado-ingresos-01.webp',
         ratio: 2.08,
@@ -2244,7 +2284,8 @@ export const AYUDA = {
           '«Volver» regresa a la pantalla anterior.',
           '«Consultar» arma el acumulado de lo cobrado, mes a mes y por concepto.',
         ],
-      }], tips: ['Útil para presentaciones a directivos o propietarios.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar año.', 'Analizar tendencias mensuales.'] },
+      }], tips: [
+      'Al pie, «Otras vistas»: «Rango de fechas» (una quincena, varios meses o de un año a otro, mes por mes y por caja) y «Comparar con otro año» (mes a mes, con la diferencia).','Útil para presentaciones a directivos o propietarios.'], errores: [], queHacerDespues: [], reporte: 'Este módulo ES el reporte.', pasoAPaso: ['Seleccionar año.', 'Analizar tendencias mensuales.'] },
 
   'acumulado-egresos': { video: 'acumulado-egresos', titulo: 'Acumulado de Egresos', icono: 'bi-graph-down', color: 'danger', resumen: 'Egresos del año por mes y caja, y el detalle por concepto de egreso.', finalidad: 'Comparar el gasto mes a mes y saber cuánto salió por cada concepto (retiros, seguridad, mantenimiento, bancos…), como el acumulado de FoxPro.', pasos: [{ titulo: 'Seleccionar año', desc: 'Elige el año y presiona Consultar.', icono: 'bi-calendar',
         imagen: '/tutoriales/reportes/acumulado-egresos-01.webp',
@@ -2269,7 +2310,8 @@ export const AYUDA = {
           'Cuántas salidas tuvo en el año.',
           'Y cuánto sumaron en soles.',
         ],
-      }], tips: ['El detalle por concepto es el que sirve para rendir cuentas de los retiros de los propietarios.'], errores: [], queHacerDespues: ['Comparar con el Movimiento de Caja del mismo período.'], reporte: 'Este módulo ES el reporte; hay un Excel para el cuadro mensual y otro para el detalle por concepto.', pasoAPaso: ['Seleccionar año.', 'Consultar.', 'Revisar el mes a mes y el detalle por concepto.'] },
+      }], tips: [
+      'Al pie, «Otras vistas»: «Rango de fechas» (una quincena, varios meses o de un año a otro) y «Comparar con otro año» (mes a mes, con la diferencia).','El detalle por concepto es el que sirve para rendir cuentas de los retiros de los propietarios.'], errores: [], queHacerDespues: ['Comparar con el Movimiento de Caja del mismo período.'], reporte: 'Este módulo ES el reporte; hay un Excel para el cuadro mensual y otro para el detalle por concepto.', pasoAPaso: ['Seleccionar año.', 'Consultar.', 'Revisar el mes a mes y el detalle por concepto.'] },
 
   'detalle-gastos': { video: 'detalle-gastos', titulo: 'Detalle de Gastos', icono: 'bi-receipt-cutoff', color: 'warning', resumen: 'Desglose de todos los egresos de caja por concepto y fecha.', finalidad: 'Ver el detalle de cada gasto registrado: concepto, monto, proveedor y fecha.', pasos: [{ titulo: 'Seleccionar período', desc: 'Elige el mes o rango.', icono: 'bi-calendar-range',
         imagen: '/tutoriales/reportes/detalle-gastos-01.webp',
@@ -2542,6 +2584,7 @@ export const AYUDA = {
     ],
     errores: [
       '«El monto es mayor que el saldo pendiente»: cobra como máximo el saldo y revisa las cuotas marcadas.',
+      '«Está cobrando … y repartiendo … entre las cuotas marcadas»: con cuotas marcadas, el monto cobrado tiene que ser igual a lo que va a cada cuota. Corrige el monto o los importes, o desmarca las cuotas para que se reparta solo.',
     ],
     queHacerDespues: [
       'Verificar en Cuenta Corriente.',

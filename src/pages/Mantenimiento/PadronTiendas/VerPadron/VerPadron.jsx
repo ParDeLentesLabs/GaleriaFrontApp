@@ -37,6 +37,7 @@ function VerPadron() {
     setPage,
     filtros,
     reload,
+    cargarTodoFiltrado,
   } = usePadron();
 
   const location = useLocation();
@@ -47,6 +48,21 @@ function VerPadron() {
   const [renovando, setRenovando] = useState(null);
   const [historialPadronId, setHistorialPadronId] = useState(null);
   const [showImprimirModal, setShowImprimirModal] = useState(false);
+  // P-11 (P10): lo que se imprime es todo lo filtrado (no solo la página visible).
+  const [filasImpresion, setFilasImpresion] = useState([]);
+  const [armandoImpresion, setArmandoImpresion] = useState(false);
+  const abrirImpresion = async (mostrar) => {
+    if (!mostrar) { setShowImprimirModal(false); return; }
+    setArmandoImpresion(true);
+    try {
+      setFilasImpresion(await cargarTodoFiltrado());
+    } catch {
+      setFilasImpresion(filteredRows);
+    } finally {
+      setArmandoImpresion(false);
+      setShowImprimirModal(true);
+    }
+  };
   const [showCtaCteModal, setShowCtaCteModal] = useState(false);
   const [alertaConfig, setAlertaConfig] = useState({ show: false, mensaje: '' });
 
@@ -220,14 +236,14 @@ function VerPadron() {
 
   const printHeaderLines = useMemo(() => {
     const lines = [];
-    lines.push(`Registros impresos: ${filteredRows.length} de ${totalCount}`);
+    lines.push(`Registros impresos: ${filasImpresion.length} de ${totalCount}`);
     lines.push(`Busqueda: ${filtros.busqueda?.trim() ? filtros.busqueda : 'TODOS'}`);
     lines.push(`Piso: ${filtros.selectedPiso?.trim() ? filtros.selectedPiso : 'TODOS'}`);
     lines.push(`Orden: ${filtros.orderMode || 'TIENDA'}`);
     lines.push(`Solo actuales: ${filtros.soloMostrarActuales ? 'SI' : 'NO'}`);
     lines.push(`Incluir inactivas: ${filtros.tiendasInactivas ? 'SI' : 'NO'}`);
     return lines;
-  }, [totalCount, filteredRows.length, filtros.busqueda, filtros.selectedPiso, filtros.orderMode,
+  }, [totalCount, filasImpresion.length, filtros.busqueda, filtros.selectedPiso, filtros.orderMode,
     filtros.soloMostrarActuales, filtros.tiendasInactivas]);
 
   return (
@@ -240,7 +256,8 @@ function VerPadron() {
             setShowModal={setShowModal}
             handleRenovar={handleRenovar}
             handleHistorial={handleHistorial}
-            setShowImprimirModal={setShowImprimirModal}
+            setShowImprimirModal={abrirImpresion}
+            armandoImpresion={armandoImpresion}
             handleCtaCteClick={handleCtaCteClick}
             handleCobranza2Click={() => {
               if (!selectedRow) {
@@ -324,6 +341,7 @@ function VerPadron() {
         onClose={() => setShowImprimirModal(false)}
         modalTitle="Vista Previa - Ver Padrón"
         docTitle="PADRON DE TIENDAS"
+        landscape
         userName={usuario}
         galeriaName={galeria}
         extraHeaderLines={printHeaderLines}
@@ -339,18 +357,21 @@ function VerPadron() {
             <th>Dni</th>
             <th>Representante Legal</th>
             <th>Telefono</th>
+            <th>Celular</th>
+            <th>Fax</th>
+            <th>Metraje</th>
             <th>Alquileres</th>
             <th>Mantenimiento</th>
             <th>U.P.E</th>
           </tr>
         </thead>
         <tbody>
-          {filteredRows.length === 0 ? (
+          {filasImpresion.length === 0 ? (
             <tr>
-              <td colSpan="12" className="text-center text-secondary py-3">No hay registros disponibles.</td>
+              <td colSpan="15" className="text-center text-secondary py-3">No hay registros disponibles.</td>
             </tr>
           ) : (
-            filteredRows.map((row, index) => (
+            filasImpresion.map((row, index) => (
               <tr key={row.id ?? `${row.reg ?? 'reg'}-${row.tienda ?? 'tienda'}-${index}`}>
                 <td className="text-center">{row.reg}</td>
                 <td className="text-center">{row.tienda}</td>
@@ -361,6 +382,9 @@ function VerPadron() {
                 <td className="text-center">{row.dni}</td>
                 <td>{row.representante}</td>
                 <td className="text-center">{row.telefono}</td>
+                <td className="text-center">{row.celular}</td>
+                <td className="text-center">{row.fax}</td>
+                <td className="text-center">{row.metraje}</td>
                 <td className="text-center">{row.alquileres}</td>
                 <td className="text-center">{row.mantenimiento}</td>
                 <td className="text-center">{row.upe}</td>
