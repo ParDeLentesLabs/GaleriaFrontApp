@@ -145,7 +145,7 @@ function DashboardLayout() {
                   justifyContent: 'center',
                 }}
                 onClick={() => !tc.loading && tc.refresh()}
-                title={tc.date ? `Fuente: Frankfurter (ECB) · ${tc.date} · Clic para actualizar` : 'Clic para obtener tipo de cambio'}
+                title={tc.date ? `Fuente: open.er-api.com · ${tc.date} · Clic para actualizar` : 'Clic para obtener tipo de cambio'}
               >
                 {tc.loading ? (
                   <>
